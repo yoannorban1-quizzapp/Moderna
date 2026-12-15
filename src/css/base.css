@@ -94,7 +94,10 @@
 *{margin:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* démonstration au doigt : ni zoom accidentel (pincement, double appui), ni texte grossi par le navigateur */
-html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark}
+/* chaque habillage annonce son thème : le navigateur n'assombrit rien de lui-même */
+[data-skin="paper"]{color-scheme:light}
+[data-skin="ink"]{color-scheme:dark}
 button,.btn,.chip,.tabbar,.dock,.bar,.tabs{-webkit-user-select:none;user-select:none}
 body{background:var(--bg);color:var(--text);font:400 15px/1.45 var(--f-ui);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
