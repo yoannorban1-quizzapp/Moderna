@@ -10,8 +10,10 @@
 
   const MO = window.MO;
   if (!MO) return;
-  const $ = MO.$, $$ = MO.$$, fmt = MO.fmt;
-  const N = ' ';
+  const $ = MO.$, $$ = MO.$$;
+  /* Même format que MO.fmt, avec une espace insécable pleine : l'espace fine (U+202F) est presque invisible en Outfit. */
+  const fmt = (n, d) => MO.fmt(n, d).replace(/\u202f/g, '\u00a0');
+  const N = '\u00a0';
   const PANIER = 3450;   // panier moyen HT
   const DELAI = 7.2;     // délai moyen actuel, en jours
 
@@ -23,11 +25,27 @@
     .replace(/ ([:;?!%€])/g, N + '$1')
     .replace(/(\d) (?=\d{3}(\D|$))/g, '$1' + N)
     .replace(/(\d) (h|j|min|jours?|fois)(?![a-zà-ÿ])/g, '$1' + N + '$2')
-    .replace(/(\d h) (\d\d)(?!\d)/g, '$1' + N + '$2')
+    .replace(/(\d\u00a0h) (\d\d)(?!\d)/g, '$1' + N + '$2')
     .replace(/(M\.|Mme) /g, '$1' + N);
   const t = (s) => esc(fr(s));
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
+  /* Compteur animé, calqué sur MO.count (même courbe, même durée) mais avec le format ci-dessus. */
+  function count(el, to, o) {
+    o = o || {};
+    const from = o.from || 0, dur = o.dur || 900, d = o.decimals || 0, pre = o.prefix || '', suf = o.suffix || '';
+    const set = (v) => { el.textContent = pre + fmt(v, d) + suf; };
+    if (dur < 20 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { set(to); return; }
+    const t0 = performance.now();
+    (function tick(now) {
+      const k = Math.min(1, Math.max(0, (now - t0) / dur));
+      set(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  MO.onEnter('cockpit', '*', (el) => {
+    $$('[data-ck-count]', el).forEach((n) => count(n, parseFloat(n.dataset.ckCount), { decimals: +(n.dataset.decimals || 0) }));
+  });
 
   /* ---------- États : toujours une icône et un libellé ---------- */
   const ETA = { ok: ['check-circle', "À l'heure"], warn: ['clock', 'À risque'], bad: ['alert', 'En retard'], n: ['clock', ''] };
@@ -316,7 +334,7 @@
         [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
         [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, -6, "En retard : reprise peinture. Livraison reportée à aujourd'hui, 17 h 30."],
         [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
-        [7, 'Maserati', 'GranTurismo', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
+        [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
         [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10, 60],
       ] },
     { id: 'ppf', tab: 'PPF & Covering', full: 'PPF & Covering',
@@ -351,10 +369,11 @@
     function card(c, k) {
       return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
         esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1]) + '">' +
-        '<span class="ck-car-t"><span class="ck-car-m">' + esc(c[2]) + '</span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
+        '<span class="ck-car-m">' + esc(c[2]) + '</span>' +
         '<span class="ck-car-c">' + t(c[4]) + '</span>' +
-        '<span class="plate plate--s ck-plate"><span>' + c[3] + '</span></span>' +
-        '<span class="ck-car-e">' + pill(c[7], c[6]) + '<span class="ck-due">' + t(c[8]) + '</span></span>' +
+        '<span class="ck-car-r"><span class="plate plate--s ck-plate"><span>' + c[3] + '</span></span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
+        /* L'échéance complète le compte à rebours en jours ; le jour même, la pastille suffit (l'heure est dans la fiche). */
+        '<span class="ck-car-e">' + pill(c[7], c[6]) + (/^J-/.test(c[6]) ? '<span class="ck-due">' + t(c[8]) + '</span>' : '') + '</span>' +
         (c[9] ? '<span class="ck-lock">' + ico('lock') + BLOCK[c[9]][0] + '</span>' : '') + '</button>';
     }
     function render() {
@@ -454,7 +473,7 @@
      ===================================================================== */
   safe('goulots', () => {
     const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge');
-    const WORK = 2.6, SEG_PX = 474 / DELAI;   // largeur utile de la barre, en pixels par jour
+    const WORK = 2.6, SEG_PX = 419 / DELAI;   // largeur utile de la barre, en pixels par jour
     const WAITS = [
       { k: 'Devis', name: "Devis établi après examen à l'atelier", why: 'Le client doit passer avant tout chiffrage', before: 1.4, lever: 'Devis en ligne sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.7, veh: 3 },
       { k: 'Cabine', name: 'Attente de la cabine de peinture', why: 'Saturée le jeudi, presque vide le lundi', before: 1.2, lever: 'Lissage du planning cabine', tag: 'Interne · Planning', client: 0, gain: 0.6, veh: 2 },
@@ -492,7 +511,7 @@
         $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + dec(after) + N + 'j</b>' : '<b>' + dec(w.before) + N + 'j</b>';
         const s = $('[data-seg="' + i + '"]', seg), px = after * SEG_PX;
         s.style.setProperty('--f', after);
-        s.textContent = px >= 66 ? w.k + ' ' + dec(after) + N + 'j' : px >= 30 ? dec(after) + N + 'j' : '';
+        s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
         s.dataset.tv = dec(after) + ' j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + ' j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
@@ -503,15 +522,15 @@
       g.dataset.tv = dec(gain) + ' j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
-      MO.count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      MO.count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
-      MO.count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
+      count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
+      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
+      count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
       chip.innerHTML = gain ? ico('arrow-down') + '<span>' + dec(gain) + N + 'j de moins</span>' : '<span>aucun levier actif</span>';
       $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur 5';
-      $('#ck-sim-an').textContent = veh ? fr('soit ' + fmt(ca * 12) + ' € sur un an, à ' + fmt(PANIER) + ' € de panier moyen') : fr('panier moyen de ' + fmt(PANIER) + ' € HT');
+      $('#ck-sim-an').textContent = veh ? fr("de chiffre d'affaires, soit " + fmt(ca * 12) + ' € sur un an') : fr("de chiffre d'affaires · panier moyen " + fmt(PANIER) + ' €');
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
@@ -563,7 +582,7 @@
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a 2 min') + '</p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
-        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('Type 992 · teinte Craie M9A') + '</span></div>' +
+        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('992 · teinte Craie M9A') + '</span></div>' +
         '<svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD;margin:2px 0 -4px" aria-hidden="true"><use href="#car-paint"/></svg>' +
         '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
         '<div class="ck-dr-k"><span>Dégâts déclarés</span><b>Aile arrière droite, pare-chocs</b></div>' +
@@ -588,7 +607,7 @@
       if (!b) return;
       const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot';
       row.classList.add('is-sent');
-      b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Relance envoyée');
+      b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Envoyée');
       if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
       $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("envoyée à l'instant");
       MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
@@ -618,9 +637,9 @@
     /* Arrivées et livraisons : [titre, [état, texte]…] ; le vendredi dépend du créneau du soir. */
     const LANES = [
       ['3 livraisons', [['ok', '2 à l\'heure'], ['bad', 'AMG GT reportée']]],
-      ['4 livraisons', [['ok', '10 h 30 · GranTurismo'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
+      ['4 livraisons', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
       ['3 livraisons', [['warn', 'Roma · à risque'], ['ok', 'Huracán EVO'], ['ok', 'A110 S']]],
-      ['4 livraisons, 1 arrivée', [['hot', '9 h 00 · arrivée 911 Carrera S, jockey'], ['ok', '911 Turbo S'], ['ok', 'Bentayga'], ['ok', 'Cayenne GTS'], ['warn', 'Vantage · à risque']]],
+      ['4 livraisons, 1 arrivée', [['hot', '911 Carrera S · jockey 9 h 00'], ['ok', "3 livraisons à l'heure"], ['warn', 'Vantage · à risque']]],
       null,
       ['Atelier ouvert', [['ok', '9 h–19 h'], ['n', 'Aucune livraison']]],
     ];
@@ -652,7 +671,7 @@
       });
     });
     h += '<div class="ck-lane-l">Arrivées et livraisons<small>temps avant livraison</small></div>' +
-      DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + (i === 3 ? ' ck-lane--2' : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(LANES[i] || friday(false)) + '</div>').join('');
+      DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(LANES[i] || friday(false)) + '</div>').join('');
     plan.innerHTML = h;
 
     const eves = $$('[data-eve]', plan).map((cell) => {
@@ -695,7 +714,7 @@
           e.slot.classList.remove('is-open');
           e.slot.innerHTML = 'Soir<br>fermé';
           e.over.className = 'ck-b ck-b--over'; e.over.style.transform = '';
-          e.over.innerHTML = ico('alert') + '<span>' + esc(e.name) + ' en trop</span>';
+          e.over.innerHTML = ico('alert') + '<span>' + esc(e.name) + '</span><small>sans créneau</small>';
           e.cell.appendChild(e.over);
         }
       });
@@ -739,21 +758,21 @@
       garages: {
         eye: 'Comptes · garages partenaires, lus dans la plateforme de réservation',
         kpis: [['Garages actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
-        stepsT: 'De la demande au garage actif', stepsS: 'Demandes reçues depuis le 1er septembre',
-        steps: [['Demande', 46, 0], ['Démo faite', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
+        stepsT: 'De la demande au garage actif', stepsS: 'demandes reçues depuis septembre',
+        steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
         jam: 3, jamT: 'La marche qui bloque :', jamS: "9 garages ont un compte, mais pas d'agenda en ligne.",
         chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: 'du plus bloqué au plus récent',
+        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
           ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Paramétrer prestations et créneaux', BOSS, 'Assistant', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
           ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Importer la grille tarifaire', BOSS, 'Assistant', 'Assistant de paramétrage envoyé à Detail Factory.'],
           ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
           ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', BOSS, 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
-          ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Activer la page de réservation', 'Sarah D.', 'Activer', 'Page de réservation de Reflet Auto activée.'],
-          ['Garage du Parc', 'Strasbourg', 'Démo faite', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
-          ['Nord Covering', 'Rouen', 'Demande', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
+          ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Partager la page de réservation', 'Sarah D.', 'Partager', 'Lien de réservation envoyé à Reflet Auto, prêt à publier.'],
+          ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
+          ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Qualifier, proposer une démo', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
         ],
         inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
           incl: ["Assistant de paramétrage de l'agenda, 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
@@ -762,21 +781,21 @@
       pros: {
         eye: 'Comptes · clients pros : concessions, loueurs, flottes',
         kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart'], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock']],
-        stepsT: 'De la demande au compte actif', stepsS: 'Demandes reçues depuis le 1er septembre',
+        stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès au portail saisis à la main par le dirigeant.',
+        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main par le dirigeant.',
         chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: '9 prospects, 4 rendez-vous, 2 essais, 1 signature',
+        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
           ['Atelier Mécanique Passy', 'Garage', 'Portail et tarifs', 19, 'bad', 'Valider la grille tarifaire', BOSS, 'Modèle', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
-          ['Chauffeurs & Co', 'Flotte VTC', 'Rendez-vous', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
-          ['LuxDrive Location', 'Loueur', 'Signature', 2, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
-          ['VTC Prestige Paris', 'Flotte VTC', 'Essai, 1er véhicule', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
-          ['Rive Gauche Leasing', 'Loueur', 'Essai, 1er véhicule', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
-          ["Automobiles de l'Arche", 'Concession', 'Rendez-vous', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
-          ['Monceau Conciergerie', 'Conciergerie', 'Demande', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
-          ['Seine Ouest Mobilité', 'Flotte', 'Demande', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Seine Ouest Mobilité.'],
+          ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant après le rendez-vous', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
+          ['LuxDrive Location', 'Loueur', 'Contrat signé', 2, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
+          ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
+          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
+          ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
+          ['Monceau Conciergerie', 'Conciergerie', 'Rendez-vous', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
+          ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Seine Ouest Mobilité.'],
         ],
         inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
           incl: ['Contrat et grille tarifaire signés en ligne', 'Portail de dépôt et de suivi des véhicules', 'Facturation mensuelle regroupée'],
@@ -812,7 +831,7 @@
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
       colChart($('#ck-acc-cols'), {
-        w: 412, h: 150, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        w: 412, h: 172, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
         xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
       });
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
@@ -826,7 +845,7 @@
         '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
         '<label class="ck-field">' + t(v.l) + '<input id="ck-inv-name" type="text" autocomplete="off" value="' + esc(v.name) + '"></label>' +
-        '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><label class="ck-field">Ville<input id="ck-inv-city" type="text" autocomplete="off" value="' + esc(v.city) + '"></label>' +
+        '<div class="ck-fields"><label class="ck-field">Ville<input id="ck-inv-city" type="text" autocomplete="off" value="' + esc(v.city) + '"></label>' +
         '<label class="ck-field">E-mail du gérant<input id="ck-inv-mail" type="email" autocomplete="off" value="' + esc(v.mail) + '"></label></div>' +
         '<ul class="ck-incl">' + v.incl.map((x) => '<li>' + ico('check') + t(x) + '</li>').join('') + '</ul>' +
         '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--ghost" data-close>Annuler</button>' +

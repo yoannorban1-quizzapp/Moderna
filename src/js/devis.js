@@ -32,10 +32,10 @@
   const s1 = screen(1);
   if (s1) {
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
-      icon('phone', 'i--s') + '<span>01' + NB + '46' + NB + '98' + NB + '00' + NB + '00 · du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
-    $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span>Menu du site' + NB + ': les 7 prestations Modena</span>'));
+      icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
+    $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
     $('#dv-callback', s1).addEventListener('click', () => MO.toast(
-      icon('check', 'i--s') + '<span>Demande enregistrée. Un conseiller vous rappelle sous 24' + NB + 'h.</span>', 3400));
+      icon('check', 'i--s') + '<span class="dv-toast">Demande enregistrée.<br>Un conseiller vous rappelle sous 24' + NB + 'h.</span>', 3400));
   }
 
   /* ---------- 2 · plaque → véhicule dans sa teinte réelle ---------- */
@@ -91,6 +91,12 @@
       z.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(z); }
       });
+    });
+    /* zones élargies au toucher, autour de la silhouette */
+    $('.dv-top', s3).addEventListener('click', (e) => {
+      const h = e.target.closest('.dv-zhit');
+      const z = h && zones.find((x) => x.dataset.zone === h.dataset.for);
+      if (z) toggle(z);
     });
     list.addEventListener('click', (e) => {
       const b = e.target.closest('[data-rm]');

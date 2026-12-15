@@ -163,6 +163,14 @@
           <svg class="dv-top" viewBox="0 22 340 156" role="group" aria-label="Schéma du véhicule vu de dessus, avant à droite">
             <defs><clipPath id="dv-body"><path d="M100 8C134 8 153 15 157 40C160 62 161 84 162 110C164 150 165 200 165 240C165 268 164 290 160 306C155 326 136 333 100 333C64 333 45 326 40 306C36 290 35 268 35 240C35 200 36 150 38 110C39 84 40 62 43 40C47 15 66 8 100 8Z"/></clipPath></defs>
             <g transform="translate(340 0) rotate(90)">
+              <path class="dv-zhit" data-for="Pare-chocs avant" d="M4 -18H196V42H4Z"/>
+              <path class="dv-zhit" data-for="Aile avant gauche" d="M4 42H50V120H4Z"/>
+              <path class="dv-zhit" data-for="Porte gauche" d="M4 120H50V224H4Z"/>
+              <path class="dv-zhit" data-for="Aile arrière gauche" d="M4 224H50V308H4Z"/>
+              <path class="dv-zhit" data-for="Aile avant droite" d="M150 42H196V120H150Z"/>
+              <path class="dv-zhit" data-for="Porte droite" d="M150 120H196V224H150Z"/>
+              <path class="dv-zhit" data-for="Aile arrière droite" d="M150 224H196V308H150Z"/>
+              <path class="dv-zhit" data-for="Pare-chocs arrière" d="M4 308H196V358H4Z"/>
               <path class="dv-mirror" d="M41 118 29 121Q26 127 31 129L42 127ZM159 118 171 121Q174 127 169 129L158 127Z"/>
               <g clip-path="url(#dv-body)">
                 <path class="dv-z" data-zone="Pare-chocs avant" tabindex="0" role="button" aria-label="Pare-chocs avant" aria-pressed="false" d="M0 0H200V42L136 38Q100 28 64 38L0 42Z"/>
@@ -403,7 +411,7 @@
       <div class="dv-etabox" data-skin="ink" id="dv-etabox">
         <div class="dv-etabox-top">
           <p class="eyebrow">Temps avant livraison</p>
-          <span class="chip chip--accent">5 jours</span>
+          <span class="chip chip--accent nowrap">Atelier&nbsp;: 5&nbsp;jours</span>
         </div>
         <p class="dv-cd num" id="dv-cd"><b data-u="d">7</b><span>j</span><b data-u="h">07</b><span>h</span><b data-u="m">49</b><span>min</span><b data-u="s">00</b><span>s</span></p>
         <p class="dv-ready"><svg class="i i--s"><use href="#i-flag"/></svg><span>Voiture prête <b id="dv-eta-out">mar. 22 déc. à 17&nbsp;h&nbsp;30</b></span></p>
@@ -427,8 +435,8 @@
           </li>
           <li class="row">
             <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
-            <div class="row-main"><p class="row-title">Véhicule de courtoisie, sur demande</p><p class="row-sub">Selon disponibilité, confirmé avec votre devis</p></div>
-            <button class="switch" type="button" role="switch" aria-checked="false" data-opt="courtoisie" aria-label="Véhicule de courtoisie, sur demande"></button>
+            <div class="row-main"><p class="row-title">Véhicule de courtoisie</p><p class="row-sub">Sur demande, selon disponibilité</p></div>
+            <button class="switch" type="button" role="switch" aria-checked="false" data-opt="courtoisie" aria-label="Véhicule de courtoisie, sur demande, selon disponibilité"></button>
           </li>
         </ul>
       </div>
@@ -469,8 +477,8 @@
             <p>911 Carrera&nbsp;S · Craie&nbsp;M9A</p>
           </div>
         </div>
-        <i class="dv-perf"></i>
-        <dl class="dv-ticket-rows">
+        <div class="dv-ticket-body">
+          <dl class="dv-ticket-rows">
           <div><dt>Prestation</dt><dd>Carrosserie &amp; Peinture</dd></div>
           <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
           <div><dt id="dv-t-k">Jockey à domicile</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
@@ -478,6 +486,7 @@
         </dl>
         <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 07&nbsp;h 49&nbsp;min</b></span></p>
         <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
+        </div>
       </article>
 
       <div class="dv-after">

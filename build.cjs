@@ -27,8 +27,9 @@ const placeholder = (p) => Array.from({ length: 7 }, (_, i) =>
   `<section class="screen" data-product="${p}" data-step="${i + 1}" data-title="Écran ${i + 1}" data-goulot="" data-effet=""><div class="todo">Écran ${i + 1} · en construction</div></section>`
 ).join('\n');
 
-// Photos de src/img → classes CSS .photo-<nom> (image de fond embarquée)
+// Photos de src/img → variable --img-<nom> (image embarquée) et classe .photo-<nom> (image de fond)
 let photoCss = '';
+let photoVars = '';
 const imgDir = path.join(src, 'img');
 if (fs.existsSync(imgDir)) {
   for (const f of fs.readdirSync(imgDir).sort()) {
@@ -37,9 +38,11 @@ if (fs.existsSync(imgDir)) {
     const ext = m[2].toLowerCase();
     const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
     const b64 = fs.readFileSync(path.join(imgDir, f)).toString('base64');
-    photoCss += `.photo-${m[1]}{background-image:url(data:${mime};base64,${b64});background-size:cover;background-position:center}\n`;
+    photoVars += `--img-${m[1]}:url(data:${mime};base64,${b64});`;
+    photoCss += `.photo-${m[1]}{background-image:var(--img-${m[1]});background-size:cover;background-position:center}\n`;
   }
 }
+if (photoVars) photoCss = `:root{${photoVars}}\n` + photoCss;
 
 const css = [fontCss, read('css/base.css'), photoCss, ...PRODUCTS.map((p) => read(`css/${p}.css`))].join('\n');
 const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`)), 'MO.boot();'].join('\n;\n');

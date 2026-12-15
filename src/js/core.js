@@ -127,6 +127,8 @@
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
     paint(el);
     fit();
+    cutAll();
+    setTimeout(cutAll, 700);
     setHash(product + '-' + step);
     $$('[data-count]', el).forEach((n) => count(n, parseFloat(n.dataset.count), {
       decimals: +(n.dataset.decimals || 0), prefix: n.dataset.prefix || '', suffix: n.dataset.suffix || '',
@@ -190,6 +192,7 @@
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
      sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
+  const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
@@ -201,25 +204,46 @@
     if (cur.view !== 'player') return;
     const dev = $('.device.is-on');
     if (!dev) return;
-    player.classList.toggle('is-fluid', false);
-    player.classList.toggle('is-compact', false);
+    const phone = dev.dataset.kind === 'phone';
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
+    // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
+    player.classList.toggle('is-fluid', phone && size !== 'w');
+    player.classList.toggle('is-compact', !phone && size !== 'w');
     let W = viewport.clientWidth, H = viewport.clientHeight;
-    if (!W || !H) return;
-    if (dev.dataset.kind === 'phone') {
-      const s = Math.min(W / PHONE.w, H / PHONE.h, 1.12);
-      if (size !== 'w' || s < 0.8) player.classList.toggle('is-fluid', true);
-      else dev.style.transform = 'scale(' + s.toFixed(4) + ')';
+    if (phone) {
+      if (size === 'w') {
+        const s = Math.min(W / PHONE.w, H / PHONE.h, 1.12);
+        if (W && H && s >= 0.8) { dev.style.transform = 'scale(' + s.toFixed(4) + ')'; return; }
+        player.classList.toggle('is-fluid', true);
+        H = viewport.clientHeight;
+      }
+      if (size !== 'n' && H) {
+        // un peu réduit plutôt que tronqué : l'écran dessiné pour 716 px de haut tient en entier si on y perd 15 % au plus
+        const z = Math.max(0.85, Math.min(1, H / ARTBOARD_H));
+        if (z < 1) dev.style.zoom = z.toFixed(4);
+      }
       return;
     }
-    const s = Math.min(W / DESK.w, H / DESK.h, 1.3);
-    if (size === 'w' && s >= 0.8) { dev.style.transform = 'scale(' + s.toFixed(4) + ')'; return; }
-    player.classList.toggle('is-compact', true);
+    if (size === 'w') {
+      const s = Math.min(W / DESK.w, H / DESK.h, 1.3);
+      if (W && H && s >= 0.8) { dev.style.transform = 'scale(' + s.toFixed(4) + ')'; return; }
+      player.classList.toggle('is-compact', true);
+    }
     W = viewport.clientWidth; H = viewport.clientHeight;
+    if (!W || !H) return;
     const sw = Math.min(1, (W - 2) / DESK_COMPACT.w), sh = (H - 2) / DESK_COMPACT.h;
     // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
+
+  /* ---------- bords fondus du contenu qui défile (gabarit mobile) ---------- */
+  function cut(n) {
+    const rest = n.scrollHeight - n.clientHeight - n.scrollTop;
+    n.classList.toggle('is-cut-top', n.scrollTop > 2);
+    n.classList.toggle('is-cut-bot', rest > 2);
+  }
+  function cutAll() { $$('.screen.is-active .m-body').forEach(cut); }
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n && n.classList && n.classList.contains('m-body')) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
@@ -251,6 +275,7 @@
     e.preventDefault();
     go(t.dataset.go);
   });
+  document.addEventListener('click', () => { setTimeout(cutAll, 80); setTimeout(cutAll, 600); });
 
   document.addEventListener('keydown', (e) => {
     const el = e.target;
@@ -292,7 +317,7 @@
       if (!next || next === now) return;
       if (next === 'accueil') show('home'); else go(next);
     });
-    window.addEventListener('resize', fit);
+    window.addEventListener('resize', () => { fit(); cutAll(); });
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
