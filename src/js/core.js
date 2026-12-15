@@ -306,6 +306,27 @@
     });
   }
 
+  /* ---------- la lumière glisse derrière le verre quand on incline l'appareil ---------- */
+  (function () {
+    const layers = $$('.amb');
+    let rx = null, ry = null, sx = 0, sy = 0, px = 0, py = 0, raf = 0;
+    function draw() {
+      raf = 0;
+      layers.forEach((l) => { l.style.translate = px.toFixed(1) + 'px ' + py.toFixed(1) + 'px'; });
+    }
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      if (rx === null) { rx = e.gamma; ry = e.beta; }
+      // le repos suit lentement la façon dont l'appareil est tenu ; le signal est lissé pour ne pas trembler
+      rx += (e.gamma - rx) * 0.015; ry += (e.beta - ry) * 0.015;
+      sx += ((e.gamma - rx) - sx) * 0.18; sy += ((e.beta - ry) - sy) * 0.18;
+      const nx = Math.max(-12, Math.min(12, sx * 0.9)), ny = Math.max(-12, Math.min(12, sy * 0.9));
+      if (Math.abs(nx - px) < 0.5 && Math.abs(ny - py) < 0.5) return;
+      px = nx; py = ny;
+      if (!raf) raf = requestAnimationFrame(draw);
+    });
+  })();
+
   function boot() {
     const read = () => (location.hash || '').replace(/^#/, '');
     const h = read();

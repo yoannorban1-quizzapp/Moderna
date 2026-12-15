@@ -97,7 +97,12 @@ ul,ol{list-style:none;padding:0}
 svg{display:block}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-#app{position:relative;height:100%;overflow:hidden;background:#050506 var(--img-amb-ink) center/cover no-repeat}
+#app{position:relative;isolation:isolate;height:100%;overflow:hidden;background:#050506}
+/* l'ambiance : un calque à part dans chaque cadre. Il dérive très lentement et suit l'inclinaison de l'appareil
+   (core.js), pour que la lumière bouge derrière le verre. Animé par le compositeur : rien n'est repeint. */
+.amb{position:absolute;inset:-5%;z-index:-1;display:block;background:var(--img-amb-ink) center/cover no-repeat;will-change:transform;animation:amb 38s ease-in-out infinite alternate;transition:translate .5s cubic-bezier(.2,.6,.3,1);pointer-events:none}
+[data-skin="paper"]>.amb{background-image:var(--img-amb-paper)}
+@keyframes amb{from{transform:translate3d(-1.4%,-.8%,0) scale(1.02)}to{transform:translate3d(1.4%,1%,0) scale(1.07)}}
 
 /* ---------- Verre : classes prêtes ---------- */
 .glass{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
@@ -261,7 +266,7 @@ svg{display:block}
 /* =============================================================================
    ACCUEIL
    ============================================================================= */
-.home{height:100%;overflow-y:auto;background:radial-gradient(1100px 560px at 50% 2%,rgba(255,255,255,.07),transparent 64%),linear-gradient(180deg,rgba(5,5,6,0) 30%,rgba(5,5,6,.55))}
+.home{height:100%;overflow-y:auto;background:radial-gradient(1100px 560px at 50% 2%,rgba(255,255,255,.07),transparent 64%),radial-gradient(1000px 340px at 50% 74%,rgba(255,255,255,.075),transparent 70%),linear-gradient(180deg,rgba(5,5,6,0) 30%,rgba(5,5,6,.5))}
 #app[data-view="player"] .home{display:none}
 .home-in{max-width:1180px;min-height:100%;margin:0 auto;padding:26px 32px 36px;display:flex;flex-direction:column;gap:34px}
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -284,8 +289,8 @@ svg{display:block}
 @keyframes hero-teintes{0%,14%{--paint:#C9C6BD}20%,34%{--paint:#9E1B22}40%,54%{--paint:#1D3E78}60%,74%{--paint:#1E4A38}80%,94%{--paint:#E3B505}100%{--paint:#C9C6BD}}
 .suite{display:flex;flex-direction:column;gap:14px}
 .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.pcard{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);cursor:pointer;transition:transform .4s var(--spring),border-color .2s,background .2s}
-.pcard:hover{transform:translateY(-4px);border-color:var(--line-2);background:var(--surface-2)}
+.pcard{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:var(--r-xl);border:1px solid var(--edge);background:linear-gradient(140deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 40%,rgba(255,255,255,.075));box-shadow:var(--rim),var(--shadow-s);cursor:pointer;transition:transform .4s var(--spring),border-color .2s,filter .2s}
+.pcard:hover{transform:translateY(-4px);border-color:var(--line-2);filter:brightness(1.25)}
 .pcard:active{transform:scale(.985)}
 .pcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pcard-n{font:500 13px/1 var(--f-mono);color:var(--accent)}
@@ -322,11 +327,11 @@ svg{display:block}
 .device.is-on{display:block}
 .artboard{position:relative;overflow:hidden;color:var(--text)}
 .screen{position:absolute;inset:0;display:none}
-.screen.is-active{display:block}
+.screen.is-active{display:block;animation:fade .32s ease both}
 
 .device--phone{width:414px;height:804px;margin:-402px 0 0 -207px;padding:12px;border-radius:56px;background:#08090A;box-shadow:0 0 0 1px #34373E,0 50px 90px -30px rgba(0,0,0,.85),inset 0 0 0 1.500px #1D1F23}
 /* l'ambiance claire : posée ici, derrière la barre d'état et tous les écrans du téléphone */
-.phone-screen{height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:44px;background:var(--bg) var(--img-amb-paper) center/cover no-repeat;color:var(--text)}
+.phone-screen{position:relative;isolation:isolate;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:44px;background:var(--bg);color:var(--text)}
 .phone-status{position:relative;flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font:600 15px/1 var(--f-ui)}
 .island{position:absolute;left:50%;top:9px;width:104px;height:28px;margin-left:-52px;border-radius:999px;background:#08090A}
 .phone-sys{display:flex;align-items:center;gap:6px}
@@ -336,7 +341,7 @@ svg{display:block}
 .phone-home i{width:128px;height:5px;border-radius:999px;background:var(--text);opacity:.85}
 
 /* l'ambiance sombre : posée ici, derrière la barre de fenêtre et tous les écrans du Cockpit */
-.device--desk{width:1240px;height:780px;margin:-390px 0 0 -620px;overflow:hidden;border-radius:18px;border:1px solid var(--line-2);background:#050506 var(--img-amb-ink) center/cover no-repeat;box-shadow:0 44px 90px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+.device--desk{width:1240px;height:780px;margin:-390px 0 0 -620px;overflow:hidden;border-radius:18px;border:1px solid var(--line-2);isolation:isolate;background:#050506;box-shadow:0 44px 90px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
 .desk-chrome{height:36px;display:flex;align-items:center;gap:7px;padding:0 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.035);font:400 12px/1 var(--f-ui);color:var(--text-3)}
 .desk-chrome i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .desk-chrome span{margin:0 auto;transform:translateX(-22px)}
@@ -399,6 +404,22 @@ svg{display:block}
   .products{grid-template-columns:minmax(0,1fr)}
   .plan{grid-template-columns:minmax(0,1fr);gap:12px}
   .plan-steps{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+/* pliable déplié, tablette : la voiture et les trois produits tiennent sur un seul écran, sans défiler */
+@media (min-width:600px) and (max-width:899px){
+  .home-in{padding:16px 16px 28px;gap:16px}
+  .home-top{justify-content:space-between}
+  .logo-full{width:82px;height:44px}
+  .hero{min-height:120px;max-height:46vh}
+  .hero-car{width:min(100%,calc(46vh*400/164))}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .pcard{padding:16px 16px 14px;gap:8px;border-radius:24px}
+  .pcard-head .chip,.pcard-list{display:none}
+  .pcard-name{font-size:21px}
+  .pcard-promise{font-size:13px;line-height:1.4}
+  .pcard-go{padding-top:6px;font-size:13px}
+  .plan-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:12.500px}
+  .plan-steps b{font-size:20px}
 }
 
 /* ---------- Téléphone à taille réelle, sans cadre : quand le cadre complet serait trop réduit ---------- */
