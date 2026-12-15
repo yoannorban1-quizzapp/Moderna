@@ -326,16 +326,16 @@
     }
   });
 
-  const fs = $('#fs');
-  if (fs) {
-    if (!document.documentElement.requestFullscreen) fs.hidden = true;
+  /* plein écran : barre du lecteur et accueil (sur téléphone, la maquette occupe alors tout l'écran) */
+  $$('#fs, .js-fs').forEach((fs) => {
+    if (!document.documentElement.requestFullscreen || document.fullscreenEnabled === false) { fs.hidden = true; return; }
     fs.addEventListener('click', () => {
       try {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         if (p && p.catch) p.catch(() => {});
       } catch (e) { /* plein écran refusé par le cadre */ }
     });
-  }
+  });
 
   /* ---------- la lumière glisse derrière le verre quand on incline l'appareil ---------- */
   (function () {

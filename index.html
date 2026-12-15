@@ -289,6 +289,9 @@ svg{display:block}
 #app[data-view="player"] .home{display:none}
 .home-in{max-width:1180px;min-height:100%;margin:0 auto;padding:26px 32px 36px;display:flex;flex-direction:column;gap:34px}
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.home-tools{display:flex;align-items:center;gap:10px;min-width:0}
+.home-tools .icon-btn{flex:none}
+.icon-btn[hidden]{display:none}
 .logo-full{width:104px;height:56px;color:var(--text)}
 .logo-emblem{width:22px;height:30px;flex:none;color:var(--text)}
 .logo-word{width:86px;height:14px;flex:none;color:var(--text)}
@@ -1865,7 +1868,10 @@ svg{display:block}
 <div class="home-in">
   <header class="home-top">
     <svg class="logo-full" role="img" aria-label="Modena"><use href="#logo-modena"/></svg>
-    <span class="demo-flag">Maquette · proposition pour Modena · données fictives</span>
+    <span class="home-tools">
+      <span class="demo-flag">Maquette · proposition pour Modena · données fictives</span>
+      <button class="icon-btn js-fs" aria-label="Plein écran"><svg class="i i--s"><use href="#i-expand"/></svg></button>
+    </span>
   </header>
 
   <section class="hero">
@@ -3866,16 +3872,16 @@ svg{display:block}
     }
   });
 
-  const fs = $('#fs');
-  if (fs) {
-    if (!document.documentElement.requestFullscreen) fs.hidden = true;
+  /* plein écran : barre du lecteur et accueil (sur téléphone, la maquette occupe alors tout l'écran) */
+  $$('#fs, .js-fs').forEach((fs) => {
+    if (!document.documentElement.requestFullscreen || document.fullscreenEnabled === false) { fs.hidden = true; return; }
     fs.addEventListener('click', () => {
       try {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         if (p && p.catch) p.catch(() => {});
       } catch (e) { /* plein écran refusé par le cadre */ }
     });
-  }
+  });
 
   /* ---------- la lumière glisse derrière le verre quand on incline l'appareil ---------- */
   (function () {

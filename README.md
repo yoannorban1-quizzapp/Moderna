@@ -22,6 +22,7 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
 - Échap : retour à l'accueil
 - Le lecteur s'adapte à l'écran : cadres d'appareil et notes autour sur ordinateur ; écran à taille réelle et notes à côté sur tablette ou pliable déplié ; plein écran sur téléphone
 - Le Cockpit se lit mieux en tenant la tablette ou le pliable en paysage
+- Sur téléphone ou pliable : le bouton en haut à droite de l'accueil passe en plein écran, et le geste « retour » revient à l'écran précédent sans quitter la maquette
 
 ## Parti pris graphique
 
