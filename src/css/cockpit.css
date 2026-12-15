@@ -113,6 +113,8 @@
 .ck-hbar.is-on>i{background:var(--ck-ink)}
 .ck-hbar>b{font-size:12.500px;font-weight:600;white-space:nowrap}
 .ck-hbar>span{font-size:11.500px;color:var(--text-3);white-space:nowrap}
+/* Valeur juste sous le repère de moyenne : l'étiquette passe à droite du trait au lieu d'être barrée par lui. */
+.ck-hbar>b.ck-jump{margin-left:calc((100% - var(--room,64px))*var(--d,0))}
 .screen.is-active .ck-hbar>i{animation:ck-grow .7s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
 /* Courbes et histogrammes (SVG tracés à la main) */
 .ck-chart{display:block;width:100%;height:auto;overflow:visible}
@@ -263,7 +265,7 @@
 .ck-car.is-dim{opacity:.22}
 .ck-car-m{display:block;min-width:0;font-size:12.500px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-car-c{font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 8.500px/1 var(--f-ui);color:var(--text-2)}
+.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 8.500px/1 var(--f-ui);color:var(--text)}
 .ck-av--l{width:26px;height:26px;font-size:10.500px}
 .ck-plate{flex:none;height:16px;border-radius:3px;font-size:9.500px;letter-spacing:.01em}
 .ck-plate::before{width:8px;padding-bottom:2px;font-size:5px}
@@ -289,7 +291,7 @@
 .ck-seg>span{flex:var(--f,1) 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;border-radius:3px;font-size:10.500px;font-weight:500;white-space:nowrap;cursor:default;transition:flex-grow .6s var(--ease)}
 .ck-seg>span:first-child{border-radius:5px 3px 3px 5px}
 .ck-seg>span:last-child{border-radius:3px 5px 5px 3px}
-.ck-seg .w{background:var(--ck-ghost);color:var(--text-2)}
+.ck-seg .w{background:var(--ck-ghost);color:var(--text)}
 .ck-seg .a{background:var(--ck-ink);color:var(--bg)}
 .ck-seg .g{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok);font-weight:600}
 .ck-seg .g .i{width:12px;height:12px;stroke-width:2.200}
