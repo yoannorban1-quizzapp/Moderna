@@ -34,7 +34,7 @@
       <div class="ec-hero-id">
         <div class="row-main">
           <p class="ec-hero-model">Porsche 911 Carrera S</p>
-          <p class="ec-hero-sub">Teinte Craie M9A · Modena Courbevoie</p>
+          <p class="ec-hero-sub">Craie M9A · Modena Courbevoie</p>
         </div>
         <span class="plate plate--s"><span>GH-482-KD</span></span>
       </div>
@@ -266,7 +266,7 @@
 
     <div class="ec-tintblock">
       <p class="ec-tint"><b id="ec-tint-name">Craie</b><span class="mono" id="ec-tint-code">M9A</span></p>
-      <p class="ec-tint-sub" id="ec-tint-sub">Teinte exacte identifiée à partir du code constructeur.</p>
+      <p class="ec-tint-sub" id="ec-tint-sub">Teinte exacte identifiée à partir du code constructeur, raccords fondus sur les éléments voisins.</p>
       <button class="ec-link" id="ec-tint-devis" hidden>Demander un devis dans cette teinte<svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
 
@@ -299,7 +299,6 @@
         <figure class="on"><span class="shot ec-plate" style="--paint:#CAC7BD"></span><i class="ec-plate-ok"><svg class="i"><use href="#i-check"/></svg></i><figcaption>Essai 2</figcaption></figure>
         <figure><span class="shot ec-plate" style="--paint:#C2C2BF"></span><figcaption>Essai 3</figcaption></figure>
       </div>
-      <p class="row-sub">Raccords fondus sur les éléments voisins&nbsp;: aucune démarcation entre l'aile repeinte et la porte.</p>
     </div>
   </div>
 
@@ -488,12 +487,13 @@
             <use href="#car-paint" width="400" height="128"/>
             <path class="ec-glint" d="M344 60l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
             <path class="ec-glint ec-glint--s" d="M372 80l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
+            <path class="ec-glint ec-glint--t" d="M262 60l1.200 5 5 1.200-5 1.200-1.200 5-1.200-5-5-1.200 5-1.200z"/>
           </g>
         </svg>
       </div>
       <span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span>
       <span class="shot-tag ec-ba-tag-r">Après · mar. 22</span>
-      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
         <span class="ec-ba-knob"><svg class="i"><use href="#ec-drag"/></svg></span>
       </div>
     </div>
@@ -511,12 +511,10 @@
 
     <div class="card ec-pv" id="ec-pv">
       <div class="ec-pv-head">
-        <div>
-          <p class="ec-h">PV de restitution</p>
-          <p class="row-sub">Je récupère mon véhicule, conforme au devis et au supplément.</p>
-        </div>
+        <p class="ec-h">PV de restitution</p>
         <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;36</span>
       </div>
+      <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis et au supplément.</p>
       <div class="ec-sign-box" id="ec-sign-box">
         <canvas class="ec-sign" id="ec-sign" role="img" aria-label="Zone de signature"></canvas>
         <p class="ec-sign-hint"><svg class="i i--s"><use href="#i-pen"/></svg>Signez ici, au doigt ou à la souris</p>
@@ -564,7 +562,7 @@
 
   <div class="m-body">
     <div class="ec-rate">
-      <h2 class="m-title">Comment s'est passée votre réparation&#8239;?</h2>
+      <h2 class="m-title">Tout s'est bien passé&#8239;?</h2>
       <div class="ec-stars" id="ec-stars" role="radiogroup" aria-label="Votre note sur 5">
         <button class="on pop" role="radio" aria-checked="false" data-star="1" aria-label="1 étoile"><svg class="i"><use href="#i-star"/></svg></button>
         <button class="on pop" style="--i:1" role="radio" aria-checked="false" data-star="2" aria-label="2 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
@@ -592,7 +590,7 @@
       <span class="ico"><svg class="i"><use href="#i-gift"/></svg></span>
       <div class="row-main">
         <p class="row-title">Parrainez un proche</p>
-        <p class="row-sub">Votre code personnel, à partager.</p>
+        <p class="row-sub">Votre code, à partager.</p>
       </div>
       <button class="ec-code" id="ec-code" aria-label="Copier le code de parrainage CAMILLE-911">CAMILLE-911</button>
     </div>

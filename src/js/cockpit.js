@@ -1,0 +1,927 @@
+/* Modena OS · Cockpit (produit 02, côté direction) : 7 écrans grand format.
+   Le contenu est rendu au chargement (ce fichier s'exécute avant MO.boot), puis chaque écran
+   remet son état de départ à l'entrée via MO.onEnter. Minuteries : MO.later / MO.every uniquement.
+   Données fictives, cohérentes avec les deux autres produits (dossier fil rouge MP-26-1248). */
+(function () {
+  'use strict';
+
+  /* Prénom du dirigeant : la seule constante à changer pour personnaliser l'accueil. */
+  const BOSS = 'Mathieu';
+
+  const MO = window.MO;
+  if (!MO) return;
+  const $ = MO.$, $$ = MO.$$, fmt = MO.fmt;
+  const N = ' ';
+  const PANIER = 3450;   // panier moyen HT
+  const DELAI = 7.2;     // délai moyen actuel, en jours
+
+  const screen = (n) => $('.screen[data-product="cockpit"][data-step="' + n + '"]');
+  const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* Espaces insécables à la française dans un texte brut (jamais sur du HTML). */
+  const fr = (s) => String(s)
+    .replace(/ ([:;?!%€])/g, N + '$1')
+    .replace(/(\d) (?=\d{3}(\D|$))/g, '$1' + N)
+    .replace(/(\d) (h|j|min|jours?|fois)(?![a-zà-ÿ])/g, '$1' + N + '$2')
+    .replace(/(\d h) (\d\d)(?!\d)/g, '$1' + N + '$2')
+    .replace(/(M\.|Mme) /g, '$1' + N);
+  const t = (s) => esc(fr(s));
+  const dec = (n) => fmt(n, 1);
+  const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
+
+  /* ---------- États : toujours une icône et un libellé ---------- */
+  const ETA = { ok: ['check-circle', "À l'heure"], warn: ['clock', 'À risque'], bad: ['alert', 'En retard'], n: ['clock', ''] };
+  const pill = (st, label, big) => '<span class="ck-eta ck-eta--' + st + (big ? ' ck-eta--l' : '') + '"' + (ETA[st][1] ? ' title="' + ETA[st][1] + '"' : '') + '>' +
+    ico(ETA[st][0]) + '<span>' + t(label) + '</span>' + (ETA[st][1] ? '<span class="ck-sr"> · ' + ETA[st][1] + '</span>' : '') + '</span>';
+  const state = (st, label, icon) => '<span class="ck-st ck-st--' + st + '">' + ico(icon || ETA[st][0]) + t(label) + '</span>';
+
+  /* ---------- Infobulle : une par écran, texte posé en textContent ---------- */
+  function tipper(root) {
+    const tip = document.createElement('div');
+    tip.className = 'ck-tip';
+    tip.setAttribute('role', 'tooltip');
+    const b = document.createElement('b'), s = document.createElement('span');
+    tip.appendChild(b); tip.appendChild(s);
+    root.appendChild(tip);
+    const scale = () => (root.getBoundingClientRect().width / root.offsetWidth) || 1;
+    const fromClient = (cx, cy) => { const r = root.getBoundingClientRect(), k = scale(); return [(cx - r.left) / k, (cy - r.top) / k]; };
+    function show(v, l, x, y) {
+      b.textContent = v; s.textContent = l || ''; s.hidden = !l;
+      const w = tip.offsetWidth, h = tip.offsetHeight, W = root.offsetWidth;
+      tip.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2))) + 'px';
+      tip.style.top = Math.round(Math.max(8, y - h - 12)) + 'px';
+      tip.classList.add('on');
+    }
+    const hide = () => tip.classList.remove('on');
+    root.addEventListener('pointermove', (e) => {
+      if (e.target.closest('.ck-hit')) return;
+      const el = e.target.closest('[data-tv]');
+      if (!el) { hide(); return; }
+      const p = fromClient(e.clientX, e.clientY);
+      show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
+    });
+    root.addEventListener('pointerleave', hide);
+    root.addEventListener('focusin', (e) => {
+      const el = e.target.closest && e.target.closest('[data-tv]');
+      if (!el) return;
+      const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
+      show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
+    });
+    root.addEventListener('focusout', hide);
+    return { show: show, hide: hide, fromClient: fromClient, scale: scale };
+  }
+  const TIPS = {};
+  for (let n = 1; n <= 7; n++) safe('tip ' + n, () => { TIPS[n] = tipper(screen(n)); });
+
+  /* ---------- Voiles, tiroirs, fenêtres : Échap ferme le panneau avant de quitter l'écran ---------- */
+  const overlays = [];
+  function overlay(step, veil, panel) {
+    let opener = null;
+    const o = {
+      step: step,
+      isOpen: () => !panel.hidden,
+      open: (html, from) => {
+        opener = from || null;
+        panel.innerHTML = html;
+        veil.hidden = false; panel.hidden = false;
+        const x = $('[data-close]', panel);
+        if (x) x.focus({ preventScroll: true });
+      },
+      close: () => {
+        if (panel.hidden) return;
+        veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
+        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        opener = null;
+      },
+    };
+    veil.addEventListener('click', o.close);
+    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
+    overlays.push(o);
+    return o;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const cur = MO.current;
+    if (cur.product !== 'cockpit') return;
+    const o = overlays.find((x) => x.step === cur.step && x.isOpen());
+    if (o) { e.stopPropagation(); e.preventDefault(); o.close(); }
+  }, true);
+
+  /* ---------- Courbe (une série, un axe) ---------- */
+  function lineChart(host, o) {
+    const W = o.w, H = o.h, L = o.left || 40, R = 16, T = 14, B = 22;
+    const iw = W - L - R, ih = H - T - B, n = o.pts.length;
+    const X = (i) => L + iw * i / (n - 1), Y = (v) => T + ih * (1 - (v - o.min) / (o.max - o.min));
+    const f = (v) => v.toFixed(1);
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    o.ticks.forEach((v) => {
+      s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
+        '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + esc(o.tick(v)) + '</text>';
+    });
+    o.xs.forEach((x, i) => {
+      if (x) s += '<text x="' + f(X(i)) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '">' + esc(x) + '</text>';
+    });
+    const d = o.pts.map((v, i) => (i ? 'L' : 'M') + f(X(i)) + ' ' + f(Y(v))).join('');
+    s += '<path class="ck-area" d="' + d + 'L' + f(X(n - 1)) + ' ' + f(T + ih) + 'L' + f(X(0)) + ' ' + f(T + ih) + 'Z"/>';
+    if (o.ref) {
+      s += '<line class="ck-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(o.ref[0])) + '" y2="' + f(Y(o.ref[0])) + '"/>' +
+        '<text class="ck-ref-t" x="' + (W - R) + '" y="' + f(Y(o.ref[0]) + 15) + '" text-anchor="end">' + esc(o.ref[1]) + '</text>';
+    }
+    s += '<path class="ck-ln" pathLength="1" d="' + d + '"/>';
+    if (o.mark) {
+      s += '<circle class="ck-mk" cx="' + f(X(o.mark[0])) + '" cy="' + f(Y(o.pts[o.mark[0]])) + '" r="4"/>' +
+        '<text class="ck-mk-t" x="' + f(X(o.mark[0])) + '" y="' + f(Y(o.ref ? o.ref[0] : o.pts[o.mark[0]]) + 15) + '" text-anchor="middle">' + esc(o.mark[1]) + '</text>';
+    }
+    s += '<circle class="ck-end" cx="' + f(X(n - 1)) + '" cy="' + f(Y(o.pts[n - 1])) + '" r="4.5"/>' +
+      '<text class="ck-end-t" x="' + f(X(n - 1) + 4) + '" y="' + f(Y(o.pts[n - 1]) - 11) + '" text-anchor="end">' + esc(o.end) + '</text>' +
+      '<line class="ck-cross" y1="' + T + '" y2="' + (T + ih) + '"/><circle class="ck-hov" r="4.5"/>' +
+      '<rect class="ck-hit" x="' + L + '" y="' + T + '" width="' + iw + '" height="' + ih + '" tabindex="0" role="slider" aria-label="' + esc(o.label) +
+      '" aria-valuemin="0" aria-valuemax="' + (n - 1) + '" aria-valuenow="' + (n - 1) + '" aria-valuetext="' + esc(o.tip(n - 1).join(', ')) + '"/></svg>' +
+      '<table class="ck-sr"><caption>' + esc(o.label) + '</caption><tbody>' +
+      o.pts.map((v, i) => '<tr><th scope="row">' + esc(o.tip(i)[1]) + '</th><td>' + esc(o.tip(i)[0]) + '</td></tr>').join('') + '</tbody></table>';
+    host.innerHTML = s;
+    const svg = $('svg', host), hit = $('.ck-hit', host), cross = $('.ck-cross', host), hov = $('.ck-hov', host);
+    let cur = n - 1;
+    function at(i) {
+      cur = Math.max(0, Math.min(n - 1, i));
+      cross.setAttribute('x1', f(X(cur))); cross.setAttribute('x2', f(X(cur)));
+      hov.setAttribute('cx', f(X(cur))); hov.setAttribute('cy', f(Y(o.pts[cur])));
+      svg.classList.add('is-hover');
+      const tp = o.tip(cur);
+      hit.setAttribute('aria-valuenow', cur); hit.setAttribute('aria-valuetext', tp.join(', '));
+      const r = svg.getBoundingClientRect(), k = r.width / W;
+      const p = o.tips.fromClient(r.left + X(cur) * k, r.top + Y(o.pts[cur]) * k);
+      o.tips.show(tp[0], tp[1], p[0], p[1]);
+    }
+    const off = () => { svg.classList.remove('is-hover'); o.tips.hide(); };
+    hit.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect();
+      at(Math.round(((e.clientX - r.left) / r.width * W - L) / iw * (n - 1)));
+    });
+    hit.addEventListener('pointerleave', off);
+    hit.addEventListener('blur', off);
+    hit.addEventListener('focus', () => at(cur));
+    hit.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); at(cur - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); at(cur + 1); }
+    });
+  }
+
+  /* ---------- Histogramme (colonnes fines, ligne d'objectif en tirets) ---------- */
+  function colChart(host, o) {
+    const W = o.w, H = o.h, L = 22, R = 6, T = 20, B = 20;
+    const iw = W - L - R, ih = H - T - B, n = o.vals.length, slot = iw / n, bw = Math.min(24, Math.max(6, slot - 9));
+    const Y = (v) => T + ih * (1 - v / o.max);
+    const f = (v) => v.toFixed(1);
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    o.ticks.forEach((v) => {
+      s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
+        '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + v + '</text>';
+    });
+    o.vals.forEach((v, i) => {
+      const x = L + slot * i + (slot - bw) / 2, y = Y(v), tp = o.tip(i), r = Math.min(4, bw / 2);
+      s += '<rect class="ck-colhit" x="' + f(L + slot * i) + '" y="' + T + '" width="' + f(slot) + '" height="' + ih + '" tabindex="0" data-tv="' + esc(tp[0]) + '" data-tl="' + esc(tp[1]) + '"/>';
+      s += v > 0
+        ? '<path class="ck-colr' + (v >= o.goal[0] ? ' is-on' : '') + '" style="--i:' + i + '" d="M' + f(x) + ' ' + f(T + ih) + 'V' + f(y + r) + 'Q' + f(x) + ' ' + f(y) + ' ' + f(x + r) + ' ' + f(y) + 'H' + f(x + bw - r) + 'Q' + f(x + bw) + ' ' + f(y) + ' ' + f(x + bw) + ' ' + f(y + r) + 'V' + f(T + ih) + 'Z"/>'
+        : '<path class="ck-colr" d="M' + f(x) + ' ' + f(T + ih - 1.5) + 'H' + f(x + bw) + 'V' + f(T + ih) + 'H' + f(x) + 'Z"/>';
+      if (o.xs[i]) s += '<text x="' + f(L + slot * i + slot / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(o.xs[i]) + '</text>';
+    });
+    s += '<line class="ck-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(o.goal[0])) + '" y2="' + f(Y(o.goal[0])) + '"/>' +
+      '<text class="ck-ref-t" x="' + (W - R) + '" y="' + f(Y(o.goal[0]) - 6) + '" text-anchor="end">' + esc(o.goal[1]) + '</text></svg>' +
+      '<table class="ck-sr"><caption>' + esc(o.label) + '</caption><tbody>' +
+      o.vals.map((v, i) => '<tr><th scope="row">' + esc(o.tip(i)[1]) + '</th><td>' + v + '</td></tr>').join('') + '</tbody></table>';
+    host.innerHTML = s;
+  }
+
+  /* =====================================================================
+     Barre latérale (injectée dans chaque écran) et prénom du dirigeant
+     ===================================================================== */
+  const NAV = [["Aujourd'hui", 'gauge', '3', 1], ['Atelier', 'wrench', '31'], ['Goulots', 'funnel'], ['Ventes', 'trend', '38'], ['Planning', 'calendar'], ['Comptes', 'building'], ['Marge', 'euro']];
+  safe('sidebar', () => {
+    $$('.screen[data-product="cockpit"]').forEach((s) => {
+      const step = +s.dataset.step, el = $('[data-ck-side]', s);
+      if (!el) return;
+      el.innerHTML =
+        '<div class="ck-brand"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg>' +
+        '<div class="ck-brand-t"><svg class="logo-word" role="img" aria-label="Modena"><use href="#logo-word"/></svg><span class="wm-os">COCKPIT</span></div></div>' +
+        '<div class="ck-site"><i class="live"></i>Courbevoie · en direct</div>' +
+        '<nav aria-label="Cockpit">' + NAV.map((v, k) =>
+          '<button type="button" class="d-nav' + (k + 1 === step ? ' on' : '') + '" data-go="cockpit-' + (k + 1) + '"' + (k + 1 === step ? ' aria-current="page"' : '') + '>' +
+          ico(v[1]) + v[0] + (v[2] ? '<span class="ck-nav-n' + (v[3] ? ' ck-nav-n--hot' : '') + '">' + v[2] + '</span>' : '') + '</button>').join('') + '</nav>' +
+        '<div class="ck-side-foot"><div class="ck-layer">' + ico('layers') + "<span><b>Au-dessus de l'existant</b>Site, atelier, plateforme de réservation</span></div>" +
+        '<div class="ck-me"><span class="avatar">' + esc(BOSS.charAt(0)) + '</span><div><b>' + esc(BOSS) + '</b><span>Direction</span></div></div></div>';
+    });
+    $$('[data-ck-boss]').forEach((n) => { n.textContent = BOSS; });
+  });
+
+  /* =====================================================================
+     1 · Aujourd'hui
+     ===================================================================== */
+  safe('aujourd\'hui', () => {
+    const root = screen(1), main = $('.d-main', root), count = $('#ck-dec-count'), lead = $('#ck-lead');
+    const DONE = {
+      slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Sofiane A. et Julien P. sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux livraisons de vendredi sont tenues.'],
+      shift: ['G63 décalée', 'Peinture samedi matin. M. Ruiz reçoit sa nouvelle date de livraison.', 'G63 décalée à samedi. M. Ruiz est prévenu par SMS.'],
+      call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
+      nudge: ['Relance partie', 'SMS envoyé à M. Delacroix. La suite du dossier est dans Ventes.', 'Relance envoyée à M. Delacroix.'],
+      sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
+    };
+    function refresh() {
+      const left = $$('.ck-dec-row:not(.is-done)', root).length;
+      count.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
+      count.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
+      $$('.ck-nav-n--hot', root).forEach((n) => { n.textContent = left; n.style.visibility = left ? '' : 'hidden'; });
+    }
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (b) {
+        const act = b.dataset.act, row = b.closest('.ck-dec-row');
+        if (act === 'account') { MO.state.ckAccounts = 'pros'; MO.go('cockpit-6'); return; }
+        const d = DONE[act];
+        $('.ck-dec-done', row).innerHTML = state('ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
+        row.classList.add('is-done');
+        refresh();
+        MO.toast(ico('check-circle') + '<span>' + t(d[2]) + '</span>');
+        return;
+      }
+      const u = e.target.closest('[data-undo]');
+      if (u) { u.closest('.ck-dec-row').classList.remove('is-done'); refresh(); }
+    });
+
+    function countdowns() {
+      const t0 = Date.now(), nodes = $$('[data-ck-cd]', root);
+      const render = () => nodes.forEach((n) => {
+        const left = Math.max(0, +n.dataset.ckCd - Math.floor((Date.now() - t0) / 1000));
+        const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
+        n.textContent = 'dans ' + (h ? h + N + 'h' + N + String(m).padStart(2, '0') : m + N + 'min');
+      });
+      render();
+      MO.every(render, 1000);
+    }
+
+    let notif = null;
+    const dropNotif = () => { if (notif) { notif.remove(); notif = null; } };
+    MO.onEnter('cockpit', 1, () => {
+      $$('.ck-dec-row', root).forEach((r) => r.classList.remove('is-done'));
+      refresh();
+      dropNotif();
+      lead.classList.add('is-wait'); lead.classList.remove('is-in');
+      MO.later(() => {
+        lead.classList.remove('is-wait'); lead.classList.add('is-in');
+        notif = document.createElement('button');
+        notif.type = 'button'; notif.className = 'ck-notif'; notif.dataset.go = 'cockpit-4';
+        notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web<span>' + t('il y a 2 min') + '</span></b><small>' + t('Porsche 911 Carrera S · 1 850 – 2 150 €') + '</small>';
+        main.appendChild(notif);
+        MO.later(() => { if (notif) notif.classList.add('out'); }, 5200);
+        MO.later(dropNotif, 5600);
+      }, 2000);
+      countdowns();
+    });
+    MO.onLeave('cockpit', 1, dropNotif);
+  });
+
+  /* =====================================================================
+     2 · Atelier : le flux par prestation
+     ===================================================================== */
+  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', SD: 'Sarah D.' };
+  /* Blocage : [étiquette, titre, détail, action, message] */
+  const BLOCK = {
+    devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
+    pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
+    accord: ['Attente client', 'Supplément de 380 € à valider', "Jante arrière à reprendre. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
+  };
+  /* Véhicule : [étape, marque, modèle, plaque, client, compagnon, temps avant livraison, état, échéance, blocage, dossier, h vendues, h passées, marge %, commentaire] */
+  const FLOWS = [
+    { id: 'car', tab: 'Carrosserie & Peinture', full: 'Carrosserie & Peinture',
+      stages: [['Réception', 4], ['Démontage', 3], ['Tôlerie', 4], ['Préparation', 3], ['Peinture', 4], ['Remontage', 3], ['Finition & contrôle', 3], ['Prêt à livrer', 4]],
+      cars: [
+        [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'KB', 'J-7', 'ok', 'mar. 22', '', 1247],
+        [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
+        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244],
+        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'LuxDrive Location', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
+        [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 57, 'À risque : la cabine de peinture est saturée jeudi.'],
+        [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
+        [2, 'Audi', 'RS Q8', 'GH-116-TC', 'Flotte Altéa', 'LM', 'J-3', 'ok', 'ven. 18', '', 1239],
+        [2, 'Land Rover', 'Range Rover', 'GC-892-HF', 'Mme Castel', 'LM', 'J-6', 'ok', 'lun. 21', '', 1242],
+        [3, 'Porsche', '911 Turbo S', 'GE-303-ZK', 'M. Marchetti', 'MK', 'J-2', 'ok', 'jeu. 17', '', 1236],
+        [3, 'Maserati', 'MC20', 'GF-518-WY', 'M. Darmon', 'MK', 'J-3', 'warn', 'ven. 18', 'accord', 1238, 36.5, 12.5, 64, 'À risque : accord client en attente, puis cabine saturée jeudi.'],
+        [3, 'Tesla', 'Model S', 'GJ-044-NE', 'Mme Perrin', 'MK', 'J-3', 'ok', 'ven. 18', '', 1241],
+        [4, 'Ferrari', 'Roma', 'GD-750-PL', 'M. Lemaire', 'SA', 'J-1', 'warn', 'mer. 16', '', 1231, 31, 28.5, 62, 'À risque : vernis ce matin, remontage et contrôle demain.'],
+        [4, 'Bentley', 'Bentayga', 'FY-282-GM', 'M. Okafor', 'SA', 'J-2', 'ok', 'jeu. 17', '', 1233],
+        [4, 'Porsche', 'Cayenne GTS', 'GG-609-DA', 'Groupe Étoile', 'JP', 'J-2', 'ok', 'jeu. 17', '', 1234],
+        [4, 'BMW', 'X5 M', 'GH-375-RB', 'VTC Prestige', 'JP', 'J-3', 'ok', 'ven. 18', '', 1237],
+        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, null, "À risque : en file d'attente pour la cabine."],
+        [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'JP', 'J-3', 'ok', 'ven. 18', '', 1225],
+        [5, 'Lamborghini', 'Huracán EVO', 'GB-961-MT', 'M. Elbaz', 'TR', 'J-1', 'ok', 'mer. 16', '', 1230],
+        [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
+        [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, -6, "En retard : reprise peinture. Livraison reportée à aujourd'hui, 17 h 30."],
+        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
+        [7, 'Maserati', 'GranTurismo', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
+        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10, 60],
+      ] },
+    { id: 'ppf', tab: 'PPF & Covering', full: 'PPF & Covering',
+      stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage & finitions', 2], ['Prêt à livrer', 3]],
+      cars: [
+        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'KB', 'J-4', 'ok', 'sam. 19', '', 1222],
+        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'MK', 'J-3', 'ok', 'ven. 18', '', 1221],
+        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'MK', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19, 61],
+        [4, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'LM', 'J-1', 'ok', 'mer. 16', '', 1216],
+      ] },
+    { id: 'cer', tab: 'Céramique', full: 'Céramique intégrale',
+      stages: [['Réception', 2], ['Décontamination', 2], ['Polissage', 2], ['Application', 1], ['Séchage', 2], ['Prêt à livrer', 3]],
+      cars: [
+        [2, 'BMW', 'BMW M5', 'GJ-642-SB', 'M. Petit', 'LM', 'J-2', 'ok', 'jeu. 17', '', 1217],
+        [3, 'Ferrari', 'Purosangue', 'GL-118-CM', 'M. Almeida', 'MK', 'J-1', 'ok', 'mer. 16', '', 1220],
+      ] },
+    { id: 'pol', tab: 'Polissage', full: 'Polissage & Lustrage',
+      stages: [['Réception', 2], ['Lavage', 2], ['Polissage', 2], ['Lustrage', 2], ['Contrôle', 2], ['Prêt à livrer', 3]],
+      cars: [[2, 'Aston Martin', 'DBX', 'GK-377-LN', 'Mme Morel', 'MK', 'J-1', 'ok', 'mer. 16', '', 1215]] },
+    { id: 'jan', tab: 'Jantes', full: 'Rénovation des jantes',
+      stages: [['Réception', 2], ['Dépose', 2], ['Réparation', 2], ['Peinture & vernis', 2], ['Remontage', 2], ['Prêt à livrer', 3]],
+      cars: [[3, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'JP', 'J-1', 'ok', 'mer. 16', '', 1214]] },
+  ];
+  const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
+  const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
+
+  safe('atelier', () => {
+    const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend');
+    const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
+    let flow = FLOWS[0], filter = 'all', open = null;
+
+    function card(c, k) {
+      return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
+        esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1]) + '">' +
+        '<span class="ck-car-t"><span class="ck-car-m">' + esc(c[2]) + '</span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
+        '<span class="ck-car-c">' + t(c[4]) + '</span>' +
+        '<span class="plate plate--s ck-plate"><span>' + c[3] + '</span></span>' +
+        '<span class="ck-car-e">' + pill(c[7], c[6]) + '<span class="ck-due">' + t(c[8]) + '</span></span>' +
+        (c[9] ? '<span class="ck-lock">' + ico('lock') + BLOCK[c[9]][0] + '</span>' : '') + '</button>';
+    }
+    function render() {
+      const n = { ok: 0, warn: 0, bad: 0 };
+      flow.cars.forEach((c) => { n[c[7]]++; });
+      const blocked = flow.cars.filter((c) => c[9]).length;
+      tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" data-flow="' + f.id + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
+      legend.innerHTML = '<span class="ck-hs">Temps avant livraison</span>' +
+        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + n.ok + " à l'heure</span>" +
+        '<span class="chip chip--warn">' + ico('clock') + n.warn + ' à risque</span>' +
+        '<span class="chip chip--bad">' + ico('alert') + n.bad + ' en retard</span>';
+      filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
+        '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
+      board.classList.toggle('ck-board--wide', flow.stages.length < 8);
+      board.innerHTML = flow.stages.map((s, k) => {
+        const cars = flow.cars.filter((c) => c[0] === k), jam = cars.length > s[1];
+        let h = '<section class="ck-colm' + (jam ? ' ck-colm--jam' : '') + '" aria-label="' + esc(s[0]) + '"><div class="ck-colm-h"><div class="ck-colm-t"><span>' + esc(s[0]) + '</span>' +
+          (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + cars.length + '/' + s[1] + '</span>' +
+          '<div class="meter"><i style="--v:' + Math.min(100, cars.length / s[1] * 100) + '%"></i></div></div></div>';
+        cars.forEach((c, j) => {
+          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente · " + (cars.length - s[1]) + '</div>';
+          h += card(c, k);
+        });
+        if (!cars.length) h += '<div class="ck-none">Aucun véhicule</div>';
+        return h + '</section>';
+      }).join('');
+      dim();
+    }
+    function dim() {
+      $$('.ck-car', board).forEach((b) => {
+        const c = flow.cars[+b.dataset.car];
+        b.classList.toggle('is-dim', filter === 'watch' ? c[7] === 'ok' : filter === 'block' ? !c[9] : false);
+      });
+      $$('button', filterEl).forEach((b) => { b.classList.toggle('on', b.dataset.f === filter); b.setAttribute('aria-pressed', b.dataset.f === filter); });
+    }
+    function figures(c) {
+      const i = flow.cars.indexOf(c), n = flow.stages.length;
+      const hv = c[11] != null ? c[11] : 12 + (i * 7) % 17 + (i % 2 ? 0.5 : 0);
+      const ratio = [0.04, 0.16, 0.38, 0.55, 0.72, 0.86, 0.95, 1][Math.round(c[0] * 7 / (n - 1))];
+      const hp = c[12] != null ? c[12] : Math.round(hv * ratio * 0.97 * 2) / 2;
+      const mg = c[13] != null ? c[13] : 54 + (i * 5) % 11;
+      return [hv, hp, mg];
+    }
+    function sheet(c, from) {
+      const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c);
+      const due = DUE[c[8]] ? DUE[c[8]] + ', 17 h 30' : c[8] === 'hier' ? "Hier, reportée à aujourd'hui 17 h 30" : "Aujourd'hui, " + c[8];
+      const left = st.length - 1 - k;
+      const note = c[14] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
+      open = c;
+      ov.open(
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
+        '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
+        '<div class="ck-dr-id"><span class="plate plate--s"><span>' + c[3] + '</span></span><span>' + t(c[4]) + '</span><span>·</span><span>' + esc(flow.full) + '</span></div>' +
+        '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Livraison promise</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
+        '<p class="ck-dr-k"><span>' + t(note) + '</span></p></div>' +
+        '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
+          '<span>' + (j < k ? 'terminé' : j === k ? TEAM[c[5]] + (B ? ' · bloqué' : ' · en cours') : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+        '<div class="ck-dr-box">' + (c[9] === 'devis'
+          ? '<div class="ck-dr-k"><span>Heures vendues et marge</span><b>À chiffrer</b></div>'
+          : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
+            '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + Math.min(100, fg[1] / fg[0] * 100).toFixed(1) + '%"></i></div>' +
+            '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
+            (fg[2] < 0 ? state('bad', 'En perte · ' + fg[2] + ' %') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
+        '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
+          ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
+          : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
+        '<div class="ck-dr-f">' + (B
+          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock>' + t(B[3]) + '</button>'
+          : '<button type="button" class="btn ck-btn" data-tell>' + ico('msg') + 'Prévenir le client</button>' +
+            '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
+    }
+    root.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-flow]');
+      if (tab) { flow = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0]; filter = 'all'; render(); return; }
+      const f = e.target.closest('[data-f]');
+      if (f) { filter = f.dataset.f; dim(); return; }
+      const car = e.target.closest('[data-car]');
+      if (car) { sheet(flow.cars[+car.dataset.car], car); return; }
+      if (e.target.closest('[data-unblock]') && open) {
+        const B = BLOCK[open[9]];
+        $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
+        e.target.closest('[data-unblock]').setAttribute('disabled', '');
+        MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
+        return;
+      }
+      if (e.target.closest('[data-tell]') && open) {
+        e.target.closest('[data-tell]').setAttribute('disabled', '');
+        MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
+      }
+    });
+    render();
+    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; flow = FLOWS[0]; filter = 'all'; render(); });
+  });
+
+  /* =====================================================================
+     3 · Goulots : mesure puis simulation
+     ===================================================================== */
+  safe('goulots', () => {
+    const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge');
+    const WORK = 2.6, SEG_PX = 474 / DELAI;   // largeur utile de la barre, en pixels par jour
+    const WAITS = [
+      { k: 'Devis', name: "Devis établi après examen à l'atelier", why: 'Le client doit passer avant tout chiffrage', before: 1.4, lever: 'Devis en ligne sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.7, veh: 3 },
+      { k: 'Cabine', name: 'Attente de la cabine de peinture', why: 'Saturée le jeudi, presque vide le lundi', before: 1.2, lever: 'Lissage du planning cabine', tag: 'Interne · Planning', client: 0, gain: 0.6, veh: 2 },
+      { k: 'Pièces', name: 'Attente des pièces et des films', why: 'Commande passée après le démontage', before: 1.1, lever: 'Pré-commande dès le devis validé', tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Accord', name: 'Accord du client sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
+      { k: 'Restitution', name: 'Attente de restitution', why: 'Véhicule prêt, rendez-vous pas encore pris', before: 0.4, lever: 'Restitution planifiée en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 1 },
+    ];
+    const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
+    const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
+    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0, ca: 0 };
+
+    rowsEl.innerHTML = WAITS.map((w, i) =>
+      '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
+      '<div class="ck-ba" tabindex="0" data-ba><i class="b" style="width:' + (w.before / 1.5 * 100).toFixed(1) + '%"></i><i class="a"></i></div>' +
+      '<div class="ck-ba-v" data-bav></div>' +
+      '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
+      '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
+      '<div class="ck-lev-g"><b>−' + dec(w.gain) + N + 'j</b><span>+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois</span></div></div>').join('');
+    seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + ' j" data-tl="Travail effectif : mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
+      WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
+
+    function sim(animate) {
+      let gain = 0, veh = 0;
+      WAITS.forEach((w, i) => {
+        const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
+        if (on[i]) { gain += w.gain; veh += w.veh; }
+        const row = $('[data-row="' + i + '"]', rowsEl);
+        row.classList.toggle('is-on', on[i]);
+        const sw = $('.ck-lever', row);
+        sw.setAttribute('aria-checked', on[i]);
+        $('.switch', sw).classList.toggle('on', on[i]);
+        $('.a', row).style.width = (after / 1.5 * 100).toFixed(1) + '%';
+        const ba = $('[data-ba]', row);
+        ba.dataset.tv = dec(after) + ' j'; ba.dataset.tl = on[i] ? w.name + ' · ' + dec(w.before) + ' j avant le levier' : w.name + ' · levier inactif';
+        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + dec(after) + N + 'j</b>' : '<b>' + dec(w.before) + N + 'j</b>';
+        const s = $('[data-seg="' + i + '"]', seg), px = after * SEG_PX;
+        s.style.setProperty('--f', after);
+        s.textContent = px >= 66 ? w.k + ' ' + dec(after) + N + 'j' : px >= 30 ? dec(after) + N + 'j' : '';
+        s.dataset.tv = dec(after) + ' j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + ' j avant le levier' : '');
+      });
+      gain = +gain.toFixed(1);
+      const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
+      g.classList.toggle('is-zero', !gain);
+      g.style.setProperty('--f', gain);
+      g.innerHTML = gain >= 1.6 ? ico('check') + dec(gain) + N + 'j gagnés' : gain >= 0.6 ? '−' + dec(gain) + N + 'j' : '';
+      g.dataset.tv = dec(gain) + ' j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
+      gauge.style.setProperty('--a', pos(d));
+      const dur = animate ? 650 : 1;
+      MO.count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
+      MO.count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
+      MO.count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
+      last = { d: d, v: veh, ca: ca };
+      const chip = $('#ck-sim-dd');
+      chip.className = 'chip ' + (gain ? 'chip--ok' : '');
+      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + dec(gain) + N + 'j de moins</span>' : '<span>aucun levier actif</span>';
+      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur 5';
+      $('#ck-sim-an').textContent = veh ? fr('soit ' + fmt(ca * 12) + ' € sur un an, à ' + fmt(PANIER) + ' € de panier moyen') : fr('panier moyen de ' + fmt(PANIER) + ' € HT');
+      $$('#ck-presets button', root).forEach((b) => {
+        const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
+        b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
+      });
+    }
+    root.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-lever]');
+      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); return; }
+      const p = e.target.closest('[data-preset]');
+      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); }
+    });
+    sim(false);
+    MO.onEnter('cockpit', 3, () => {
+      on = WAITS.map((w) => !!w.client);
+      last = { d: DELAI, v: 0, ca: 0 };
+      sim(true);
+    });
+  });
+
+  /* =====================================================================
+     4 · Ventes : devis ouverts et relances
+     ===================================================================== */
+  safe('ventes', () => {
+    const root = screen(4), list = $('#ck-quotes');
+    const ov = overlay(4, $('#ck-veil-4'), $('#ck-drawer-4'));
+    /* [véhicule, client, prestation, montant, âge, source, relances faites (sur 3), suite prévue, marqueur] */
+    const QUOTES = [
+      ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie & Peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead'],
+      ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '4 820 €', '3 jours', 'Téléphone', 2, 'appel conseillé', 'hot'],
+      ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique intégrale', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', ''],
+      ['Audi RS3', 'M. Nguyen', 'Rénovation des jantes', '680 €', '2 jours', 'Téléphone', 1, 'J+3 demain', ''],
+      ['Mercedes Classe V', 'Flotte Altéa Conseil', 'Vitres teintées', '540 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', ''],
+      ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 2, 'J+6 demain', ''],
+      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'séquence terminée', ''],
+    ];
+    const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
+    function render() {
+      list.innerHTML = QUOTES.map((q, i) =>
+        '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
+        '<div class="ck-q-v"><b>' + esc(q[0]) + (q[8] === 'lead' ? '<span class="chip chip--solid">Nouveau</span>' : q[8] === 'hot' ? '<span class="chip chip--warn">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
+        '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
+        '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
+        '<div class="ck-q-s"><b>' + t(q[4]) + '</b><div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6]) + '<span>' + t(q[7]) + '</span></div></div>' +
+        (q[8] === 'lead'
+          ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
+          : '<button type="button" class="btn ck-btn" data-nudge>' + (q[8] === 'hot' ? ico('phone') + 'Appeler' : ico('send') + 'Relancer') + '</button>') + '</div>').join('');
+    }
+    function lead(from) {
+      ov.open(
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a 2 min') + '</p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
+        '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
+        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('Type 992 · teinte Craie M9A') + '</span></div>' +
+        '<svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD;margin:2px 0 -4px" aria-hidden="true"><use href="#car-paint"/></svg>' +
+        '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
+        '<div class="ck-dr-k"><span>Dégâts déclarés</span><b>Aile arrière droite, pare-chocs</b></div>' +
+        '<div class="ck-dr-k"><span>Arrivée</span><b>' + t('Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
+        '<div class="ck-dr-k"><span>Livraison prévue</span><b>' + t('Mardi 22 déc., 17 h 30') + '</b></div>' +
+        '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
+        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b>' + t('6 photos, immatriculation lue, créneau choisi par la cliente. Il reste à valider le devis.') + '</div></div>' +
+        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>' +
+        '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
+    }
+    root.addEventListener('click', (e) => {
+      const l = e.target.closest('[data-lead]');
+      if (l) { lead(l); return; }
+      const ok = e.target.closest('[data-ok]');
+      if (ok) {
+        ok.setAttribute('disabled', '');
+        ok.innerHTML = ico('check') + 'Devis validé';
+        MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
+        return;
+      }
+      const b = e.target.closest('[data-nudge]');
+      if (!b) return;
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot';
+      row.classList.add('is-sent');
+      b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Relance envoyée');
+      if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
+      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("envoyée à l'instant");
+      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+    });
+    render();
+    MO.onEnter('cockpit', 4, () => { ov.close(); render(); });
+  });
+
+  /* =====================================================================
+     5 · Planning : la charge par poste, du lundi au samedi
+     ===================================================================== */
+  safe('planning', () => {
+    const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
+    const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'J-1', ''], ['jeu. 17', 'J-2', ''], ['ven. 18', 'J-3', ''], ['sam. 19', 'J-4', '']];
+    /* Ligne : [poste, rôle, charge avant, charge après, 6 cellules, véhicule en trop le jeudi | 'soir']
+       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail. */
+    const ROWS = [
+      ['Cabine 1', 'Peinture · Sofiane A.', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
+      ['Cabine 2', 'Peinture · Julien P.', '109 %', '100 %', ['A110 S/F-Type R', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=F8 Tributo', '=-Libre']],
+      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['=F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', 'BMW M3/*911 Carrera S', '=*911 Carrera S|tôlerie', '*911 Carrera S/-Repos']],
+      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['=AMG GT|remontage', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=Urus|démontage', '=-Repos']],
+      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/F8 Tributo', 'BMW M3/-Repos']],
+      ['Sofiane A.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
+      ['Julien P.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=-Repos'], 'soir'],
+    ];
+    /* Arrivées et livraisons : [titre, [état, texte]…] ; le vendredi dépend du créneau du soir. */
+    const LANES = [
+      ['3 livraisons', [['ok', '2 à l\'heure'], ['bad', 'AMG GT reportée']]],
+      ['4 livraisons', [['ok', '10 h 30 · GranTurismo'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
+      ['3 livraisons', [['warn', 'Roma · à risque'], ['ok', 'Huracán EVO'], ['ok', 'A110 S']]],
+      ['4 livraisons, 1 arrivée', [['hot', '9 h 00 · arrivée 911 Carrera S, jockey'], ['ok', '911 Turbo S'], ['ok', 'Bentayga'], ['ok', 'Cayenne GTS'], ['warn', 'Vantage · à risque']]],
+      null,
+      ['Atelier ouvert', [['ok', '9 h–19 h'], ['n', 'Aucune livraison']]],
+    ];
+    const friday = (fixed) => ['6 livraisons', fixed
+      ? [['ok', 'G63 · à l\'heure'], ['ok', 'MC20 · à l\'heure'], ['ok', '4 autres à l\'heure']]
+      : [['warn', 'G63 · à risque'], ['warn', 'MC20 · à risque'], ['ok', '4 autres à l\'heure']]];
+    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', hot: 'truck', n: 'minus' };
+    const lane = (l) => '<b>' + t(l[0]) + '</b><ul>' + l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>').join('') + '</ul>';
+
+    function block(str, full) {
+      let cls = full ? ' ck-b--full' : '', s = str;
+      if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
+      else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
+      else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
+      const p = s.split('|');
+      return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
+    }
+    let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
+      DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
+        (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
+    ROWS.forEach((r, k) => {
+      h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + esc(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
+      r[4].forEach((c, i) => {
+        const eve = i === 3 && r[5] && r[5] !== 'soir', full = c[0] === '=';
+        const parts = full ? [c.slice(1)] : c.split('/');
+        h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[5] + '"' : '') + '>' +
+          parts.map((p) => block(p, full)).join('') +
+          (i === 3 && r[5] === 'soir' ? '' : '') + '</div>';
+      });
+    });
+    h += '<div class="ck-lane-l">Arrivées et livraisons<small>temps avant livraison</small></div>' +
+      DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + (i === 3 ? ' ck-lane--2' : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(LANES[i] || friday(false)) + '</div>').join('');
+    plan.innerHTML = h;
+
+    const eves = $$('[data-eve]', plan).map((cell) => {
+      const slot = document.createElement('div'), over = document.createElement('span');
+      slot.className = 'ck-eve';
+      cell.appendChild(slot); cell.appendChild(over);
+      return { cell: cell, slot: slot, over: over, name: cell.dataset.eve };
+    });
+    /* Peintres : la soirée s'ajoute à leur jeudi une fois le créneau ouvert */
+    ROWS.forEach((r, k) => {
+      if (r[5] !== 'soir') return;
+      const cell = $$('.ck-cell', plan)[k * 6 + 3], b = $('.ck-b', cell);
+      const x = document.createElement('small');
+      x.className = 'ck-extra'; x.textContent = fr('+ 19 h–21 h');
+      b.appendChild(x);
+    });
+
+    let fixed = false;
+    function apply(on, animate) {
+      fixed = on;
+      plan.classList.toggle('is-fixed', on);
+      const k = TIPS[5] ? TIPS[5].scale() : 1;
+      eves.forEach((e) => {
+        const first = e.over.getBoundingClientRect();
+        if (on) {
+          e.slot.textContent = ''; e.slot.classList.add('is-open');
+          e.over.className = 'ck-b ck-b--moved'; e.over.textContent = e.name;
+          e.slot.appendChild(e.over);
+          const cap = document.createElement('span');
+          cap.textContent = fr('19 h–21 h');
+          e.slot.appendChild(cap);
+          if (animate && first.width) {
+            const lastR = e.over.getBoundingClientRect();
+            e.over.style.transition = 'none';
+            e.over.style.transform = 'translate(' + ((first.left - lastR.left) / k).toFixed(1) + 'px,' + ((first.top - lastR.top) / k).toFixed(1) + 'px)';
+            void e.over.offsetWidth;
+            e.over.style.transition = ''; e.over.style.transform = '';
+          }
+        } else {
+          e.slot.classList.remove('is-open');
+          e.slot.innerHTML = 'Soir<br>fermé';
+          e.over.className = 'ck-b ck-b--over'; e.over.style.transform = '';
+          e.over.innerHTML = ico('alert') + '<span>' + esc(e.name) + ' en trop</span>';
+          e.cell.appendChild(e.over);
+        }
+      });
+      ROWS.forEach((r, i) => {
+        const txt = on ? r[3] : r[2], over = parseInt(txt, 10) > 100;
+        const el = $('[data-load="' + i + '"]', plan), m = $('[data-meter="' + i + '"]', plan);
+        el.textContent = fr(txt); el.classList.toggle('is-over', over);
+        m.classList.toggle('is-over', over);
+        m.firstElementChild.style.width = Math.min(100, parseInt(txt, 10)) + '%';
+      });
+      $('[data-thu]', plan).innerHTML = on ? state('ok', 'Cabines 100 %') : state('bad', 'Cabines 150 %');
+      chip.className = 'chip ' + (on ? 'chip--ok' : 'chip--bad');
+      chip.innerHTML = ico(on ? 'check-circle' : 'alert') + '<span>' + fr(on ? 'Jeudi : cabines à 100 %' : 'Jeudi : cabines à 150 %') + '</span>';
+      $('#ck-fri').innerHTML = lane(friday(on));
+      sug.classList.toggle('is-done', on);
+      $('use', sug).setAttribute('href', on ? '#i-check-circle' : '#i-sparkle');
+      $('#ck-sug-t').innerHTML = on
+        ? '<b>' + fr('Créneau ouvert jeudi de 19 h à 21 h.') + '</b> ' + fr('Sofiane A. et Julien P. sont prévenus. La G63 et la MC20 sortent vendredi, comme promis.')
+        : '<b>' + fr('Créneau proposé : jeudi de 19 h à 21 h, dans les deux cabines.') + '</b> ' + fr('La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.');
+      const btn = $('#ck-sug-go');
+      btn.className = 'btn ck-btn ' + (on ? 'btn--ghost' : 'btn--primary');
+      btn.textContent = on ? 'Annuler' : 'Ouvrir le créneau';
+    }
+    $('#ck-sug-go').addEventListener('click', () => {
+      apply(!fixed, true);
+      if (fixed) MO.toast(ico('check-circle') + '<span>' + t('Créneau du soir ouvert. Cabines à 100 %, aucune livraison ne glisse.') + '</span>');
+    });
+    apply(false, false);
+    MO.onEnter('cockpit', 5, () => apply(false, false));
+  });
+
+  /* =====================================================================
+     6 · Comptes : les ouvertures, marche par marche
+     ===================================================================== */
+  safe('comptes', () => {
+    const root = screen(6), ov = overlay(6, $('#ck-veil-6'), $('#ck-modal-6'));
+    const WEEKS = ['31 août', '7 sept.', '14 sept.', '21 sept.', '28 sept.', '5 oct.', '12 oct.', '19 oct.', '26 oct.', '2 nov.', '9 nov.', '16 nov.', '23 nov.', '30 nov.', '7 déc.', '14 déc.'];
+    const WX = { 0: 'sept.', 5: 'oct.', 9: 'nov.', 14: 'déc.' };
+    /* Ligne : [nom, lieu ou type, marche, jours sur la marche, état, prochaine action, responsable, bouton, message] */
+    const SETS = {
+      garages: {
+        eye: 'Comptes · garages partenaires, lus dans la plateforme de réservation',
+        kpis: [['Garages actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
+        stepsT: 'De la demande au garage actif', stepsS: 'Demandes reçues depuis le 1er septembre',
+        steps: [['Demande', 46, 0], ['Démo faite', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
+        jam: 3, jamT: 'La marche qui bloque :', jamS: "9 garages ont un compte, mais pas d'agenda en ligne.",
+        chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
+        weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
+        listT: "Comptes en cours d'ouverture", listS: 'du plus bloqué au plus récent',
+        rows: [
+          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Paramétrer prestations et créneaux', BOSS, 'Assistant', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
+          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Importer la grille tarifaire', BOSS, 'Assistant', 'Assistant de paramétrage envoyé à Detail Factory.'],
+          ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
+          ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', BOSS, 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
+          ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
+          ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Activer la page de réservation', 'Sarah D.', 'Activer', 'Page de réservation de Reflet Auto activée.'],
+          ['Garage du Parc', 'Strasbourg', 'Démo faite', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
+          ['Nord Covering', 'Rouen', 'Demande', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
+        ],
+        inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
+          incl: ["Assistant de paramétrage de l'agenda, 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
+          ok: "Le garage ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
+      },
+      pros: {
+        eye: 'Comptes · clients pros : concessions, loueurs, flottes',
+        kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart'], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock']],
+        stepsT: 'De la demande au compte actif', stepsS: 'Demandes reçues depuis le 1er septembre',
+        steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
+        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès au portail saisis à la main par le dirigeant.',
+        chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
+        weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
+        listT: "Comptes en cours d'ouverture", listS: '9 prospects, 4 rendez-vous, 2 essais, 1 signature',
+        rows: [
+          ['Atelier Mécanique Passy', 'Garage', 'Portail et tarifs', 19, 'bad', 'Valider la grille tarifaire', BOSS, 'Modèle', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
+          ['Chauffeurs & Co', 'Flotte VTC', 'Rendez-vous', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
+          ['LuxDrive Location', 'Loueur', 'Signature', 2, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
+          ['VTC Prestige Paris', 'Flotte VTC', 'Essai, 1er véhicule', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
+          ['Rive Gauche Leasing', 'Loueur', 'Essai, 1er véhicule', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
+          ["Automobiles de l'Arche", 'Concession', 'Rendez-vous', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
+          ['Monceau Conciergerie', 'Conciergerie', 'Demande', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
+          ['Seine Ouest Mobilité', 'Flotte', 'Demande', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Seine Ouest Mobilité.'],
+        ],
+        inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
+          incl: ['Contrat et grille tarifaire signés en ligne', 'Portail de dépôt et de suivi des véhicules', 'Facturation mensuelle regroupée'],
+          ok: 'Le client signe, choisit sa grille et ouvre son portail seul. Vous suivez chaque marche ici.', step: 'Demande' },
+      },
+    };
+    const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
+    let key = 'garages', extra = null;
+    const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
+    function row(r, i, fresh) {
+      const blocked = r[4] !== 'n';
+      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+        (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
+        '<button type="button" class="btn ck-btn" data-op-go>' + esc(r[7]) + '</button>' +
+        '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
+    }
+    function render() {
+      const d = SETS[key], max = d.steps[0][1], tmax = Math.max.apply(null, d.steps.map((s) => s[2]));
+      $('#ck-acc-eye').textContent = d.eye;
+      $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
+      $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(k[1]) + '</b>' +
+        (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
+      $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
+        '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
+        d.steps.map((s, i) => {
+          const pass = i ? Math.round(s[1] / d.steps[i - 1][1] * 100) : 0, jam = i === d.jam;
+          return '<div class="ck-stp' + (jam ? ' is-jam' : '') + '"><b>' + t(s[0]) + '</b>' +
+            '<div class="ck-hbar' + (jam ? ' is-on' : '') + '" tabindex="0" data-tv="' + s[1] + ' comptes" data-tl="' + esc(fr(s[0] + (i ? ' · ' + pass + ' % de la marche précédente, ' + s[2] + ' j pour la franchir' : ' · point de départ'))) + '">' +
+            '<i style="--k:' + (s[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + s[1] + '</b></div>' +
+            '<span class="ck-stp-p">' + (i ? pass + N + '%' : '') + '</span>' +
+            '<span class="ck-stp-t">' + (i ? '<i style="--k:' + (s[2] / tmax).toFixed(3) + '"></i>' + s[2] + N + 'j' : '') + '</span></div>';
+        }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
+      $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
+      colChart($('#ck-acc-cols'), {
+        w: 412, h: 150, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
+      });
+      const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
+      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
+        rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
+      $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un garage' : 'Inviter un client pro';
+    }
+    function invite(from) {
+      const v = SETS[key].inv;
+      ov.open(
+        '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
+        '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
+        '<label class="ck-field">' + t(v.l) + '<input id="ck-inv-name" type="text" autocomplete="off" value="' + esc(v.name) + '"></label>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><label class="ck-field">Ville<input id="ck-inv-city" type="text" autocomplete="off" value="' + esc(v.city) + '"></label>' +
+        '<label class="ck-field">E-mail du gérant<input id="ck-inv-mail" type="email" autocomplete="off" value="' + esc(v.mail) + '"></label></div>' +
+        '<ul class="ck-incl">' + v.incl.map((x) => '<li>' + ico('check') + t(x) + '</li>').join('') + '</ul>' +
+        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--ghost" data-close>Annuler</button>' +
+        '<button type="button" class="btn ck-btn btn--primary" data-send>' + ico('send') + "Envoyer l'invitation</button></div>", from);
+    }
+    root.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-set]');
+      if (s) { key = s.dataset.set; render(); return; }
+      const inv = e.target.closest('#ck-invite');
+      if (inv) { invite(inv); return; }
+      if (e.target.closest('[data-send]')) {
+        const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
+        extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
+        render();
+        const kpi = $('[data-kpi="1"]', root);
+        if (kpi) kpi.textContent = String(parseInt(SETS[key].kpis[1][1], 10) + 1);
+        $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
+          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
+        const x = $('[data-close]', $('#ck-modal-6'));
+        if (x) x.focus({ preventScroll: true });
+        return;
+      }
+      const go = e.target.closest('[data-op-go]');
+      if (go) {
+        const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        r.classList.add('is-sent');
+        go.innerHTML = ico('check') + 'Fait';
+        MO.toast(ico('send') + '<span>' + t(d[8]) + '</span>');
+      }
+    });
+    render();
+    MO.onEnter('cockpit', 6, () => {
+      ov.close();
+      extra = null;
+      key = MO.state.ckAccounts === 'pros' ? 'pros' : 'garages';
+      MO.state.ckAccounts = null;
+      render();
+    });
+  });
+
+  /* =====================================================================
+     7 · Marge et trésorerie
+     ===================================================================== */
+  safe('marge', () => {
+    const root = screen(7);
+    /* [dossier, n°, facturé HT, heures passées, heures vendues, marge %, précision] */
+    const MARGES = [
+      ['Ferrari Roma', 'MP-26-1231', 6840, 28.5, 31, 62, 'en cours'],
+      ['Mercedes-AMG GT', 'MP-26-1227', 4260, 31, 19.5, -6, 'reprise peinture'],
+      ['Mercedes-AMG G63', 'MP-26-1235', 5120, 14, 24, 57, 'prévisionnelle'],
+      ['Audi RS6 Avant', 'MP-26-1229', 2380, 10, 11, 60, 'prêt à livrer'],
+      ['Maserati MC20', 'MP-26-1238', 7950, 12.5, 36.5, 64, 'prévisionnelle'],
+    ];
+    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage Intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
+    /* [payeur, type, encours, dont plus de 45 jours] */
+    const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
+    const CASH = [142, 128, 119, 134, 151, 147, 163, 178];
+    const CW = ['15 décembre', '22 décembre', '29 décembre', '5 janvier', '12 janvier', '19 janvier', '26 janvier', '2 février'];
+    const HMAX = 40;
+
+    $('#ck-margins').innerHTML = MARGES.map((m, i) => {
+      const loss = m[5] < 0, over = m[3] > m[4];
+      return '<div class="ck-mg ck-in' + (loss ? ' is-loss' : '') + '" style="--i:' + i + '"><div class="ck-mg-n"><b>' + esc(m[0]) + '</b><span>' + m[1] + '</span></div>' +
+        '<span class="ck-mg-a">' + fmt(m[2]) + N + '€</span>' +
+        '<div class="ck-mg-hh" tabindex="0" data-tv="' + dec(m[3]) + ' h passées" data-tl="' + esc(fr(dec(m[4]) + ' h vendues' + (over ? ' · ' + dec(m[3] - m[4]) + ' h non vendues' : ''))) + '">' +
+        '<span><b>' + dec(m[3]) + N + 'h</b> / ' + dec(m[4]) + N + 'h</span>' +
+        '<div class="ck-hours' + (over ? ' is-over' : '') + '" style="width:' + (Math.max(m[3], m[4]) / HMAX * 100).toFixed(1) + '%"><i style="--v:' + (Math.min(m[3], m[4]) / Math.max(m[3], m[4]) * 100).toFixed(1) + '%"></i></div></div>' +
+        '<div class="ck-mg-m">' + (loss ? state('bad', 'En perte') : '') + '<b>' + (loss ? '−' + Math.abs(m[5]) : m[5]) + N + '%</b>' + (loss ? '' : '<span>' + t(m[6]) + '</span>') + '</div></div>';
+    }).join('');
+    $('#ck-acts').innerHTML = ACTS.map((a, i) =>
+      '<div class="ck-act-r"><span>' + esc(a[0]) + '</span><div class="ck-hbar' + (i === 0 ? ' is-on' : '') + '" tabindex="0" data-tv="' + a[1] + ' %" data-tl="' + esc(fr(a[0] + ' · ' + fmt(a[2]) + ' €')) + '">' +
+      '<i style="--k:' + (a[1] / ACTS[0][1]).toFixed(3) + ';--i:' + i + '"></i><b>' + a[1] + N + '%</b><span>' + fmt(a[2]) + N + '€</span></div></div>').join('');
+    lineChart($('#ck-cash'), {
+      w: 392, h: 150, left: 44, pts: CASH, min: 90, max: 180, ticks: [90, 120, 150, 180], tick: (v) => v + ' k€', tips: TIPS[7],
+      xs: ['15 déc.', '', '29 déc.', '', '12 janv.', '', '26 janv.', ''], label: 'Trésorerie prévisionnelle sur 8 semaines, en milliers d\'euros',
+      ref: [110, fr('Seuil de sécurité : 110 k€')], mark: [2, fr('Point bas : 119 k€')], end: fr('178 k€'),
+      tip: (i) => [fr(fmt(CASH[i] * 1000) + ' €'), 'Semaine du ' + CW[i]],
+    });
+    function payers() {
+      $('#ck-pay').innerHTML = PAY.map((p, i) =>
+        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b>' +
+        (p[3] ? '<span class="is-late">' + fr(fmt(p[3]) + ' € à plus de 45 jours') + '</span>' : '<span>' + t(p[1] + ' · dans les délais') + '</span>') + '</div>' +
+        '<div class="ck-pay-v" tabindex="0" data-tv="' + esc(fr(fmt(p[2]) + ' €')) + '" data-tl="' + esc(fr(p[1] + ' · ' + fmt(p[2] - p[3]) + ' € dans les délais' + (p[3] ? ', ' + fmt(p[3]) + ' € en retard' : ''))) + '"><b>' + fmt(p[2]) + N + '€</b>' +
+        '<div class="ck-stack" style="width:' + (p[2] / PAY[0][2] * 100).toFixed(1) + '%"><i style="--f:' + (p[2] - p[3]) + '"></i>' + (p[3] ? '<i class="late" style="--f:' + p[3] + '"></i>' : '') + '</div></div>' +
+        (p[3] ? '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' : state('ok', 'À jour')) + '</div>').join('');
+    }
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dun]');
+      if (!b) return;
+      const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
+      r.classList.add('is-sent');
+      b.innerHTML = ico('check') + 'Envoyée';
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : relevé et lien de paiement joints.') + '</span>');
+    });
+    payers();
+    MO.onEnter('cockpit', 7, payers);
+  });
+})();

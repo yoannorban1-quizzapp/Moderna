@@ -182,21 +182,43 @@
     text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');
   }
 
-  /* ---------- mise à l'échelle de l'appareil ---------- */
+  /* ---------- mise à l'échelle de l'appareil ----------
+     Trois tailles de lecteur, posées sur #app[data-size] :
+       n  téléphone (moins de 600 px de large) : la maquette occupe tout l'écran
+       m  tablette, pliable déplié ou fenêtre basse : écran et notes côte à côte
+       w  grand écran : appareil encadré, notes autour
+     Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
+     sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
+  const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
+  function sizeOf() {
+    // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
+    const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
+    return w < 600 ? 'n' : (w < 900 || h < 700) ? 'm' : 'w';
+  }
   function fit() {
+    const size = sizeOf();
+    if (app.dataset.size !== size) app.dataset.size = size;
     if (cur.view !== 'player') return;
     const dev = $('.device.is-on');
     if (!dev) return;
-    const fluid = window.innerWidth < 900 && dev.dataset.kind === 'phone';
-    player.classList.toggle('is-fluid', fluid);
-    dev.style.transform = '';
-    if (fluid) return;
-    const w = dev.offsetWidth, h = dev.offsetHeight;
-    const W = viewport.clientWidth, H = viewport.clientHeight;
-    if (!w || !h || !W || !H) return;
-    const max = dev.dataset.kind === 'phone' ? 1.12 : 1.3;
-    const s = Math.max(0.2, Math.min(W / w, H / h, max));
-    dev.style.transform = 'scale(' + s.toFixed(4) + ')';
+    player.classList.toggle('is-fluid', false);
+    player.classList.toggle('is-compact', false);
+    $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
+    let W = viewport.clientWidth, H = viewport.clientHeight;
+    if (!W || !H) return;
+    if (dev.dataset.kind === 'phone') {
+      const s = Math.min(W / PHONE.w, H / PHONE.h, 1.12);
+      if (size !== 'w' || s < 0.8) player.classList.toggle('is-fluid', true);
+      else dev.style.transform = 'scale(' + s.toFixed(4) + ')';
+      return;
+    }
+    const s = Math.min(W / DESK.w, H / DESK.h, 1.3);
+    if (size === 'w' && s >= 0.8) { dev.style.transform = 'scale(' + s.toFixed(4) + ')'; return; }
+    player.classList.toggle('is-compact', true);
+    W = viewport.clientWidth; H = viewport.clientHeight;
+    const sw = Math.min(1, (W - 2) / DESK_COMPACT.w), sh = (H - 2) / DESK_COMPACT.h;
+    // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
+    dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
@@ -262,6 +284,7 @@
   function boot() {
     const read = () => (location.hash || '').replace(/^#/, '');
     const h = read();
+    fit();
     if (/^(devis|cockpit|client)-\d+$/.test(h)) go(h); else show('home');
     window.addEventListener('hashchange', () => {
       const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;

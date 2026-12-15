@@ -128,8 +128,9 @@
     var body = $('.m-body', el), now = $('.is-now', el);
     if (!body || !now) return;
     MO.later(function () {
-      var d = (now.getBoundingClientRect().top - body.getBoundingClientRect().top) / scaleOf(body);
-      scrollTo(body, Math.max(0, body.scrollTop + d - 62));
+      var ref = now.previousElementSibling || now;
+      var d = (ref.getBoundingClientRect().top - body.getBoundingClientRect().top) / scaleOf(body);
+      scrollTo(body, Math.max(0, body.scrollTop + d - 6));
     }, 900);
   });
 
@@ -195,6 +196,7 @@
   function setX(x) {
     var m = slideMax();
     slide.style.setProperty('--x', x + 'px');
+    slide.style.setProperty('--k', m ? (x / m).toFixed(3) : '0');
     slide.setAttribute('aria-valuenow', String(m ? Math.round(100 * x / m) : 0));
   }
   function accept() {
@@ -361,7 +363,7 @@
     baHandle.setAttribute('aria-valuenow', String(Math.round(p)));
     baHandle.setAttribute('aria-valuetext', Math.round(p) + ' % avant, ' + (100 - Math.round(p)) + ' % après');
   }
-  function getP() { return parseFloat(ba.style.getPropertyValue('--ec-p')) || 50; }
+  function getP() { return parseFloat(ba.style.getPropertyValue('--ec-p')) || 36; }
   function baStop() { baTok++; ba.classList.remove('is-auto'); }
   function baFrom(e) { var r = ba.getBoundingClientRect(); if (r.width) setP(100 * (e.clientX - r.left) / r.width); }
   on(ba, 'pointerdown', function (e) {
@@ -390,7 +392,7 @@
       [112, 50, 114, 44, 118, 46], [122, 48, 118, 60, 124, 58], [130, 52, 132, 44, 136, 46], [138, 50, 136, 60, 142, 58],
       [150, 54, 158, 30, 156, 20], [154, 12, 148, 40, 152, 58], [156, 62, 166, 34, 166, 22], [166, 12, 158, 42, 164, 58],
       [170, 62, 180, 52, 184, 48], [190, 44, 182, 40, 180, 48], [178, 58, 196, 62, 214, 52], [236, 40, 256, 44, 276, 34]] },
-    { m: [72, 79], c: [[120, 71, 190, 77, 262, 67]] }
+    { m: [112, 76], c: [[150, 70, 212, 74, 270, 65]] }
   ];
 
   function sizeCanvas() {
@@ -509,12 +511,12 @@
   MO.onEnter(P, 6, function () {
     baStop();
     baDrag = false;
-    setP(50);
+    setP(36);
     resetSign();
     if (reduced()) return;
     var tok = baTok;
     ba.classList.add('is-auto');
-    [[600, 22], [1400, 80], [2200, 50]].forEach(function (s) {
+    [[600, 12], [1400, 84], [2200, 36]].forEach(function (s) {
       MO.later(function () { if (tok === baTok) setP(s[1]); }, s[0]);
     });
     MO.later(function () { if (tok === baTok) ba.classList.remove('is-auto'); }, 3000);
