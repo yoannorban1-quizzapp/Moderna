@@ -138,6 +138,7 @@
      3 · Teinte : lumière du rendu, projection d'une autre teinte
      ========================================================================= */
   var s3 = scr(3), stage = $('#ec-stage'), stageCar = $('.ec-stage-car', s3), sheenEl = $('.ec-sheen', s3);
+  var s3root = $('.m', s3) || s3;
   var lights = $('#ec-lights'), paints = $('#ec-paints');
   var tName = $('#ec-tint-name'), tCode = $('#ec-tint-code'), tSub = $('#ec-tint-sub');
   var tDevis = $('#ec-tint-devis'), tReset = $('#ec-paint-reset'), flag = $('#ec-proj-flag');
@@ -157,6 +158,8 @@
     var c = btn.getAttribute('data-paint'), sim = c.toUpperCase() !== ORIGIN;
     pick(paints, btn);
     if (sim) stageCar.style.setProperty('--paint', c); else stageCar.style.removeProperty('--paint');
+    /* le halo d'ambiance de l'écran (jeton --tint de base.css) prend la teinte projetée : tout le verre la reflète */
+    if (sim) s3root.style.setProperty('--tint', c); else s3root.style.removeProperty('--tint');
     tName.textContent = btn.getAttribute('data-name');
     tCode.hidden = sim;
     tSub.textContent = sim ? 'Simulation sur votre 911. Votre réparation reste en Craie M9A.' : SUB0;
@@ -183,6 +186,7 @@
     setPaint($('button', paints), true);
     MO.later(sheen, 650);
   });
+  MO.onLeave(P, 3, function () { s3root.style.removeProperty('--tint'); });
 
   /* =========================================================================
      4 · Supplément : glisser pour accepter

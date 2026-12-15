@@ -20,7 +20,14 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
 - Flèches gauche / droite : écran précédent / suivant
 - Touches 1, 2, 3 : aller à un produit
 - Échap : retour à l'accueil
-- Sur téléphone, les deux produits mobiles s'affichent en plein écran ; le Cockpit se lit mieux sur ordinateur ou tablette
+- Le lecteur s'adapte à l'écran : cadres d'appareil et notes autour sur ordinateur ; écran à taille réelle et notes à côté sur tablette ou pliable déplié ; plein écran sur téléphone
+- Le Cockpit se lit mieux en tenant la tablette ou le pliable en paysage
+
+## Parti pris graphique
+
+Matière verre, dans l'esprit des interfaces Apple récentes : panneaux translucides, liserés clairs, barres flottantes en capsule, contenu qui se fond aux bords en défilant.
+Derrière le verre, la photo du tunnel de lumière de l'atelier, floutée ; elle dérive lentement et suit l'inclinaison de l'appareil.
+La charte Modena reste entière : noir et blanc, Gulzar pour les titres, Outfit pour le texte. Les seules couleurs vives sont les états et la peinture des voitures.
 
 ## Modifier
 
@@ -31,7 +38,8 @@ node build.cjs             # réassemble index.html
 node tools/shots.cjs all   # captures d'écran de contrôle dans .work/shots (Playwright requis)
 ```
 
-- `src/css/base.css` : couleurs, typographie et composants communs. Les couleurs se changent dans les blocs `[data-skin]` en tête de fichier.
+- `src/css/base.css` : couleurs, matière verre, typographie et composants communs. Le mode d'emploi du verre et la liste des jetons sont en tête de fichier ; les couleurs se changent dans les blocs `[data-skin]`.
+- `tools/ambiance.cjs` : refabrique les fonds d'ambiance (`src/img/amb-*.jpg`) à partir de la photo du tunnel de lumière.
 - `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit.
 - `src/js/core.js` : navigation et utilitaires partagés.
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.

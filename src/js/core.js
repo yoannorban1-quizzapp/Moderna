@@ -130,6 +130,9 @@
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
+    typo(player);
+    setTimeout(() => typo(el), 60);
+    setTimeout(() => typo(el), 1300);
     $$('[data-count]', el).forEach((n) => count(n, parseFloat(n.dataset.count), {
       decimals: +(n.dataset.decimals || 0), prefix: n.dataset.prefix || '', suffix: n.dataset.suffix || '',
     }));
@@ -236,6 +239,28 @@
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
 
+  /* ---------- typographie française : espaces insécables posées à l'affichage ----------
+     (devant : ; ! ? », après «, entre un nombre et son unité, dans les milliers) pour qu'aucune
+     ponctuation ni unité ne se retrouve seule en début de ligne, y compris dans le contenu créé par script. */
+  function typo(root) {
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const t = n.nodeValue;
+      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]/.test(t)) continue;
+      const p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
+      const r = t
+        .replace(/ ([:;!?»])/g, '\u202F$1')
+        .replace(/« /g, '«\u00A0')
+        .replace(/(\d) (\d{3})(?!\d)/g, '$1\u202F$2')
+        .replace(/(\d) (€|%|h|min|j|km|ch)(?![A-Za-zÀ-ÿ])/g, '$1\u00A0$2')
+        .replace(/(\d\u00A0h) (\d)/g, '$1\u00A0$2');
+      if (r !== t) n.nodeValue = r;
+    }
+  }
+
   /* ---------- bords fondus du contenu qui défile (gabarit mobile) ---------- */
   function cut(n) {
     const rest = n.scrollHeight - n.clientHeight - n.scrollTop;
@@ -275,7 +300,7 @@
     e.preventDefault();
     go(t.dataset.go);
   });
-  document.addEventListener('click', () => { setTimeout(cutAll, 80); setTimeout(cutAll, 600); });
+  document.addEventListener('click', () => { setTimeout(() => { cutAll(); typo($('.screen.is-active')); }, 80); setTimeout(cutAll, 600); });
 
   document.addEventListener('keydown', (e) => {
     const el = e.target;
@@ -331,6 +356,7 @@
     const read = () => (location.hash || '').replace(/^#/, '');
     const h = read();
     fit();
+    typo($('#home'));
     if (/^(devis|cockpit|client)-\d+$/.test(h)) go(h); else show('home');
     window.addEventListener('hashchange', () => {
       const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
