@@ -1,83 +1,96 @@
-<!-- ===================== DEVIS EXPRESS · 1/7 · La page service du site, refaite pour convertir ===================== -->
-<section class="screen" data-product="devis" data-step="1" data-title="Le site passe en prêt-devis" data-goulot="Les demandes de devis arrivent par téléphone ou sur place&nbsp;: horaires limités, dossiers incomplets, rappels." data-effet="Le site chiffre 24&nbsp;h/24. Chaque demande arrive complète, sans mobiliser un conseiller.">
+<!-- ===================== DEVIS EXPRESS · 1/7 · Prestation : la page « Carrosserie et peinture » du site, rendue prête-devis ===================== -->
+<section class="screen" data-product="devis" data-step="1" data-title="Le site passe en prêt-devis" data-goulot="Aujourd'hui&nbsp;: un formulaire, un rappel sous 24&nbsp;h, puis un devis après examen à l'atelier ou sur photos." data-effet="Le site chiffre 24&nbsp;h/24. Chaque demande arrive complète, sans mobiliser un conseiller.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
-    <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs -->
+    <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
     <symbol id="dv-dmg" viewBox="0 0 400 128">
-      <ellipse cx="152" cy="72" rx="17" ry="11" fill="rgba(0,0,0,.2)"/>
-      <ellipse cx="149" cy="69" rx="9" ry="5.500" fill="rgba(255,255,255,.28)"/>
+      <ellipse cx="141" cy="75" rx="13" ry="10" fill="rgba(0,0,0,.2)"/>
+      <ellipse cx="138.500" cy="72.500" rx="6.500" ry="4" fill="rgba(255,255,255,.3)"/>
       <g fill="none" stroke-linecap="round">
-        <path d="M118 61.500C132 58.500 150 58.500 172 61.500M134 70.500C146 67.500 158 67.500 174 70.500M137 79.500C148 76.500 158 76.500 171 78.500" stroke="rgba(34,34,36,.62)" stroke-width="1.700"/>
-        <path d="M118 60.500C132 57.500 150 57.500 172 60.500M134 69.500C146 66.500 158 66.500 174 69.500" stroke="rgba(255,255,255,.9)" stroke-width=".8"/>
-        <path d="M18 87c8-3 18-4 30-3M20 93.500c9-2 17-3 26-2M24 99c6-1.500 12-2 19-1.500" stroke="rgba(34,34,36,.6)" stroke-width="1.500"/>
-        <path d="M18 86c8-3 18-4 30-3" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
+        <path d="M98 60.500C114 57.500 136 57.500 156 61M129 68.500C137 66.500 147 66.500 156 69M132 80C139 78 147 78 155 80" stroke="rgba(34,34,36,.62)" stroke-width="1.700"/>
+        <path d="M98 59.500C114 56.500 136 56.500 156 60M129 67.500C137 65.500 147 65.500 156 68" stroke="rgba(255,255,255,.9)" stroke-width=".8"/>
+        <path d="M16 82c8-3 18-4 30-3M19 88c9-2 17-3 26-2M23 93.500c6-1.500 12-2 19-1.500" stroke="rgba(34,34,36,.6)" stroke-width="1.500"/>
+        <path d="M16 81c8-3 18-4 30-3" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
       </g>
     </symbol>
     <symbol id="dv-eu" viewBox="0 0 34 70">
       <rect width="34" height="70" fill="#1D4FB8"/>
-      <g fill="#F7D117"><circle cx="25" cy="20" r="1.200"/><circle cx="23.930" cy="24" r="1.200"/><circle cx="21" cy="26.930" r="1.200"/><circle cx="17" cy="28" r="1.200"/><circle cx="13" cy="26.930" r="1.200"/><circle cx="10.070" cy="24" r="1.200"/><circle cx="9" cy="20" r="1.200"/><circle cx="10.070" cy="16" r="1.200"/><circle cx="13" cy="13.070" r="1.200"/><circle cx="17" cy="12" r="1.200"/><circle cx="21" cy="13.070" r="1.200"/><circle cx="23.930" cy="16" r="1.200"/></g>
-      <text x="17" y="57" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Geist,Arial,sans-serif">F</text>
+      <g fill="#fff" opacity=".9"><circle cx="25" cy="20" r="1.200"/><circle cx="23.930" cy="24" r="1.200"/><circle cx="21" cy="26.930" r="1.200"/><circle cx="17" cy="28" r="1.200"/><circle cx="13" cy="26.930" r="1.200"/><circle cx="10.070" cy="24" r="1.200"/><circle cx="9" cy="20" r="1.200"/><circle cx="10.070" cy="16" r="1.200"/><circle cx="13" cy="13.070" r="1.200"/><circle cx="17" cy="12" r="1.200"/><circle cx="21" cy="13.070" r="1.200"/><circle cx="23.930" cy="16" r="1.200"/></g>
+      <text x="17" y="57" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" font-family="Outfit,Arial,sans-serif">F</text>
     </symbol>
     <symbol id="dv-dep" viewBox="0 0 34 70">
       <rect width="34" height="70" fill="#1D4FB8"/>
       <path d="M17 11l7.500 3.500v7c0 5-3.200 8.500-7.500 10.500-4.300-2-7.500-5.500-7.500-10.500v-7z" fill="none" stroke="#fff" stroke-width="1.400" stroke-linejoin="round"/>
-      <text x="17" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Geist,Arial,sans-serif">75</text>
+      <text x="17" y="57" text-anchor="middle" font-size="15" font-weight="600" fill="#fff" font-family="Outfit,Arial,sans-serif">92</text>
     </symbol>
   </defs></svg>
 
   <div class="m dv-site">
     <header class="m-top dv-sitebar">
-      <div class="dv-logo"><span class="wm">MODENA</span><span class="wm-sub">PARIS</span></div>
-      <button class="dv-iconbtn" type="button" id="dv-call" aria-label="Appeler l'atelier"><svg class="i"><use href="#i-phone"/></svg></button>
-      <button class="dv-iconbtn" type="button" aria-label="Menu du site"><svg class="i"><use href="#dv-menu"/></svg></button>
+      <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
+      <button class="dv-iconbtn" type="button" id="dv-call" aria-label="Appeler Modena"><svg class="i"><use href="#i-phone"/></svg></button>
+      <button class="dv-iconbtn" type="button" id="dv-menu-btn" aria-label="Menu du site"><svg class="i"><use href="#dv-menu"/></svg></button>
     </header>
 
     <div class="m-body">
-      <div class="dv-hero rise">
-        <div class="dv-booth"></div>
-        <svg class="car dv-hero-car" viewBox="0 0 400 128" style="--paint:#FFD21F" aria-hidden="true"><use href="#car-paint"/></svg>
-        <span class="shot-tag"><svg class="i i--s"><use href="#i-spray"/></svg>Cabine de peinture</span>
-        <span class="dv-hero-rate"><svg class="i i--s i--fill"><use href="#i-star"/></svg>4,8 · 212 avis</span>
+      <div class="dv-hero photo-carrosserie rise" role="img" aria-label="Un peintre applique la teinte au pistolet, en cabine">
+        <p class="dv-hero-cap"><svg class="i i--s"><use href="#i-spray"/></svg>Peinture en cabine, à la teinte d'origine</p>
       </div>
 
       <div class="dv-headline rise" style="--i:1">
-        <p class="eyebrow">Carrosserie &amp; peinture</p>
-        <h1 class="dv-h1">Votre devis en <span class="display">3&nbsp;minutes</span></h1>
-        <p class="m-lead">Une plaque, quelques photos. Nous chiffrons, vous choisissez votre créneau.</p>
+        <p class="dv-kicker">Carrosserie et peinture automobile à Courbevoie</p>
+        <h1 class="dv-h1">Votre devis en 3&nbsp;minutes</h1>
+        <p class="m-lead">Rayure de parking, choc en ville, impact de gravillon ou vernis qui s'écaille&nbsp;: une plaque, quelques photos, et nous chiffrons.</p>
       </div>
 
-      <ul class="dv-trust rise" style="--i:2">
+      <ol class="dv-how rise" style="--i:2" aria-label="Les étapes du devis en ligne">
+        <li><b>1</b>Véhicule</li>
+        <li><b>2</b>Photos</li>
+        <li><b>3</b>Devis</li>
+        <li><b>4</b>Créneau</li>
+      </ol>
+
+      <ul class="dv-trust rise" style="--i:3">
         <li><svg class="i"><use href="#i-clock"/></svg><span>Devis ferme sous 2&nbsp;h ouvrées</span></li>
-        <li><svg class="i"><use href="#i-key"/></svg><span>Véhicule de courtoisie</span></li>
-        <li><svg class="i"><use href="#i-shield"/></svg><span>Prise en charge assurance</span></li>
+        <li><svg class="i"><use href="#i-spray"/></svg><span>Teinte d'origine garantie au code constructeur</span></li>
+        <li><svg class="i"><use href="#i-sparkle"/></svg><span>Véhicule nettoyé à la restitution</span></li>
       </ul>
 
-      <ol class="dv-how rise" style="--i:3" aria-label="Les 3 étapes">
-        <li><b>1</b><span>Plaque</span></li>
-        <li><b>2</b><span>Photos</span></li>
-        <li><b>3</b><span>Créneau</span></li>
-      </ol>
+      <div class="dv-method">
+        <p class="eyebrow">Notre méthode</p>
+        <ol>
+          <li>Peinture en cabine, à la teinte d'origine</li>
+          <li>Raccords fondus sur les éléments voisins</li>
+          <li>Polissage de finition</li>
+          <li>Nettoyage du véhicule avant restitution</li>
+        </ol>
+      </div>
+
+      <div class="dv-addr">
+        <svg class="i"><use href="#i-pin"/></svg>
+        <p><b>Modena Courbevoie</b><br>17 rue Pierre Curie, 92400 Courbevoie, aux portes de La Défense.<br>Du lundi au samedi, de 9&nbsp;h à 19&nbsp;h · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</p>
+      </div>
     </div>
 
     <div class="m-cta">
       <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next">Obtenir mon devis <svg class="i"><use href="#i-arrow-r"/></svg></button>
-      <button class="btn btn--quiet btn--sm btn--block" type="button" id="dv-callback"><svg class="i i--s"><use href="#i-phone"/></svg>Être rappelé</button>
+      <button class="btn btn--quiet btn--sm btn--block" type="button" id="dv-callback"><svg class="i i--s"><use href="#i-phone"/></svg>Être rappelé sous 24&nbsp;h</button>
     </div>
   </div>
 </section>
 
-<!-- ===================== 2/7 · Plaque → véhicule dans sa teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="2" data-title="Une plaque, et la voiture s'affiche dans sa teinte" data-goulot="Au téléphone, le véhicule est identifié à l'oral&nbsp;: modèle, finition et teinte restent approximatifs." data-effet="La plaque suffit. Modèle exact et code teinte en deux secondes.">
+<!-- ===================== 2/7 · Véhicule : la plaque suffit, la voiture s'affiche dans sa teinte réelle ===================== -->
+<section class="screen" data-product="devis" data-step="2" data-title="Une plaque, et la voiture s'affiche dans sa teinte" data-goulot="Au rappel, le véhicule est décrit à l'oral&nbsp;: modèle, finition et teinte restent à vérifier à l'atelier." data-effet="La plaque suffit. Modèle exact et code teinte en deux secondes.">
   <div class="m dv-s2">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
-      <span class="dv-stepn">1/5</span>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="dv-half"></i><i></i><i></i><i></i><i></i></div>
+      <span class="dv-stepn"><b>Véhicule</b> 2/6</span>
     </header>
 
     <div class="m-body">
       <div class="dv-head">
-        <h1 class="m-title">Votre plaque d'immatriculation</h1>
+        <h1 class="m-title">Votre immatriculation</h1>
         <p class="m-lead">Nous retrouvons le modèle exact et sa teinte d'origine.</p>
       </div>
 
@@ -92,9 +105,14 @@
 
       <article class="dv-idcard">
         <div class="dv-studio">
-          <svg class="car dv-car-line" viewBox="0 0 400 128" aria-hidden="true"><use href="#car-side"/></svg>
-          <svg class="car dv-car-paint" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 dans sa teinte Craie"><use href="#car-paint"/></svg>
+          <i class="dv-studio-bg photo-cabine"></i>
+          <div class="dv-studio-car">
+            <svg class="car dv-car-refl" viewBox="0 0 400 128" style="--paint:#C9C6BD" aria-hidden="true"><use href="#car-paint"/></svg>
+            <svg class="car dv-car-line" viewBox="0 0 400 128" aria-hidden="true"><use href="#car-side"/></svg>
+            <svg class="car dv-car-paint" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 dans sa teinte Craie"><use href="#car-paint"/></svg>
+          </div>
           <i class="dv-spraybar"></i>
+          <span class="shot-tag dv-studio-tag"><svg class="i i--s"><use href="#i-spray"/></svg>Teinte réelle</span>
         </div>
         <div class="dv-id-main">
           <div>
@@ -106,10 +124,10 @@
         <div class="dv-paint">
           <i class="dv-swatch" style="--c:#C9C6BD"></i>
           <div class="dv-paint-txt">
-            <p class="dv-paint-k">Teinte constructeur</p>
+            <p class="dv-paint-k">Teinte d'origine</p>
             <p class="dv-paint-v">Craie <span class="mono">M9A</span></p>
           </div>
-          <span class="chip chip--accent">Teinte unie</span>
+          <span class="chip chip--accent">Code constructeur</span>
         </div>
       </article>
     </div>
@@ -121,13 +139,13 @@
   </div>
 </section>
 
-<!-- ===================== 3/7 · Zones de dégâts sur le schéma ===================== -->
-<section class="screen" data-product="devis" data-step="3" data-title="Le client montre où est le dégât" data-goulot="Les dégâts sont décrits à l'oral&nbsp;: imprécis, à reprendre quand la voiture arrive." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
+<!-- ===================== 3/7 · Véhicule : zones de dégâts sur le schéma ===================== -->
+<section class="screen" data-product="devis" data-step="3" data-title="Le client montre où est le dégât" data-goulot="Au rappel, les dégâts sont décrits à l'oral&nbsp;: imprécis, à reprendre lors de l'examen à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
   <div class="m dv-s3">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-      <span class="dv-stepn">2/5</span>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <span class="dv-stepn"><b>Véhicule</b> 2/6</span>
     </header>
 
     <div class="m-body">
@@ -162,13 +180,13 @@
             </g>
             <path class="dv-outline" d="M100 8C134 8 153 15 157 40C160 62 161 84 162 110C164 150 165 200 165 240C165 268 164 290 160 306C155 326 136 333 100 333C64 333 45 326 40 306C36 290 35 268 35 240C35 200 36 150 38 110C39 84 40 62 43 40C47 15 66 8 100 8Z"/>
             <path class="dv-lamp" d="M52 21q8-7 20-8M148 21q-8-7-20-8"/>
-            <path class="dv-lamp dv-lamp--r" d="M50 323Q100 332 150 323"/>
+            <path class="dv-lamp" d="M50 323Q100 332 150 323"/>
           </svg>
         </div>
 
         <div class="dv-zside">
           <p class="eyebrow">Sélection</p>
-          <p class="dv-zcount"><b id="dv-zn">2</b><span id="dv-zlabel">zones sélectionnées</span></p>
+          <p class="dv-zcount"><b class="num" id="dv-zn">2</b><span id="dv-zlabel">zones</span></p>
           <ul class="dv-zlist" id="dv-zlist">
             <li><span>Aile arrière droite</span><button type="button" data-rm="Aile arrière droite" aria-label="Retirer Aile arrière droite"><svg class="i i--s"><use href="#i-x"/></svg></button></li>
             <li><span>Pare-chocs arrière</span><button type="button" data-rm="Pare-chocs arrière" aria-label="Retirer Pare-chocs arrière"><svg class="i i--s"><use href="#i-x"/></svg></button></li>
@@ -181,9 +199,9 @@
         <p class="eyebrow">Type de dégât</p>
         <div class="dv-chips" id="dv-types">
           <button class="dv-pick on" type="button" aria-pressed="true"><svg class="i"><use href="#i-check"/></svg>Rayure</button>
-          <button class="dv-pick on" type="button" aria-pressed="true"><svg class="i"><use href="#i-check"/></svg>Choc</button>
-          <button class="dv-pick" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Bosse</button>
-          <button class="dv-pick" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Éclat de peinture</button>
+          <button class="dv-pick on" type="button" aria-pressed="true"><svg class="i"><use href="#i-check"/></svg>Choc ou bosse</button>
+          <button class="dv-pick" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Impact de gravillon</button>
+          <button class="dv-pick" type="button" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg>Vernis écaillé</button>
         </div>
       </div>
     </div>
@@ -195,18 +213,18 @@
 </section>
 
 <!-- ===================== 4/7 · Photos guidées ===================== -->
-<section class="screen" data-product="devis" data-step="4" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent par e-mail ou messagerie&nbsp;: une fois sur deux inutilisables, d'où des allers-retours." data-effet="Cadrage guidé et contrôle de netteté immédiat.">
+<section class="screen" data-product="devis" data-step="4" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent sans cadrage imposé&nbsp;: angle, distance et netteté varient, d'où des allers-retours." data-effet="Cadrage guidé et contrôle de netteté immédiat.">
   <div class="m dv-s4">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-      <span class="dv-stepn">3/5</span>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <span class="dv-stepn"><b>Photos</b> 3/6</span>
     </header>
 
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Quatre photos, cadrage guidé</h1>
-        <p class="m-lead">Suivez le gabarit. Nous vérifions la netteté à chaque prise.</p>
+        <p class="m-lead">Suivez le gabarit. La netteté est vérifiée à chaque prise.</p>
       </div>
 
       <div class="dv-cam is-done" id="dv-cam" data-k="1">
@@ -228,7 +246,6 @@
             <circle cx="175" cy="126" r="150" fill="#101216"/>
             <circle cx="175" cy="126" r="97" fill="#14171B" stroke="#2C3037" stroke-width="3"/>
             <circle cx="175" cy="126" r="83" fill="none" stroke="#D5D8DC" stroke-width="8" stroke-dasharray="1.800 15.584" transform="rotate(-90 175 126)"/>
-            <circle cx="175" cy="126" r="83" fill="none" stroke="#E5383B" stroke-width="8" stroke-dasharray="1.800 15.584" stroke-dashoffset="-417" pathLength="521.500" opacity=".0"/>
             <path d="M175 126 121 86" stroke="#E5383B" stroke-width="3.400" stroke-linecap="round"/>
             <circle cx="175" cy="126" r="9" fill="#2C3037" stroke="#D5D8DC" stroke-width="1.500"/>
             <text x="175" y="76" text-anchor="middle" font-size="10" fill="#8B9098" letter-spacing="2">TR/MIN x 1000</text>
@@ -245,11 +262,12 @@
         <i class="dv-cam-flash"></i>
         <span class="dv-cam-cap"><b id="dv-cam-n">2/4</b><span id="dv-cam-l">Zone du choc</span></span>
         <span class="dv-cam-ok"><svg class="i"><use href="#i-check"/></svg>Netteté OK</span>
+        <button class="dv-shutter" type="button" id="dv-shoot" aria-label="Prendre la photo"></button>
         <button class="dv-cam-redo" type="button" id="dv-redo"><svg class="i i--s"><use href="#i-refresh"/></svg>Reprendre</button>
       </div>
 
       <ol class="dv-thumbs" id="dv-thumbs">
-        <li><button class="dv-thumb done" type="button" data-k="0" aria-label="Photo 1 : vue d'ensemble arrière droit"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Ensemble</span></button></li>
+        <li><button class="dv-thumb done" type="button" data-k="0" aria-label="Photo 1 : vue d'ensemble"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Ensemble</span></button></li>
         <li><button class="dv-thumb done sel" type="button" data-k="1" aria-label="Photo 2 : zone du choc"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Zone du choc</span></button></li>
         <li><button class="dv-thumb done" type="button" data-k="2" aria-label="Photo 3 : détail de la rayure"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Détail rayure</span></button></li>
         <li><button class="dv-thumb done" type="button" data-k="3" aria-label="Photo 4 : compteur kilométrique"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Compteur</span></button></li>
@@ -259,18 +277,18 @@
     </div>
 
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next"><svg class="i"><use href="#i-sparkle"/></svg>Analyser mes photos</button>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next" id="dv-phnext"><svg class="i"><use href="#i-sparkle"/></svg>Analyser mes photos</button>
     </div>
   </div>
 </section>
 
-<!-- ===================== 5/7 · Estimation + projection dans la teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="5" data-title="Une estimation en trente secondes" data-goulot="Chaque demande est chiffrée à la main&nbsp;: jusqu'à deux jours avant la première réponse." data-effet="Une fourchette immédiate. Le conseiller valide au lieu de tout saisir.">
+<!-- ===================== 5/7 · Devis : estimation + projection après réparation, dans la teinte réelle ===================== -->
+<section class="screen" data-product="devis" data-step="5" data-title="Une estimation en trente secondes" data-goulot="Aujourd'hui, le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier ou sur photos." data-effet="Une fourchette immédiate. Le conseiller valide au lieu de tout saisir.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-      <span class="dv-stepn">4/5</span>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <span class="dv-stepn"><b>Devis</b> 4/6</span>
     </header>
 
     <div class="m-body">
@@ -282,19 +300,22 @@
             <button type="button" data-v="apres" aria-pressed="false">Après</button>
           </div>
         </div>
-        <div class="dv-scan-stage">
-          <div class="dv-scan-car">
-            <svg class="car dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911, flanc droit"><use href="#car-paint"/></svg>
+        <div class="dv-studio">
+          <i class="dv-studio-bg photo-cabine"></i>
+          <div class="dv-studio-car">
+            <svg class="car dv-car-refl dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD" aria-hidden="true"><use href="#car-paint"/></svg>
+            <svg class="car dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 teinte Craie, flanc droit"><use href="#car-paint"/></svg>
             <svg class="dv-ov" viewBox="0 0 400 128" aria-hidden="true">
               <use class="dv-dmg" href="#dv-dmg"/>
-              <rect class="dv-box dv-box--1" x="110" y="50" width="70" height="44" rx="6"/>
-              <rect class="dv-box dv-box--2" x="6" y="74" width="54" height="32" rx="6"/>
+              <rect class="dv-box dv-box--1" x="94" y="50" width="66" height="40" rx="6"/>
+              <rect class="dv-box dv-box--2" x="6" y="73" width="50" height="28" rx="6"/>
             </svg>
             <b class="dv-badge dv-badge--1">1</b>
             <b class="dv-badge dv-badge--2">2</b>
             <svg class="i dv-spark dv-spark--1" aria-hidden="true"><use href="#i-sparkle"/></svg>
             <svg class="i dv-spark dv-spark--2" aria-hidden="true"><use href="#i-sparkle"/></svg>
           </div>
+          <i class="dv-spraybar"></i>
           <i class="dv-scanline"></i>
           <p class="dv-proj"><i class="dv-swatch dv-swatch--xs" style="--c:#C9C6BD"></i><span>Projection après réparation · Craie&nbsp;M9A</span></p>
         </div>
@@ -304,12 +325,12 @@
         <div class="dv-price-in">
           <div class="dv-price-head">
             <p class="eyebrow">Votre estimation</p>
-            <span class="chip chip--accent">3 opérations</span>
+            <span class="chip chip--accent">2 éléments à reprendre</span>
           </div>
           <p class="dv-range"><span class="num" id="dv-lo">1&#8239;850</span><i>–</i><span class="num" id="dv-hi">2&#8239;150</span><small>€&nbsp;TTC</small></p>
           <div class="dv-eta">
             <svg class="i"><use href="#i-clock"/></svg>
-            <p><b>4 jours ouvrés</b><span>Prête mardi 22 déc. pour un dépôt jeudi 17</span></p>
+            <p><b>Voiture prête en 5&nbsp;jours</b><span>Mardi 22 déc. pour un dépôt jeudi 17</span></p>
           </div>
           <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span>Devis ferme confirmé par un conseiller sous 2&nbsp;h ouvrées</span></p>
         </div>
@@ -317,9 +338,9 @@
       </div>
 
       <ul class="card dv-ops">
-        <li class="row"><b class="dv-num">1</b><div class="row-main"><p class="row-title">Aile arrière droite</p><p class="row-sub">Redressage, apprêt, peinture</p></div><span class="dv-hrs num">9,0&nbsp;h</span></li>
-        <li class="row"><b class="dv-num">2</b><div class="row-main"><p class="row-title">Pare-chocs arrière</p><p class="row-sub">Dépose, ponçage, peinture</p></div><span class="dv-hrs num">4,5&nbsp;h</span></li>
-        <li class="row"><i class="dv-swatch dv-swatch--s" style="--c:#C9C6BD"></i><div class="row-main"><p class="row-title">Teinte Craie M9A</p><p class="row-sub">Formule constructeur, raccord sur la porte</p></div><span class="chip chip--ok">Inclus</span></li>
+        <li class="row"><b class="dv-num">1</b><div class="row-main"><p class="row-title">Aile arrière droite</p><p class="row-sub">Redressage, apprêt, peinture en cabine</p></div><span class="dv-hrs num">9,0&nbsp;h</span></li>
+        <li class="row"><b class="dv-num">2</b><div class="row-main"><p class="row-title">Pare-chocs arrière</p><p class="row-sub">Dépose, ponçage, peinture en cabine</p></div><span class="dv-hrs num">4,5&nbsp;h</span></li>
+        <li class="row"><i class="dv-swatch dv-swatch--s" style="--c:#C9C6BD"></i><div class="row-main"><p class="row-title">Teinte d'origine Craie M9A</p><p class="row-sub">Raccords fondus sur les éléments voisins</p></div><span class="chip chip--ok">Inclus</span></li>
       </ul>
 
       <details class="card dv-detail" id="dv-detail">
@@ -333,7 +354,7 @@
           <div><dt>TVA 20&nbsp;%</dt><dd class="num">327,50&nbsp;€</dd></div>
           <div class="dv-lines-tot"><dt>Total TTC indicatif</dt><dd class="num">1&#8239;965,00&nbsp;€</dd></div>
         </dl>
-        <p class="dv-lines-note">Montant confirmé par Sarah, votre conseillère, sous 2&nbsp;h ouvrées.</p>
+        <p class="dv-lines-note">Polissage de finition et nettoyage du véhicule inclus. Montant confirmé par Sarah, votre conseillère, sous 2&nbsp;h ouvrées.</p>
       </details>
     </div>
 
@@ -343,47 +364,37 @@
   </div>
 </section>
 
-<!-- ===================== 6/7 · Options, créneau, temps avant livraison ===================== -->
-<section class="screen" data-product="devis" data-step="6" data-title="Options et créneau, sans téléphone" data-goulot="Rendez-vous et options se règlent au téléphone, puis sont ressaisis au planning." data-effet="Le client réserve seul. Le créneau s'inscrit directement au planning de l'atelier.">
+<!-- ===================== 6/7 · Créneau, temps avant livraison, options ===================== -->
+<section class="screen" data-product="devis" data-step="6" data-title="Options et créneau, sans téléphone" data-goulot="Le tunnel de réservation actuel fixe un créneau, sans prix ni date de restitution." data-effet="Le client réserve en connaissant son prix et sa date de livraison. Le créneau s'inscrit au planning de l'atelier.">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
-      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-      <span class="dv-stepn">5/5</span>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <span class="dv-stepn"><b>Créneau</b> 5/6</span>
     </header>
 
     <div class="m-body">
-      <h1 class="m-title">Options et créneau</h1>
-
-      <ul class="card dv-opts">
-        <li class="row">
-          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
-          <div class="row-main"><p class="row-title">Passer par mon assurance</p><p class="row-sub">Nous gérons le dossier avec votre assureur</p></div>
-          <button class="switch" type="button" role="switch" aria-checked="false" data-opt="assurance" aria-label="Passer par mon assurance"></button>
-        </li>
-        <li class="row">
-          <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
-          <div class="row-main"><p class="row-title">Véhicule de courtoisie <span class="chip chip--ok">Inclus</span></p><p class="row-sub">Pendant toute la durée des travaux</p></div>
-          <button class="switch on" type="button" role="switch" aria-checked="true" data-opt="courtoisie" aria-label="Véhicule de courtoisie"></button>
-        </li>
-        <li class="row">
-          <span class="ico"><svg class="i"><use href="#i-truck"/></svg></span>
-          <div class="row-main"><p class="row-title">Jockey à domicile</p><p class="row-sub">Nous venons chercher et ramenons votre 911</p></div>
-          <button class="switch on" type="button" role="switch" aria-checked="true" data-opt="jockey" aria-label="Jockey à domicile"></button>
-        </li>
-      </ul>
+      <h1 class="m-title">Votre créneau</h1>
 
       <div class="dv-when">
-        <p class="eyebrow" id="dv-when-k">Enlèvement par le jockey</p>
+        <div class="seg dv-mode" id="dv-mode" role="radiogroup" aria-label="Prise en charge du véhicule">
+          <button class="on" type="button" role="radio" aria-checked="true" data-m="jockey"><svg class="i i--s"><use href="#i-truck"/></svg>Jockey à domicile</button>
+          <button type="button" role="radio" aria-checked="false" data-m="depot"><svg class="i i--s"><use href="#i-building"/></svg>Dépôt à l'atelier</button>
+        </div>
+        <div class="row dv-place">
+          <svg class="i"><use href="#i-pin"/></svg>
+          <p><b id="dv-place-t">Chez vous, à Neuilly-sur-Seine.</b> <span id="dv-place-s">Garage&nbsp;: Modena Courbevoie.</span></p>
+        </div>
         <div class="dv-days" id="dv-days" role="radiogroup" aria-label="Jour">
           <button class="dv-day on" type="button" role="radio" aria-checked="true" data-d="2026-12-17"><span>jeu.</span><b>17</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-18"><span>ven.</span><b>18</b><span>déc.</span></button>
+          <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-19"><span>sam.</span><b>19</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-21"><span>lun.</span><b>21</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-22"><span>mar.</span><b>22</b><span>déc.</span></button>
         </div>
         <div class="dv-slots" id="dv-slots" role="radiogroup" aria-label="Heure">
-          <button class="dv-slot on" type="button" role="radio" aria-checked="true" data-i="0">8&nbsp;h&nbsp;30</button>
-          <button class="dv-slot full" type="button" role="radio" aria-checked="false" data-i="1" disabled>10&nbsp;h&nbsp;00</button>
+          <button class="dv-slot on" type="button" role="radio" aria-checked="true" data-i="0">9&nbsp;h&nbsp;00</button>
+          <button class="dv-slot full" type="button" role="radio" aria-checked="false" data-i="1" disabled>11&nbsp;h&nbsp;00</button>
           <button class="dv-slot" type="button" role="radio" aria-checked="false" data-i="2">14&nbsp;h&nbsp;00</button>
           <button class="dv-slot" type="button" role="radio" aria-checked="false" data-i="3">16&nbsp;h&nbsp;30</button>
         </div>
@@ -392,18 +403,34 @@
       <div class="dv-etabox" data-skin="ink" id="dv-etabox">
         <div class="dv-etabox-top">
           <p class="eyebrow">Temps avant livraison</p>
-          <span class="chip chip--accent">4 jours ouvrés</span>
+          <span class="chip chip--accent">5 jours</span>
         </div>
         <p class="dv-cd num" id="dv-cd"><b data-u="d">7</b><span>j</span><b data-u="h">07</b><span>h</span><b data-u="m">49</b><span>min</span><b data-u="s">00</b><span>s</span></p>
-        <div class="dv-etaline">
-          <div><p class="dv-eta-k" id="dv-eta-k">Enlèvement</p><p class="dv-eta-v" id="dv-eta-in">jeu. 17 déc. · 8&nbsp;h&nbsp;30</p></div>
-          <svg class="i dv-eta-arrow"><use href="#i-arrow-r"/></svg>
-          <div><p class="dv-eta-k">Voiture prête</p><p class="dv-eta-v dv-eta-v--out" id="dv-eta-out">mar. 22 déc. · 17&nbsp;h&nbsp;30</p></div>
-        </div>
-        <ol class="dv-track" aria-label="Les 4 jours d'atelier">
-          <li><i></i>Tôlerie</li><li><i></i>Apprêt</li><li><i></i>Peinture</li><li><i></i>Finition</li>
+        <p class="dv-ready"><svg class="i i--s"><use href="#i-flag"/></svg><span>Voiture prête <b id="dv-eta-out">mar. 22 déc. à 17&nbsp;h&nbsp;30</b></span></p>
+        <ol class="dv-track" id="dv-track" aria-label="Les 5 jours d'atelier">
+          <li><i></i><b>jeu. 17</b>Tôlerie</li>
+          <li><i></i><b>ven. 18</b>Apprêt</li>
+          <li><i></i><b>sam. 19</b>Peinture</li>
+          <li><i></i><b>lun. 21</b>Polissage</li>
+          <li><i></i><b>mar. 22</b>Nettoyage</li>
         </ol>
-        <p class="dv-eta-note" id="dv-eta-note">Contrôle qualité inclus avant la restitution.</p>
+        <p class="dv-eta-note" id="dv-eta-note">Dimanche 20 déc.&nbsp;: atelier fermé.</p>
+      </div>
+
+      <div class="dv-optsbox">
+        <p class="eyebrow">Options</p>
+        <ul class="card dv-opts">
+          <li class="row">
+            <span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span>
+            <div class="row-main"><p class="row-title">Dossier pour mon assureur</p><p class="row-sub">Devis détaillé et photos prêts à transmettre à votre assureur</p></div>
+            <button class="switch on" type="button" role="switch" aria-checked="true" data-opt="assureur" aria-label="Dossier pour mon assureur"></button>
+          </li>
+          <li class="row">
+            <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
+            <div class="row-main"><p class="row-title">Véhicule de courtoisie, sur demande</p><p class="row-sub">Selon disponibilité, confirmé avec votre devis</p></div>
+            <button class="switch" type="button" role="switch" aria-checked="false" data-opt="courtoisie" aria-label="Véhicule de courtoisie, sur demande"></button>
+          </li>
+        </ul>
       </div>
     </div>
 
@@ -414,10 +441,10 @@
 </section>
 
 <!-- ===================== 7/7 · Confirmation : le dossier existe déjà côté atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-title="Le dossier est créé, l'atelier le voit déjà" data-goulot="Entre la demande et le dépôt&nbsp;: relances, confirmations, dossiers égarés." data-effet="Le dossier est déjà dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau.">
+<section class="screen" data-product="devis" data-step="7" data-title="Le dossier est créé, l'atelier le voit déjà" data-goulot="Formulaire, rappel, réservation&nbsp;: aujourd'hui, la même demande est reprise à chaque étape." data-effet="Le dossier est déjà dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau.">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
-      <div class="dv-logo"><span class="wm">MODENA</span><span class="wm-sub">PARIS</span></div>
+      <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
       <span class="chip chip--ok"><span class="live"></span>Transmis à l'atelier</span>
     </header>
 
@@ -425,8 +452,9 @@
       <div class="dv-done">
         <svg class="dv-tick" viewBox="0 0 64 64" aria-hidden="true"><circle class="dv-tick-bg" cx="32" cy="32" r="30"/><circle class="dv-tick-ring" pathLength="1" cx="32" cy="32" r="29"/><path class="dv-tick-ok" pathLength="1" d="M19.500 33.500 28 42 45.500 23.500"/></svg>
         <div>
+          <p class="eyebrow">Confirmation</p>
           <h1 class="m-title">Votre dossier est créé</h1>
-          <p class="m-lead">Merci Camille. L'atelier a déjà toutes les informations.</p>
+          <p class="m-lead">Merci Camille. L'atelier a déjà tout reçu.</p>
         </div>
       </div>
 
@@ -444,18 +472,20 @@
         </div>
         <i class="dv-perf"></i>
         <dl class="dv-ticket-rows">
+          <div><dt>Prestation</dt><dd>Carrosserie &amp; Peinture</dd></div>
           <div><dt>Estimation</dt><dd class="num">1&#8239;850 – 2&#8239;150&nbsp;€ TTC</dd></div>
-          <div><dt id="dv-t-k">Jockey à domicile</dt><dd id="dv-t-in">jeu. 17 déc. · 8&nbsp;h&nbsp;30</dd></div>
+          <div><dt id="dv-t-k">Jockey à domicile</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
           <div><dt>Voiture prête</dt><dd id="dv-t-out">mar. 22 déc. · 17&nbsp;h&nbsp;30</dd></div>
         </dl>
-        <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 07&nbsp;h 49&nbsp;min</b></span><span class="dv-ticket-opts" id="dv-t-opts"><span class="chip">Courtoisie incluse</span></span></p>
+        <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 07&nbsp;h 49&nbsp;min</b></span></p>
+        <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
       </article>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
         <ol class="dv-todo">
           <li><b>1</b><p><strong>Sarah confirme votre devis ferme</strong><span>Sous 2&nbsp;h ouvrées, par SMS et e-mail.</span></p></li>
-          <li><b>2</b><p><strong id="dv-n2-t">Notre jockey récupère votre 911</strong><span id="dv-n2-s">Jeudi 17 à 8&nbsp;h&nbsp;30, à votre adresse.</span></p></li>
+          <li><b>2</b><p><strong id="dv-n2-t">Notre jockey récupère votre 911</strong><span id="dv-n2-s">Jeudi 17 à 9&nbsp;h&nbsp;00, à Neuilly-sur-Seine.</span></p></li>
           <li><b>3</b><p><strong>Vous suivez les travaux en direct</strong><span>Photos et étapes dans votre Espace Client.</span></p></li>
         </ol>
       </div>
