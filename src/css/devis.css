@@ -31,7 +31,7 @@
 @keyframes dv-bump{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 
 /* Studio : la voiture dans la cabine de peinture, dans sa teinte réelle (fond : photo .photo-cabine) */
-.dv-studio{position:relative;overflow:hidden;isolation:isolate;border-radius:calc(var(--r-xl) - 12px);aspect-ratio:322/150;background:linear-gradient(180deg,#FFFFFF 0%,#EDF0F2 58%,#C9CED2 62%,#E2E5E7 100%)}
+.dv-studio{position:relative;overflow:hidden;isolation:isolate;border-radius:calc(var(--r-xl) - 12px);aspect-ratio:322/142;background:linear-gradient(180deg,#FFFFFF 0%,#EDF0F2 58%,#C9CED2 62%,#E2E5E7 100%)}
 .dv-studio-bg{position:absolute;inset:0;background-position:50% 100%}
 .dv-studio-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 58%)}
 .dv-studio-car{position:absolute;left:7%;width:82%;bottom:15%}
@@ -75,7 +75,7 @@
 .dv-s2[data-s="0"] .dv-plate-txt::after{content:"";width:2px;height:32px;margin-left:3px;background:#15171A;animation:dv-blink .8s steps(1) infinite}
 .dv-plate-state{display:flex;align-items:center;gap:7px;min-height:20px;font-size:13px;font-weight:500;color:var(--text-2)}
 .dv-plate-state.is-ok{color:var(--ok)}
-.dv-idcard{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
+.dv-idcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
 .dv-car-line{position:absolute;left:0;top:0;color:rgba(0,0,0,.7);opacity:0;transition:opacity .35s ease .75s}
 .dv-car-paint{position:relative;clip-path:inset(-10% 0 -10% 0);transition:clip-path 1s var(--ease)}
 .dv-id-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -186,15 +186,15 @@
 .dv-scan-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:600}
 .dv-scan .dv-studio{aspect-ratio:326/136}
 .dv-dmg,.dv-box,.dv-badge{transition:opacity .35s ease}
-.dv-box{fill:rgba(255,255,255,.3);stroke:#000;stroke-width:1.800}
-.dv-badge{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;display:grid;place-items:center;background:#000;color:#fff;font:500 11.500px/1 var(--f-mono);box-shadow:0 0 0 2px #fff}
+.dv-box{fill:rgba(255,255,255,.3);stroke:var(--text);stroke-width:1.800}
+.dv-badge{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 11.500px/1 var(--f-mono);box-shadow:0 0 0 2px var(--on-accent)}
 .dv-badge--1{left:40%;top:39%}
 .dv-badge--2{left:1.500%;top:57%}
 .dv-box--2,.dv-badge--2{transition-delay:.16s}
-.dv-spark{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;color:#000;opacity:0;transform:scale(.4);transition:opacity .3s ease,transform .4s var(--ease)}
+.dv-spark{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;color:var(--text);opacity:0;transform:scale(.4);transition:opacity .3s ease,transform .4s var(--ease)}
 .dv-spark--1{left:35.200%;top:54%}
 .dv-spark--2{left:8%;top:68%}
-.dv-scanline{position:absolute;z-index:3;top:0;bottom:0;left:0;width:2px;opacity:0;background:#000;pointer-events:none}
+.dv-scanline{position:absolute;z-index:3;top:0;bottom:0;left:0;width:2px;opacity:0;background:var(--text);pointer-events:none}
 .dv-scanline::before{content:"";position:absolute;top:0;bottom:0;right:2px;width:70px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75))}
 .dv-proj{display:none;gap:7px;height:26px;padding:0 11px 0 6px;font-size:12px}
 .dv-scan[data-view="apres"] .dv-dmg,.dv-scan[data-view="apres"] .dv-box,.dv-scan[data-view="apres"] .dv-badge{opacity:0}
@@ -206,6 +206,8 @@
 .dv-s5[data-s="scan"] .dv-scanline{animation:dv-scanx 1.250s cubic-bezier(.4,0,.2,1) .12s both}
 .dv-s5[data-s="scan"] .seg{opacity:.4;pointer-events:none}
 
+/* verre fumé (.glass--dark) : ombre allégée, le panneau est posé sur un décor clair */
+.dv-price,.dv-etabox{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -22px rgba(28,32,44,.6),0 4px 12px -6px rgba(28,32,44,.22)}
 .dv-price{position:relative;overflow:hidden;border-radius:var(--r-xl)}
 .dv-price-in{display:flex;flex-direction:column;gap:10px;padding:16px;transition:opacity .4s ease,filter .4s ease}
 .dv-price-head{display:flex;align-items:center;justify-content:space-between;gap:8px}

@@ -43,7 +43,8 @@
 
   function fmt(n, d) {
     d = d || 0;
-    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+    /* l'espace fine du format fr-FR est presque invisible dans Outfit : espace insécable normale */
+    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n).replace(/[\u202F\u2009]/g, '\u00A0');
   }
 
   /* ---------- minuteries liées à l'écran ---------- */
@@ -248,13 +249,14 @@
     let n;
     while ((n = w.nextNode())) {
       const t = n.nodeValue;
-      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]/.test(t)) continue;
+      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]|\u202F/.test(t)) continue;
       const p = n.parentNode && n.parentNode.nodeName;
       if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
       const r = t
-        .replace(/ ([:;!?»])/g, '\u202F$1')
+        .replace(/\u202F/g, '\u00A0')
+        .replace(/ ([:;!?»])/g, '\u00A0$1')
         .replace(/« /g, '«\u00A0')
-        .replace(/(\d) (\d{3})(?!\d)/g, '$1\u202F$2')
+        .replace(/(\d) (\d{3})(?!\d)/g, '$1\u00A0$2')
         .replace(/(\d) (€|%|h|min|j|km|ch)(?![A-Za-zÀ-ÿ])/g, '$1\u00A0$2')
         .replace(/(\d\u00A0h) (\d)/g, '$1\u00A0$2');
       if (r !== t) n.nodeValue = r;
