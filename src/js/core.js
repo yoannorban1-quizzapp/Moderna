@@ -91,8 +91,12 @@
     list.forEach((f) => { try { f(el, cur.step); } catch (e) { console.error(e); } });
   }
 
+  /* Chaque écran laisse une entrée d'historique : le geste « retour » du téléphone revient à l'écran
+     précédent au lieu de quitter la maquette en pleine démonstration. */
   function setHash(name) {
-    try { history.replaceState(null, '', '#' + name); }
+    const now = (location.hash || '').replace(/^#/, '');
+    if (now === name) return;
+    try { if (now) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
     catch (e) { try { location.hash = name; } catch (_) { /* cadre sans historique */ } }
   }
 
@@ -360,12 +364,14 @@
     fit();
     typo($('#home'));
     if (/^(devis|cockpit|client)-\d+$/.test(h)) go(h); else show('home');
-    window.addEventListener('hashchange', () => {
+    const sync = () => {
       const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
       const next = read();
       if (!next || next === now) return;
       if (next === 'accueil') show('home'); else go(next);
-    });
+    };
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
     window.addEventListener('resize', () => { fit(); cutAll(); });
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
