@@ -281,7 +281,7 @@ svg{display:block}
 .note{display:flex;flex-direction:column;gap:14px;min-width:0}
 .note-a{justify-self:end;max-width:320px}
 .note-b{justify-self:start;max-width:320px}
-.note-step{display:flex;align-items:baseline;gap:8px;font-family:var(--f-display)}
+.note-step{display:flex;flex:none;align-items:baseline;gap:8px;font-family:var(--f-display);white-space:nowrap}
 .note-step b{font-size:70px;line-height:1;font-weight:400;color:var(--text)}
 .note-step span{font-size:20px;color:var(--text-3)}
 .note-body{display:flex;flex-direction:column;gap:12px;min-width:0}

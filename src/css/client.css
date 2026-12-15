@@ -260,7 +260,8 @@
 .ec-methods{display:flex}
 .ec-methods button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
 .ec-paybtn.is-busy{pointer-events:none;opacity:.82}
-.ec-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}
+.ec-paybtn.is-busy>svg{display:none}
+.ec-paybtn.is-busy::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}
 .ec-paid{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 24px;background:var(--bg);color:var(--text);text-align:center;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .ec-paid.on{opacity:1;visibility:visible;transition:opacity .3s ease}
 .ec-check{width:84px;height:84px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
