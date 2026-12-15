@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/* Assemble src/* en un seul fichier index.html autonome (aucune requête externe, fonctionne hors ligne). */
+const fs = require('fs');
+const path = require('path');
+
+const root = __dirname;
+const src = path.join(root, 'src');
+const read = (p) => { try { return fs.readFileSync(path.join(src, p), 'utf8'); } catch { return ''; } };
+
+const PRODUCTS = ['devis', 'cockpit', 'client'];
+// Polices de la charte Modena (Gulzar pour les titres, Outfit pour le texte) + une mono pour plaques et codes
+const FONTS = [
+  ['Gulzar', 'normal', '400', 'gulzar.woff2'],
+  ['Outfit', 'normal', '200 700', 'outfit.woff2'],
+  ['Geist Mono', 'normal', '400 600', 'geist-mono.woff2'],
+];
+
+let fontCss = '';
+for (const [family, style, weight, file] of FONTS) {
+  const p = path.join(src, 'fonts', file);
+  if (!fs.existsSync(p)) { console.warn('! police absente :', file); continue; }
+  const b64 = fs.readFileSync(p).toString('base64');
+  fontCss += `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}\n`;
+}
+
+const placeholder = (p) => Array.from({ length: 7 }, (_, i) =>
+  `<section class="screen" data-product="${p}" data-step="${i + 1}" data-title="Écran ${i + 1}" data-goulot="" data-effet=""><div class="todo">Écran ${i + 1} · en construction</div></section>`
+).join('\n');
+
+// Photos de src/img → classes CSS .photo-<nom> (image de fond embarquée)
+let photoCss = '';
+const imgDir = path.join(src, 'img');
+if (fs.existsSync(imgDir)) {
+  for (const f of fs.readdirSync(imgDir).sort()) {
+    const m = /^([a-z0-9-]+)\.(jpe?g|png|webp)$/i.exec(f);
+    if (!m) continue;
+    const ext = m[2].toLowerCase();
+    const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+    const b64 = fs.readFileSync(path.join(imgDir, f)).toString('base64');
+    photoCss += `.photo-${m[1]}{background-image:url(data:${mime};base64,${b64});background-size:cover;background-position:center}\n`;
+  }
+}
+
+const css = [fontCss, read('css/base.css'), photoCss, ...PRODUCTS.map((p) => read(`css/${p}.css`))].join('\n');
+const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`)), 'MO.boot();'].join('\n;\n');
+
+const parts = {
+  '/*__CSS__*/': css,
+  '/*__JS__*/': js,
+  '<!--__ICONS__-->': read('icons.svg'),
+  '<!--__HOME__-->': read('screens/home.html'),
+};
+for (const p of PRODUCTS) parts[`<!--__SCREENS:${p}__-->`] = read(`screens/${p}.html`) || placeholder(p);
+
+let html = read('shell.html');
+for (const [k, v] of Object.entries(parts)) {
+  if (!html.includes(k)) console.warn('! repère absent du shell :', k);
+  html = html.split(k).join(v);
+}
+
+// Vérifications
+for (const p of PRODUCTS) {
+  const n = (parts[`<!--__SCREENS:${p}__-->`].match(/<section[^>]*class="screen"/g) || []).length;
+  if (n !== 7) console.warn(`! ${p} : ${n} écran(s) au lieu de 7`);
+}
+if (/<\/script/i.test(js)) console.warn('! "</script" trouvé dans le JS : à échapper');
+const ext = html.match(/(?:src|href)="https?:\/\/[^"]+"/g);
+if (ext) console.warn('! ressources externes :', [...new Set(ext)].join(', '));
+
+// --out=chemin : écrit ailleurs que index.html (utile pour tester un produit sans gêner les autres)
+const outArg = process.argv.find((a) => a.startsWith('--out='));
+const outFile = outArg ? path.resolve(root, outArg.slice(6)) : path.join(root, 'index.html');
+fs.mkdirSync(path.dirname(outFile), { recursive: true });
+fs.writeFileSync(outFile, html);
+console.log(`${path.relative(root, outFile)} écrit : ${(html.length / 1024).toFixed(0)} Ko`);

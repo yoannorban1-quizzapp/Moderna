@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modena OS</title>
+<meta name="claude:search" content="Maquette cliquable d'un système de pilotage pour un atelier de carrosserie et peinture automobile. Trois produits de sept écrans chacun : un parcours de devis en ligne sur mobile, un cockpit de direction avec analyse des goulots, et un espace client de suivi et de livraison. Interface en français, sombre côté direction et claire côté client, avec des données fictives de démonstration.">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<!--__ICONS__-->
+<div id="app" data-view="home">
+
+  <main id="home" class="home">
+<!--__HOME__-->
+  </main>
+
+  <div id="player" class="player" data-kind="phone" data-product="devis">
+    <header class="bar">
+      <button class="bar-brand" data-go="home" aria-label="Retour à l'accueil Modena OS"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg><span class="wm-os">OS</span></button>
+      <nav class="tabs" aria-label="Produits">
+        <button class="tab" data-go="devis-1"><span class="tab-n">01</span>Devis Express</button>
+        <button class="tab" data-go="cockpit-1"><span class="tab-n">02</span>Cockpit</button>
+        <button class="tab" data-go="client-1"><span class="tab-n">03</span>Espace Client</button>
+      </nav>
+      <div class="bar-right">
+        <span class="demo-flag">Maquette · proposition pour Modena · données fictives</span>
+        <button class="icon-btn" id="fs" aria-label="Plein écran"><svg class="i i--s"><use href="#i-expand"/></svg></button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <aside class="note note-a" aria-live="polite">
+        <div class="note-step"><b id="note-n">01</b><span id="note-of">/ 07</span></div>
+        <div class="note-body">
+          <p class="eyebrow" id="note-product"></p>
+          <h2 class="note-title" id="note-title"></h2>
+          <div class="note-block" id="note-goulot-row">
+            <p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Goulot visé</p>
+            <p class="note-v" id="note-goulot"></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="viewport" id="viewport">
+        <div class="device device--phone" data-kind="phone" data-product="devis">
+          <div class="phone-screen" data-skin="paper">
+            <div class="phone-status"><span>9:41</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
+            <div class="artboard">
+<!--__SCREENS:devis__-->
+            </div>
+            <div class="phone-home"><i></i></div>
+          </div>
+        </div>
+
+        <div class="device device--desk" data-kind="desk" data-product="cockpit" data-skin="ink">
+          <div class="desk-chrome"><i></i><i></i><i></i><span>Modena OS · Cockpit</span></div>
+          <div class="artboard">
+<!--__SCREENS:cockpit__-->
+          </div>
+        </div>
+
+        <div class="device device--phone" data-kind="phone" data-product="client">
+          <div class="phone-screen" data-skin="paper">
+            <div class="phone-status"><span>9:41</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
+            <div class="artboard">
+<!--__SCREENS:client__-->
+            </div>
+            <div class="phone-home"><i></i></div>
+          </div>
+        </div>
+
+        <p class="rotate-hint"><svg class="i i--s"><use href="#i-refresh"/></svg>Tournez l'écran pour voir le Cockpit en grand</p>
+      </div>
+
+      <aside class="note note-b" id="note-b">
+        <p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p>
+        <p class="note-v" id="note-effet"></p>
+      </aside>
+    </div>
+
+    <div class="sheet" id="sheet" hidden>
+      <p class="eyebrow" id="sheet-product"></p>
+      <h2 class="note-title" id="sheet-title"></h2>
+      <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Goulot visé</p><p class="note-v" id="sheet-goulot"></p></div>
+      <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
+      <div class="sheet-tabs">
+        <button class="btn btn--sm" data-go="devis-1">01 Devis</button>
+        <button class="btn btn--sm" data-go="cockpit-1">02 Cockpit</button>
+        <button class="btn btn--sm" data-go="client-1">03 Client</button>
+      </div>
+    </div>
+
+    <footer class="dock">
+      <button class="dock-btn dock-home" data-go="home" aria-label="Accueil"><svg class="i"><use href="#i-home"/></svg></button>
+      <button class="dock-btn" data-go="prev" aria-label="Écran précédent"><svg class="i"><use href="#i-arrow-l"/></svg></button>
+      <ol class="dots" id="dots"></ol>
+      <button class="dock-label" id="dock-label" aria-expanded="false" aria-controls="sheet">
+        <span class="dock-l1"><b id="dock-product"></b><span id="dock-count"></span></span>
+        <span class="dock-l2" id="dock-title"></span>
+      </button>
+      <button class="dock-btn dock-btn--next" data-go="next" aria-label="Écran suivant"><span id="dock-next">Suivant</span><svg class="i"><use href="#i-arrow-r"/></svg></button>
+    </footer>
+  </div>
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<div class="home-in">
+  <header class="home-top">
+    <svg class="logo-full" role="img" aria-label="Modena"><use href="#logo-modena"/></svg>
+    <span class="demo-flag">Maquette · proposition pour Modena · données fictives</span>
+  </header>
+
+  <section class="hero">
+    <button class="hero-car" data-go="devis-1" aria-label="Lancer la démonstration">
+      <svg class="hero-paint" viewBox="0 0 400 164" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <mask id="hero-mask" maskUnits="userSpaceOnUse" x="0" y="118" width="400" height="46"><rect x="0" y="118" width="400" height="46" fill="url(#hero-fade)"/></mask>
+          <linearGradient id="hero-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <clipPath id="hero-body"><path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/></clipPath>
+        </defs>
+        <g mask="url(#hero-mask)"><use href="#car-paint" width="400" height="128" transform="translate(0 238) scale(1 -1)"/></g>
+        <use href="#car-paint" width="400" height="128"/>
+        <g clip-path="url(#hero-body)"><rect class="hero-shine" x="0" y="0" width="64" height="128" fill="url(#hero-shine)"/></g>
+      </svg>
+      <svg class="hero-line" viewBox="0 0 400 164" aria-hidden="true"><use href="#car-side" width="400" height="128"/></svg>
+    </button>
+  </section>
+
+  <section class="suite">
+    <ol class="products">
+      <li class="pcard" data-go="devis-1" role="button" tabindex="0">
+        <div class="pcard-head"><span class="pcard-n">01</span><span class="chip">Côté client · mobile</span></div>
+        <h2 class="pcard-name">Devis Express</h2>
+        <p class="pcard-promise">Le site passe en prêt-devis : une plaque, quelques photos, un prix.</p>
+        <ul class="pcard-list">
+          <li>Estimation en 3 minutes, 24 h/24</li>
+          <li>La voiture affichée dans sa teinte réelle</li>
+          <li>Le dossier arrive complet à l'atelier</li>
+        </ul>
+        <span class="pcard-go">7 écrans <svg class="i i--s"><use href="#i-arrow-r"/></svg></span>
+      </li>
+      <li class="pcard" data-go="cockpit-1" role="button" tabindex="0">
+        <div class="pcard-head"><span class="pcard-n">02</span><span class="chip">Côté direction · grand écran</span></div>
+        <h2 class="pcard-name">Cockpit</h2>
+        <p class="pcard-promise">L'atelier en un regard : flux, goulots, ventes, comptes, marge.</p>
+        <ul class="pcard-list">
+          <li>Les trois décisions du jour, chaque matin</li>
+          <li>Goulots mesurés, gains simulés</li>
+          <li>Temps avant livraison de chaque véhicule</li>
+        </ul>
+        <span class="pcard-go">7 écrans <svg class="i i--s"><use href="#i-arrow-r"/></svg></span>
+      </li>
+      <li class="pcard" data-go="client-1" role="button" tabindex="0">
+        <div class="pcard-head"><span class="pcard-n">03</span><span class="chip">Côté client · mobile</span></div>
+        <h2 class="pcard-name">Espace Client</h2>
+        <p class="pcard-promise">Le client suit sa voiture, valide et paie sans appeler l'atelier.</p>
+        <ul class="pcard-list">
+          <li>Compte à rebours avant livraison, photos à chaque étape</li>
+          <li>Accord sur un supplément en un geste</li>
+          <li>Paiement et restitution planifiés en ligne</li>
+        </ul>
+        <span class="pcard-go">7 écrans <svg class="i i--s"><use href="#i-arrow-r"/></svg></span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="plan">
+    <p class="eyebrow">Ma méthode</p>
+    <ol class="plan-steps">
+      <li><b>30 jours</b>J'étudie vos goulots : je mesure chaque attente, de la première demande à la restitution.</li>
+      <li><b>60 jours</b>Les premiers outils tournent sur les trois points les plus chronophages.</li>
+      <li><b>90 jours</b>L'atelier se pilote par les chiffres. Vous reprenez du temps pour ce qui vous passionne.</li>
+    </ol>
+  </section>
+</div>

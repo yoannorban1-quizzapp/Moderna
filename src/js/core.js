@@ -1,0 +1,282 @@
+/* Modena OS · lecteur de maquette : navigation, mise à l'échelle, utilitaires partagés.
+
+   API (window.MO)
+     MO.go('next' | 'prev' | 'home' | 'devis-3')   navigation (ou attribut HTML data-go="…")
+     MO.onEnter(produit, étape | '*', fn(el, étape))   appelé à chaque affichage de l'écran
+     MO.onLeave(produit, étape | '*', fn(el, étape))
+     MO.later(fn, ms) / MO.every(fn, ms)            minuteries annulées d'office en quittant l'écran
+     MO.count(el, valeur, {from, dur, decimals, prefix, suffix})   compteur animé au format fr-FR
+     MO.fmt(n, décimales)                            nombre au format fr-FR
+     MO.toast(html, ms)                              message éphémère dans l'écran actif
+     MO.$ / MO.$$                                    sélecteurs
+
+   Attributs déclaratifs dans un écran
+     data-count="1965" [data-decimals="2"] [data-prefix] [data-suffix=" €"]   compteur animé à l'entrée
+     data-countdown="114480"   compte à rebours vivant (secondes restantes à l'entrée) ;
+                               enfants optionnels [data-cd="d|h|m|s"], sinon texte « 1 j 07 h 48 min 12 s »
+*/
+(function () {
+  'use strict';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+  const PRODUCTS = {
+    devis: { name: 'Devis Express', side: 'côté client', kind: 'phone' },
+    cockpit: { name: 'Cockpit', side: 'côté direction', kind: 'desk' },
+    client: { name: 'Espace Client', side: 'côté client', kind: 'phone' },
+  };
+  const ORDER = Object.keys(PRODUCTS);
+
+  const app = $('#app');
+  const player = $('#player');
+  const viewport = $('#viewport');
+  const sheet = $('#sheet');
+  const hooks = { enter: {}, leave: {} };
+  let cur = { view: 'home', product: null, step: 0 };
+  let timers = [];
+
+  const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const text = (sel, v) => { const n = $(sel); if (n) n.textContent = v; };
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function fmt(n, d) {
+    d = d || 0;
+    return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  }
+
+  /* ---------- minuteries liées à l'écran ---------- */
+  function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+  function every(fn, ms) { const t = setInterval(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = []; }
+
+  /* ---------- compteur animé ---------- */
+  function count(el, to, o) {
+    o = o || {};
+    const from = o.from || 0, dur = o.dur || 900, dec = o.decimals || 0;
+    const pre = o.prefix || '', suf = o.suffix || '';
+    const set = (v) => { el.textContent = pre + fmt(v, dec) + suf; };
+    if (reduced()) return set(to);
+    const t0 = performance.now();
+    (function tick(t) {
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
+      set(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  /* ---------- compte à rebours vivant ---------- */
+  function countdown(el, total) {
+    const t0 = Date.now();
+    const slots = $$('[data-cd]', el);
+    const render = () => {
+      const left = Math.max(0, total - Math.floor((Date.now() - t0) / 1000));
+      const v = { d: Math.floor(left / 86400), h: pad(Math.floor(left % 86400 / 3600)), m: pad(Math.floor(left % 3600 / 60)), s: pad(left % 60) };
+      if (slots.length) slots.forEach((n) => { n.textContent = v[n.dataset.cd]; });
+      else el.textContent = (v.d ? v.d + ' j ' : '') + v.h + ' h ' + v.m + ' min ' + v.s + ' s';
+    };
+    render();
+    every(render, 1000);
+  }
+
+  /* ---------- navigation ---------- */
+  const screens = (p) => $$('.screen[data-product="' + p + '"]');
+
+  function onEnter(product, step, fn) { (hooks.enter[product + '-' + step] = hooks.enter[product + '-' + step] || []).push(fn); }
+  function onLeave(product, step, fn) { (hooks.leave[product + '-' + step] = hooks.leave[product + '-' + step] || []).push(fn); }
+  function run(kind, el) {
+    const list = (hooks[kind][cur.product + '-*'] || []).concat(hooks[kind][cur.product + '-' + cur.step] || []);
+    list.forEach((f) => { try { f(el, cur.step); } catch (e) { console.error(e); } });
+  }
+
+  function setHash(name) {
+    try { history.replaceState(null, '', '#' + name); }
+    catch (e) { try { location.hash = name; } catch (_) { /* cadre sans historique */ } }
+  }
+
+  function leave() {
+    if (cur.view === 'player') {
+      const el = screens(cur.product)[cur.step - 1];
+      if (el) run('leave', el);
+    }
+    clearTimers();
+  }
+
+  function show(product, step) {
+    leave();
+    closeSheet();
+    if (product === 'home') {
+      cur = { view: 'home', product: null, step: 0 };
+      app.dataset.view = 'home';
+      setHash('accueil');
+      return;
+    }
+    const list = screens(product);
+    if (!list.length) return;
+    step = Math.max(1, Math.min(list.length, parseInt(step, 10) || 1));
+    cur = { view: 'player', product: product, step: step };
+    app.dataset.view = 'player';
+    player.dataset.kind = PRODUCTS[product].kind;
+    player.dataset.product = product;
+    $$('.device').forEach((d) => d.classList.toggle('is-on', d.dataset.product === product));
+    $$('.screen.is-active').forEach((s) => s.classList.remove('is-active'));
+    const el = list[step - 1];
+    void el.offsetWidth; // relance les animations d'entrée
+    el.classList.add('is-active');
+    $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
+    paint(el);
+    fit();
+    setHash(product + '-' + step);
+    $$('[data-count]', el).forEach((n) => count(n, parseFloat(n.dataset.count), {
+      decimals: +(n.dataset.decimals || 0), prefix: n.dataset.prefix || '', suffix: n.dataset.suffix || '',
+    }));
+    $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
+    run('enter', el);
+  }
+
+  function go(target) {
+    if (!target) return;
+    if (target === 'home') return show('home');
+    const i = ORDER.indexOf(cur.product);
+    if (target === 'next') {
+      if (cur.view === 'home') return show(ORDER[0], 1);
+      if (cur.step < screens(cur.product).length) return show(cur.product, cur.step + 1);
+      return i < ORDER.length - 1 ? show(ORDER[i + 1], 1) : show('home');
+    }
+    if (target === 'prev') {
+      if (cur.view === 'home') return;
+      if (cur.step > 1) return show(cur.product, cur.step - 1);
+      return i > 0 ? show(ORDER[i - 1], screens(ORDER[i - 1]).length) : show('home');
+    }
+    const m = /^([a-z]+)-(\d+)$/.exec(target);
+    if (m && PRODUCTS[m[1]]) return show(m[1], +m[2]);
+  }
+
+  /* ---------- habillage du lecteur ---------- */
+  function paint(el) {
+    const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
+    const d = el.dataset;
+    const label = '0' + (idx + 1) + ' · ' + P.name + ' · ' + P.side;
+    text('#note-n', pad(cur.step));
+    text('#note-of', '/ ' + pad(n));
+    text('#note-product', label);
+    text('#note-title', d.title || '');
+    text('#note-goulot', d.goulot || '');
+    text('#note-effet', d.effet || '');
+    $('#note-goulot-row').style.display = d.goulot ? '' : 'none';
+    $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
+    text('#sheet-product', label);
+    text('#sheet-title', d.title || '');
+    text('#sheet-goulot', d.goulot || '');
+    text('#sheet-effet', d.effet || '');
+    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.go.indexOf(cur.product + '-') === 0));
+    $('#dots').innerHTML = list.map((s, k) =>
+      '<li' + (k + 1 === cur.step ? ' class="on"' : '') + '><button data-go="' + cur.product + '-' + (k + 1) +
+      '" title="' + esc(s.dataset.title || '') + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"></button></li>'
+    ).join('');
+    text('#dock-product', P.name);
+    text('#dock-count', cur.step + '/' + n);
+    text('#dock-title', d.title || '');
+    const last = cur.step === n;
+    text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');
+  }
+
+  /* ---------- mise à l'échelle de l'appareil ---------- */
+  function fit() {
+    if (cur.view !== 'player') return;
+    const dev = $('.device.is-on');
+    if (!dev) return;
+    const fluid = window.innerWidth < 900 && dev.dataset.kind === 'phone';
+    player.classList.toggle('is-fluid', fluid);
+    dev.style.transform = '';
+    if (fluid) return;
+    const w = dev.offsetWidth, h = dev.offsetHeight;
+    const W = viewport.clientWidth, H = viewport.clientHeight;
+    if (!w || !h || !W || !H) return;
+    const max = dev.dataset.kind === 'phone' ? 1.12 : 1.3;
+    const s = Math.max(0.2, Math.min(W / w, H / h, max));
+    dev.style.transform = 'scale(' + s.toFixed(4) + ')';
+  }
+
+  /* ---------- fiche de l'écran (petits écrans) ---------- */
+  function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+  function toggleSheet() {
+    sheet.hidden = !sheet.hidden;
+    $('#dock-label').setAttribute('aria-expanded', String(!sheet.hidden));
+  }
+
+  /* ---------- message éphémère ---------- */
+  function toast(html, ms) {
+    const host = $('.device.is-on .artboard');
+    if (!host) return;
+    ms = ms || 2600;
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    t.innerHTML = html;
+    host.appendChild(t);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => t.remove(), ms + 350);
+  }
+
+  /* ---------- événements ---------- */
+  document.addEventListener('click', (e) => {
+    const label = e.target.closest('#dock-label');
+    if (label) { toggleSheet(); return; }
+    const t = e.target.closest('[data-go]');
+    if (!t || t.hasAttribute('disabled')) return;
+    e.preventDefault();
+    go(t.dataset.go);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+    const activate = e.key === 'Enter' || e.key === ' ';
+    if (activate && el && el.matches && el.matches('[data-go]:not(button):not(a)')) { e.preventDefault(); go(el.dataset.go); return; }
+    if (el && el.closest && el.closest('[role="slider"]')) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
+      case 'Escape': case 'Home': go('home'); break;
+      case '1': go('devis-1'); break;
+      case '2': go('cockpit-1'); break;
+      case '3': go('client-1'); break;
+      default:
+    }
+  });
+
+  const fs = $('#fs');
+  if (fs) {
+    if (!document.documentElement.requestFullscreen) fs.hidden = true;
+    fs.addEventListener('click', () => {
+      try {
+        const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* plein écran refusé par le cadre */ }
+    });
+  }
+
+  function boot() {
+    const read = () => (location.hash || '').replace(/^#/, '');
+    const h = read();
+    if (/^(devis|cockpit|client)-\d+$/.test(h)) go(h); else show('home');
+    window.addEventListener('hashchange', () => {
+      const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
+      const next = read();
+      if (!next || next === now) return;
+      if (next === 'accueil') show('home'); else go(next);
+    });
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+
+  window.MO = {
+    go: go, onEnter: onEnter, onLeave: onLeave, later: later, every: every,
+    count: count, fmt: fmt, toast: toast, $: $, $$: $$, boot: boot, state: {},
+    get current() { return { view: cur.view, product: cur.product, step: cur.step }; },
+  };
+})();
