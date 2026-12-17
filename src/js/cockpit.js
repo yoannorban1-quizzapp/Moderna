@@ -567,6 +567,8 @@
       ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'séquence terminée', ''],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
+    let validated = false;   // devis du fil rouge validé pendant cette visite de l'écran
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau choisi par la cliente. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
     function render() {
       list.innerHTML = QUOTES.map((q, i) =>
         '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
@@ -579,18 +581,23 @@
           : '<button type="button" class="btn ck-btn" data-nudge>' + (q[8] === 'hot' ? ico('phone') + 'Appeler' : ico('send') + 'Relancer') + '</button>') + '</div>').join('');
     }
     function lead(from) {
+      /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis), sinon le dossier de référence */
+      const D = MO.state.devis || {};
+      const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a 2 min') + '</p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('992 · teinte Craie M9A') + '</span></div>' +
         '<svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD;margin:2px 0 -4px" aria-hidden="true"><use href="#car-paint"/></svg>' +
         '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
-        '<div class="ck-dr-k"><span>Dégâts déclarés</span><b>Aile arrière droite, pare-chocs</b></div>' +
-        '<div class="ck-dr-k"><span>Arrivée</span><b>' + t('Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
-        '<div class="ck-dr-k"><span>Livraison prévue</span><b>' + t('Mardi 22 déc., 17 h 30') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(zones) + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(D.arrivee || 'Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Livraison prévue</span><b>' + t(D.livraison || 'Mardi 22 déc., 17 h 30') + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
-        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b>' + t('6 photos, immatriculation lue, créneau choisi par la cliente. Il reste à valider le devis.') + '</div></div>' +
-        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>' +
+        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
+        '<div class="ck-dr-f">' + (validated
+          ? '<button type="button" class="btn ck-btn btn--primary" disabled>' + ico('check') + 'Devis validé</button>'
+          : '<button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>') +
         '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
     }
     root.addEventListener('click', (e) => {
@@ -598,8 +605,12 @@
       if (l) { lead(l); return; }
       const ok = e.target.closest('[data-ok]');
       if (ok) {
+        validated = true;
         ok.setAttribute('disabled', '');
         ok.innerHTML = ico('check') + 'Devis validé';
+        const note = $('[data-lead-note]', root), c = $('.ck-q.is-lead .chip', list);
+        if (note) note.innerHTML = leadNote();
+        if (c) { c.className = 'chip chip--ok'; c.textContent = 'Validé'; }
         MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }
@@ -613,7 +624,7 @@
       MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
     });
     render();
-    MO.onEnter('cockpit', 4, () => { ov.close(); render(); });
+    MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
   });
 
   /* =====================================================================

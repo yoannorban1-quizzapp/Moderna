@@ -157,6 +157,10 @@
 .ck-dr-box{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
+/* Valeur reprise du Devis (zones, créneau) : elle passe à la ligne, alignée à droite, si le choix de la cliente l'allonge */
+.ck-dr-k--wrap{align-items:baseline}
+.ck-dr-k--wrap>span{flex:none}
+.ck-dr-k--wrap b{white-space:normal;text-align:right;text-wrap:balance}
 .ck-dr-eta{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ck-dr-eta b{display:block;font-size:13.500px;font-weight:600}
 .ck-dr-eta>div>span{font-size:11.500px;color:var(--text-2)}
