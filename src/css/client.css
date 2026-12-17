@@ -283,6 +283,15 @@
 .ec-paid-amount{margin-top:4px;font:600 38px/1.15 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .ec-paid-recap{align-self:stretch;display:flex;flex-direction:column;gap:12px;text-align:left}
 .ec-paid .btn{align-self:stretch}
+/* écran bas (téléphone en paysage) : les voiles défilent au lieu d'écraser leur contenu ; centrés par leurs marges quand ils ont la place */
+.ec-paid,.ec-lb{justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+.ec-paid::-webkit-scrollbar,.ec-lb::-webkit-scrollbar{display:none}
+.ec-paid>*,.ec-lb>*{flex:none}
+.ec-paid>:first-child,#ec-lb-photo{margin-top:auto}
+.ec-paid>:last-child,.ec-lb-meta{margin-bottom:auto}
+/* le bouton fermer reste au-dessus de la photo */
+.ec-lb-x{z-index:1}
+@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}}
 
 /* =============================================================================
    6 · Remise des clés
