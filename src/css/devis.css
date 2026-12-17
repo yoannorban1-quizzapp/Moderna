@@ -55,6 +55,8 @@
 .dv-how{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 14px;border-radius:999px;background:var(--surface-3)}
 .dv-how li{display:flex;align-items:center;gap:6px;font-size:12.500px;font-weight:500;white-space:nowrap}
 .dv-how b{width:19px;height:19px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-mono)}
+/* pictogrammes plutôt que numéros : le tunnel compte 6 étapes, Prestation comprise (en-têtes « Véhicule 2/6 »…) */
+.dv-how b .i{width:12px;height:12px;stroke-width:2.200}
 .dv-trust{display:flex;flex-direction:column;border-radius:var(--r-l)}
 .dv-trust li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13.500px;font-weight:500;line-height:1.25}
 .dv-trust li+li{border-top:1px solid var(--line)}
