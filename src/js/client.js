@@ -136,9 +136,14 @@
       lbFrom = null;
     }
   });
+  /* venu de « Photos de réception » (Dossier) : le Suivi reste en haut, sur la Réception */
+  var s2Top = false, recRow = $('.ec-doc-go[data-go="client-2"]');
+  on(recRow, 'click', function () { s2Top = true; });
+  on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   MO.onEnter(P, 2, function (el) {
     lb.classList.remove('on');
     lbFrom = null;
+    if (s2Top) { s2Top = false; return; }
     var body = $('.m-body', el), now = $('.is-now', el);
     if (!body || !now) return;
     MO.later(function () {
