@@ -1,7 +1,11 @@
 /* Devis Express · interactions des 7 écrans (src/screens/devis.html).
    Chaque écran est complet sans ce script : il rejoue les séquences à l'entrée
    (toutes terminées en moins de 3 s) et relie le créneau, les options et le
-   temps avant livraison entre les écrans 6 et 7 (MO.state.devis). */
+   temps avant livraison entre les écrans 6 et 7 (MO.state.devis).
+   Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones
+   (libellés de l'écran 3), arrivee et livraison (textes en espaces ordinaires,
+   la typographie est posée à l'affichage), reference (créneau de référence
+   choisi). Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
   'use strict';
   const MO = window.MO;
@@ -23,9 +27,11 @@
     };
   }
 
+  /* Créneau de référence : celui que suivent le planning de l'atelier (Cockpit) et l'Espace Client */
+  const REF = { mode: 'jockey', day: '2026-12-17', slot: 0 };
   /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
-    mode: 'jockey', day: '2026-12-17', slot: 0, opts: { assureur: true, courtoisie: false },
+    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
   };
 
   /* ---------- 1 · page service ---------- */
@@ -73,9 +79,11 @@
   const s3 = screen(3);
   if (s3) {
     const zones = $$('.dv-z', s3), list = $('#dv-zlist', s3), next = $('#dv-znext', s3);
+    const picked = () => zones.filter((z) => z.classList.contains('on'));
     const sync = () => {
-      const on = zones.filter((z) => z.classList.contains('on'));
+      const on = picked();
       const n = on.length;
+      S.zones = on.map((z) => z.dataset.zone);
       $('#dv-zn', s3).textContent = n;
       $('#dv-zlabel', s3).textContent = n > 1 ? 'zones sélectionnées' : 'zone sélectionnée';
       list.innerHTML = n ? on.map((z) => {
@@ -107,6 +115,7 @@
       const b = e.target.closest('.dv-pick');
       if (b) press(b, !b.classList.contains('on'));
     });
+    S.zones = picked().map((z) => z.dataset.zone); // zones déclarées, reprises par le Cockpit : la présélection avant tout clic
   }
 
   /* ---------- 4 · photos guidées ---------- */
@@ -278,6 +287,14 @@
     return { inAt: inAt, outAt: outAt, days: days, note: notes.join(' ') };
   }
 
+  /* Libellés repris par le Cockpit (« Jeudi 17 déc., 9 h 00, par jockey », « Mardi 22 déc., 17 h 30 ») */
+  const when = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + ' ' + MON[d.getMonth()] + ', ' + d.getHours() + ' h ' + pad(d.getMinutes());
+  function share(P) {
+    S.arrivee = when(P.inAt) + (S.mode === 'jockey' ? ', par jockey' : ", dépôt à l'atelier");
+    S.livraison = when(P.outAt);
+    S.reference = S.mode === REF.mode && S.day === REF.day && S.slot === REF.slot;
+  }
+
   /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 8 h 10,
      l'heure où la demande part (barre d'état « 8:10 » des écrans 6 et 7) et où le Cockpit la reçoit (« il y a 2 min » à 8 h 12) */
   const T0 = Date.now();
@@ -299,6 +316,7 @@
       const full = FULL[S.day] || [];
       if (full.indexOf(S.slot) >= 0) S.slot = [0, 1, 2, 3].filter((i) => full.indexOf(i) < 0)[0] || 0;
       P = plan();
+      share(P);
       const jockey = S.mode === 'jockey';
       $$('#dv-mode button', s6).forEach((b) => press(b, b.dataset.m === S.mode, 'aria-checked'));
       $('#dv-place-t', s6).textContent = jockey ? 'Chez vous, à Neuilly-sur-Seine' : 'Modena Courbevoie';
@@ -351,6 +369,7 @@
       $('#dv-n2-t', s7).textContent = jockey ? 'Notre jockey récupère votre 911' : "Vous déposez votre 911 à l'atelier";
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' à ' + hm(t[0], t[1])
         + (jockey ? ', à Neuilly-sur-Seine.' : ', 17 rue Pierre Curie à Courbevoie.');
+      $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : la suite de la démonstration garde celui de référence
       const tick = () => { const v = left(P.outAt); cd.textContent = v.d + NB + 'j ' + v.h + NB + 'h ' + v.m + NB + 'min'; };
       tick();
       MO.every(tick, 1000);
