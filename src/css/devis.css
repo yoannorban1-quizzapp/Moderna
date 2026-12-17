@@ -207,7 +207,8 @@
 .dv-scan[data-view="apres"] .dv-spark--2{transition-delay:.12s}
 .dv-scan[data-view="apres"] .dv-proj{display:inline-flex;animation:pop .4s var(--ease) both}
 .dv-scan[data-view="apres"] .dv-spraybar{animation:dv-gloss .9s var(--ease) both}
-.dv-s5[data-s="scan"] .dv-box,.dv-s5[data-s="scan"] .dv-badge{opacity:0}
+/* masqués sans fondu à l'entrée de l'analyse : aucun repère avant le résultat ; le fondu d'apparition reste */
+.dv-s5[data-s="scan"] .dv-box,.dv-s5[data-s="scan"] .dv-badge{opacity:0;transition:none}
 .dv-s5[data-s="scan"] .dv-scanline{animation:dv-scanx 1.250s cubic-bezier(.4,0,.2,1) .12s both}
 .dv-s5[data-s="scan"] .seg{opacity:.4;pointer-events:none}
 
