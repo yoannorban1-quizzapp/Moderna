@@ -273,6 +273,12 @@
   /* Montant réservé à la direction : la valeur, ou un cadenas dans la vue garage */
   const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Vue direction') + '</span>';
 
+  /* Dépôt et restitution du fil rouge, lus dans Devis Express (MO.state.devis), avec des valeurs de repli.
+     Le parcours n'a plus de jockey : un ancien libellé « par jockey » se lit comme un dépôt à l'atelier.
+     La restitution s'annonce « à partir de » 17 h 30, jamais à heure ferme. */
+  const devisArr = () => ((MO.state.devis || {}).arrivee || "Jeudi 17 déc., 9 h 00, dépôt à l'atelier").replace(/,\s*par jockey\s*$/, ", dépôt à l'atelier");
+  const devisRes = () => ((MO.state.devis || {}).livraison || 'Mardi 22 déc., 17 h 30').replace(/,\s*(?:à partir de\s*)?(\d{1,2}\s*h\s*\d{2})\s*$/, ', à partir de $1');
+
   /* =====================================================================
      Barre latérale (injectée dans chaque écran), choix de la vue et prénom du dirigeant
      ===================================================================== */
@@ -754,34 +760,41 @@
   });
 
   /* =====================================================================
-     4 · Ventes : devis ouverts et relances
+     4 · Ventes : devis ouverts, relances et invitations
      ===================================================================== */
   safe('ventes', () => {
     const root = screen(4), list = $('#ck-quotes');
     const ov = overlay(4, $('#ck-veil-4'), $('#ck-drawer-4'));
-    /* [véhicule, client, prestation, montant, âge, source, relances faites (sur 3), suite prévue, marqueur] */
+    /* [véhicule, client, prestation, montant, âge, canal, relances faites (sur 3), suite prévue, marqueur, mode de vente]
+       Mode : « ligne » (prix en ligne) et « photos » (estimation sur photos) sont relancés seuls ;
+       « rdv » (sur rendez-vous, le PPF) ne l'est jamais : on invite le client à venir voir et toucher les films. */
     const QUOTES = [
-      ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie & Peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead'],
-      ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '4 820 €', '3 jours', 'Téléphone', 2, 'appel conseillé', 'hot'],
-      ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique intégrale', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', ''],
-      ['Audi RS3', 'M. Nguyen', 'Rénovation des jantes', '680 €', '2 jours', 'Téléphone', 1, 'J+3 demain', ''],
-      ['Mercedes Classe V', 'Flotte Altéa Conseil', 'Vitres teintées', '540 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', ''],
-      ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 2, 'J+6 demain', ''],
-      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'terminée', ''],
+      ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie & Peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
+      ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '4 820 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
+      ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique intégrale', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
+      ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
+      ['Mercedes Classe V', 'Flotte Altéa', 'Lavage intégral', '240 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'ligne'],
+      ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 0, 'à inviter', '', 'rdv'],
+      ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'Mail', 3, 'terminée', '', 'ligne'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     let validated = false;   // devis du fil rouge validé pendant cette visite de l'écran
-    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau choisi par la cliente. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par la cliente. Sarah D. l\'accueille à l\'atelier et fait l\'état des lieux. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
     function render() {
-      list.innerHTML = QUOTES.map((q, i) =>
-        '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
-        '<div class="ck-q-v"><b>' + esc(q[0]) + (q[8] === 'lead' ? '<span class="chip chip--solid">Nouveau</span>' : q[8] === 'hot' ? '<span class="chip chip--warn">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
-        '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
-        '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
-        '<div class="ck-q-s"><b>' + t(q[4]) + '</b><div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6]) + '<span>' + t(q[7]) + '</span></div></div>' +
-        (q[8] === 'lead'
-          ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
-          : '<button type="button" class="btn ck-btn" data-nudge>' + (q[8] === 'hot' ? ico('phone') + 'Appeler' : ico('send') + 'Relancer') + '</button>') + '</div>').join('');
+      list.innerHTML = QUOTES.map((q, i) => {
+        const rdv = q[9] === 'rdv';
+        return '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
+          '<div class="ck-q-v"><b>' + esc(q[0]) + (q[8] === 'lead' ? '<span class="chip chip--solid">Nouveau</span>' : q[8] === 'hot' ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
+          '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
+          '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
+          '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
+            ? '<div class="ck-seq ck-seq--rdv" title="Sur rendez-vous : pas de relance automatique">' + ico('calendar') + '<span>sur rendez-vous</span></div>'
+            : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6]) + '<span>' + t(q[7]) + '</span></div>') + '</div>' +
+          (q[8] === 'lead'
+            ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
+            : rdv ? '<button type="button" class="btn ck-btn" data-invite>' + ico('calendar') + 'Inviter</button>'
+            : '<button type="button" class="btn ck-btn" data-nudge>' + ico('send') + 'Relancer</button>') + '</div>';
+      }).join('');
     }
     function lead(from) {
       /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis), sinon le dossier de référence */
@@ -790,14 +803,14 @@
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a 2 min') + '</p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
-        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('992 · teinte Craie M9A') + '</span></div>' +
+        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
         '<svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD;margin:2px 0 -4px" aria-hidden="true"><use href="#car-paint"/></svg>' +
         '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(zones) + '</b></div>' +
-        '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(D.arrivee || 'Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
-        '<div class="ck-dr-k ck-dr-k--wrap"><span>Livraison prévue</span><b>' + t(D.livraison || 'Mardi 22 déc., 17 h 30') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(devisArr()) + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
-        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
+        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
         '<div class="ck-dr-f">' + (validated
           ? '<button type="button" class="btn ck-btn btn--primary" disabled>' + ico('check') + 'Devis validé</button>'
           : '<button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>') +
@@ -818,15 +831,27 @@
         MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }
+      const inv = e.target.closest('[data-invite]');
+      if (inv) {
+        const row = inv.closest('.ck-q'), q = QUOTES[+row.dataset.q];
+        if (row.classList.contains('is-sent')) return;
+        row.classList.add('is-sent');
+        inv.setAttribute('aria-disabled', 'true');
+        inv.innerHTML = ico('check') + 'Invité';
+        $('.ck-seq span', row).textContent = fr('invitation envoyée');
+        MO.toast(ico('calendar') + '<span>' + t('Invitation envoyée à ' + q[1] + ' : trois créneaux pour venir voir les films.') + '</span>');
+        return;
+      }
       const b = e.target.closest('[data-nudge]');
       if (!b) return;
-      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot', last = q[6] >= 3;
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], last = q[6] >= 3;
+      if (row.classList.contains('is-sent')) return;
       row.classList.add('is-sent');
-      b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Envoyée');
-      if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
-      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("à l'instant");
-      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.'
-        : last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+      b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = ico('check') + 'Envoyée';
+      const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on');
+      $('.ck-seq span', row).textContent = fr("à l'instant");
+      MO.toast(ico('send') + '<span>' + t(last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
     });
     render();
     MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
