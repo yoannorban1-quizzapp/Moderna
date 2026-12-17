@@ -143,6 +143,8 @@
     el.classList.add('is-active');
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
     paint(el);
+    // l'heure du téléphone suit l'écran (data-clock), sinon celle écrite dans le cadre
+    $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
     cutAll();
