@@ -238,12 +238,55 @@
   }
 
   /* =====================================================================
-     Barre latérale (injectée dans chaque écran) et prénom du dirigeant
+     Qui regarde : la direction voit tout ; la responsable du garage voit les arrivées, les attentes,
+     les véhicules en cours et les tâches, sans les finances. Le choix vit dans MO.state.cockpit.role.
      ===================================================================== */
-  const NAV = [["Aujourd'hui", 'gauge', '3', 1], ['Atelier', 'wrench', '31'], ['Goulots', 'funnel'], ['Ventes', 'trend', '38'], ['Planning', 'calendar'], ['Comptes', 'building'], ['Marge', 'euro']];
+  const ROLES = {
+    direction: { who: BOSS, what: 'Direction', av: BOSS.charAt(0), seg: 'Direction' },
+    garage: { who: 'Sarah D.', what: 'Responsable du garage', av: 'S', seg: 'Responsable du garage' },
+  };
+  MO.state.cockpit = MO.state.cockpit || { role: 'direction' };
+  const roleOf = () => (MO.state.cockpit && MO.state.cockpit.role === 'garage' ? 'garage' : 'direction');
+  const roleHooks = [];
+  function applyRole() {
+    const r = roleOf();
+    $$('.screen[data-product="cockpit"]').forEach((sc) => { sc.dataset.ckRole = r; });
+    $$('[data-ck-role-pick]').forEach((b) => {
+      const on = b.dataset.ckRolePick === r;
+      b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on);
+    });
+    roleHooks.forEach((fn) => safe('rôle', () => fn(r)));
+  }
+  function setRole(r) {
+    if (r === roleOf()) return;
+    MO.state.cockpit = MO.state.cockpit || {};
+    MO.state.cockpit.role = r;
+    applyRole();
+    MO.toast(ico(r === 'garage' ? 'lock' : 'eye') + '<span>' + t(r === 'garage'
+      ? 'Vue de Sarah D., responsable du garage : arrivées, attentes, véhicules et tâches. Les finances restent à la direction.'
+      : 'Vue direction : tout le Cockpit, finances comprises.') + '</span>', 3600);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ck-role-pick]');
+    if (b) setRole(b.dataset.ckRolePick);
+  });
+  /* Montant réservé à la direction : la valeur, ou un cadenas dans la vue garage */
+  const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Réservé à la direction') + '</span>';
+
+  /* =====================================================================
+     Barre latérale (injectée dans chaque écran), choix de la vue et prénom du dirigeant
+     ===================================================================== */
+  const NAV = [["Aujourd'hui", 'gauge', '3', 1], ['Atelier', 'wrench', '31'], ['Goulots', 'funnel'], ['Ventes', 'trend', '38'], ['Planning', 'calendar'], ['Comptes', 'building'], ['Rentabilité', 'euro', '', 0, 1]];
+  const picks = (cls) => Object.keys(ROLES).map((k) => {
+    const R = ROLES[k];
+    return cls === 'side'
+      ? '<button type="button" role="radio" class="ck-role" data-ck-role-pick="' + k + '" aria-checked="false" tabindex="-1" aria-label="' + esc(R.who + ', ' + R.what.toLowerCase()) + '">' +
+        '<span class="avatar">' + esc(R.av) + '</span><span class="ck-role-t"><b>' + esc(R.who) + '</b><small>' + esc(R.what) + '</small></span>' + ico('check-circle', 'ck-role-ok') + '</button>'
+      : '<button type="button" role="radio" data-ck-role-pick="' + k + '" aria-checked="false" tabindex="-1">' + esc(R.seg) + '</button>';
+  }).join('');
   safe('sidebar', () => {
-    $$('.screen[data-product="cockpit"]').forEach((s) => {
-      const step = +s.dataset.step, el = $('[data-ck-side]', s);
+    $$('.screen[data-product="cockpit"]').forEach((sc) => {
+      const step = +sc.dataset.step, el = $('[data-ck-side]', sc);
       if (!el) return;
       el.innerHTML =
         '<div class="ck-brand"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg>' +
@@ -251,12 +294,21 @@
         '<div class="ck-site"><i class="live"></i>Courbevoie · en direct</div>' +
         '<nav aria-label="Cockpit">' + NAV.map((v, k) =>
           '<button type="button" class="d-nav' + (k + 1 === step ? ' on' : '') + '" data-go="cockpit-' + (k + 1) + '"' + (k + 1 === step ? ' aria-current="page"' : '') + '>' +
-          ico(v[1]) + v[0] + (v[2] ? '<span class="ck-nav-n' + (v[3] ? ' ck-nav-n--hot' : '') + '">' + v[2] + '</span>' : '') + '</button>').join('') + '</nav>' +
-        '<div class="ck-side-foot"><div class="ck-layer">' + ico('layers') + "<span><b>Au-dessus de l'existant</b>Site, atelier, plateforme de réservation</span></div>" +
-        '<div class="ck-me"><span class="avatar">' + esc(BOSS.charAt(0)) + '</span><div><b>' + esc(BOSS) + '</b><span>Direction</span></div></div></div>';
+          ico(v[1]) + v[0] + (v[2] ? '<span class="ck-nav-n' + (v[3] ? ' ck-nav-n--hot' : '') + '">' + v[2] + '</span>' : '') +
+          (v[4] ? '<span class="ck-nav-lock" data-only="garage">' + ico('lock') + '<span class="ck-sr">, réservé à la direction</span></span>' : '') + '</button>').join('') + '</nav>' +
+        '<div class="ck-side-foot"><div class="ck-layer">' + ico('layers') + "<span><b>Au-dessus de votre outil</b>Planning, atelier, réservations, catalogue, fiches d'étapes</span></div>" +
+        '<div class="ck-who"><p class="ck-who-l" id="ck-who-' + step + '">Vue du Cockpit</p>' +
+        '<div class="ck-roles" role="radiogroup" aria-labelledby="ck-who-' + step + '">' + picks('side') + '</div></div></div>';
+      /* Mode compact (barre latérale masquée) : le même choix, en haut à droite de l'écran */
+      const main = $('.d-main', sc), c = document.createElement('div');
+      c.className = 'ck-roles-c';
+      c.innerHTML = '<span aria-hidden="true">Vue</span><div class="seg" role="radiogroup" aria-label="Vue du Cockpit">' + picks('seg') + '</div>';
+      main.appendChild(c);
     });
     $$('[data-ck-boss]').forEach((n) => { n.textContent = BOSS; });
+    applyRole();
   });
+  MO.onEnter('cockpit', '*', applyRole);
 
   /* =====================================================================
      1 · Aujourd'hui
@@ -315,7 +367,7 @@
         lead.classList.remove('is-wait'); lead.classList.add('is-in');
         notif = document.createElement('button');
         notif.type = 'button'; notif.className = 'ck-notif'; notif.dataset.go = 'cockpit-4';
-        notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web</b><span>' + t('Porsche 911 Carrera S · 1 850 – 2 150 €') + '</span><time>' + t('il y a 2 min') + '</time>';
+        notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web</b><span>Porsche 911 Carrera S</span><span class="ck-notif-x">' + t('· 1 850 – 2 150 €') + '</span><time>' + t('il y a 2 min') + '</time>';
         main.appendChild(notif);
         MO.later(() => { if (notif) notif.classList.add('out'); }, 5200);
         MO.later(dropNotif, 5600);
