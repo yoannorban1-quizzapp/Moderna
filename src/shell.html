@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050506">
 <meta name="color-scheme" content="dark">
 <title>Modena OS</title>
-<meta name="claude:search" content="Maquette cliquable d'un système de pilotage proposé à Modena, centre d'esthétique automobile. Trois produits de sept écrans chacun : un parcours de devis en ligne sur mobile, un cockpit de direction sur grand écran et un espace client de suivi. Données fictives.">
+<meta name="claude:search" content="Maquette cliquable d'un système de pilotage proposé à Modena, centre d'esthétique et de carrosserie automobile. Quatre produits de sept écrans chacun : un parcours de devis en ligne sur mobile, un cockpit de direction, une tablette d'atelier pour l'équipe et un espace client de suivi. Revue après un rendez-vous avec le dirigeant. Données fictives.">
 <style>
 /*__CSS__*/
 </style>
@@ -36,18 +36,6 @@
     </header>
 
     <div class="stage">
-      <aside class="note note-a" aria-live="polite">
-        <div class="note-step"><b id="note-n">01</b><span id="note-of">/ 07</span></div>
-        <div class="note-body">
-          <p class="eyebrow" id="note-product"></p>
-          <h2 class="note-title" id="note-title"></h2>
-          <div class="note-block" id="note-goulot-row">
-            <p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Hypothèse de goulot</p>
-            <p class="note-v" id="note-goulot"></p>
-          </div>
-        </div>
-      </aside>
-
       <div class="viewport" id="viewport">
         <div class="device device--phone" data-kind="phone" data-product="devis">
           <div class="phone-screen" data-skin="paper">
@@ -89,17 +77,44 @@
         <p class="rotate-hint"><svg class="i i--s"><use href="#i-refresh"/></svg><span id="rotate-txt">Tournez l'écran pour voir le Cockpit en grand</span></p>
       </div>
 
-      <aside class="note note-b" id="note-b">
-        <p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p>
-        <p class="note-v" id="note-effet"></p>
-      </aside>
+      <!-- notes de l'écran : autour du téléphone, sous le Cockpit et l'Atelier, en une colonne à côté de l'écran sur un téléphone tenu en paysage -->
+      <div class="notes" id="notes">
+        <aside class="note note-a" aria-live="polite">
+          <div class="note-step"><b id="note-n">01</b><span id="note-of">/ 07</span></div>
+          <div class="note-body">
+            <p class="eyebrow" id="note-product"></p>
+            <h2 class="note-title" id="note-title"></h2>
+            <div class="note-block note-hyp" id="note-goulot-row">
+              <div class="note-kline">
+                <p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Hypothèse de goulot</p>
+                <span class="verdict" id="note-verdict" hidden></span>
+              </div>
+              <p class="note-v" id="note-goulot"></p>
+              <p class="verdict-note" id="note-verdict-note" hidden></p>
+            </div>
+          </div>
+        </aside>
+        <aside class="note note-b" id="note-b">
+          <p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p>
+          <p class="note-v" id="note-effet"></p>
+        </aside>
+      </div>
     </div>
 
     <div class="sheet" id="sheet" hidden>
-      <p class="eyebrow" id="sheet-product"></p>
-      <h2 class="note-title" id="sheet-title"></h2>
-      <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Hypothèse de goulot</p><p class="note-v" id="sheet-goulot"></p></div>
-      <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
+      <div class="sheet-body" id="sheet-body">
+        <p class="eyebrow" id="sheet-product"></p>
+        <h2 class="note-title" id="sheet-title"></h2>
+        <div class="note-block note-hyp" id="sheet-goulot-row">
+          <div class="note-kline">
+            <p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Hypothèse de goulot</p>
+            <span class="verdict" id="sheet-verdict" hidden></span>
+          </div>
+          <p class="note-v" id="sheet-goulot"></p>
+          <p class="verdict-note" id="sheet-verdict-note" hidden></p>
+        </div>
+        <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
+      </div>
       <div class="sheet-tabs">
         <button class="btn btn--sm" data-go="devis-1">01 Devis</button>
         <button class="btn btn--sm" data-go="cockpit-1">02 Cockpit</button>

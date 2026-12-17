@@ -1,5 +1,7 @@
-/* Modena OS · Espace Client (produit 03) : interactions locales des 7 écrans.
-   Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue). */
+/* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
+   Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue).
+   Rien n'est lu dans MO.state : le dossier de Camille suit le parcours de référence
+   (dépôt jeudi 17 déc. à 9 h 00, essais de teinte lundi 21, restitution mardi 22 à partir de 17 h 30). */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -31,6 +33,14 @@
       if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(is));
       if (b.hasAttribute('aria-checked')) b.setAttribute('aria-checked', String(is));
     });
+    roving(group);
+  }
+  /* Groupe radio : un seul arrêt de tabulation, sur le choix coché (sinon le premier) ; les flèches font le reste (core.js). */
+  function roving(group) {
+    if (!group || group.getAttribute('role') !== 'radiogroup') return;
+    var rs = $$('[role="radio"]', group), on1 = null;
+    rs.forEach(function (r) { if (!on1 && r.getAttribute('aria-checked') === 'true') on1 = r; });
+    rs.forEach(function (r) { r.tabIndex = r === (on1 || rs[0]) ? 0 : -1; });
   }
 
   /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ---------- */
@@ -71,19 +81,20 @@
     e.stopPropagation();
     e.preventDefault();
     closeSheets(host);
-    if (host === s2 && lbFrom) { lbFrom.focus(); lbFrom = null; } /* la photo refermée rend le focus à sa vignette */
+    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste */
+    if (host === s2 && lbFrom) { lbFrom.focus({ preventScroll: true }); lbFrom = null; }
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); });
 
   /* =========================================================================
-     1 · Accueil : questions rapides à la conseillère
+     1 · Accueil : questions rapides à Sarah D., responsable du garage
      ========================================================================= */
   var chat = $('#ec-chat'), quick = $('#ec-chat-quick');
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
-    report: 'Oui. Vous changez de créneau dans l\'onglet Livraison, jusqu\'à la veille au soir.',
+    visite: 'Avec plaisir, et c\'est le bon moment : vos essais de teinte sont prêts. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie, ouverts de 9 h à 19 h.',
     paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    visite: 'Avec plaisir. L\'atelier est ouvert du lundi au samedi, de 9 h à 19 h, au 17 rue Pierre Curie à Courbevoie.'
+    report: 'Oui, jusqu\'à la veille au soir, dans l\'onglet Restitution. Votre 911 vous attend à l\'atelier à partir de mardi, 17 h 30.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -100,7 +111,15 @@
     b.hidden = true;
     bubble('ec-chat-b ec-chat-me', b.innerHTML);
     var wait = bubble('ec-chat-b', '<span class="ec-typing"><i></i><i></i><i></i></span>');
-    MO.later(function () { wait.innerHTML = a; chat.scrollTop = chat.scrollHeight; }, 900);
+    MO.later(function () {
+      wait.innerHTML = a;
+      /* la réponse se lit depuis son début : avec sa question si les deux tiennent, sinon depuis sa première ligne
+         (téléphone en paysage : le bas du fil couperait le haut de la réponse) */
+      var cr = chat.getBoundingClientRect(), q = wait.previousElementSibling;
+      var from = q && wait.getBoundingClientRect().bottom - q.getBoundingClientRect().top <= cr.height - 8 ? q : wait;
+      var d = (from.getBoundingClientRect().top - cr.top) / scaleOf(chat);
+      chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, chat.scrollTop + d - 4);
+    }, 900);
   });
   MO.onEnter(P, 1, function () {
     chat.innerHTML = CHAT0;
@@ -110,7 +129,7 @@
   /* =========================================================================
      2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
      ========================================================================= */
-  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null;
+  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null, lbKbd = false;
   on(s2, 'click', function (e) {
     if (e.target.closest('[data-ec-docs]')) {
       MO.go('client-1');
@@ -127,17 +146,21 @@
       lb.classList.add('on');
       /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
       lbFrom = t;
-      $('.ec-lb-x', lb).focus();
+      lbKbd = e.detail === 0; /* ouverte au clavier (Entrée, Espace) */
+      $('.ec-lb-x', lb).focus({ preventScroll: true });
       return;
     }
     if (e.target.closest('#ec-lb')) {
       lb.classList.remove('on');
-      if (lbFrom) lbFrom.focus();
+      /* au clavier, le focus revient à la vignette sans faire défiler la liste ; après un appui au doigt
+         ou à la souris, il est simplement rendu : la liste ne bouge pas */
+      if (lbFrom && (lbKbd || e.detail === 0)) lbFrom.focus({ preventScroll: true });
+      else unfocus($('.ec-lb-x', lb));
       lbFrom = null;
     }
   });
   /* venu de « Photos de réception » (Dossier) : le Suivi reste en haut, sur la Réception */
-  var s2Top = false, recRow = $('.ec-doc-go[data-go="client-2"]');
+  var s2Top = false, recRow = $('#ec-sheet-docs .ec-doc-go[data-go="client-2"]');
   on(recRow, 'click', function () { s2Top = true; });
   on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   MO.onEnter(P, 2, function (el) {
@@ -154,63 +177,122 @@
   });
 
   /* =========================================================================
-     3 · Teinte : lumière du rendu, projection d'une autre teinte
+     3 · Essais de teinte : l'heure de la venue, aujourd'hui, ou la validation confiée à Karim B.
+     Aucune teinte ne se choisit à l'écran : le client vient voir les plaquettes à la lumière.
      ========================================================================= */
-  var s3 = scr(3), stage = $('#ec-stage'), stageCar = $('.ec-stage-car', s3), sheenEl = $('.ec-sheen', s3);
-  var s3root = $('.m', s3) || s3;
-  var lights = $('#ec-lights'), paints = $('#ec-paints');
-  var tName = $('#ec-tint-name'), tCode = $('#ec-tint-code'), tSub = $('#ec-tint-sub');
-  var tDevis = $('#ec-tint-devis'), tReset = $('#ec-paint-reset'), flag = $('#ec-proj-flag');
-  var ORIGIN = '#C9C6BD', SUB0 = tSub.textContent;
+  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), deleg = $('#ec-delegate'), visit = $('#ec-visit');
+  var rdv = $('#ec-rdv'), rdvT = $('#ec-rdv-t'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
+  var rdvCal = $('#ec-rdv-cal'), rdvRef = $('#ec-rdv-ref'), rdvChip = $('#ec-rdv-chip');
+  var rdvCta = $('#ec-rdv-cta'), rdvCtaL = $('#ec-rdv-cta-l'), rdvCtaI = $('#ec-rdv-cta-i'), tBody = $('#ec-t-body');
+  var RDV_CHIP0 = rdvChip.innerHTML;
+  var hm = function (h, m) { return h + NB + 'h' + NB + m; };
+  var KEEP = 'Restitution inchangée' + NB + ': mardi 22' + NB + 'déc., à partir de ' + hm(17, 30) + '.';
+  /* 12 h 30 est le rendez-vous de référence ; avec 18 h 00, la base passe au lendemain matin et la restitution glisse */
+  var HOUR = {
+    '1230': { label: hm(12, 30), note: 'La base s\'applique cet après-midi. ' + KEEP },
+    '1315': { label: hm(13, 15), note: 'La base s\'applique cet après-midi. ' + KEEP },
+    '1800': { label: hm(18, '00'), late: true,
+      note: 'La base passe à demain matin' + NB + ': votre restitution glisse à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
+  };
+  var st3 = { h: '1230', deleg: false, done: false };
 
-  function sheen() {
-    if (!sheenEl) return;
-    sheenEl.classList.remove('run');
-    void sheenEl.getBoundingClientRect();
-    sheenEl.classList.add('run');
+  function apply3() {
+    var h = HOUR[st3.h];
+    $$('.ec-hour', hours).forEach(function (b) {
+      var is = !st3.deleg && b.getAttribute('data-h') === st3.h;
+      b.classList.toggle('on', is);
+      b.setAttribute('aria-checked', String(is));
+    });
+    roving(hours);
+    hours.classList.toggle('is-off', st3.deleg);
+    deleg.classList.toggle('on', st3.deleg);
+    deleg.setAttribute('aria-pressed', String(st3.deleg));
+    var warn = !st3.deleg && h.late;
+    hourNote.classList.toggle('is-warn', !!warn);
+    hourNote.innerHTML = icon(warn ? 'i-alert' : 'i-check-circle') + '<span>' + (st3.deleg ? KEEP : h.note) + '</span>';
+    rdvCtaL.textContent = st3.deleg ? 'Confier la validation à Karim' + NB + 'B.' : 'Confirmer ma venue à ' + h.label;
+    /* pas de rendez-vous quand la validation est confiée : pas d'agenda sur le bouton */
+    rdvCtaI.innerHTML = '<use href="#' + (st3.deleg ? 'i-check' : 'i-calendar') + '"/>';
   }
-  function setLight(l) {
-    stage.setAttribute('data-light', l);
-    pick(lights, $('button[data-light="' + l + '"]', lights));
+  function setCta(done) {
+    rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
+    rdvCta.classList.toggle('is-next', done);
+    if (done) {
+      rdvCtaL.textContent = 'Continuer';
+      /* posé après coup : le clic qui confirme ne doit pas déjà changer d'écran */
+      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 80);
+    } else {
+      rdvCta.removeAttribute('data-go');
+    }
   }
-  function setPaint(btn, quiet) {
-    var c = btn.getAttribute('data-paint'), sim = c.toUpperCase() !== ORIGIN;
-    pick(paints, btn);
-    if (sim) stageCar.style.setProperty('--paint', c); else stageCar.style.removeProperty('--paint');
-    /* le halo d'ambiance de l'écran (jeton --tint de base.css) prend la teinte projetée : tout le verre la reflète */
-    if (sim) s3root.style.setProperty('--tint', c); else s3root.style.removeProperty('--tint');
-    tName.textContent = btn.getAttribute('data-name');
-    tCode.hidden = sim;
-    tSub.textContent = sim ? 'Simulation sur votre 911. Votre réparation reste en Craie M9A.' : SUB0;
-    tDevis.hidden = !sim;
-    tReset.hidden = !sim;
-    stage.classList.toggle('is-sim', sim);
-    flag.className = sim ? 'chip' : 'chip chip--ok';
-    flag.innerHTML = sim ? icon('i-eye') + 'Simulation' : icon('i-check') + 'Teinte réelle';
-    if (!quiet) sheen();
+  function confirm3() {
+    var h = HOUR[st3.h];
+    st3.done = true;
+    visit.hidden = true;
+    rdv.hidden = false;
+    rdvCal.hidden = st3.deleg;
+    if (st3.deleg) {
+      rdvT.textContent = 'Validation confiée à Karim' + NB + 'B.';
+      rdvWhen.textContent = 'Cet après-midi, à la lumière du jour';
+      rdvWhere.textContent = 'Il compare les deux plaquettes à votre 911 et choisit pour vous. Elles vous attendent à la restitution, mardi 22' + NB + 'déc.';
+    } else {
+      rdvT.textContent = 'Rendez-vous confirmé';
+      rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
+      rdvWhere.textContent = h.late
+        ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
+        : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    }
+    /* hors référence (autre heure, validation confiée) : la suite de la démonstration garde 12 h 30 */
+    rdvRef.hidden = !st3.deleg && st3.h === '1230';
+    rdvChip.innerHTML = icon('i-check') + (st3.deleg ? 'Confiée à Karim' + NB + 'B.' : 'Confirmé, ' + h.label);
+    setCta(true);
+    /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
+    MO.later(function () {
+      var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
+      if (d > -4) scrollTo(tBody, tBody.scrollTop + d + 8);
+    }, 60);
   }
-  on(lights, 'click', function (e) {
-    var b = e.target.closest('button[data-light]');
-    if (b) setLight(b.getAttribute('data-light'));
+  function edit3() {
+    st3.done = false;
+    rdv.hidden = true;
+    visit.hidden = false;
+    rdvChip.innerHTML = RDV_CHIP0;
+    setCta(false);
+    apply3();
+  }
+  on(hours, 'click', function (e) {
+    var b = e.target.closest('.ec-hour');
+    if (!b) return;
+    st3.h = b.getAttribute('data-h');
+    st3.deleg = false;
+    apply3();
   });
-  on(paints, 'click', function (e) {
-    var b = e.target.closest('button[data-paint]');
-    if (b) setPaint(b);
+  on(deleg, 'click', function () { st3.deleg = !st3.deleg; apply3(); });
+  on(rdvCta, 'click', function () { if (!st3.done) confirm3(); });
+  on($('#ec-rdv-edit'), 'click', function (e) {
+    edit3();
+    /* au clavier, le focus revient sur le choix en cours */
+    if (e.detail === 0) {
+      var t = st3.deleg ? deleg : $('.ec-hour.on', hours);
+      if (t) t.focus({ preventScroll: true });
+    }
   });
-  on(tReset, 'click', function () { setPaint($('button', paints)); });
-  on(tDevis, 'click', function () { MO.toast(icon('i-check') + 'Demande transmise à Sarah. Devis sous 24' + NB + 'h.'); });
-  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Validation du sam. 19' + NB + 'déc. jointe au dossier'); });
+  on(rdvCal, 'click', function () {
+    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h].label + ', Modena Courbevoie');
+  });
   MO.onEnter(P, 3, function () {
-    setLight('atelier');
-    setPaint($('button', paints), true);
-    MO.later(sheen, 650);
+    st3 = { h: '1230', deleg: false, done: false };
+    rdv.hidden = true;
+    visit.hidden = false;
+    rdvChip.innerHTML = RDV_CHIP0;
+    setCta(false);
+    apply3();
   });
-  MO.onLeave(P, 3, function () { s3root.style.removeProperty('--tint'); });
 
   /* =========================================================================
      4 · Supplément : glisser pour accepter
      ========================================================================= */
-  var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme');
+  var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme'), seeit = $('#ec-seeit'), supAlt = $('#ec-sup-alt');
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
   var CHIP0 = supChip.innerHTML, LABEL0 = slideL.textContent;
   var accepted = false, drag = null;
@@ -232,7 +314,7 @@
     slideL.textContent = 'Supplément accepté';
     MO.later(function () {
       slide.hidden = true;
-      callme.hidden = true;
+      supAlt.hidden = true;
       supDone.hidden = false;
       supSigned.hidden = false;
       supChip.className = 'chip chip--ok';
@@ -244,7 +326,7 @@
       scrollTo(supBody, supBody.scrollHeight);
       MO.later(function () {
         $('.ec-bubble', r).innerHTML = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-          '<p>Merci, c\'est noté. La pièce arrive demain à 9' + NB + 'h. Votre livraison reste fixée à mardi, 17' + NB + 'h' + NB + '30.</p>';
+          '<p>Merci, c\'est noté. La pièce arrive demain matin' + NB + '; votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
         scrollTo(supBody, supBody.scrollHeight);
       }, 1000);
     }, 700);
@@ -283,6 +365,7 @@
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); accept(); }
   });
   on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim vous appelle avant 10' + NB + 'h' + NB + '30.'); });
+  on(seeit, 'click', function () { MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support pendant votre rendez-vous de 12' + NB + 'h' + NB + '30.'); });
   MO.onEnter(P, 4, function () {
     accepted = false;
     drag = null;
@@ -290,7 +373,7 @@
     slide.classList.remove('is-done', 'is-drag');
     setX(0);
     slideL.textContent = LABEL0;
-    callme.hidden = false;
+    supAlt.hidden = false;
     supDone.hidden = true;
     supSigned.hidden = true;
     supChip.className = 'chip chip--warn';
@@ -299,42 +382,34 @@
   });
 
   /* =========================================================================
-     5 · Restitution : mode, créneau, paiement
+     5 · Restitution : à l'atelier, en personne (pas de jockey) ; créneau, paiement
      ========================================================================= */
-  var modes = $('#ec-modes'), days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
+  var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
   var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
-  var DAY = { mar: 'Mardi 22 déc.', mer: 'Mercredi 23 déc.' };
+  var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
   var PAY = {
-    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture ajoutée à vos documents',
+    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
       note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' },
-    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture ajoutée à vos documents',
+    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
       note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' },
-    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · facture dans vos documents',
+    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
       note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 21 janvier et le 21 février.' }
   };
+  /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
 
   function apply5() {
-    var jockey = st5.mode === 'jockey';
-    pick(modes, $('button[data-mode="' + st5.mode + '"]', modes));
     pick(days, $('button[data-day="' + st5.day + '"]', days));
     pick(methods, $('button[data-method="' + st5.method + '"]', methods));
     $$('.ec-slot', slots).forEach(function (b) {
       b.hidden = b.getAttribute('data-day') !== st5.day;
       b.classList.toggle('on', b === st5.slot);
+      b.setAttribute('aria-pressed', String(b === st5.slot));
     });
-    $('#ec-place-t').textContent = jockey ? 'Chez vous, à Neuilly-sur-Seine' : 'Modena Courbevoie';
-    $('#ec-place-s').textContent = jockey
-      ? 'Le jockey vous prévient 20' + NB + 'minutes avant son arrivée.'
-      : '17 rue Pierre Curie, 92400 Courbevoie · lundi au samedi, 9' + NB + 'h à 19' + NB + 'h';
     payL.textContent = PAY[st5.method].label;
     payNote.textContent = PAY[st5.method].note;
   }
-  on(modes, 'click', function (e) {
-    var b = e.target.closest('button[data-mode]');
-    if (b) { st5.mode = b.getAttribute('data-mode'); apply5(); }
-  });
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
     if (!b) return;
@@ -356,15 +431,14 @@
     payBtn.classList.add('is-busy');
     payL.textContent = 'Paiement en cours…';
     MO.later(function () {
-      var p = PAY[st5.method], jockey = st5.mode === 'jockey';
+      var p = PAY[st5.method];
       $('#ec-paid-amount').textContent = p.amount;
       $('#ec-paid-sub').textContent = p.sub;
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
-      $('#ec-paid-where').textContent = jockey
-        ? 'Livraison chez vous, à Neuilly-sur-Seine. Le jockey vous prévient 20' + NB + 'minutes avant.'
-        : 'Modena Courbevoie, 17 rue Pierre Curie. Vos clés vous attendent.';
       paid.classList.add('on');
-      $('[data-go="next"]', paid).focus(); /* le focus passe sur « Continuer », au-dessus du voile */
+      paid.scrollTop = 0;
+      /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
+      $('[data-go="next"]', paid).focus({ preventScroll: true });
       payBtn.classList.remove('is-busy');
       payL.textContent = p.label;
       st5.busy = false;

@@ -14,6 +14,13 @@
      data-count="1965" [data-decimals="2"] [data-prefix] [data-suffix=" €"]   compteur animé à l'entrée
      data-countdown="114480"   compte à rebours vivant (secondes restantes à l'entrée) ;
                                enfants optionnels [data-cd="d|h|m|s"], sinon texte « 1 j 07 h 48 min 12 s »
+
+   Attributs de la section d'un écran, lus par le lecteur (notes et fiche du dock)
+     data-title, data-goulot, data-effet        titre, hypothèse de goulot, « Ce que ça change »
+     data-verdict="confirmee|revue|a-valider"   statut de l'hypothèse après le rendez-vous : pastille
+                                                « Confirmée en rendez-vous », « Revue après le rendez-vous », « À valider avec vous »
+     data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
+     data-clock="9:42"                          heure affichée par le téléphone sur cet écran
 */
 (function () {
   'use strict';
@@ -123,10 +130,24 @@
     later(() => { change(); every(change, 4000); }, reste > 0 ? reste : 4000 - (-reste % 4000));
   }
 
-  /* l'élément qui avait le focus vient d'être masqué (écran quitté, passage accueil / lecteur) :
-     le focus passe au bouton suivant ou à la voiture, au lieu de retomber sur la page */
+  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier
+     (déclaré ici : refocus() le lit dès le premier affichage) */
+  let viaPointer = false;
+
+  /* l'élément qui avait le focus au clavier vient d'être masqué (écran quitté, passage accueil / lecteur) :
+     un bouton de l'écran ou de l'accueil donne le focus au nouvel écran, et le Tab suivant y entre ;
+     un élément de l'habillage le donne au bouton suivant, ou à la voiture sur l'accueil.
+     Après un clic ou un appui, rien ne bouge : Espace et Entrée ne font pas sauter un écran */
   function refocus(was) {
     if (!was || was === document.body || (was.isConnected && was.getClientRects().length)) return;
+    if (viaPointer) return;
+    const scr = cur.view === 'player' && was.closest && was.closest('.screen, .home') && $('.screen.is-active');
+    if (scr) {
+      scr.tabIndex = -1;
+      scr.setAttribute('aria-label', scr.dataset.title || '');
+      scr.focus({ preventScroll: true });
+      return;
+    }
     const f = $(cur.view === 'home' ? '.hero-car' : '.dock-btn--next');
     if (f) f.focus({ preventScroll: true });
   }
@@ -164,6 +185,7 @@
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
+    $$('.toast').forEach((o) => o.style.removeProperty('top')); // et un message encore affiché reprend sa place, en haut
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -197,6 +219,20 @@
   }
 
   /* ---------- habillage du lecteur ---------- */
+  /* statut de l'hypothèse après le rendez-vous : data-verdict sur la section de l'écran, data-verdict-note pour ce qui a été vu ou entendu */
+  const VERDICTS = { confirmee: 'Confirmée en rendez-vous', revue: 'Revue après le rendez-vous', 'a-valider': 'À valider avec vous' };
+  function verdict(d, where) {
+    const v = Object.prototype.hasOwnProperty.call(VERDICTS, d.verdict) ? d.verdict : '';
+    const pill = $('#' + where + '-verdict'), note = $('#' + where + '-verdict-note');
+    pill.hidden = !v;
+    pill.dataset.v = v;
+    pill.textContent = v ? VERDICTS[v] : '';
+    note.hidden = !(v && d.verdictNote);
+    note.dataset.v = v;
+    note.textContent = v ? (d.verdictNote || '') : '';
+    $('#' + where + '-goulot-row').hidden = !(d.goulot || v);
+  }
+
   function paint(el) {
     const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
     const d = el.dataset;
@@ -207,13 +243,20 @@
     text('#note-title', d.title || '');
     text('#note-goulot', d.goulot || '');
     text('#note-effet', d.effet || '');
-    $('#note-goulot-row').style.display = d.goulot ? '' : 'none';
     $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
     text('#sheet-product', label);
     text('#sheet-title', d.title || '');
     text('#sheet-goulot', d.goulot || '');
     text('#sheet-effet', d.effet || '');
-    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.go.indexOf(cur.product + '-') === 0));
+    verdict(d, 'note');
+    verdict(d, 'sheet');
+    $('#notes').scrollTop = 0;
+    // onglets du produit affiché, dans la barre, le dock et la fiche
+    $$('.tab, .sheet-tabs .btn').forEach((t) => {
+      const on = t.dataset.go.indexOf(cur.product + '-') === 0;
+      t.classList.toggle('on', on);
+      if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    });
     // les points ne sont refaits qu'au changement de produit : le point activé au clavier garde le focus
     const dl = $('#dots');
     if (dl.dataset.p !== cur.product) {
@@ -239,11 +282,12 @@
      Trois tailles de lecteur, posées sur #app[data-size] :
        n  téléphone (moins de 600 px de large) : la maquette occupe tout l'écran
        m  tablette, pliable déplié ou fenêtre basse : écran et notes côte à côte
-       w  grand écran : appareil encadré, notes autour
+       w  grand écran : appareil encadré, notes autour du téléphone, en bandeau sous le Cockpit et l'Atelier
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
-     sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
+     sans cadre (.is-fluid) ; le Cockpit perd sa barre latérale et la tablette de l'Atelier son cadre,
+     pour prendre la largeur (.is-compact). */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
-  const TABLET = { w: 1180, h: 820 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 18 px
+  const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
@@ -325,14 +369,18 @@
     // Cockpit compact : le bas se fond tant qu'il reste de quoi défiler
     if (player.classList.contains('is-compact')) cut(viewport); else viewport.classList.remove('is-cut-top', 'is-cut-bot');
     cut($('#home')); // accueil sur une fenêtre basse : même indice
+    cut($('#notes')); // notes d'un téléphone tenu en paysage, quand elles dépassent
+    if (!sheet.hidden) cut($('#sheet-body'));
   }
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || n.id === 'home' || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
+  const CUT = ['home', 'notes', 'sheet-body'];
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
   function toggleSheet() {
     sheet.hidden = !sheet.hidden;
     $('#dock-label').setAttribute('aria-expanded', String(!sheet.hidden));
+    if (!sheet.hidden) { $('#sheet-body').scrollTop = 0; cut($('#sheet-body')); }
   }
 
   /* ---------- message éphémère ---------- */
@@ -365,8 +413,7 @@
   });
   document.addEventListener('click', () => { setTimeout(() => { cutAll(); typo($('.screen.is-active')); }, 80); setTimeout(cutAll, 600); });
 
-  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier */
-  let viaPointer = false;
+  /* dernier geste (viaPointer est déclaré avec refocus) */
   document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
 
