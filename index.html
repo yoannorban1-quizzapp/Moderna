@@ -91,8 +91,8 @@
   --text:#000000;--text-2:#48484F;--text-3:#66666E;
   --accent:#000000;--on-accent:#FFFFFF;--accent-soft:rgba(0,0,0,.07);--accent-text:#000000;
   --cta:#000000;--on-cta:#FFFFFF;--cta-fill:linear-gradient(180deg,#333336,#050505 74%);
-  --ok:#157F52;--ok-soft:rgba(40,170,95,.17);
-  --warn:#A85400;--warn-soft:rgba(255,149,0,.2);
+  --ok:#12704A;--ok-soft:rgba(40,170,95,.17);
+  --warn:#964A00;--warn-soft:rgba(255,149,0,.2); /* vert et orange un ton plus sombres : lisibles même sur le haut gris de l'ambiance */
   --bad:#C62F35;--bad-soft:rgba(255,69,58,.15);
   --info:#1264C7;--info-soft:rgba(0,122,255,.13);
   --glass-bd:blur(12px) saturate(1.7);
@@ -122,9 +122,9 @@ svg{display:block}
 #app{position:relative;isolation:isolate;height:100%;overflow:hidden;background:#050506}
 /* l'ambiance : un calque à part dans chaque cadre. Il dérive très lentement et suit l'inclinaison de l'appareil
    (core.js), pour que la lumière bouge derrière le verre. Animé par le compositeur : rien n'est repeint. */
-.amb{position:absolute;inset:-5%;z-index:-1;display:block;background:var(--img-amb-ink) center/cover no-repeat;will-change:transform;animation:amb 38s ease-in-out infinite alternate;transition:translate .5s cubic-bezier(.2,.6,.3,1);pointer-events:none}
+.amb{position:absolute;inset:-5%;z-index:-1;display:block;background:var(--img-amb-ink) center/cover no-repeat;will-change:transform;animation:amb 38s steps(380) infinite alternate;transition:translate .5s cubic-bezier(.2,.6,.3,1);pointer-events:none}
 [data-skin="paper"]>.amb{background-image:var(--img-amb-paper)}
-@keyframes amb{from{transform:translate3d(-1.4%,-.8%,0) scale(1.02)}to{transform:translate3d(1.4%,1%,0) scale(1.07)}}
+@keyframes amb{from{transform:translate3d(-1.4%,-.8%,0) scale(1.02)}to{transform:translate3d(1.4%,1%,0) scale(1.07)}} /* dérive par pas de 0,1 s (moins d'un pixel) : aussi fluide à l'œil, mais 10 images par seconde au repos au lieu de 60 */
 
 /* ---------- Verre : classes prêtes ---------- */
 .glass{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
@@ -138,6 +138,7 @@ svg{display:block}
 
 /* ---------- Texte ---------- */
 .eyebrow{font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+[data-skin="paper"] .eyebrow,.glass--dark .eyebrow{color:var(--text-2)} /* sur-titres lisibles sur le papier et sur le verre fumé */
 .display{font-family:var(--f-display);font-style:normal;font-weight:400;letter-spacing:0}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--f-mono)}
@@ -168,6 +169,9 @@ svg{display:block}
 .chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
 .chip--ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .chip--warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+/* en-tête : le halo assombrit le coin, la pastille garde un fond clair sous sa teinte */
+[data-skin="paper"] .m-top .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
+[data-skin="paper"] .m-top .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
 .chip--bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .chip--info{background:var(--info-soft);color:var(--info);border-color:transparent}
 .chip--accent{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
@@ -257,7 +261,7 @@ svg{display:block}
 .tabbar{position:absolute;left:14px;right:14px;bottom:12px;z-index:5;display:flex;gap:2px;padding:5px;border-radius:999px;border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow)}
 .tabbar button{position:relative;flex:1;display:grid;justify-items:center;gap:2px;min-width:0;padding:7px 0 6px;border-radius:999px;font-size:10.500px;font-weight:500;color:var(--text-2);transition:background .25s,color .2s}
 .tabbar button.on{color:var(--text);background:var(--surface-3)}
-.m:has(>.tabbar) .m-body{padding-bottom:92px}
+.m:has(>.tabbar) .m-body{padding-bottom:92px;scroll-padding-bottom:92px} /* un élément atteint au clavier s'arrête au-dessus de la barre d'onglets */
 
 /* ---------- Gabarit grand écran (dans .screen) ---------- */
 .d{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);color:var(--text);font-size:13.500px}
@@ -304,19 +308,18 @@ svg{display:block}
 .logo-emblem{width:22px;height:30px;flex:none;color:var(--text)}
 .logo-word{width:86px;height:14px;flex:none;color:var(--text)}
 .wm-os{font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--text-3)}
-.demo-flag{padding:7px 13px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+.demo-flag{padding:7px 13px;border-radius:999px;border:1px solid var(--edge);background:rgba(14,14,16,.55);box-shadow:var(--rim);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
 /* Ouverture sans texte : la voiture seule, au centre. Elle se dessine, se peint, puis change de teinte. */
 .hero{flex:1;min-height:230px;display:grid;place-items:center;padding:6px 0 0}
 .hero-car{position:relative;display:block;width:min(880px,92%);aspect-ratio:400/164;color:var(--text);cursor:pointer}
 .hero-car::before{content:"";position:absolute;left:6%;right:6%;top:52%;height:40%;background:radial-gradient(50% 60% at 50% 50%,rgba(255,255,255,.1),transparent 72%)}
 .hero-car svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hero-line{stroke-dasharray:1;animation:draw 2.200s var(--ease) both,hero-out .9s ease 2.300s both}
-.hero-paint{animation:fade 1.100s ease 2.100s both,hero-teintes 20s ease-in-out 4.500s infinite}
+.hero-paint{animation:fade 1.100s ease 2.100s both;transition:--paint 1.200s ease-in-out} /* teintes : heroTeintes() de core.js, une toutes les 4 s */
 .hero-shine{transform:translateX(-140px) skewX(-24deg);animation:hero-reflet 6.500s ease-in-out 3.400s infinite}
 .hero-car:hover .hero-paint,.hero-car:focus-visible .hero-paint{filter:brightness(1.06)}
 @keyframes hero-reflet{0%{transform:translateX(-140px) skewX(-24deg)}32%,100%{transform:translateX(520px) skewX(-24deg)}}
 @keyframes hero-out{to{opacity:0}}
-@keyframes hero-teintes{0%,14%{--paint:#C9C6BD}20%,34%{--paint:#9E1B22}40%,54%{--paint:#1D3E78}60%,74%{--paint:#1E4A38}80%,94%{--paint:#E3B505}100%{--paint:#C9C6BD}}
 .suite{display:flex;flex-direction:column;gap:14px}
 .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .pcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:var(--r-xl);border:1px solid var(--edge);background:linear-gradient(140deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 40%,rgba(255,255,255,.075));box-shadow:var(--rim),var(--shadow-s);cursor:pointer;transition:transform .4s var(--spring),border-color .2s,filter .2s}
@@ -339,15 +342,17 @@ svg{display:block}
    ============================================================================= */
 .player{position:relative;display:none;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,rgba(5,5,6,.28),rgba(5,5,6,.6))}
 #app[data-view="player"] .player{display:grid}
-.bar{position:relative;display:flex;align-items:center;gap:20px;min-height:50px;margin:10px 14px 0;padding:6px 8px 6px 18px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
+/* verre fumé : la barre et le bandeau de l'accueil ne dépendent plus de la clarté de l'ambiance, leurs textes restent lisibles */
+.bar{position:relative;display:flex;align-items:center;gap:20px;min-height:50px;margin:10px 14px 0;padding:6px 8px 6px 18px;border:1px solid var(--edge);border-radius:999px;background:rgba(14,14,16,.55);box-shadow:var(--rim),var(--shadow-s)}
 .bar-brand{display:flex;align-items:center;gap:10px;flex:1}
 .tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface-3)}
 .tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background .25s,color .2s}
-.tab-n{font:500 10.500px/1 var(--f-mono);color:var(--text-3)}
+.tab-n{font:500 10.500px/1 var(--f-mono);color:var(--text-2)}
 .tab.on{background:var(--raised);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 8px -2px rgba(0,0,0,.4)}
-.tab.on .tab-n{color:inherit;opacity:.6}
+.tab.on .tab-n{color:inherit}
 .bar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1}
 .bar .demo-flag{background:none;border-color:var(--line);box-shadow:none;color:var(--text-3)}
+@media (max-width:1099px){.bar .flag-long{display:none}} /* barre étroite : la mention garde l'essentiel, « Maquette · données fictives » */
 .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--surface);color:var(--text-2)}
 
 .bar{grid-row:1}.dock{grid-row:3}
@@ -419,6 +424,9 @@ svg{display:block}
 .dots li.on button{width:30px}
 .dock-l1{display:flex;align-items:baseline;gap:8px;font:500 10.500px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 .dock-l1 b{font-weight:500;color:var(--accent)}
+/* le libellé ouvre la fiche des notes : un chevron tourné vers le haut l'annonce, et pivote quand elle est ouverte */
+.dock-more{width:12px;height:12px;align-self:center;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
+.dock-label[aria-expanded="true"] .dock-more{transform:none}
 .dock-l2{font-size:13.500px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet{position:absolute;left:10px;right:10px;bottom:74px;z-index:40;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);animation:rise .35s var(--ease) backwards}
 .sheet .note-title{font-size:20px}
@@ -452,6 +460,18 @@ svg{display:block}
   .plan-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:12.500px}
   .plan-steps b{font-size:20px}
 }
+/* ordinateur, fenêtre basse : marges resserrées, la voiture cède la hauteur qui manque et l'accueil tient sans défiler ;
+   plus bas encore, la page défile et son bas se fond pour le signaler */
+@media (min-width:900px) and (max-height:1038px){
+  .home-in{padding-top:18px;padding-bottom:24px;gap:20px}
+  .logo-full{width:82px;height:44px}
+  .hero{min-height:0;padding:0}
+  .hero-car{width:min(880px,92%,max(380px,calc((100vh - 572px)*400/164)))} /* 572 px : l'accueil hors voiture */
+  .pcard{padding:18px 20px;gap:8px}
+  .pcard-go{padding-top:8px}
+  .plan{padding-top:16px}
+}
+@media (min-width:900px){.home.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}}
 
 /* ---------- Téléphone à taille réelle, sans cadre : quand le cadre complet serait trop réduit ---------- */
 .player.is-fluid .viewport{display:flex;align-items:center;justify-content:center}
@@ -461,6 +481,8 @@ svg{display:block}
 
 /* ---------- Cockpit compact : sans barre latérale, à la largeur disponible, défilement vertical si besoin ---------- */
 .player.is-compact .viewport{display:flex;overflow:auto;overscroll-behavior:contain}
+/* la suite s'annonce : le bas se fond tant qu'il reste de quoi défiler (classe posée par core.js) */
+.player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
@@ -496,11 +518,28 @@ svg{display:block}
 #app[data-size="m"] .dots button{width:16px}
 #app[data-size="m"] .dots li.on button{width:28px}
 #app[data-size="m"] .sheet{left:auto;right:14px;width:min(440px,calc(100% - 28px))}
+@media (max-width:699px){
+  /* taille m étroite (petite tablette en portrait) : le dock prend la forme de celui du téléphone */
+  #app[data-size="m"] .dock-tabs .tab-n{display:none}
+  #app[data-size="m"] .dock-btn--next span{display:none}
+  #app[data-size="m"] .dock-btn--next{width:40px;padding:0;justify-content:center}
+  #app[data-size="m"] .dots button{width:22px}
+}
 @media (max-height:619px){
   /* trop bas pour garder les notes sous le Cockpit : elles passent dans la fiche, ouverte depuis la barre du bas */
   #app[data-size="m"] .player[data-kind="desk"] .note{display:none}
   #app[data-size="m"] .player[data-kind="desk"] .dock-label{display:flex;flex-direction:column;gap:1px;min-width:0;max-width:260px;padding:2px 6px;text-align:left}
   #app[data-size="m"] .player[data-kind="desk"] .dots{display:none}
+}
+@media (max-height:479px){
+  /* téléphone en paysage : les notes se resserrent et ne passent plus sous la barre du bas */
+  #app[data-size="m"] .player[data-kind="phone"] .stage{gap:8px 22px;padding-top:8px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-a{gap:6px;padding-top:4px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-step b{font-size:40px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-title{font-size:19px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-v{font-size:13px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-b{gap:6px;padding-top:10px;align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:none}
+  #app[data-size="m"] .player[data-kind="phone"] .note-b .note-v{font-size:14.500px}
 }
 
 /* ---------- Taille n : téléphone. La maquette mobile occupe tout l'écran ---------- */
@@ -519,6 +558,8 @@ svg{display:block}
   #app[data-size="n"] .player[data-kind="desk"] .rotate-hint,#app[data-size="m"] .player[data-kind="desk"] .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
 }
 @keyframes hint{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+/* sans mouvement : la bulle apparaît puis disparaît d'un coup, sans fondu (#app l'emporte sur la règle * !important) */
+@media (prefers-reduced-motion:reduce){#app .rotate-hint{animation-duration:7s!important;animation-timing-function:step-end!important}}
 
 /* Sans flou d'arrière-plan disponible : le verre flottant devient presque opaque, pour rester lisible */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
@@ -544,8 +585,9 @@ svg{display:block}
    ============================================================================= */
 .screen[data-product="devis"] .m-body>*{flex:none}
 .steps i.dv-half{background:linear-gradient(90deg,var(--text) 50%,var(--line-2) 50%)}
-.dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
-.dv-stepn b{font-weight:500;color:var(--text)}
+/* compteur d'étape en noir : l'ambiance assombrit le haut de l'écran, un gris y passerait sous 4,5:1 ; le libellé se distingue par le gras */
+.dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);white-space:nowrap}
+.dv-stepn b{font-weight:600;color:var(--text)}
 .dv-head{display:flex;flex-direction:column;gap:4px}
 .dv-flip{transform:scaleX(-1)}
 .dv-ov{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;pointer-events:none}
@@ -589,6 +631,8 @@ svg{display:block}
 .dv-how{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 14px;border-radius:999px;background:var(--surface-3)}
 .dv-how li{display:flex;align-items:center;gap:6px;font-size:12.500px;font-weight:500;white-space:nowrap}
 .dv-how b{width:19px;height:19px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-mono)}
+/* pictogrammes plutôt que numéros : le tunnel compte 6 étapes, Prestation comprise (en-têtes « Véhicule 2/6 »…) */
+.dv-how b .i{width:12px;height:12px;stroke-width:2.200}
 .dv-trust{display:flex;flex-direction:column;border-radius:var(--r-l)}
 .dv-trust li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13.500px;font-weight:500;line-height:1.25}
 .dv-trust li+li{border-top:1px solid var(--line)}
@@ -640,6 +684,8 @@ svg{display:block}
 .dv-z:hover{fill:var(--surface)}
 .dv-z.on{fill:var(--text)}
 .dv-z:focus-visible{stroke:var(--text);stroke-width:2}
+/* zone déjà noire : contour clair en tirets pour garder le focus clavier visible */
+.dv-z.on:focus-visible{stroke:var(--on-accent);stroke-width:3;stroke-dasharray:4 3}
 .dv-zhit{fill:none;pointer-events:all;cursor:pointer}
 .dv-z,.dv-zhit{-webkit-tap-highlight-color:transparent}
 .dv-glass{fill:var(--line-2);stroke:var(--surface-3);stroke-width:3;pointer-events:none}
@@ -658,6 +704,7 @@ svg{display:block}
 .dv-zlist li{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px 0 11px;border-radius:999px;background:var(--surface-3);font-size:12px;font-weight:600;white-space:nowrap}
 .dv-zlist button{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
 .dv-zlist .dv-zempty{height:32px;padding:0;background:none;font-weight:400;color:var(--text-3)}
+.dv-znote{font-size:12px;line-height:1.35;color:var(--text-2)}
 .dv-types{display:flex;flex-direction:column;gap:8px}
 .dv-chips{display:flex;flex-wrap:wrap;gap:8px}
 .dv-pick{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;font-weight:500;white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
@@ -712,7 +759,7 @@ svg{display:block}
 .dv-thumb-l{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
 .dv-thumb.sel .dv-thumb-l{color:var(--text)}
 .dv-phstate{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text-2);font-size:13px;font-weight:500}
-.dv-phstate.is-ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.dv-phstate.is-ok{background:var(--raised);color:var(--ok);font-weight:600} /* pièce claire posée : le vert reste lisible sur l'ambiance grise */
 
 /* ---------- 5 · estimation et projection ---------- */
 .dv-scan{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-xl)}
@@ -736,7 +783,8 @@ svg{display:block}
 .dv-scan[data-view="apres"] .dv-spark--2{transition-delay:.12s}
 .dv-scan[data-view="apres"] .dv-proj{display:inline-flex;animation:pop .4s var(--ease) both}
 .dv-scan[data-view="apres"] .dv-spraybar{animation:dv-gloss .9s var(--ease) both}
-.dv-s5[data-s="scan"] .dv-box,.dv-s5[data-s="scan"] .dv-badge{opacity:0}
+/* masqués sans fondu à l'entrée de l'analyse : aucun repère avant le résultat ; le fondu d'apparition reste */
+.dv-s5[data-s="scan"] .dv-box,.dv-s5[data-s="scan"] .dv-badge{opacity:0;transition:none}
 .dv-s5[data-s="scan"] .dv-scanline{animation:dv-scanx 1.250s cubic-bezier(.4,0,.2,1) .12s both}
 .dv-s5[data-s="scan"] .seg{opacity:.4;pointer-events:none}
 
@@ -837,6 +885,9 @@ svg{display:block}
 .dv-ticket-opts{display:flex;gap:6px;flex-wrap:wrap}
 .dv-ticket-opts .chip{height:22px;padding:0 8px;font-size:11px}
 .dv-ticket-opts .chip .i{width:12px;height:12px}
+/* note de démonstration, discrète, quand le créneau choisi n'est pas celui que suivent le planning et l'Espace Client */
+.dv-refnote{display:flex;align-items:flex-start;gap:8px;margin-top:-4px;padding:0 4px;font-size:12px;line-height:1.35;color:var(--text-2)}
+.dv-refnote .i{flex:none;margin-top:-1px}
 .dv-after{display:flex;flex-direction:column;gap:10px}
 .dv-todo{display:flex;flex-direction:column;gap:10px}
 .dv-todo li{position:relative;display:flex;gap:12px;align-items:flex-start}
@@ -854,6 +905,11 @@ svg{display:block}
    gris), les seules couleurs vives sont les états (vert, orange, rouge),
    toujours accompagnés d'une icône et d'un libellé.
    ============================================================================= */
+/* Appareil Cockpit : l'ambiance claire est atténuée derrière le verre encre et les encres secondaires
+   et d'état sont éclaircies, pour que les petits textes restent lisibles (4,5:1) sur le verre */
+.device--desk>.amb{opacity:.42}
+.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad:#FF9494}
+.device--desk .desk-chrome{color:var(--text-2)}
 .screen[data-product="cockpit"]{
   /* Sur le verre, les marques de données restent opaques (franches quel que soit le fond) ;
      le rail est translucide, il s'efface. --ck-mask : aplat qui masque (anneau, pastille sur un trait). */
@@ -870,7 +926,7 @@ svg{display:block}
 .screen[data-product="cockpit"] .chip{height:22px;padding:0 8px;gap:5px;font-size:11.500px}
 .screen[data-product="cockpit"] .chip .i{width:13px;height:13px;stroke-width:2}
 .screen[data-product="cockpit"] .seg button{height:26px;padding:0 11px;font-size:12px}
-.screen[data-product="cockpit"] .seg button b{margin-left:4px;font:500 10.500px/1 var(--f-mono);opacity:.7}
+.screen[data-product="cockpit"] .seg button b{margin-left:4px;font:500 10.500px/1 var(--f-mono);opacity:.85}
 .ck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ck-btn{height:30px;padding:0 11px;gap:6px;font-size:12.500px}
 .ck-btn .i{width:15px;height:15px}
@@ -893,7 +949,7 @@ svg{display:block}
 .ck-side nav{display:flex;flex-direction:column;gap:2px}
 .ck-side .d-nav{height:34px;font-size:13px}
 .ck-side .d-nav .i{width:17px;height:17px}
-.ck-nav-n{margin-left:auto;font:500 10.500px/1 var(--f-mono);color:var(--text-3)}
+.ck-nav-n{margin-left:auto;font:500 10.500px/1 var(--f-mono);color:var(--text-2)}
 .ck-nav-n--hot{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:var(--text);color:var(--bg)}
 .ck-side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .ck-layer{display:flex;gap:8px;padding:9px 10px;border-radius:var(--r-m);background:var(--surface-2);font-size:11px;line-height:1.4;color:var(--text-2)}
@@ -924,8 +980,11 @@ svg{display:block}
 .ck-eta{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 5px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 .ck-eta .i{width:12px;height:12px;stroke-width:2.200}
 .ck-eta--ok .i{color:var(--ok)}
-.ck-eta--warn{background:var(--warn-soft);color:var(--warn)}
-.ck-eta--bad{background:var(--bad-soft);color:var(--bad)}
+/* Sur le fond teinté, le libellé est éclairci (lisible) ; l'icône garde la couleur de l'état */
+.ck-eta--warn{background:var(--warn-soft);color:color-mix(in srgb,var(--warn) 40%,var(--text))}
+.ck-eta--bad{background:var(--bad-soft);color:color-mix(in srgb,var(--bad) 50%,var(--text))}
+.ck-eta--warn .i{color:var(--warn)}
+.ck-eta--bad .i{color:var(--bad)}
 .ck-eta--l{height:26px;padding:0 11px 0 8px;font-size:13px;gap:6px}
 .ck-eta--l .i{width:15px;height:15px}
 /* Infobulle unique par écran */
@@ -1006,6 +1065,10 @@ svg{display:block}
 .ck-dr-box{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
+/* Valeur reprise du Devis (zones, créneau) : elle passe à la ligne, alignée à droite, si le choix de la cliente l'allonge */
+.ck-dr-k--wrap{align-items:baseline}
+.ck-dr-k--wrap>span{flex:none}
+.ck-dr-k--wrap b{white-space:normal;text-align:right;text-wrap:balance}
 .ck-dr-eta{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ck-dr-eta b{display:block;font-size:13.500px;font-weight:600}
 .ck-dr-eta>div>span{font-size:11.500px;color:var(--text-2)}
@@ -1022,7 +1085,8 @@ svg{display:block}
 .ck-steps{position:relative;z-index:0}
 .ck-hours{position:relative;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .ck-hours i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:inherit;background:var(--ck-ink)}
-.ck-hours.is-over i{background:var(--bad)}
+/* Dépassement : la part vendue reste claire, les heures non vendues en rouge */
+.ck-hours.is-over{background:var(--bad)}
 .ck-dr-wait{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.4;color:var(--text-2)}
 .ck-dr-wait .i{width:16px;height:16px;margin-top:1px}
 .ck-dr-wait b{display:block;font-size:12.500px;font-weight:600;color:var(--text)}
@@ -1078,7 +1142,8 @@ svg{display:block}
 .ck-feed li.is-new.is-in{animation:rise .45s var(--ease) both,ck-flash 1.400s ease both}
 .ck-feed li.is-wait{display:none}
 
-.ck-notif{position:absolute;top:12px;right:16px;z-index:30;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;width:330px;padding:11px 14px;border-radius:20px;background:var(--text);color:var(--bg);box-shadow:var(--shadow);text-align:left;animation:ck-slide .4s var(--ease) both}
+/* Notification sous l'en-tête : « Voir l'atelier » reste cliquable pendant qu'elle est affichée */
+.ck-notif{position:absolute;top:84px;right:16px;z-index:30;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;width:330px;padding:11px 14px;border-radius:20px;background:var(--text);color:var(--bg);box-shadow:var(--shadow);text-align:left;animation:ck-slide .4s var(--ease) both}
 .ck-notif .ck-fi{grid-row:1/3;width:34px;height:34px;border-radius:11px;background:var(--bg);color:var(--text)}
 .ck-notif b{font-size:13px;font-weight:600;line-height:1.3}
 .ck-notif b span{margin-left:6px;font-weight:400;opacity:.6}
@@ -1114,7 +1179,7 @@ svg{display:block}
 .ck-car.is-dim{opacity:.22}
 .ck-car-m{display:block;min-width:0;font-size:12.500px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-car-c{font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 8.500px/1 var(--f-ui);color:var(--text)}
+.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 9.500px/1 var(--f-ui);color:var(--text)}
 .ck-av--l{width:26px;height:26px;font-size:10.500px}
 .ck-plate{flex:none;height:16px;border-radius:3px;font-size:9.500px;letter-spacing:.01em}
 .ck-plate::before{width:8px;padding-bottom:2px;font-size:5px}
@@ -1228,7 +1293,7 @@ svg{display:block}
 .ck-q-s{white-space:nowrap}
 .ck-q-s b{display:block;font-size:12.500px;font-weight:500}
 .ck-seq{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10.500px;color:var(--text-3)}
-.ck-seq i{width:7px;height:7px;border-radius:50%;border:1.500px solid var(--ck-ink-2)}
+.ck-seq i{flex:none;width:7px;height:7px;border-radius:50%;border:1.500px solid var(--ck-ink-2)}
 .ck-seq i.on{background:var(--ck-ink);border-color:var(--ck-ink)}
 .ck-seq span{margin-left:3px}
 .ck-q .btn{width:100%}
@@ -1263,9 +1328,10 @@ svg{display:block}
 .ck-res .meter>i{background:var(--ck-ink-2);transition:width .5s var(--ease),background .3s}
 .ck-res .meter.is-over>i{background:var(--bad)}
 .ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:3px;border-radius:10px;background:var(--surface)}
-.ck-cell.is-past{opacity:.55}
+/* Jours passés : à peine estompés, leurs libellés restent lisibles sur le verre */
+.ck-cell.is-past{opacity:.85}
 .ck-cell.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
-.ck-cell--eve{grid-template-columns:minmax(0,1fr) 64px}
+.ck-cell--eve{grid-template-columns:minmax(0,1fr) 56px}
 .ck-b{display:flex;align-items:center;gap:4px;min-width:0;padding:0 6px;border-radius:7px;background:var(--ck-ghost);font-size:11px;line-height:1;white-space:nowrap;overflow:hidden}
 .ck-b small{font-size:10px;color:var(--text-2)}
 .ck-b .i{width:11px;height:11px;stroke-width:2.200;flex:none}
@@ -1278,7 +1344,8 @@ svg{display:block}
 .ck-cell--eve .ck-b{font-size:10.500px}
 .ck-plan.is-fixed .ck-cell--eve{grid-template-rows:repeat(2,minmax(0,1fr))}
 .ck-plan.is-fixed .ck-cell--eve .ck-b{font-size:11px}
-.ck-b--over{grid-column:1;background:color-mix(in srgb,var(--bad) 22%,var(--surface));box-shadow:inset 0 0 0 1px var(--bad);color:var(--bad);font-weight:600}
+.ck-b--over{grid-column:1;background:color-mix(in srgb,var(--bad) 22%,var(--surface));box-shadow:inset 0 0 0 1px var(--bad);color:color-mix(in srgb,var(--bad) 50%,var(--text));font-weight:600}
+.ck-b--over .i{color:var(--bad)}
 .ck-b--over small{color:inherit;font-weight:400}
 .ck-b--moved{flex:1;justify-content:center;padding:0 2px;background:var(--text);color:var(--bg);font-weight:600;transition:transform .6s var(--ease)}
 .ck-eve{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:2px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font-size:10px;line-height:1.25;color:var(--text-2);text-align:center;white-space:nowrap;transition:box-shadow .3s}
@@ -1289,7 +1356,7 @@ svg{display:block}
 .ck-lane-l{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 9px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;line-height:1.3}
 .ck-lane-l small{font-size:10.500px;font-weight:400;color:var(--text-2)}
 .ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
-.ck-lane.is-past{opacity:.55}
+.ck-lane.is-past{opacity:.85}
 .ck-lane.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
 .ck-lane b{font-size:11.500px;font-weight:600;color:var(--text);white-space:nowrap}
 .ck-lane li{display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -1332,7 +1399,7 @@ svg{display:block}
 .ck-op.is-new{animation:ck-flash 1.600s ease both}
 .ck-op.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-modal{position:absolute;left:50%;top:50%;z-index:21;width:456px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--ck-float);transform:translate(-50%,-50%);animation:fade .22s ease both}
-.ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.400fr);gap:10px}
+.ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);gap:10px}
 .ck-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.500px;color:var(--text-2)}
 .ck-field input{width:100%;min-width:0;height:36px;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:400 13.500px/1 var(--f-ui);outline-offset:1px}
 .ck-field input::placeholder{color:var(--text-3)}
@@ -1667,6 +1734,15 @@ svg{display:block}
 .ec-paid-amount{margin-top:4px;font:600 38px/1.15 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .ec-paid-recap{align-self:stretch;display:flex;flex-direction:column;gap:12px;text-align:left}
 .ec-paid .btn{align-self:stretch}
+/* écran bas (téléphone en paysage) : les voiles défilent au lieu d'écraser leur contenu ; centrés par leurs marges quand ils ont la place */
+.ec-paid,.ec-lb{justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+.ec-paid::-webkit-scrollbar,.ec-lb::-webkit-scrollbar{display:none}
+.ec-paid>*,.ec-lb>*{flex:none}
+.ec-paid>:first-child,#ec-lb-photo{margin-top:auto}
+.ec-paid>:last-child,.ec-lb-meta{margin-bottom:auto}
+/* le bouton fermer reste au-dessus de la photo */
+.ec-lb-x{z-index:1}
+@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}}
 
 /* =============================================================================
    6 · Remise des clés
@@ -1685,6 +1761,11 @@ svg{display:block}
 @keyframes ec-glint{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}
 .ec-ba .shot-tag{z-index:2}
 .ec-ba-tag-r{left:auto;right:8px}
+/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait la photo) */
+.ec-ba-win{position:absolute;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}
+.ec-ba-win-l{left:0;right:calc(100% - var(--ec-p))}
+.ec-ba-win-r{left:var(--ec-p);right:0}
+.ec-ba-win .shot-tag{white-space:nowrap}
 .ec-ba-handle{position:absolute;top:0;bottom:0;left:var(--ec-p);z-index:3;width:44px;margin-left:-22px;display:grid;place-items:center;cursor:ew-resize;touch-action:none}
 .ec-ba-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
 .ec-ba-knob{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFFFFF,#ECEDF1);color:#0B0C0E;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(12,14,20,.08),0 8px 18px -6px rgba(0,0,0,.6)}
@@ -1712,6 +1793,8 @@ svg{display:block}
 .ec-sign-name{position:absolute;left:12px;bottom:7px;font-size:11px;color:var(--text-3);pointer-events:none}
 .ec-sign-clear{position:absolute;right:8px;top:8px;display:none;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--edge);background:var(--raised);box-shadow:var(--shadow-s);font-size:12px;font-weight:500}
 .ec-sign-box.has-ink .ec-sign-clear{display:block}
+/* PV signé : plus d'effacement */
+.ec-pv.is-signed .ec-sign-clear{display:none}
 
 /* =============================================================================
    7 · Avis, garantie, parrainage
@@ -1794,6 +1877,7 @@ svg{display:block}
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.300 4.900M4 12a8 8 0 0 1 14.300-4.900M18.500 3v4.500H14M5.500 21v-4.500H10"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
@@ -1906,7 +1990,7 @@ svg{display:block}
         <h2 class="pcard-name">Devis Express</h2>
         <p class="pcard-promise">Le site passe en prêt-devis : une plaque, quelques photos, un prix.</p>
         <ul class="pcard-list">
-          <li>Estimation en 3 minutes, 24 h/24</li>
+          <li>Devis en 3 minutes, 24 h/24</li>
           <li>La voiture affichée dans sa teinte réelle</li>
           <li>Le dossier arrive complet à l'atelier</li>
         </ul>
@@ -1958,7 +2042,7 @@ svg{display:block}
         <button class="tab" data-go="client-1"><span class="tab-n">03</span>Espace Client</button>
       </nav>
       <div class="bar-right">
-        <span class="demo-flag">Maquette · proposition pour Modena · données fictives</span>
+        <span class="demo-flag">Maquette<span class="flag-long"> · proposition pour Modena</span> · données fictives</span>
         <button class="icon-btn" id="fs" aria-label="Plein écran"><svg class="i i--s"><use href="#i-expand"/></svg></button>
       </div>
     </header>
@@ -1980,10 +2064,12 @@ svg{display:block}
         <div class="device device--phone" data-kind="phone" data-product="devis">
           <div class="phone-screen" data-skin="paper">
             <i class="amb" aria-hidden="true"></i>
-            <div class="phone-status"><span>9:41</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
+            <div class="phone-status"><span>8:10</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
             <div class="artboard">
+<!-- data-clock : heure du téléphone encadré, de 8:07 à 8:10 ; la demande part à 8 h 10, l'heure de référence
+     des comptes à rebours des écrans 6 et 7 (devis.js), et le Cockpit de 8 h 12 l'a reçue « il y a 2 min » -->
 <!-- ===================== DEVIS EXPRESS · 1/7 · Prestation : la page « Carrosserie et peinture » du site, rendue prête-devis ===================== -->
-<section class="screen" data-product="devis" data-step="1" data-title="Le site passe en prêt-devis" data-goulot="Sur le site aujourd'hui&nbsp;: un formulaire, un rappel sous 24&nbsp;h, puis un devis après examen à l'atelier ou sur photos." data-effet="Le site chiffre 24&nbsp;h/24. Chaque demande arrive complète, sans mobiliser un conseiller.">
+<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Le site passe en prêt-devis" data-goulot="Sur le site aujourd'hui&nbsp;: un formulaire, un rappel sous 24&nbsp;h, puis un devis après examen à l'atelier ou sur photos." data-effet="Le site chiffre 24&nbsp;h/24. Chaque demande arrive complète, sans mobiliser un conseiller.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
     <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
@@ -2028,10 +2114,10 @@ svg{display:block}
       </div>
 
       <ol class="dv-how rise" style="--i:2" aria-label="Les étapes du devis en ligne">
-        <li><b>1</b>Véhicule</li>
-        <li><b>2</b>Photos</li>
-        <li><b>3</b>Devis</li>
-        <li><b>4</b>Créneau</li>
+        <li><b><svg class="i" aria-hidden="true"><use href="#i-car"/></svg></b>Véhicule</li>
+        <li><b><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></b>Photos</li>
+        <li><b><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></b>Devis</li>
+        <li><b><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></b>Créneau</li>
       </ol>
 
       <ul class="glass dv-trust rise" style="--i:3">
@@ -2064,7 +2150,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 2/7 · Véhicule : la plaque suffit, la voiture s'affiche dans sa teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="2" data-title="Une plaque, et la voiture s'affiche dans sa teinte" data-goulot="Au téléphone, le véhicule se décrit à l'oral&nbsp;: modèle, finition et teinte restent à vérifier à l'atelier." data-effet="La plaque suffit. Modèle exact et code teinte en deux secondes.">
+<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture s'affiche dans sa teinte" data-goulot="Au téléphone, le véhicule se décrit à l'oral&nbsp;: modèle, finition et teinte restent à vérifier à l'atelier." data-effet="La plaque suffit. Modèle exact et code teinte en deux secondes.">
   <div class="m dv-s2">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -2124,7 +2210,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 3/7 · Véhicule : zones de dégâts sur le schéma ===================== -->
-<section class="screen" data-product="devis" data-step="3" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, à reprendre lors de l'examen à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
+<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, à reprendre lors de l'examen à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
   <div class="m dv-s3">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -2184,6 +2270,7 @@ svg{display:block}
             <li><span>Aile arrière droite</span><button type="button" data-rm="Aile arrière droite" aria-label="Retirer Aile arrière droite"><svg class="i i--s"><use href="#i-x"/></svg></button></li>
             <li><span>Pare-chocs arrière</span><button type="button" data-rm="Pare-chocs arrière" aria-label="Retirer Pare-chocs arrière"><svg class="i i--s"><use href="#i-x"/></svg></button></li>
           </ul>
+          <p class="dv-znote">L'estimation porte sur les dégâts visibles sur vos photos&nbsp;; l'atelier vérifie chaque zone déclarée.</p>
         </div>
       </div>
 
@@ -2205,7 +2292,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 4/7 · Photos guidées ===================== -->
-<section class="screen" data-product="devis" data-step="4" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent sans cadrage imposé&nbsp;: angle, distance et netteté varient, d'où des allers-retours." data-effet="Cadrage guidé et contrôle de netteté immédiat.">
+<section class="screen" data-product="devis" data-step="4" data-clock="8:09" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent sans cadrage imposé&nbsp;: angle, distance et netteté varient, d'où des allers-retours." data-effet="Cadrage guidé et contrôle de netteté immédiat.">
   <div class="m dv-s4">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -2275,7 +2362,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 5/7 · Devis : estimation + projection après réparation, dans la teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="5" data-title="Une estimation en trente secondes" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier ou sur photos." data-effet="Une fourchette immédiate. Le conseiller valide au lieu de tout saisir.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une estimation en trente secondes" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier ou sur photos." data-effet="Une fourchette immédiate. Le conseiller valide au lieu de tout saisir.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -2357,7 +2444,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 6/7 · Créneau, temps avant livraison, options ===================== -->
-<section class="screen" data-product="devis" data-step="6" data-title="Options et créneau, sans téléphone" data-goulot="Réserver un créneau sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant son prix et sa date de livraison. Le créneau s'inscrit au planning de l'atelier.">
+<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Options et créneau, sans téléphone" data-goulot="Réserver un créneau sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant son prix et sa date de livraison. Le créneau s'inscrit au planning de l'atelier.">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -2397,7 +2484,7 @@ svg{display:block}
           <p class="eyebrow">Temps avant livraison</p>
           <span class="chip chip--accent nowrap">Atelier&nbsp;: 5&nbsp;jours</span>
         </div>
-        <p class="dv-cd num" id="dv-cd"><b data-u="d">7</b><span>j</span><b data-u="h">07</b><span>h</span><b data-u="m">49</b><span>min</span><b data-u="s">00</b><span>s</span></p>
+        <p class="dv-cd num" id="dv-cd"><b data-u="d">7</b><span>j</span><b data-u="h">09</b><span>h</span><b data-u="m">20</b><span>min</span><b data-u="s">00</b><span>s</span></p>
         <p class="dv-ready"><svg class="i i--s"><use href="#i-flag"/></svg><span>Voiture prête <b id="dv-eta-out">mar. 22 déc. à 17&nbsp;h&nbsp;30</b></span></p>
         <ol class="dv-track" id="dv-track" aria-label="Les 5 jours d'atelier">
           <li><i></i><b>jeu. 17</b>Démontage</li>
@@ -2424,6 +2511,17 @@ svg{display:block}
           </li>
         </ul>
       </div>
+
+      <!-- coordonnées de la cliente, reprises de son compte : origine du prénom, du SMS et de l'e-mail de l'écran 7 -->
+      <div class="dv-optsbox">
+        <p class="eyebrow">Vos coordonnées</p>
+        <ul class="card dv-opts">
+          <li class="row">
+            <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+            <div class="row-main"><p class="row-title">Camille Laurent</p><p class="row-sub">06&nbsp;••&nbsp;••&nbsp;••&nbsp;38 · e-mail de votre compte</p></div>
+          </li>
+        </ul>
+      </div>
     </div>
 
     <div class="m-cta">
@@ -2433,7 +2531,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 7/7 · Confirmation : le dossier existe déjà côté atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-title="Le dossier est créé, l'atelier le voit déjà" data-goulot="Formulaire, rappel, réservation&nbsp;: la même demande risque d'être ressaisie à chaque étape." data-effet="Le dossier est déjà dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau.">
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier est créé, l'atelier le voit déjà" data-goulot="Formulaire, rappel, réservation&nbsp;: la même demande risque d'être ressaisie à chaque étape." data-effet="Le dossier est déjà dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau.">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -2468,10 +2566,12 @@ svg{display:block}
           <div><dt id="dv-t-k">Jockey à domicile</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
           <div><dt>Voiture prête</dt><dd id="dv-t-out">mar. 22 déc. · 17&nbsp;h&nbsp;30</dd></div>
         </dl>
-        <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 07&nbsp;h 49&nbsp;min</b></span></p>
+        <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h 20&nbsp;min</b></span></p>
         <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
         </div>
       </article>
+      <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (jockey, jeudi 17, 9 h 00) -->
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le planning de l'atelier et l'Espace Client gardent le créneau de référence&nbsp;: jockey le jeudi 17 à 9&nbsp;h&nbsp;00, livraison le mardi 22.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
@@ -2570,7 +2670,7 @@ svg{display:block}
                 </div>
                 <div class="ck-dec-act">
                   <button class="btn ck-btn btn--primary" type="button" data-act="slot">Ouvrir un créneau 19&nbsp;h–21&nbsp;h</button>
-                  <button class="btn ck-btn btn--ghost" type="button" data-act="shift">Décaler la G63 à samedi</button>
+                  <button class="btn ck-btn btn--ghost" type="button" data-act="shift">Prévenir M.&nbsp;Ruiz et M.&nbsp;Darmon</button>
                 </div>
                 <div class="ck-dec-done" aria-live="polite"></div>
               </li>
@@ -2685,7 +2785,7 @@ svg{display:block}
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
             <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>64&nbsp;% du délai, le véhicule attend&nbsp;: personne n'y travaille.</p>
           </div>
-          <div class="ck-seg" id="ck-seg" role="img" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
+          <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
           <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span><i class="g"></i>Temps gagné par les leviers actifs</span></div>
         </section>
         <section class="ck-card rise" style="--i:1" aria-label="Résultat simulé">
@@ -2758,7 +2858,7 @@ svg{display:block}
           <section class="ck-card" style="flex:1" aria-label="Transformation par source">
             <div class="ck-card-h"><h2 class="ck-h">Transformation par source</h2><span class="ck-hs">Acceptés sur envoyés</span></div>
             <div class="ck-src" style="--k:.5125">
-              <div class="ck-src-r"><span>Comptes pro<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64 %" data-tl="Comptes pro · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64 %" data-tl="Comptes pros · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
               <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58 %" data-tl="Site web · 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
               <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44 %" data-tl="Recommandation · 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
               <div class="ck-src-r"><span>Téléphone<small>96 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34 %" data-tl="Téléphone et passage · 33 acceptés sur 96"><i style="--k:.425;--i:3"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
@@ -2832,13 +2932,13 @@ svg{display:block}
         <section class="ck-card" id="ck-acc-open" aria-label="Comptes en cours d'ouverture"></section>
       </div>
       <div class="ck-veil" id="ck-veil-6" hidden></div>
-      <div class="ck-modal" id="ck-modal-6" hidden role="dialog" aria-label="Inviter un compte"></div>
+      <div class="ck-modal" id="ck-modal-6" hidden role="dialog" aria-modal="true" aria-label="Inviter un compte"></div>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 7/7 · Marge et trésorerie ===================== -->
-<section class="screen" data-product="cockpit" data-step="7" data-title="La marge par dossier, la trésorerie devant soi" data-goulot="La marge par dossier se lit trop tard. Les encours des comptes pro se relancent à la main." data-effet="Marge par dossier en temps réel, encours relancés automatiquement.">
+<section class="screen" data-product="cockpit" data-step="7" data-title="La marge par dossier, la trésorerie devant soi" data-goulot="La marge par dossier se lit trop tard. Les encours des comptes pros se relancent à la main." data-effet="Marge par dossier en temps réel, encours relancés automatiquement.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -2856,7 +2956,7 @@ svg{display:block}
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Marge brute<svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><b class="ck-kpi-v"><span data-count="58">58</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+2&nbsp;points sur novembre</span></article>
         <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Taux horaire effectif<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span data-count="91">91</span>&nbsp;€</b><span class="ck-kpi-s">pour 95&nbsp;€ affichés à l'heure</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Productivité de l'atelier<svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><b class="ck-kpi-v"><span data-count="87">87</span>&nbsp;%</b><span class="ck-kpi-s">heures facturées sur heures de présence</span></article>
-        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pro<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
+        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pros<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
       </div>
 
       <div class="ck-fin">
@@ -2877,8 +2977,8 @@ svg{display:block}
             <div class="ck-cash-top"><b>142&nbsp;000&nbsp;€</b><span>en banque ce matin, puis les flux connus</span></div>
             <div id="ck-cash"></div>
           </section>
-          <section class="ck-card" style="flex:1" aria-label="Encours des comptes pro">
-            <div class="ck-card-h"><h2 class="ck-h">Encours des comptes pro</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
+          <section class="ck-card" style="flex:1" aria-label="Encours des comptes pros">
+            <div class="ck-card-h"><h2 class="ck-h">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
             <div class="ck-pay" id="ck-pay"></div>
           </section>
         </div>
@@ -2893,7 +2993,7 @@ svg{display:block}
         <div class="device device--phone" data-kind="phone" data-product="client">
           <div class="phone-screen" data-skin="paper">
             <i class="amb" aria-hidden="true"></i>
-            <div class="phone-status"><span>9:41</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
+            <div class="phone-status"><span>9:42</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
             <div class="artboard">
 <!-- =====================================================================
      ESPACE CLIENT (produit 03) · 7 écrans mobiles · lundi 21 déc. 2026, 9 h 42
@@ -2901,7 +3001,7 @@ svg{display:block}
      ===================================================================== -->
 
 <!-- 1 · Accueil du dossier -->
-<section class="screen" data-product="client" data-step="1" data-title="«&nbsp;Où en est ma voiture&#8239;?&nbsp;» La réponse avant l'appel" data-goulot="«&nbsp;Où en est ma voiture&nbsp;?&nbsp;»&nbsp;: chaque appel interrompt l'atelier. Volume à mesurer." data-effet="Après la réservation en ligne, le client a la réponse avant de poser la question. Le téléphone sonne moins.">
+<section class="screen" data-product="client" data-step="1" data-clock="9:42" data-title="«&nbsp;Où en est ma voiture&#8239;?&nbsp;» La réponse avant l'appel" data-goulot="«&nbsp;Où en est ma voiture&nbsp;?&nbsp;»&nbsp;: chaque appel interrompt l'atelier. Volume à mesurer." data-effet="Après la réservation en ligne, le client a la réponse avant de poser la question. Le téléphone sonne moins.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="ec-pay" viewBox="0 0 24 24"><rect x="4.500" y="2.500" width="10" height="19" rx="2.500"/><path d="M8 18.500h3M17.500 8.500a5 5 0 0 1 0 7M20 6a8.500 8.500 0 0 1 0 12"/></symbol>
   <symbol id="ec-drag" viewBox="0 0 24 24"><path d="M9.500 7 5 12l4.500 5M14.500 7 19 12l-4.500 5"/></symbol>
@@ -2911,7 +3011,7 @@ svg{display:block}
     <svg class="ec-emblem" role="img" aria-label="Modena"><use href="#logo-emblem"/></svg>
     <div class="row-main">
       <p class="ec-hello display">Bonjour Camille</p>
-      <p class="ec-sub">Dossier MP-26-1248</p>
+      <p class="ec-sub">Lundi 21 décembre · dossier MP-26-1248</p>
     </div>
     <button class="ec-bell" data-go="client-4" aria-label="1 notification : un supplément à valider"><svg class="i"><use href="#i-bell"/></svg><i></i></button>
   </header>
@@ -3007,7 +3107,7 @@ svg{display:block}
 </section>
 
 <!-- 2 · Suivi en direct -->
-<section class="screen" data-product="client" data-step="2" data-title="Chaque étape, avec la photo du compagnon" data-goulot="Sans preuve du travail en cours, le client doute, appelle, se déplace." data-effet="Photos horodatées à chaque étape, signées par celui qui a fait le travail.">
+<section class="screen" data-product="client" data-step="2" data-clock="9:42" data-title="Chaque étape, avec la photo du compagnon" data-goulot="Sans preuve du travail en cours, le client doute, appelle, se déplace." data-effet="Photos horodatées à chaque étape, signées par celui qui a fait le travail.">
 <div class="m ec-suivi">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3055,7 +3155,7 @@ svg{display:block}
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Préparation <span class="ec-tl-time">lun. 21 · 9&nbsp;h&nbsp;30</span></p>
-          <p class="ec-tl-sub">Mehdi K. · Apprêt et essais de teinte samedi, masquage ce matin</p>
+          <p class="ec-tl-sub">Mehdi K. · Apprêt et essais de teinte samedi, teinte validée par vous, masquage ce matin</p>
         </div>
         <button class="ec-thumb shot shot--primer ec-shot-masked" data-ec-photo data-shot="shot shot--primer ec-shot-masked" data-cap="Apprêt poncé, masquage posé avant cabine" data-by="Mehdi K. · lundi 21 déc., 9 h 30" aria-label="Agrandir la photo de la préparation"><i class="ec-tape" aria-hidden="true"></i></button>
       </li>
@@ -3077,7 +3177,7 @@ svg{display:block}
             <div class="meter" style="--v:6%"><i></i></div>
             <p class="row-sub">Fin de l'étape dans <b data-countdown="10080"><span data-cd="h">02</span>&nbsp;h <span data-cd="m">48</span>&nbsp;min</b>, vers 12&nbsp;h&nbsp;30</p>
           </div>
-          <button class="btn btn--sm btn--block" data-go="next">Voir la teinte projetée<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
+          <button class="btn btn--sm btn--block" data-go="next">Revoir la teinte validée<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
         </div>
       </li>
       <li class="ec-tl-item is-todo">
@@ -3106,7 +3206,7 @@ svg{display:block}
     <button data-ec-docs><svg class="i"><use href="#i-file"/></svg>Dossier</button>
   </nav>
 
-  <div class="ec-lb" id="ec-lb" data-skin="ink" role="dialog" aria-label="Photo agrandie">
+  <div class="ec-lb" id="ec-lb" data-skin="ink" role="dialog" aria-modal="true" aria-label="Photo agrandie">
     <button class="back ec-lb-x" aria-label="Fermer la photo"><svg class="i"><use href="#i-x"/></svg></button>
     <div id="ec-lb-photo"></div>
     <div class="ec-lb-meta">
@@ -3118,7 +3218,7 @@ svg{display:block}
 </section>
 
 <!-- 3 · Teinte réelle projetée -->
-<section class="screen" data-product="client" data-step="3" data-title="La teinte réelle, projetée avant la livraison" data-goulot="La teinte se valide à l'atelier&nbsp;: un déplacement, ou une mauvaise surprise à la livraison." data-effet="Le client voit le rendu réel et valide à distance. Plus de surprise à la livraison.">
+<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-title="La teinte réelle, projetée avant la livraison" data-goulot="La teinte se valide à l'atelier&nbsp;: un déplacement, ou une mauvaise surprise à la livraison." data-effet="Le client voit le rendu réel et valide à distance. Plus de surprise à la livraison.">
 <div class="m ec-teinte">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3186,7 +3286,7 @@ svg{display:block}
       <div class="ec-essais-head">
         <div>
           <p class="ec-h">Essais de teinte</p>
-          <p class="row-sub">Mehdi K. · sam. 19 déc. · essai 2 retenu</p>
+          <p class="row-sub">Mehdi K. · sam. 19 déc. · essai 2 validé&nbsp;par&nbsp;vous</p>
         </div>
         <p class="ec-de-v" aria-label="Écart delta E de 0,4, invisible à l'œil"><small>ΔE</small>0,4<span>invisible à l'œil</span></p>
       </div>
@@ -3200,13 +3300,13 @@ svg{display:block}
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block" id="ec-tint-ok" data-go="next"><svg class="i"><use href="#i-check"/></svg>Je valide la teinte Craie M9A</button>
+    <button class="btn btn--primary btn--lg btn--block" id="ec-tint-ok" data-go="next"><svg class="i"><use href="#i-check"/></svg>Teinte validée samedi · continuer</button>
   </div>
 </div>
 </section>
 
 <!-- 4 · Supplément à valider -->
-<section class="screen" data-product="client" data-step="4" data-title="Un supplément validé en trente secondes" data-goulot="L'accord sur un supplément se donne au téléphone&nbsp;: tant qu'il manque, le véhicule attend." data-effet="Accord signé et tracé au dossier. Le véhicule ne s'arrête pas.">
+<section class="screen" data-product="client" data-step="4" data-clock="9:42" data-title="Un supplément validé en trente secondes" data-goulot="L'accord sur un supplément se donne au téléphone&nbsp;: tant qu'il manque, le véhicule attend." data-effet="Accord signé et tracé au dossier. Le véhicule ne s'arrête pas.">
 <div class="m ec-sup">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3242,7 +3342,7 @@ svg{display:block}
         <p><span>Supplément</span><span>+ 186,00&nbsp;€</span></p>
         <p class="ec-total"><span>Nouveau total TTC</span><span>2&#8239;151,00&nbsp;€</span></p>
       </div>
-      <p class="ec-signed" id="ec-sup-signed" hidden><svg class="i i--s"><use href="#i-doc-check"/></svg>Accord signé par Camille Laurent · lun. 21 déc., 9&nbsp;h&nbsp;47</p>
+      <p class="ec-signed" id="ec-sup-signed" hidden><svg class="i i--s"><use href="#i-doc-check"/></svg>Accord signé par Camille Laurent · lun. 21 déc., 9&nbsp;h&nbsp;42</p>
     </div>
   </div>
 
@@ -3254,7 +3354,7 @@ svg{display:block}
     </div>
     <button class="btn btn--quiet btn--sm" id="ec-callme">Je préfère être appelé</button>
     <div class="ec-done" id="ec-sup-done" hidden>
-      <p class="ec-done-msg"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Accord enregistré à 9&nbsp;h&nbsp;47.</b> L'atelier continue.</span></p>
+      <p class="ec-done-msg"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Accord enregistré à 9&nbsp;h&nbsp;42.</b> L'atelier continue.</span></p>
       <button class="btn btn--primary btn--lg btn--block" data-go="next">Planifier la restitution<svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
@@ -3262,7 +3362,7 @@ svg{display:block}
 </section>
 
 <!-- 5 · Restitution et paiement -->
-<section class="screen" data-product="client" data-step="5" data-title="Restitution et paiement réglés avant d'arriver" data-goulot="Le jour de la livraison&nbsp;: attente au comptoir, facture à éditer, terminal de paiement." data-effet="Créneau réservé et facture réglée d'avance. La restitution dure cinq minutes.">
+<section class="screen" data-product="client" data-step="5" data-clock="9:42" data-title="Restitution et paiement réglés avant d'arriver" data-goulot="Le jour de la livraison&nbsp;: attente au comptoir, facture à éditer, terminal de paiement." data-effet="Créneau réservé et facture réglée d'avance. La restitution dure cinq minutes.">
 <div class="m ec-resti">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3350,7 +3450,7 @@ svg{display:block}
 </section>
 
 <!-- 6 · Remise des clés -->
-<section class="screen" data-product="client" data-step="6" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="Avant&nbsp;/&nbsp;après et PV signés dans le dossier, consultables à tout moment.">
+<section class="screen" data-product="client" data-step="6" data-clock="17:32" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="Avant&nbsp;/&nbsp;après et PV signés dans le dossier, consultables à tout moment.">
 <div class="m ec-remise">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3388,8 +3488,8 @@ svg{display:block}
           </g>
         </svg>
       </div>
-      <span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span>
-      <span class="shot-tag ec-ba-tag-r">Après · mar. 22</span>
+      <span class="ec-ba-win ec-ba-win-l"><span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span></span>
+      <span class="ec-ba-win ec-ba-win-r"><span class="shot-tag ec-ba-tag-r">Après · mar. 22</span></span>
       <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
         <span class="ec-ba-knob"><svg class="i"><use href="#ec-drag"/></svg></span>
       </div>
@@ -3409,7 +3509,7 @@ svg{display:block}
     <div class="card ec-pv" id="ec-pv">
       <div class="ec-pv-head">
         <p class="ec-h">PV de restitution</p>
-        <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;36</span>
+        <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
       </div>
       <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis et au supplément.</p>
       <div class="ec-sign-box" id="ec-sign-box">
@@ -3430,7 +3530,7 @@ svg{display:block}
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Contrôle qualité en 12 points</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ol class="ec-qc-list">
-      <li>Teinte conforme, ΔE 0,4</li>
+      <li>Teinte conforme, ΔE&nbsp;0,4</li>
       <li>Tendu et brillance du vernis</li>
       <li>Aucune poussière ni coulure</li>
       <li>Raccords fondus sur les éléments voisins</li>
@@ -3449,7 +3549,7 @@ svg{display:block}
 </section>
 
 <!-- 7 · Avis, garantie, parrainage -->
-<section class="screen" data-product="client" data-step="7" data-title="Chaque livraison réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque livraison réussie déclenche un avis et un parrainage.">
+<section class="screen" data-product="client" data-step="7" data-clock="17:45" data-title="Chaque livraison réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque livraison réussie déclenche un avis et un parrainage.">
 <div class="m ec-avis">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3478,7 +3578,7 @@ svg{display:block}
         <p class="ec-k">Dossier MP-26-1248</p>
         <p class="ec-cert-t display">Certificat de garantie de la réparation</p>
         <p class="ec-cert-specs">Porsche 911 Carrera S · Craie M9A</p>
-        <button class="ec-link" data-ec-toast="Certificat enregistré dans vos documents">Ouvrir le certificat<svg class="i"><use href="#i-arrow-r"/></svg></button>
+        <button class="ec-link" data-ec-toast="Certificat enregistré dans vos documents">Enregistrer le certificat<svg class="i"><use href="#i-arrow-r"/></svg></button>
       </div>
       <span class="ec-seal" aria-hidden="true"><svg><use href="#logo-emblem"/></svg></span>
     </article>
@@ -3544,7 +3644,7 @@ svg{display:block}
       <button class="dock-btn" data-go="prev" aria-label="Écran précédent"><svg class="i"><use href="#i-arrow-l"/></svg></button>
       <ol class="dots" id="dots"></ol>
       <button class="dock-label" id="dock-label" aria-expanded="false" aria-controls="sheet">
-        <span class="dock-l1"><b id="dock-product"></b><span id="dock-count"></span></span>
+        <span class="dock-l1"><b id="dock-product"></b><span id="dock-count"></span><svg class="i dock-more" aria-hidden="true"><use href="#i-chev-d"/></svg></span>
         <span class="dock-l2" id="dock-title"></span>
       </button>
       <button class="dock-btn dock-btn--next" data-go="next" aria-label="Écran suivant"><span id="dock-next">Suivant</span><svg class="i"><use href="#i-arrow-r"/></svg></button>
@@ -3662,13 +3762,41 @@ svg{display:block}
     clearTimers();
   }
 
+  /* la voiture de l'accueil change de teinte toutes les 4 s, comme l'ancienne animation hero-teintes :
+     une transition par changement, au lieu d'un recalcul de style à chaque image, même entre deux teintes */
+  const TEINTES = ['#9E1B22', '#1D3E78', '#1E4A38', '#E3B505', '#C9C6BD'];
+  let teinte = 0, premier = 0; // changements faits, heure du premier
+  function heroTeintes(back) {
+    const hp = $('.hero-paint');
+    if (!hp) return;
+    if (back || !premier) { hp.style.removeProperty('--paint'); teinte = 0; premier = performance.now() + 7300; } // chaque retour repart du gris d'usine
+    if (reduced()) return;
+    const change = () => hp.style.setProperty('--paint', TEINTES[teinte++ % TEINTES.length]);
+    const reste = premier - performance.now(); // Échap sur l'accueil : le cycle garde son rythme
+    later(() => { change(); every(change, 4000); }, reste > 0 ? reste : 4000 - (-reste % 4000));
+  }
+
+  /* l'élément qui avait le focus vient d'être masqué (écran quitté, passage accueil / lecteur) :
+     le focus passe au bouton suivant ou à la voiture, au lieu de retomber sur la page */
+  function refocus(was) {
+    if (!was || was === document.body || (was.isConnected && was.getClientRects().length)) return;
+    const f = $(cur.view === 'home' ? '.hero-car' : '.dock-btn--next');
+    if (f) f.focus({ preventScroll: true });
+  }
+
   function show(product, step) {
+    const was = document.activeElement;
     leave();
     closeSheet();
     if (product === 'home') {
+      const back = cur.view !== 'home';
       cur = { view: 'home', product: null, step: 0 };
+      heroTeintes(back);
       app.dataset.view = 'home';
+      cutAll();
+      setTimeout(cutAll, 700);
       setHash('accueil');
+      refocus(was);
       return;
     }
     const list = screens(product);
@@ -3685,7 +3813,10 @@ svg{display:block}
     el.classList.add('is-active');
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
     paint(el);
+    // l'heure du téléphone suit l'écran (data-clock), sinon celle écrite dans le cadre
+    $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
+    viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -3697,6 +3828,7 @@ svg{display:block}
     }));
     $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
     run('enter', el);
+    refocus(was);
   }
 
   function go(target) {
@@ -3735,15 +3867,24 @@ svg{display:block}
     text('#sheet-goulot', d.goulot || '');
     text('#sheet-effet', d.effet || '');
     $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.go.indexOf(cur.product + '-') === 0));
-    $('#dots').innerHTML = list.map((s, k) =>
-      '<li' + (k + 1 === cur.step ? ' class="on"' : '') + '><button data-go="' + cur.product + '-' + (k + 1) +
-      '" title="' + esc(s.dataset.title || '') + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"></button></li>'
-    ).join('');
+    // les points ne sont refaits qu'au changement de produit : le point activé au clavier garde le focus
+    const dl = $('#dots');
+    if (dl.dataset.p !== cur.product) {
+      dl.innerHTML = list.map((s, k) =>
+        '<li><button data-go="' + cur.product + '-' + (k + 1) +
+        '" title="' + esc(s.dataset.title || '') + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"></button></li>'
+      ).join('');
+      dl.dataset.p = cur.product;
+    }
+    $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
     text('#dock-product', P.name);
     text('#dock-count', cur.step + '/' + n);
     text('#dock-title', d.title || '');
     const last = cur.step === n;
     text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');
+    // le nom annoncé reprend le libellé affiché et dit où mène le bouton
+    $('.dock-btn--next').setAttribute('aria-label', last ? (idx === ORDER.length - 1 ? "Terminer et revenir à l'accueil" : 'Produit suivant : ' + PRODUCTS[ORDER[idx + 1]].name) : 'Écran suivant');
+    $('.dock-btn[data-go="prev"]').setAttribute('aria-label', cur.step === 1 ? (idx === 0 ? "Retour à l'accueil" : 'Produit précédent : ' + PRODUCTS[ORDER[idx - 1]].name) : 'Écran précédent');
   }
 
   /* ---------- mise à l'échelle de l'appareil ----------
@@ -3763,6 +3904,8 @@ svg{display:block}
   function fit() {
     const size = sizeOf();
     if (app.dataset.size !== size) app.dataset.size = size;
+    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme
+    if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (cur.view !== 'player') return;
     const dev = $('.device.is-on');
     if (!dev) return;
@@ -3827,8 +3970,13 @@ svg{display:block}
     n.classList.toggle('is-cut-top', n.scrollTop > 2);
     n.classList.toggle('is-cut-bot', rest > 2);
   }
-  function cutAll() { $$('.screen.is-active .m-body').forEach(cut); }
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n && n.classList && n.classList.contains('m-body')) cut(n); }, true);
+  function cutAll() {
+    $$('.screen.is-active .m-body').forEach(cut);
+    // Cockpit compact : le bas se fond tant qu'il reste de quoi défiler
+    if (player.classList.contains('is-compact')) cut(viewport); else viewport.classList.remove('is-cut-top', 'is-cut-bot');
+    cut($('#home')); // accueil sur une fenêtre basse : même indice
+  }
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || n.id === 'home' || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
@@ -3846,6 +3994,10 @@ svg{display:block}
     t.className = 'toast';
     t.setAttribute('role', 'status');
     t.innerHTML = html;
+    $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
+    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran
+    const hr = host.getBoundingClientRect(), k = hr.height / host.offsetHeight || 1, hid = (viewport.getBoundingClientRect().top - hr.top) / k;
+    if (hid > 0) t.style.top = Math.round(hid + 12) + 'px';
     host.appendChild(t);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
@@ -3855,6 +4007,7 @@ svg{display:block}
   document.addEventListener('click', (e) => {
     const label = e.target.closest('#dock-label');
     if (label) { toggleSheet(); return; }
+    if (!sheet.hidden && !e.target.closest('#sheet')) closeSheet(); // un appui à côté referme la fiche
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
     e.preventDefault();
@@ -3862,17 +4015,40 @@ svg{display:block}
   });
   document.addEventListener('click', () => { setTimeout(() => { cutAll(); typo($('.screen.is-active')); }, 80); setTimeout(cutAll, 600); });
 
+  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier */
+  let viaPointer = false;
+  document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
+
   document.addEventListener('keydown', (e) => {
     const el = e.target;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
     const activate = e.key === 'Enter' || e.key === ' ';
     if (activate && el && el.matches && el.matches('[data-go]:not(button):not(a)')) { e.preventDefault(); go(el.dataset.go); return; }
-    if (el && el.closest && el.closest('[role="slider"]')) return;
+    // curseur focalisé : il garde ses touches de déplacement ; Échap, 1, 2 et 3 restent au lecteur
+    if (el && el.closest && el.closest('[role="slider"]') && /^(Arrow|Page|Home$|End$)/.test(e.key)) return;
+    // groupe de choix atteint au clavier : les flèches déplacent la sélection au lieu de changer d'écran
+    const grp = !viaPointer && /^Arrow/.test(e.key) && el && el.closest && el.closest('[role="radiogroup"],[role="tablist"]');
+    if (grp) {
+      const items = () => $$('[role="radio"],[role="tab"]', grp).filter((n) => !n.disabled && n.getClientRects().length);
+      const it = items(), i = it.indexOf(el.closest('[role="radio"],[role="tab"]'));
+      if (i >= 0) {
+        const j = (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length;
+        e.preventDefault();
+        it[j].click();
+        (items()[j] || it[j]).focus(); // relu : les onglets de cockpit-2 sont refaits au clic
+        return;
+      }
+    }
     switch (e.key) {
       case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
       case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
-      case 'Escape': case 'Home': go('home'); break;
+      case 'Escape':
+        // la fiche ouverte se ferme d'abord, et rend le focus à son bouton s'il était dedans
+        if (!sheet.hidden) { const back = sheet.contains(document.activeElement); closeSheet(); if (back) $('#dock-label').focus(); break; }
+        go('home'); break;
+      case 'Home': go('home'); break;
       case '1': go('devis-1'); break;
       case '2': go('cockpit-1'); break;
       case '3': go('client-1'); break;
@@ -3890,6 +4066,13 @@ svg{display:block}
       } catch (e) { /* plein écran refusé par le cadre */ }
     });
   });
+  // le bouton dit ce qu'il fera : entrer dans le plein écran ou en sortir
+  const syncFs = () => {
+    const on = !!document.fullscreenElement, l = on ? 'Quitter le plein écran' : 'Plein écran';
+    $$('#fs, .js-fs').forEach((b) => { b.setAttribute('aria-label', l); b.title = l; b.querySelector('use').setAttribute('href', on ? '#i-shrink' : '#i-expand'); });
+  };
+  document.addEventListener('fullscreenchange', syncFs);
+  syncFs();
 
   /* ---------- la lumière glisse derrière le verre quand on incline l'appareil ---------- */
   (function () {
@@ -3942,7 +4125,11 @@ svg{display:block}
 /* Devis Express · interactions des 7 écrans (src/screens/devis.html).
    Chaque écran est complet sans ce script : il rejoue les séquences à l'entrée
    (toutes terminées en moins de 3 s) et relie le créneau, les options et le
-   temps avant livraison entre les écrans 6 et 7 (MO.state.devis). */
+   temps avant livraison entre les écrans 6 et 7 (MO.state.devis).
+   Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones
+   (libellés de l'écran 3), arrivee et livraison (textes en espaces ordinaires,
+   la typographie est posée à l'affichage), reference (créneau de référence
+   choisi). Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
   'use strict';
   const MO = window.MO;
@@ -3964,9 +4151,11 @@ svg{display:block}
     };
   }
 
+  /* Créneau de référence : celui que suivent le planning de l'atelier (Cockpit) et l'Espace Client */
+  const REF = { mode: 'jockey', day: '2026-12-17', slot: 0 };
   /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
-    mode: 'jockey', day: '2026-12-17', slot: 0, opts: { assureur: true, courtoisie: false },
+    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
   };
 
   /* ---------- 1 · page service ---------- */
@@ -4014,9 +4203,11 @@ svg{display:block}
   const s3 = screen(3);
   if (s3) {
     const zones = $$('.dv-z', s3), list = $('#dv-zlist', s3), next = $('#dv-znext', s3);
+    const picked = () => zones.filter((z) => z.classList.contains('on'));
     const sync = () => {
-      const on = zones.filter((z) => z.classList.contains('on'));
+      const on = picked();
       const n = on.length;
+      S.zones = on.map((z) => z.dataset.zone);
       $('#dv-zn', s3).textContent = n;
       $('#dv-zlabel', s3).textContent = n > 1 ? 'zones sélectionnées' : 'zone sélectionnée';
       list.innerHTML = n ? on.map((z) => {
@@ -4048,6 +4239,7 @@ svg{display:block}
       const b = e.target.closest('.dv-pick');
       if (b) press(b, !b.classList.contains('on'));
     });
+    S.zones = picked().map((z) => z.dataset.zone); // zones déclarées, reprises par le Cockpit : la présélection avant tout clic
   }
 
   /* ---------- 4 · photos guidées ---------- */
@@ -4219,9 +4411,18 @@ svg{display:block}
     return { inAt: inAt, outAt: outAt, days: days, note: notes.join(' ') };
   }
 
-  /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 9 h 41 */
+  /* Libellés repris par le Cockpit (« Jeudi 17 déc., 9 h 00, par jockey », « Mardi 22 déc., 17 h 30 ») */
+  const when = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + ' ' + MON[d.getMonth()] + ', ' + d.getHours() + ' h ' + pad(d.getMinutes());
+  function share(P) {
+    S.arrivee = when(P.inAt) + (S.mode === 'jockey' ? ', par jockey' : ", dépôt à l'atelier");
+    S.livraison = when(P.outAt);
+    S.reference = S.mode === REF.mode && S.day === REF.day && S.slot === REF.slot;
+  }
+
+  /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 8 h 10,
+     l'heure où la demande part (barre d'état « 8:10 » des écrans 6 et 7) et où le Cockpit la reçoit (« il y a 2 min » à 8 h 12) */
   const T0 = Date.now();
-  const STORY = new Date(2026, 11, 15, 9, 41, 0).getTime();
+  const STORY = new Date(2026, 11, 15, 8, 10, 0).getTime();
   const LIVE_FROM = new Date(2026, 11, 15).getTime(), LIVE_TO = new Date(2026, 11, 17).getTime();
   const now = () => { const r = Date.now(); return r >= LIVE_FROM && r < LIVE_TO ? r : STORY + (r - T0); };
   const left = (to) => {
@@ -4239,6 +4440,7 @@ svg{display:block}
       const full = FULL[S.day] || [];
       if (full.indexOf(S.slot) >= 0) S.slot = [0, 1, 2, 3].filter((i) => full.indexOf(i) < 0)[0] || 0;
       P = plan();
+      share(P);
       const jockey = S.mode === 'jockey';
       $$('#dv-mode button', s6).forEach((b) => press(b, b.dataset.m === S.mode, 'aria-checked'));
       $('#dv-place-t', s6).textContent = jockey ? 'Chez vous, à Neuilly-sur-Seine' : 'Modena Courbevoie';
@@ -4291,6 +4493,7 @@ svg{display:block}
       $('#dv-n2-t', s7).textContent = jockey ? 'Notre jockey récupère votre 911' : "Vous déposez votre 911 à l'atelier";
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' à ' + hm(t[0], t[1])
         + (jockey ? ', à Neuilly-sur-Seine.' : ', 17 rue Pierre Curie à Courbevoie.');
+      $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : la suite de la démonstration garde celui de référence
       const tick = () => { const v = left(P.outAt); cd.textContent = v.d + NB + 'j ' + v.h + NB + 'h ' + v.m + NB + 'min'; };
       tick();
       MO.every(tick, 1000);
@@ -4383,6 +4586,8 @@ svg{display:block}
     root.addEventListener('focusin', (e) => {
       const el = e.target.closest && e.target.closest('[data-tv]');
       if (!el) return;
+      /* Le lecteur d'écran lit ce que montre l'infobulle, valeurs simulées comprises */
+      if (el === e.target) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', el.dataset.tv + (el.dataset.tl ? ', ' + el.dataset.tl : '')); }
       const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
       show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
     });
@@ -4415,6 +4620,15 @@ svg{display:block}
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
+    /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
+    panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const f = $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.offsetParent);
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
     overlays.push(o);
     return o;
   }
@@ -4432,7 +4646,7 @@ svg{display:block}
     const iw = W - L - R, ih = H - T - B, n = o.pts.length;
     const X = (i) => L + iw * i / (n - 1), Y = (v) => T + ih * (1 - (v - o.min) / (o.max - o.min));
     const f = (v) => v.toFixed(1);
-    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(o.label) + '">';
     o.ticks.forEach((v) => {
       s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
         '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + esc(o.tick(v)) + '</text>';
@@ -4492,7 +4706,7 @@ svg{display:block}
     const iw = W - L - R, ih = H - T - B, n = o.vals.length, slot = iw / n, bw = Math.min(24, Math.max(6, slot - 9));
     const Y = (v) => T + ih * (1 - v / o.max);
     const f = (v) => v.toFixed(1);
-    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(o.label) + '">';
     o.ticks.forEach((v) => {
       s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
         '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + v + '</text>';
@@ -4540,7 +4754,7 @@ svg{display:block}
     const root = screen(1), main = $('.d-main', root), count = $('#ck-dec-count'), lead = $('#ck-lead');
     const DONE = {
       slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Sofiane A. et Julien P. sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux livraisons de vendredi sont tenues.'],
-      shift: ['G63 décalée', 'Peinture samedi matin. M. Ruiz reçoit sa nouvelle date de livraison.', 'G63 décalée à samedi. M. Ruiz est prévenu par SMS.'],
+      shift: ['Clients prévenus', 'G63 et MC20 livrées un jour plus tard. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', "G63 et MC20 décalées d'un jour. M. Ruiz et M. Darmon sont prévenus par SMS."],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
       nudge: ['Relance partie', 'SMS envoyé à M. Delacroix. La suite du dossier est dans Ventes.', 'Relance envoyée à M. Delacroix.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
@@ -4666,6 +4880,10 @@ svg{display:block}
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
     let flow = FLOWS[0], filter = 'all', open = null;
+    /* La légende de l'en-tête compte tout l'atelier, comme le sur-titre « 31 véhicules » et la tuile de cockpit-1 ;
+       le filtre « À surveiller » compte l'onglet affiché. */
+    const all = { ok: 0, warn: 0, bad: 0 };
+    FLOWS.forEach((f) => f.cars.forEach((c) => { all[c[7]]++; }));
 
     function card(c, k) {
       return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
@@ -4683,9 +4901,9 @@ svg{display:block}
       const blocked = flow.cars.filter((c) => c[9]).length;
       tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" data-flow="' + f.id + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
       legend.innerHTML = '<span class="ck-hs">Temps avant livraison</span>' +
-        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + n.ok + " à l'heure</span>" +
-        '<span class="chip chip--warn">' + ico('clock') + n.warn + ' à risque</span>' +
-        '<span class="chip chip--bad">' + ico('alert') + n.bad + ' en retard</span>';
+        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
+        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
+        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
         '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
       board.classList.toggle('ck-board--wide', flow.stages.length < 8);
@@ -4735,9 +4953,9 @@ svg{display:block}
         '<div class="ck-dr-box">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues et marge</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
-            '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + Math.min(100, fg[1] / fg[0] * 100).toFixed(1) + '%"></i></div>' +
+            '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + (Math.min(fg[0], fg[1]) / Math.max(fg[0], fg[1]) * 100).toFixed(1) + '%"></i></div>' +
             '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
-            (fg[2] < 0 ? state('bad', 'En perte · ' + fg[2] + ' %') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
+            (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
           ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
@@ -4825,6 +5043,7 @@ svg{display:block}
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
       count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
+      $('#ck-sim-v').nextElementSibling.textContent = 'véhicule' + (veh > 1 ? 's' : '') + ' par mois';
       count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
@@ -4865,9 +5084,11 @@ svg{display:block}
       ['Audi RS3', 'M. Nguyen', 'Rénovation des jantes', '680 €', '2 jours', 'Téléphone', 1, 'J+3 demain', ''],
       ['Mercedes Classe V', 'Flotte Altéa Conseil', 'Vitres teintées', '540 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', ''],
       ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 2, 'J+6 demain', ''],
-      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'séquence terminée', ''],
+      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'terminée', ''],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
+    let validated = false;   // devis du fil rouge validé pendant cette visite de l'écran
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau choisi par la cliente. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
     function render() {
       list.innerHTML = QUOTES.map((q, i) =>
         '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
@@ -4880,18 +5101,23 @@ svg{display:block}
           : '<button type="button" class="btn ck-btn" data-nudge>' + (q[8] === 'hot' ? ico('phone') + 'Appeler' : ico('send') + 'Relancer') + '</button>') + '</div>').join('');
     }
     function lead(from) {
+      /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis), sinon le dossier de référence */
+      const D = MO.state.devis || {};
+      const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a 2 min') + '</p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('992 · teinte Craie M9A') + '</span></div>' +
         '<svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD;margin:2px 0 -4px" aria-hidden="true"><use href="#car-paint"/></svg>' +
         '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
-        '<div class="ck-dr-k"><span>Dégâts déclarés</span><b>Aile arrière droite, pare-chocs</b></div>' +
-        '<div class="ck-dr-k"><span>Arrivée</span><b>' + t('Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
-        '<div class="ck-dr-k"><span>Livraison prévue</span><b>' + t('Mardi 22 déc., 17 h 30') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(zones) + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(D.arrivee || 'Jeudi 17 déc., 9 h 00, par jockey') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Livraison prévue</span><b>' + t(D.livraison || 'Mardi 22 déc., 17 h 30') + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
-        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b>' + t('6 photos, immatriculation lue, créneau choisi par la cliente. Il reste à valider le devis.') + '</div></div>' +
-        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>' +
+        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet, sans appel ni passage</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
+        '<div class="ck-dr-f">' + (validated
+          ? '<button type="button" class="btn ck-btn btn--primary" disabled>' + ico('check') + 'Devis validé</button>'
+          : '<button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>') +
         '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
     }
     root.addEventListener('click', (e) => {
@@ -4899,22 +5125,28 @@ svg{display:block}
       if (l) { lead(l); return; }
       const ok = e.target.closest('[data-ok]');
       if (ok) {
+        validated = true;
         ok.setAttribute('disabled', '');
         ok.innerHTML = ico('check') + 'Devis validé';
+        ok.nextElementSibling.focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir
+        const note = $('[data-lead-note]', root), c = $('.ck-q.is-lead .chip', list);
+        if (note) note.innerHTML = leadNote();
+        if (c) { c.className = 'chip chip--ok'; c.textContent = 'Validé'; }
         MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }
       const b = e.target.closest('[data-nudge]');
       if (!b) return;
-      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot';
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot', last = q[6] >= 3;
       row.classList.add('is-sent');
       b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Envoyée');
       if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
-      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("envoyée à l'instant");
-      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("à l'instant");
+      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.'
+        : last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
     });
     render();
-    MO.onEnter('cockpit', 4, () => { ov.close(); render(); });
+    MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
   });
 
   /* =====================================================================
@@ -4924,14 +5156,16 @@ svg{display:block}
     const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
     /* Ligne : [poste, rôle, charge avant, charge après, 6 cellules, véhicule en trop le jeudi | 'soir']
-       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail. */
+       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail.
+       Une voiture n'occupe qu'un poste par demi-journée (le marbre compte avec le carrossier qui y travaille) ;
+       la 911 suit l'Espace Client : démontage jeudi matin, tôlerie vendredi (Thomas R.), apprêt samedi matin (Mehdi K.). */
     const ROWS = [
       ['Cabine 1', 'Peinture · Sofiane A.', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture · Julien P.', '109 %', '100 %', ['A110 S/F-Type R', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
-      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=F8 Tributo', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['=F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', 'BMW M3/*911 Carrera S', '=*911 Carrera S|tôlerie', '*911 Carrera S/-Repos']],
-      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['=AMG GT|remontage', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=Urus|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/F8 Tributo', 'BMW M3/-Repos']],
+      ['Cabine 2', 'Peinture · Julien P.', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=F8 Tributo', '=-Libre', '=-Libre']],
+      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['G63|tôlerie/F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', '*911 Carrera S|démontage/BMW M3', '=*911 Carrera S|tôlerie', 'Urus|remontage/-Repos']],
+      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
+      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/BMW M3', '*911 Carrera S|apprêt/-Repos']],
       ['Sofiane A.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=-Repos'], 'soir'],
     ];
@@ -5115,10 +5349,11 @@ svg{display:block}
     }
     function render() {
       const d = SETS[key], max = d.steps[0][1], tmax = Math.max.apply(null, d.steps.map((s) => s[2]));
+      const bump = extra && extra.key === key;   // invitation envoyée : une ouverture de plus
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
       $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
-        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(k[1]) + '</b>' +
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1]) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
         '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
@@ -5161,8 +5396,6 @@ svg{display:block}
         const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
         extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
         render();
-        const kpi = $('[data-kpi="1"]', root);
-        if (kpi) kpi.textContent = String(parseInt(SETS[key].kpis[1][1], 10) + 1);
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
         const x = $('[data-close]', $('#ck-modal-6'));
@@ -5200,7 +5433,7 @@ svg{display:block}
       ['Audi RS6 Avant', 'MP-26-1229', 2380, 10, 11, 60, 'prêt à livrer'],
       ['Maserati MC20', 'MP-26-1238', 7950, 12.5, 36.5, 64, 'prévisionnelle'],
     ];
-    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage Intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
+    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
     /* [payeur, type, encours, dont plus de 45 jours] */
     const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
     const CASH = [142, 128, 119, 134, 151, 147, 163, 178];
@@ -5269,6 +5502,8 @@ svg{display:block}
   var scrollTo = function (el, top) {
     try { el.scrollTo({ top: top, behavior: reduced() ? 'auto' : 'smooth' }); } catch (e) { el.scrollTop = top; }
   };
+  /* Après un geste au doigt ou à la souris, le curseur rend le focus : les flèches, Échap et 1/2/3 reviennent au lecteur. */
+  var unfocus = function (el) { if (document.activeElement === el) el.blur(); };
 
   /* Un seul bouton actif dans un groupe (segments, radios). */
   function pick(group, btn) {
@@ -5309,12 +5544,16 @@ svg{display:block}
       el.click();
       return;
     }
-    if (e.key !== 'Escape') return;
     var host = scr(cur.step);
+    /* voile plein écran (photo agrandie, paiement reçu) : il n'a qu'un bouton, le Tab y reste */
+    var veil = e.key === 'Tab' && host && $('.ec-lb.on, .ec-paid.on', host);
+    if (veil) { e.preventDefault(); $('button', veil).focus(); return; }
+    if (e.key !== 'Escape') return;
     if (!host || !$('.ec-sheet.on, .ec-lb.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
     closeSheets(host);
+    if (host === s2 && lbFrom) { lbFrom.focus(); lbFrom = null; } /* la photo refermée rend le focus à sa vignette */
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); });
 
@@ -5325,7 +5564,7 @@ svg{display:block}
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
     report: 'Oui. Vous changez de créneau dans l\'onglet Livraison, jusqu\'à la veille au soir.',
-    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis.',
+    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
     visite: 'Avec plaisir. L\'atelier est ouvert du lundi au samedi, de 9 h à 19 h, au 17 rue Pierre Curie à Courbevoie.'
   };
   function bubble(cls, html) {
@@ -5353,7 +5592,7 @@ svg{display:block}
   /* =========================================================================
      2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
      ========================================================================= */
-  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo');
+  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null;
   on(s2, 'click', function (e) {
     if (e.target.closest('[data-ec-docs]')) {
       MO.go('client-1');
@@ -5368,12 +5607,25 @@ svg{display:block}
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
+      /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
+      lbFrom = t;
+      $('.ec-lb-x', lb).focus();
       return;
     }
-    if (e.target.closest('#ec-lb')) lb.classList.remove('on');
+    if (e.target.closest('#ec-lb')) {
+      lb.classList.remove('on');
+      if (lbFrom) lbFrom.focus();
+      lbFrom = null;
+    }
   });
+  /* venu de « Photos de réception » (Dossier) : le Suivi reste en haut, sur la Réception */
+  var s2Top = false, recRow = $('.ec-doc-go[data-go="client-2"]');
+  on(recRow, 'click', function () { s2Top = true; });
+  on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   MO.onEnter(P, 2, function (el) {
     lb.classList.remove('on');
+    lbFrom = null;
+    if (s2Top) { s2Top = false; return; }
     var body = $('.m-body', el), now = $('.is-now', el);
     if (!body || !now) return;
     MO.later(function () {
@@ -5429,7 +5681,7 @@ svg{display:block}
   });
   on(tReset, 'click', function () { setPaint($('button', paints)); });
   on(tDevis, 'click', function () { MO.toast(icon('i-check') + 'Demande transmise à Sarah. Devis sous 24' + NB + 'h.'); });
-  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Teinte Craie M9A validée'); });
+  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Validation du sam. 19' + NB + 'déc. jointe au dossier'); });
   MO.onEnter(P, 3, function () {
     setLight('atelier');
     setPaint($('button', paints), true);
@@ -5493,6 +5745,7 @@ svg{display:block}
     setX(drag.x);
   });
   on(slide, 'pointerup', function () {
+    unfocus(slide);
     if (!drag) return;
     var d = drag;
     drag = null;
@@ -5501,6 +5754,7 @@ svg{display:block}
     if (!d.moved || d.x > slideMax() * 0.6) accept(); else setX(0);
   });
   on(slide, 'pointercancel', function () {
+    unfocus(slide);
     if (!drag) return;
     drag = null;
     slide.classList.remove('is-drag');
@@ -5592,6 +5846,7 @@ svg{display:block}
         ? 'Livraison chez vous, à Neuilly-sur-Seine. Le jockey vous prévient 20' + NB + 'minutes avant.'
         : 'Modena Courbevoie, 17 rue Pierre Curie. Vos clés vous attendent.';
       paid.classList.add('on');
+      $('[data-go="next"]', paid).focus(); /* le focus passe sur « Continuer », au-dessus du voile */
       payBtn.classList.remove('is-busy');
       payL.textContent = p.label;
       st5.busy = false;
@@ -5626,8 +5881,8 @@ svg{display:block}
     try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
   });
   on(ba, 'pointermove', function (e) { if (baDrag) baFrom(e); });
-  on(ba, 'pointerup', function () { baDrag = false; });
-  on(ba, 'pointercancel', function () { baDrag = false; });
+  on(ba, 'pointerup', function () { baDrag = false; unfocus(baHandle); });
+  on(ba, 'pointercancel', function () { baDrag = false; unfocus(baHandle); });
   on(baHandle, 'keydown', function (e) {
     var d = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
     if (e.key === 'Home') { e.preventDefault(); baStop(); setP(4); }
@@ -5651,6 +5906,14 @@ svg{display:block}
   function sizeCanvas() {
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
+    /* redimensionner vide le canevas : un tracé commencé est recopié à la nouvelle taille (rotation, fenêtre) */
+    var old = null;
+    if (ink && cv.width && cv.height) {
+      old = document.createElement('canvas');
+      old.width = cv.width;
+      old.height = cv.height;
+      old.getContext('2d').drawImage(cv, 0, 0);
+    }
     var k = Math.min(4, (window.devicePixelRatio || 1) * Math.max(1, scaleOf(cv)));
     cv.width = Math.round(w * k);
     cv.height = Math.round(h * k);
@@ -5658,6 +5921,7 @@ svg{display:block}
     cvH = h;
     ctx = cv.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (old) ctx.drawImage(old, 0, 0, w, h);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
@@ -5754,7 +6018,7 @@ svg{display:block}
   });
   on(cv, 'pointerup', function () { last = null; });
   on(cv, 'pointercancel', function () { last = null; });
-  on($('#ec-sign-clear'), 'click', resetSign);
+  on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
   on(pvCta, 'click', function () {
     if (signed || sigBusy) return;
     if (ink) { finalize(); return; }
