@@ -33,6 +33,14 @@
       if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(is));
       if (b.hasAttribute('aria-checked')) b.setAttribute('aria-checked', String(is));
     });
+    roving(group);
+  }
+  /* Groupe radio : un seul arrêt de tabulation, sur le choix coché (sinon le premier) ; les flèches font le reste (core.js). */
+  function roving(group) {
+    if (!group || group.getAttribute('role') !== 'radiogroup') return;
+    var rs = $$('[role="radio"]', group), on1 = null;
+    rs.forEach(function (r) { if (!on1 && r.getAttribute('aria-checked') === 'true') on1 = r; });
+    rs.forEach(function (r) { r.tabIndex = r === (on1 || rs[0]) ? 0 : -1; });
   }
 
   /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ---------- */
@@ -169,58 +177,117 @@
   });
 
   /* =========================================================================
-     3 · Teinte : lumière du rendu, projection d'une autre teinte
+     3 · Essais de teinte : l'heure de la venue, aujourd'hui, ou la validation confiée à Karim B.
+     Aucune teinte ne se choisit à l'écran : le client vient voir les plaquettes à la lumière.
      ========================================================================= */
-  var s3 = scr(3), stage = $('#ec-stage'), stageCar = $('.ec-stage-car', s3), sheenEl = $('.ec-sheen', s3);
-  var s3root = $('.m', s3) || s3;
-  var lights = $('#ec-lights'), paints = $('#ec-paints');
-  var tName = $('#ec-tint-name'), tCode = $('#ec-tint-code'), tSub = $('#ec-tint-sub');
-  var tDevis = $('#ec-tint-devis'), tReset = $('#ec-paint-reset'), flag = $('#ec-proj-flag');
-  var ORIGIN = '#C9C6BD', SUB0 = tSub.textContent;
+  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), deleg = $('#ec-delegate'), visit = $('#ec-visit');
+  var rdv = $('#ec-rdv'), rdvT = $('#ec-rdv-t'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
+  var rdvCal = $('#ec-rdv-cal'), rdvRef = $('#ec-rdv-ref'), rdvChip = $('#ec-rdv-chip');
+  var rdvCta = $('#ec-rdv-cta'), rdvCtaL = $('#ec-rdv-cta-l'), rdvCtaI = $('#ec-rdv-cta-i'), tBody = $('#ec-t-body');
+  var RDV_CHIP0 = rdvChip.innerHTML;
+  var hm = function (h, m) { return h + NB + 'h' + NB + m; };
+  var KEEP = 'Restitution inchangée' + NB + ': mardi 22' + NB + 'déc., à partir de ' + hm(17, 30) + '.';
+  /* 12 h 30 est le rendez-vous de référence ; avec 18 h 00, la base passe au lendemain matin et la restitution glisse */
+  var HOUR = {
+    '1230': { label: hm(12, 30), note: 'La base s\'applique cet après-midi. ' + KEEP },
+    '1315': { label: hm(13, 15), note: 'La base s\'applique cet après-midi. ' + KEEP },
+    '1800': { label: hm(18, '00'), late: true,
+      note: 'La base passe à demain matin' + NB + ': votre restitution glisse à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
+  };
+  var st3 = { h: '1230', deleg: false, done: false };
 
-  function sheen() {
-    if (!sheenEl) return;
-    sheenEl.classList.remove('run');
-    void sheenEl.getBoundingClientRect();
-    sheenEl.classList.add('run');
+  function apply3() {
+    var h = HOUR[st3.h];
+    $$('.ec-hour', hours).forEach(function (b) {
+      var is = !st3.deleg && b.getAttribute('data-h') === st3.h;
+      b.classList.toggle('on', is);
+      b.setAttribute('aria-checked', String(is));
+    });
+    roving(hours);
+    hours.classList.toggle('is-off', st3.deleg);
+    deleg.classList.toggle('on', st3.deleg);
+    deleg.setAttribute('aria-pressed', String(st3.deleg));
+    var warn = !st3.deleg && h.late;
+    hourNote.classList.toggle('is-warn', !!warn);
+    hourNote.innerHTML = icon(warn ? 'i-alert' : 'i-check-circle') + '<span>' + (st3.deleg ? KEEP : h.note) + '</span>';
+    rdvCtaL.textContent = st3.deleg ? 'Confier la validation à Karim' + NB + 'B.' : 'Confirmer ma venue à ' + h.label;
+    /* pas de rendez-vous quand la validation est confiée : pas d'agenda sur le bouton */
+    rdvCtaI.innerHTML = '<use href="#' + (st3.deleg ? 'i-check' : 'i-calendar') + '"/>';
   }
-  function setLight(l) {
-    stage.setAttribute('data-light', l);
-    pick(lights, $('button[data-light="' + l + '"]', lights));
+  function setCta(done) {
+    rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
+    rdvCta.classList.toggle('is-next', done);
+    if (done) {
+      rdvCtaL.textContent = 'Continuer';
+      /* posé après coup : le clic qui confirme ne doit pas déjà changer d'écran */
+      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 80);
+    } else {
+      rdvCta.removeAttribute('data-go');
+    }
   }
-  function setPaint(btn, quiet) {
-    var c = btn.getAttribute('data-paint'), sim = c.toUpperCase() !== ORIGIN;
-    pick(paints, btn);
-    if (sim) stageCar.style.setProperty('--paint', c); else stageCar.style.removeProperty('--paint');
-    /* le halo d'ambiance de l'écran (jeton --tint de base.css) prend la teinte projetée : tout le verre la reflète */
-    if (sim) s3root.style.setProperty('--tint', c); else s3root.style.removeProperty('--tint');
-    tName.textContent = btn.getAttribute('data-name');
-    tCode.hidden = sim;
-    tSub.textContent = sim ? 'Simulation sur votre 911. Votre réparation reste en Craie M9A.' : SUB0;
-    tDevis.hidden = !sim;
-    tReset.hidden = !sim;
-    stage.classList.toggle('is-sim', sim);
-    flag.className = sim ? 'chip' : 'chip chip--ok';
-    flag.innerHTML = sim ? icon('i-eye') + 'Simulation' : icon('i-check') + 'Teinte réelle';
-    if (!quiet) sheen();
+  function confirm3() {
+    var h = HOUR[st3.h];
+    st3.done = true;
+    visit.hidden = true;
+    rdv.hidden = false;
+    rdvCal.hidden = st3.deleg;
+    if (st3.deleg) {
+      rdvT.textContent = 'Validation confiée à Karim' + NB + 'B.';
+      rdvWhen.textContent = 'Cet après-midi, à la lumière du jour';
+      rdvWhere.textContent = 'Il compare les deux plaquettes à votre 911 et choisit pour vous. Elles vous attendent à la restitution, mardi 22' + NB + 'déc.';
+    } else {
+      rdvT.textContent = 'Rendez-vous confirmé';
+      rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
+      rdvWhere.textContent = h.late
+        ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
+        : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    }
+    /* hors référence (autre heure, validation confiée) : la suite de la démonstration garde 12 h 30 */
+    rdvRef.hidden = !st3.deleg && st3.h === '1230';
+    rdvChip.innerHTML = icon('i-check') + (st3.deleg ? 'Confiée à Karim' + NB + 'B.' : 'Confirmé, ' + h.label);
+    setCta(true);
+    /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
+    MO.later(function () {
+      var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
+      if (d > -4) scrollTo(tBody, tBody.scrollTop + d + 8);
+    }, 60);
   }
-  on(lights, 'click', function (e) {
-    var b = e.target.closest('button[data-light]');
-    if (b) setLight(b.getAttribute('data-light'));
+  function edit3() {
+    st3.done = false;
+    rdv.hidden = true;
+    visit.hidden = false;
+    rdvChip.innerHTML = RDV_CHIP0;
+    setCta(false);
+    apply3();
+  }
+  on(hours, 'click', function (e) {
+    var b = e.target.closest('.ec-hour');
+    if (!b) return;
+    st3.h = b.getAttribute('data-h');
+    st3.deleg = false;
+    apply3();
   });
-  on(paints, 'click', function (e) {
-    var b = e.target.closest('button[data-paint]');
-    if (b) setPaint(b);
+  on(deleg, 'click', function () { st3.deleg = !st3.deleg; apply3(); });
+  on(rdvCta, 'click', function () { if (!st3.done) confirm3(); });
+  on($('#ec-rdv-edit'), 'click', function (e) {
+    edit3();
+    /* au clavier, le focus revient sur le choix en cours */
+    if (e.detail === 0) {
+      var t = st3.deleg ? deleg : $('.ec-hour.on', hours);
+      if (t) t.focus({ preventScroll: true });
+    }
   });
-  on(tReset, 'click', function () { setPaint($('button', paints)); });
-  on(tDevis, 'click', function () { MO.toast(icon('i-check') + 'Demande transmise à Sarah. Devis sous 24' + NB + 'h.'); });
-  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Validation du sam. 19' + NB + 'déc. jointe au dossier'); });
+  on(rdvCal, 'click', function () {
+    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h].label + ', Modena Courbevoie');
+  });
   MO.onEnter(P, 3, function () {
-    setLight('atelier');
-    setPaint($('button', paints), true);
-    MO.later(sheen, 650);
+    st3 = { h: '1230', deleg: false, done: false };
+    rdv.hidden = true;
+    visit.hidden = false;
+    rdvChip.innerHTML = RDV_CHIP0;
+    setCta(false);
+    apply3();
   });
-  MO.onLeave(P, 3, function () { s3root.style.removeProperty('--tint'); });
 
   /* =========================================================================
      4 · Supplément : glisser pour accepter

@@ -262,90 +262,83 @@
 </div>
 </section>
 
-<!-- 3 · Teinte réelle projetée -->
-<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-title="La teinte réelle, projetée avant la livraison" data-goulot="La teinte se valide à l'atelier&nbsp;: un déplacement, ou une mauvaise surprise à la livraison." data-effet="Le client voit le rendu réel et valide à distance. Plus de surprise à la livraison.">
+<!-- 3 · Essais de teinte : la teinte se juge à l'atelier, à la lumière ; le client prend rendez-vous -->
+<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: une teinte ne se valide pas sur un écran&nbsp;; le client vient la voir à la lumière." data-title="La teinte se valide à l'atelier, sous la lumière" data-goulot="Une teinte jugée sur un écran n'est jamais la vraie&nbsp;: on s'expose à une contestation à la livraison." data-effet="Le client vient voir les essais à la lumière, avec le peintre. Le rendez-vous se prend en un geste et la validation est tracée.">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- plaquette d'essai peinte (Craie M9A) : carte, trou de suspension, bas non peint blanc et noir -->
+  <linearGradient id="ec-plq-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  <symbol id="ec-plaquette" viewBox="0 0 96 128">
+    <rect x="1" y="1" width="94" height="126" rx="6" fill="#C9C6BD"/>
+    <rect x="1" y="1" width="94" height="126" rx="6" fill="url(#ec-plq-sheen)"/>
+    <path d="M1 106h94v15a6 6 0 0 1-6 6H7a6 6 0 0 1-6-6z" fill="#F3F2EE"/>
+    <path d="M48 106h47v15a6 6 0 0 1-6 6H48z" fill="#1C1D20"/>
+    <circle cx="48" cy="12" r="4.200" fill="#26282C"/>
+    <rect x="1.500" y="1.500" width="93" height="125" rx="5.500" fill="none" stroke="rgba(255,255,255,.4)"/>
+  </symbol>
+</svg>
 <div class="m ec-teinte">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
-    <h1 class="ec-top-title">Teinte projetée</h1>
-    <span class="chip chip--ok" id="ec-proj-flag"><svg class="i"><use href="#i-check"/></svg>Teinte réelle</span>
+    <h1 class="ec-top-title">Essais de teinte</h1>
+    <span class="chip chip--ok" id="ec-rdv-chip" role="status"><svg class="i"><use href="#i-check"/></svg>2 essais prêts</span>
   </header>
 
-  <div class="m-body">
-    <figure class="ec-stage" id="ec-stage" data-light="atelier">
-      <i class="ec-stage-bg ec-stage-bg--jour"></i><i class="ec-stage-bg ec-stage-bg--atelier photo-cabine"></i><i class="ec-stage-bg ec-stage-bg--nuit"></i>
-      <div class="ec-car ec-stage-car">
-        <svg class="car" viewBox="0 0 400 128" role="img" aria-label="Votre Porsche 911 rendue dans la teinte projetée"><use href="#car-paint"/></svg>
-        <svg class="car ec-reflet" viewBox="0 0 400 128" aria-hidden="true"><use href="#car-paint"/></svg>
-        <svg class="ec-zones" viewBox="0 0 400 128" aria-hidden="true">
-          <defs>
-            <clipPath id="ec-clip-a"><path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/></clipPath>
-            <linearGradient id="ec-fondu" gradientUnits="userSpaceOnUse" x1="246" y1="0" x2="188" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <linearGradient id="ec-sheen-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          </defs>
-          <g transform="translate(400 0) scale(-1 1)" clip-path="url(#ec-clip-a)">
-            <g class="ec-zones-g">
-              <path class="ec-zone ec-zone--fondu" d="M188 54H246V106H188Z"/>
-              <path class="ec-zone" d="M246 55H318L300 28H356V106H240Z"/>
-              <path class="ec-zone" d="M356 50H398V106H356Z"/>
-            </g>
-            <path class="ec-sheen" d="M0 0h46l-32 128h-46z"/>
-          </g>
-          <g class="ec-pins">
-            <g class="ec-pin"><circle cx="78" cy="52" r="9"/><text x="78" y="55.800">1</text></g>
-            <g class="ec-pin"><circle cx="24" cy="86" r="9"/><text x="24" y="89.800">2</text></g>
-            <g class="ec-pin"><circle cx="180" cy="82" r="9"/><text x="180" y="85.800">3</text></g>
-          </g>
-        </svg>
+  <div class="m-body" id="ec-t-body">
+    <figure class="ec-essai ec-smoke" data-skin="ink">
+      <i class="ec-lamp" aria-hidden="true"></i>
+      <div class="ec-plaqs">
+        <div class="ec-plaq">
+          <svg class="ec-plaq-card" viewBox="0 0 96 128" role="img" aria-label="Plaquette A, Craie M9A, formule d'origine"><use href="#ec-plaquette"/></svg>
+          <p><b>A · Craie M9A</b><span>formule d'origine</span></p>
+        </div>
+        <div class="ec-plaq">
+          <svg class="ec-plaq-card" viewBox="0 0 96 128" role="img" aria-label="Plaquette B, Craie M9A, ajustée à votre voiture"><use href="#ec-plaquette"/></svg>
+          <p><b>B · Craie M9A</b><span>ajustée à votre voiture</span></p>
+        </div>
       </div>
-      <figcaption class="ec-legend"><span><b>1</b>Aile arrière droite</span><span><b>2</b>Pare-chocs arrière</span><span><b>3</b>Raccords fondus</span></figcaption>
-      <div class="seg" id="ec-lights" role="group" aria-label="Lumière du rendu">
-        <button data-light="jour" aria-pressed="false">Jour</button>
-        <button class="on" data-light="atelier" aria-pressed="true">Atelier</button>
-        <button data-light="nuit" aria-pressed="false">Nuit</button>
-      </div>
+      <figcaption class="ec-indic"><svg class="i i--s"><use href="#i-eye"/></svg>Aperçu indicatif · la vraie teinte se juge sur place</figcaption>
     </figure>
 
-    <div class="ec-tintblock">
-      <p class="ec-tint"><b id="ec-tint-name">Craie</b><span class="mono" id="ec-tint-code">M9A</span></p>
-      <p class="ec-tint-sub" id="ec-tint-sub">Teinte exacte identifiée à partir du code constructeur, raccords fondus sur les éléments voisins.</p>
-      <button class="ec-link" id="ec-tint-devis" hidden>Demander un devis dans cette teinte<svg class="i"><use href="#i-arrow-r"/></svg></button>
+    <div class="ec-why">
+      <h2 class="ec-why-t">À l'écran, une teinte n'est jamais fidèle</h2>
+      <p>Sofiane&nbsp;A. pose les deux plaquettes contre votre 911, sous la lampe lumière du jour, puis dehors. En dix minutes, vous choisissez ensemble&nbsp;; votre choix est signé au dossier.</p>
     </div>
 
-    <div class="ec-sec">
-      <div class="ec-sec-h">
-        <span>Projeter une autre teinte</span>
-        <button class="ec-link" id="ec-paint-reset" hidden>Revenir à ma teinte</button>
+    <div class="ec-sec ec-visit" id="ec-visit">
+      <div class="ec-sec-h"><span>Votre venue, aujourd'hui</span><span class="ec-sec-sub">lundi 21 déc.</span></div>
+      <div class="ec-hours" id="ec-hours" role="radiogroup" aria-label="Heure de votre venue, aujourd'hui">
+        <button class="ec-hour on" role="radio" aria-checked="true" tabindex="0" data-h="1230">12&nbsp;h&nbsp;30</button>
+        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1315">13&nbsp;h&nbsp;15</button>
+        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1800">18&nbsp;h&nbsp;00</button>
       </div>
-      <div class="ec-paints" id="ec-paints" role="radiogroup" aria-label="Teintes à projeter sur la voiture">
-        <button class="on" role="radio" aria-checked="true" data-paint="#C9C6BD" data-name="Craie" style="--c:#C9C6BD"><i></i>Craie</button>
-        <button role="radio" aria-checked="false" data-paint="#17181C" data-name="Noir intense" style="--c:#17181C"><i></i>Noir intense</button>
-        <button role="radio" aria-checked="false" data-paint="#21386F" data-name="Bleu gentiane" style="--c:#21386F"><i></i>Bleu gentiane</button>
-        <button role="radio" aria-checked="false" data-paint="#1E4A33" data-name="Vert racing" style="--c:#1E4A33"><i></i>Vert racing</button>
-        <button role="radio" aria-checked="false" data-paint="#A3161C" data-name="Rouge indien" style="--c:#A3161C"><i></i>Rouge indien</button>
-        <button role="radio" aria-checked="false" data-paint="#8D9196" data-name="Argent GT" style="--c:#8D9196"><i></i>Argent GT</button>
-      </div>
+      <p class="ec-hour-note" id="ec-hour-note" aria-live="polite"></p>
+      <button class="ec-delegate" id="ec-delegate" aria-pressed="false">
+        <span class="avatar ec-av-dark">KB</span>
+        <span class="row-main">
+          <span class="row-title">Laisser Karim&nbsp;B. valider pour moi</span>
+          <span class="row-sub">À la lumière du jour, cet après-midi. Les plaquettes vous attendent à la restitution.</span>
+        </span>
+        <i class="ec-tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></i>
+      </button>
     </div>
 
-    <div class="card ec-essais">
-      <div class="ec-essais-head">
-        <div>
-          <p class="ec-h">Essais de teinte</p>
-          <p class="row-sub">Mehdi K. · sam. 19 déc. · essai 2 validé&nbsp;par&nbsp;vous</p>
-        </div>
-        <p class="ec-de-v" aria-label="Écart delta E de 0,4, invisible à l'œil"><small>ΔE</small>0,4<span>invisible à l'œil</span></p>
+    <div class="card ec-rdv" id="ec-rdv" hidden>
+      <div class="ec-rdv-head">
+        <span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span>
+        <p class="ec-h" id="ec-rdv-t">Rendez-vous confirmé</p>
       </div>
-      <div class="ec-plates">
-        <figure><span class="shot ec-plate" style="--paint:#C9C6BD"></span><figcaption>Votre 911</figcaption></figure>
-        <figure><span class="shot ec-plate" style="--paint:#D0CBBC"></span><figcaption>Essai 1</figcaption></figure>
-        <figure class="on"><span class="shot ec-plate" style="--paint:#CAC7BD"></span><i class="ec-plate-ok"><svg class="i"><use href="#i-check"/></svg></i><figcaption>Essai 2</figcaption></figure>
-        <figure><span class="shot ec-plate" style="--paint:#C2C2BF"></span><figcaption>Essai 3</figcaption></figure>
+      <p class="ec-rdv-when" id="ec-rdv-when"></p>
+      <p class="row-sub" id="ec-rdv-where"></p>
+      <div class="ec-rdv-acts">
+        <button class="btn btn--sm" id="ec-rdv-cal"><svg class="i i--s"><use href="#i-calendar"/></svg>Ajouter à mon agenda</button>
+        <button class="btn btn--quiet btn--sm" id="ec-rdv-edit">Modifier</button>
       </div>
+      <p class="ec-refnote" id="ec-rdv-ref" hidden>Pour la suite de la démonstration, l'Espace Client garde le rendez-vous de référence&nbsp;: aujourd'hui à 12&nbsp;h&nbsp;30, restitution mardi 22&nbsp;déc.</p>
     </div>
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block" id="ec-tint-ok" data-go="next"><svg class="i"><use href="#i-check"/></svg>Teinte validée samedi · continuer</button>
+    <button class="btn btn--primary btn--lg btn--block" id="ec-rdv-cta"><svg class="i" id="ec-rdv-cta-i"><use href="#i-calendar"/></svg><span id="ec-rdv-cta-l">Confirmer ma venue à 12&nbsp;h&nbsp;30</span></button>
   </div>
 </div>
 </section>
