@@ -292,6 +292,10 @@
     t.className = 'toast';
     t.setAttribute('role', 'status');
     t.innerHTML = html;
+    $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
+    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran
+    const hr = host.getBoundingClientRect(), k = hr.height / host.offsetHeight || 1, hid = (viewport.getBoundingClientRect().top - hr.top) / k;
+    if (hid > 0) t.style.top = Math.round(hid + 12) + 'px';
     host.appendChild(t);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
