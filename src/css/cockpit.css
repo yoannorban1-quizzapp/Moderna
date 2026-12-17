@@ -274,7 +274,7 @@
 .ck-feed li.is-new+li{border-top:0}
 .ck-feed li.is-new .ck-fi{background:var(--text);color:var(--bg)}
 .ck-feed li.is-new.is-in{animation:rise .45s var(--ease) both,ck-flash 1.400s ease both}
-.ck-feed li.is-wait{display:none}
+.ck-feed li.is-wait,.ck-feed li.is-out{display:none}
 
 /* Notification : une pastille fine dans la bande vide au-dessus des boutons de l'en-tête.
    Elle ne couvre ni les chiffres, ni « Voir l'atelier », et reste visible en mode compact sans défiler. */

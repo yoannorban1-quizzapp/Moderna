@@ -259,7 +259,7 @@
      1 · Aujourd'hui : le point du jour, par garage, puis trois décisions
      ===================================================================== */
   safe('aujourd\'hui', () => {
-    const root = screen(1), main = $('.d-main', root), decCount = $('#ck-dec-count'), lead = $('#ck-lead');
+    const root = screen(1), main = $('.d-main', root), decCount = $('#ck-dec-count'), lead = $('#ck-lead'), oldest = lead.parentElement.lastElementChild;
     const pdj = $('#ck-pdj'), pdjSub = $('#ck-pdj-s'), pdjChip = $('#ck-pdj-chip');
     /* Hier, lundi 14, à Courbevoie : d'où viennent les 14 demandes */
     const CANAL = [['Téléphone', 5], ['Site web', 3], ['WhatsApp', 3], ['Mail', 1], ['Recommandation', 1], ['Comptes pros', 1]];
@@ -369,9 +369,10 @@
       dropNotif();
       site = 'one';
       renderPdj();
-      lead.classList.add('is-wait'); lead.classList.remove('is-in');
+      lead.classList.add('is-wait'); lead.classList.remove('is-in'); oldest.classList.remove('is-out');
       MO.later(() => {
-        lead.classList.remove('is-wait'); lead.classList.add('is-in');
+        /* Le nouveau devis entre en haut du fil, le plus ancien en sort : le fil garde trois lignes et ne déborde jamais de sa carte */
+        lead.classList.remove('is-wait'); lead.classList.add('is-in'); oldest.classList.add('is-out');
         notif = document.createElement('button');
         notif.type = 'button'; notif.className = 'ck-notif'; notif.dataset.go = 'cockpit-4';
         notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web</b><span>Porsche 911 Carrera S</span><span class="ck-notif-x">' + t('· 1 850 – 2 150 €') + '</span><time>' + t('il y a 2 min') + '</time>';
