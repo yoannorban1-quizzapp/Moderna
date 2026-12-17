@@ -77,8 +77,8 @@
   --text:#000000;--text-2:#48484F;--text-3:#66666E;
   --accent:#000000;--on-accent:#FFFFFF;--accent-soft:rgba(0,0,0,.07);--accent-text:#000000;
   --cta:#000000;--on-cta:#FFFFFF;--cta-fill:linear-gradient(180deg,#333336,#050505 74%);
-  --ok:#157F52;--ok-soft:rgba(40,170,95,.17);
-  --warn:#A85400;--warn-soft:rgba(255,149,0,.2);
+  --ok:#12704A;--ok-soft:rgba(40,170,95,.17);
+  --warn:#964A00;--warn-soft:rgba(255,149,0,.2); /* vert et orange un ton plus sombres : lisibles même sur le haut gris de l'ambiance */
   --bad:#C62F35;--bad-soft:rgba(255,69,58,.15);
   --info:#1264C7;--info-soft:rgba(0,122,255,.13);
   --glass-bd:blur(12px) saturate(1.7);
@@ -124,6 +124,7 @@ svg{display:block}
 
 /* ---------- Texte ---------- */
 .eyebrow{font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+[data-skin="paper"] .eyebrow,.glass--dark .eyebrow{color:var(--text-2)} /* sur-titres lisibles sur le papier et sur le verre fumé */
 .display{font-family:var(--f-display);font-style:normal;font-weight:400;letter-spacing:0}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--f-mono)}
@@ -154,6 +155,9 @@ svg{display:block}
 .chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
 .chip--ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .chip--warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+/* en-tête : le halo assombrit le coin, la pastille garde un fond clair sous sa teinte */
+[data-skin="paper"] .m-top .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
+[data-skin="paper"] .m-top .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
 .chip--bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .chip--info{background:var(--info-soft);color:var(--info);border-color:transparent}
 .chip--accent{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
@@ -290,7 +294,7 @@ svg{display:block}
 .logo-emblem{width:22px;height:30px;flex:none;color:var(--text)}
 .logo-word{width:86px;height:14px;flex:none;color:var(--text)}
 .wm-os{font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--text-3)}
-.demo-flag{padding:7px 13px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+.demo-flag{padding:7px 13px;border-radius:999px;border:1px solid var(--edge);background:rgba(14,14,16,.55);box-shadow:var(--rim);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
 /* Ouverture sans texte : la voiture seule, au centre. Elle se dessine, se peint, puis change de teinte. */
 .hero{flex:1;min-height:230px;display:grid;place-items:center;padding:6px 0 0}
 .hero-car{position:relative;display:block;width:min(880px,92%);aspect-ratio:400/164;color:var(--text);cursor:pointer}
@@ -325,13 +329,14 @@ svg{display:block}
    ============================================================================= */
 .player{position:relative;display:none;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,rgba(5,5,6,.28),rgba(5,5,6,.6))}
 #app[data-view="player"] .player{display:grid}
-.bar{position:relative;display:flex;align-items:center;gap:20px;min-height:50px;margin:10px 14px 0;padding:6px 8px 6px 18px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
+/* verre fumé : la barre et le bandeau de l'accueil ne dépendent plus de la clarté de l'ambiance, leurs textes restent lisibles */
+.bar{position:relative;display:flex;align-items:center;gap:20px;min-height:50px;margin:10px 14px 0;padding:6px 8px 6px 18px;border:1px solid var(--edge);border-radius:999px;background:rgba(14,14,16,.55);box-shadow:var(--rim),var(--shadow-s)}
 .bar-brand{display:flex;align-items:center;gap:10px;flex:1}
 .tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface-3)}
 .tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background .25s,color .2s}
-.tab-n{font:500 10.500px/1 var(--f-mono);color:var(--text-3)}
+.tab-n{font:500 10.500px/1 var(--f-mono);color:var(--text-2)}
 .tab.on{background:var(--raised);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 8px -2px rgba(0,0,0,.4)}
-.tab.on .tab-n{color:inherit;opacity:.6}
+.tab.on .tab-n{color:inherit}
 .bar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1}
 .bar .demo-flag{background:none;border-color:var(--line);box-shadow:none;color:var(--text-3)}
 @media (max-width:1099px){.bar .flag-long{display:none}} /* barre étroite : la mention garde l'essentiel, « Maquette · données fictives » */
