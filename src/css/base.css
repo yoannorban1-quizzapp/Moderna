@@ -447,6 +447,18 @@ svg{display:block}
   .plan-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:12.500px}
   .plan-steps b{font-size:20px}
 }
+/* ordinateur, fenêtre basse : marges resserrées, la voiture cède la hauteur qui manque et l'accueil tient sans défiler ;
+   plus bas encore, la page défile et son bas se fond pour le signaler */
+@media (min-width:900px) and (max-height:1038px){
+  .home-in{padding-top:18px;padding-bottom:24px;gap:20px}
+  .logo-full{width:82px;height:44px}
+  .hero{min-height:0;padding:0}
+  .hero-car{width:min(880px,92%,max(380px,calc((100vh - 572px)*400/164)))} /* 572 px : l'accueil hors voiture */
+  .pcard{padding:18px 20px;gap:8px}
+  .pcard-go{padding-top:8px}
+  .plan{padding-top:16px}
+}
+@media (min-width:900px){.home.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}}
 
 /* ---------- Téléphone à taille réelle, sans cadre : quand le cadre complet serait trop réduit ---------- */
 .player.is-fluid .viewport{display:flex;align-items:center;justify-content:center}

@@ -123,6 +123,8 @@
     if (product === 'home') {
       cur = { view: 'home', product: null, step: 0 };
       app.dataset.view = 'home';
+      cutAll();
+      setTimeout(cutAll, 700);
       setHash('accueil');
       refocus(was);
       return;
@@ -300,8 +302,9 @@
     $$('.screen.is-active .m-body').forEach(cut);
     // Cockpit compact : le bas se fond tant qu'il reste de quoi défiler
     if (player.classList.contains('is-compact')) cut(viewport); else viewport.classList.remove('is-cut-top', 'is-cut-bot');
+    cut($('#home')); // accueil sur une fenêtre basse : même indice
   }
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || n.id === 'home' || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
