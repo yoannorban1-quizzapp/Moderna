@@ -238,7 +238,8 @@
 .ec-slide.is-done .ec-slide-fill{opacity:0}
 .ec-slide.is-done .ec-slide-label{padding-left:0;padding-right:44px;color:var(--on-cta);opacity:1}
 .ec-slide.is-done .ec-slide-knob{background:#fff;color:var(--ok)}
-.ec-accept #ec-callme{align-self:center}
+.ec-alt{display:flex;justify-content:center;flex-wrap:wrap;gap:0 2px}
+.ec-alt .btn--sm{padding:0 10px}
 .ec-done{display:flex;flex-direction:column;gap:10px}
 .ec-done-msg{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}
 .ec-done-msg b{font-weight:600}
@@ -250,24 +251,21 @@
    ============================================================================= */
 .ec-resti .m-body{gap:14px}
 .ec-chip-cd{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
-.ec-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ec-mode{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 14px 13px;border-radius:var(--r-l);border:1.500px solid var(--edge);background:var(--surface-2);box-shadow:var(--rim),var(--shadow-s);transition:border-color .2s,background .2s,transform .3s var(--spring)}
-.ec-mode:active{transform:scale(.975)}
-.ec-mode .i{margin-bottom:6px}
-.ec-mode b{font-size:14.500px;font-weight:600;line-height:1.25}
-.ec-mode span{font-size:12px;line-height:1.35;color:var(--text-2)}
-.ec-mode.on{border-color:var(--text);background:var(--raised)}
-.ec-radio{position:absolute;right:12px;top:12px;width:20px;height:20px;border-radius:50%;border:1.500px solid var(--line-2)}
-.ec-mode.on .ec-radio{border-color:var(--text);background:radial-gradient(circle,var(--text) 0 4.500px,rgba(0,0,0,0) 5.200px)}
+/* restitution à l'atelier, en personne : qui accueille, qui présente le travail */
+.ec-welcome{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.ec-duo{display:flex;flex:none}
+.ec-duo .avatar{box-shadow:0 0 0 2px var(--solid)}
+.ec-duo .avatar+.avatar{margin-left:-5px}
 .ec-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ec-slot,.ec-hour{height:44px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:15px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,transform .3s var(--spring)}
 .ec-slot:active,.ec-hour:active{transform:scale(.96)}
 .ec-slot.on,.ec-hour.on{border-color:transparent;background:var(--cta-fill,var(--text));color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 22px -12px rgba(0,0,0,.6)}
 .ec-ready{display:flex;align-items:center;gap:6px;font-size:12.500px;color:var(--text-2)}
-.ec-ready b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .ec-place{display:flex;align-items:center;gap:12px}
 .ec-place .ico{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
 .ec-pay{display:flex;flex-direction:column;gap:12px}
+.ec-imprint{display:flex;align-items:flex-start;gap:7px;margin-top:-4px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
+.ec-imprint .i{flex:none;margin-top:1px}
 .ec-pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ec-pay-total{margin-top:3px;font:600 30px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .ec-pay-detail{font-size:12px;line-height:1.45;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
@@ -296,7 +294,7 @@
 /* la photo agrandie rétrécit de nouveau, avec un plancher : sa légende et son auteur restent à l'écran, le voile ne défile pas */
 @media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}#ec-lb-photo{flex:0 1 auto;min-height:96px}}
 /* très bas (téléphone en paysage, barre d'adresse affichée) : « Paiement reçu » tient sans défiler, du titre au bouton « Continuer » */
-@media (max-height:379px){.ec-paid{gap:6px;padding:10px 20px}.ec-check{display:none}.ec-paid-amount{font-size:30px}}
+@media (max-height:379px){.ec-paid{gap:6px;padding:10px 20px}.ec-check{display:none}.ec-paid-amount{font-size:30px}.ec-paid-recap{gap:8px;padding:10px 14px}}
 
 /* =============================================================================
    6 · Remise des clés
@@ -325,6 +323,8 @@
 .ec-ba-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
 .ec-ba-knob{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFFFFF,#ECEDF1);color:#0B0C0E;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(12,14,20,.08),0 8px 18px -6px rgba(0,0,0,.6)}
 
+.ec-plq-line{display:flex;align-items:flex-start;gap:8px;margin-top:-2px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
+.ec-plq-line .i{flex:none;margin-top:1px;color:var(--text)}
 .ec-qc{display:flex;align-items:center;gap:12px;width:100%;padding:14px;text-align:left}
 .ec-qc .row-title,.ec-qc .row-sub{display:block}
 .ec-qc-ico{background:var(--ok-soft);color:var(--ok)}

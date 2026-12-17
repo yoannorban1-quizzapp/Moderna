@@ -292,7 +292,7 @@
   /* =========================================================================
      4 · Supplément : glisser pour accepter
      ========================================================================= */
-  var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme');
+  var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme'), seeit = $('#ec-seeit'), supAlt = $('#ec-sup-alt');
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
   var CHIP0 = supChip.innerHTML, LABEL0 = slideL.textContent;
   var accepted = false, drag = null;
@@ -314,7 +314,7 @@
     slideL.textContent = 'Supplément accepté';
     MO.later(function () {
       slide.hidden = true;
-      callme.hidden = true;
+      supAlt.hidden = true;
       supDone.hidden = false;
       supSigned.hidden = false;
       supChip.className = 'chip chip--ok';
@@ -326,7 +326,7 @@
       scrollTo(supBody, supBody.scrollHeight);
       MO.later(function () {
         $('.ec-bubble', r).innerHTML = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-          '<p>Merci, c\'est noté. La pièce arrive demain à 9' + NB + 'h. Votre livraison reste fixée à mardi, 17' + NB + 'h' + NB + '30.</p>';
+          '<p>Merci, c\'est noté. La pièce arrive demain matin' + NB + '; votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
         scrollTo(supBody, supBody.scrollHeight);
       }, 1000);
     }, 700);
@@ -365,6 +365,7 @@
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); accept(); }
   });
   on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim vous appelle avant 10' + NB + 'h' + NB + '30.'); });
+  on(seeit, 'click', function () { MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support pendant votre rendez-vous de 12' + NB + 'h' + NB + '30.'); });
   MO.onEnter(P, 4, function () {
     accepted = false;
     drag = null;
@@ -372,7 +373,7 @@
     slide.classList.remove('is-done', 'is-drag');
     setX(0);
     slideL.textContent = LABEL0;
-    callme.hidden = false;
+    supAlt.hidden = false;
     supDone.hidden = true;
     supSigned.hidden = true;
     supChip.className = 'chip chip--warn';
@@ -381,42 +382,34 @@
   });
 
   /* =========================================================================
-     5 · Restitution : mode, créneau, paiement
+     5 · Restitution : à l'atelier, en personne (pas de jockey) ; créneau, paiement
      ========================================================================= */
-  var modes = $('#ec-modes'), days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
+  var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
   var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
-  var DAY = { mar: 'Mardi 22 déc.', mer: 'Mercredi 23 déc.' };
+  var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
   var PAY = {
-    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture ajoutée à vos documents',
+    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
       note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' },
-    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture ajoutée à vos documents',
+    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
       note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' },
-    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · facture dans vos documents',
+    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
       note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 21 janvier et le 21 février.' }
   };
+  /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
 
   function apply5() {
-    var jockey = st5.mode === 'jockey';
-    pick(modes, $('button[data-mode="' + st5.mode + '"]', modes));
     pick(days, $('button[data-day="' + st5.day + '"]', days));
     pick(methods, $('button[data-method="' + st5.method + '"]', methods));
     $$('.ec-slot', slots).forEach(function (b) {
       b.hidden = b.getAttribute('data-day') !== st5.day;
       b.classList.toggle('on', b === st5.slot);
+      b.setAttribute('aria-pressed', String(b === st5.slot));
     });
-    $('#ec-place-t').textContent = jockey ? 'Chez vous, à Neuilly-sur-Seine' : 'Modena Courbevoie';
-    $('#ec-place-s').textContent = jockey
-      ? 'Le jockey vous prévient 20' + NB + 'minutes avant son arrivée.'
-      : '17 rue Pierre Curie, 92400 Courbevoie · lundi au samedi, 9' + NB + 'h à 19' + NB + 'h';
     payL.textContent = PAY[st5.method].label;
     payNote.textContent = PAY[st5.method].note;
   }
-  on(modes, 'click', function (e) {
-    var b = e.target.closest('button[data-mode]');
-    if (b) { st5.mode = b.getAttribute('data-mode'); apply5(); }
-  });
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
     if (!b) return;
@@ -438,13 +431,10 @@
     payBtn.classList.add('is-busy');
     payL.textContent = 'Paiement en cours…';
     MO.later(function () {
-      var p = PAY[st5.method], jockey = st5.mode === 'jockey';
+      var p = PAY[st5.method];
       $('#ec-paid-amount').textContent = p.amount;
       $('#ec-paid-sub').textContent = p.sub;
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
-      $('#ec-paid-where').textContent = jockey
-        ? 'Livraison chez vous, à Neuilly-sur-Seine. Le jockey vous prévient 20' + NB + 'minutes avant.'
-        : 'Modena Courbevoie, 17 rue Pierre Curie. Vos clés vous attendent.';
       paid.classList.add('on');
       paid.scrollTop = 0;
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
