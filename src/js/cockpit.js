@@ -657,14 +657,32 @@
      3 · Goulots : mesure puis simulation
      ===================================================================== */
   safe('goulots', () => {
-    const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge');
-    const WORK = 2.6, SEG_PX = 419 / DELAI;   // largeur utile de la barre, en pixels par jour
+    const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge'), durEl = $('#ck-dur tbody');
+    const WORK = 2.6, SEG_W = 442;   // largeur utile de la barre, en pixels
+    const hm = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+    /* Durée réelle face à la durée atelier de référence, et attente sur place avant le démarrage, en minutes.
+       Réel et attente : démarrages et fins d'étapes saisis sur les tablettes de l'Atelier. */
+    const DUR = [
+      ['Lavage essentiel', 120, 134, 35],
+      ['Céramique intégrale', 600, 680, 100],
+      ['PPF face avant', 420, 450, 130],
+      ['Déchromage', 270, 310, 65],
+      ["Peinture d'un élément", 270, 290, 190],
+    ];
+    durEl.innerHTML = DUR.map((d) => {
+      const gap = d[2] - d[1], pct = Math.round(gap / d[1] * 100), warn = pct >= 10;
+      return '<tr><th scope="row">' + t(d[0]) + '</th><td>' + t(hm(d[1])) + '</td><td><b>' + t(hm(d[2])) + '</b></td>' +
+        '<td class="' + (warn ? 'is-warn' : '') + '" title="' + esc(fr('+' + pct + ' % sur la référence')) + '">' + (warn ? ico('clock') : '') + t('+' + hm(gap)) + '</td>' +
+        '<td>' + t(hm(d[3])) + '</td></tr>';
+    }).join('');
+
     const WAITS = [
-      { k: 'Devis', name: "Devis établi après examen à l'atelier", why: 'Le client doit passer avant tout chiffrage', before: 1.4, lever: 'Devis en ligne sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.7, veh: 3 },
-      { k: 'Cabine', name: 'Attente de la cabine de peinture', why: 'Saturée le jeudi, presque vide le lundi', before: 1.2, lever: 'Lissage du planning cabine', tag: 'Interne · Planning', client: 0, gain: 0.6, veh: 2 },
-      { k: 'Pièces', name: 'Attente des pièces et des films', why: 'Commande passée après le démontage', before: 1.1, lever: 'Pré-commande dès le devis validé', tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord du client sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
-      { k: 'Restitution', name: 'Attente de restitution', why: 'Véhicule prêt, rendez-vous pas encore pris', before: 0.4, lever: 'Restitution planifiée en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 1 },
+      { k: 'Devis', name: 'Devis après examen', why: 'Pas de chiffrage sans examen', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
+      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 1 },
+      { k: 'Cabine', name: 'Attente de cabine', why: 'Pleine le jeudi, vide le lundi', before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Restitution en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 1 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
@@ -672,16 +690,16 @@
 
     rowsEl.innerHTML = WAITS.map((w, i) =>
       '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
-      '<div class="ck-ba" tabindex="0" data-ba><i class="b" style="width:' + (w.before / 1.5 * 100).toFixed(1) + '%"></i><i class="a"></i></div>' +
       '<div class="ck-ba-v" data-bav></div>' +
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
-      '<div class="ck-lev-g"><b>−' + dec(w.gain) + N + 'j</b><span>+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois</span></div></div>').join('');
+      '<div class="ck-lev-g" title="' + esc('+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois') + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
     seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + ' j" data-tl="Travail effectif : mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
       WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
 
     function sim(animate) {
       let gain = 0, veh = 0;
+      const px1 = (SEG_W - 2 * (WAITS.length + 1)) / DELAI;
       WAITS.forEach((w, i) => {
         const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
         if (on[i]) { gain += w.gain; veh += w.veh; }
@@ -690,11 +708,8 @@
         const sw = $('.ck-lever', row);
         sw.setAttribute('aria-checked', on[i]);
         $('.switch', sw).classList.toggle('on', on[i]);
-        $('.a', row).style.width = (after / 1.5 * 100).toFixed(1) + '%';
-        const ba = $('[data-ba]', row);
-        ba.dataset.tv = dec(after) + ' j'; ba.dataset.tl = on[i] ? w.name + ' · ' + dec(w.before) + ' j avant le levier' : w.name + ' · levier inactif';
         $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + dec(after) + N + 'j</b>' : '<b>' + dec(w.before) + N + 'j</b>';
-        const s = $('[data-seg="' + i + '"]', seg), px = after * SEG_PX;
+        const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
         s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
         s.dataset.tv = dec(after) + ' j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + ' j avant le levier' : '');
@@ -703,21 +718,21 @@
       const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
       g.classList.toggle('is-zero', !gain);
       g.style.setProperty('--f', gain);
-      g.innerHTML = gain >= 1.6 ? ico('check') + dec(gain) + N + 'j gagnés' : gain >= 0.6 ? '−' + dec(gain) + N + 'j' : '';
+      g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
       g.dataset.tv = dec(gain) + ' j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
       /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules » */
       const lbl = $('#ck-sim-v').nextElementSibling;
-      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; } });
-      count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
+      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: veh ? '+' : '', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; } });
+      count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: ca ? '+' : '', suffix: N + '€' });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
       chip.innerHTML = gain ? ico('arrow-down') + '<span>' + dec(gain) + N + 'j de moins</span>' : '<span>aucun levier actif</span>';
-      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur 5';
-      $('#ck-sim-an').textContent = veh ? fr("de chiffre d'affaires, soit " + fmt(ca * 12) + ' € sur un an') : fr("de chiffre d'affaires · panier moyen " + fmt(PANIER) + ' €');
+      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur ' + WAITS.length;
+      $('#ck-sim-an').textContent = veh ? fr("de chiffre d'affaires, soit " + fmt(ca * 12) + ' € sur un an') : fr("de chiffre d'affaires · panier moyen " + fmt(PANIER) + ' € HT');
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);

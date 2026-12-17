@@ -134,13 +134,13 @@
 </section>
 
 <!-- ===================== COCKPIT · 3/7 · Goulots : mesurer, puis simuler ===================== -->
-<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="Les goulots se devinent à l'intuition. Sans mesure, on subit ou on embauche." data-effet="Chaque attente est chiffrée. On simule un levier avant d'investir.">
+<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="Les goulots se devinent à l'intuition. Sans mesure, on subit ou on embauche." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: la durée réelle des prestations vous intéresse, et le temps passé sur place avant le début.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
-    <main class="d-main">
+    <main class="d-main ck-main--goul">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Goulots · 204 dossiers mesurés sur 90 jours</p>
+          <p class="eyebrow">Goulots · 90 derniers jours · tablettes de l'Atelier</p>
           <h1 class="d-title">Où part le temps, et ce qu'on y gagne</h1>
         </div>
         <div class="ck-head-r">
@@ -153,30 +153,44 @@
         </div>
       </header>
 
-      <div class="ck-g-top">
-        <section class="ck-card rise" aria-label="Où part le temps">
-          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Délai moyen, de la demande à la restitution</span></div>
+      <div class="ck-goul">
+        <section class="ck-card ck-g-time rise" aria-label="Où part le temps">
+          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture · 204&nbsp;dossiers</span></div>
           <div class="ck-time-top">
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
-            <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>64&nbsp;% du délai, le véhicule attend&nbsp;: personne n'y travaille.</p>
+            <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution, le véhicule attend 64&nbsp;% du temps.</p>
           </div>
           <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
           <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span><i class="g"></i>Temps gagné par les leviers actifs</span></div>
         </section>
-        <section class="ck-card rise" style="--i:1" aria-label="Résultat simulé">
-          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">3 leviers actifs sur 5</span></div>
+
+        <section class="ck-card ck-g-dur rise" style="--i:1" aria-label="Durée réelle et attente avant démarrage, par prestation">
+          <div class="ck-card-h"><h2 class="ck-h">Durée réelle et attente, par prestation</h2><span class="ck-hs">face à la durée atelier</span></div>
+          <table class="ck-dur" id="ck-dur">
+            <thead><tr><th scope="col">Prestation</th><th scope="col">Référence</th><th scope="col">Réel</th><th scope="col">Écart</th><th scope="col">Avant démarrage</th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th scope="row" colspan="4">Moyenne, toutes prestations</th><td>1&nbsp;h&nbsp;50</td></tr></tfoot>
+          </table>
+          <p class="ck-dur-src"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Référence&nbsp;: votre catalogue, et pour le Lavage essentiel les 12&nbsp;étapes de votre fiche.</span></p>
+        </section>
+
+        <section class="ck-card ck-lev rise" style="--i:2" aria-label="Six attentes, six leviers">
+          <div class="ck-card-h"><h2 class="ck-h">Six attentes, six leviers</h2><span class="ck-hs">Activez un levier&nbsp;: tout se recalcule</span></div>
+          <div class="ck-lev-head"><span>Attente mesurée</span><span>Par véhicule</span><span>Levier</span><span>Gain</span></div>
+          <div class="ck-lev-rows" id="ck-levers"></div>
+          <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Gains estimés, à confirmer sur quatre semaines. Manœuvres de véhicules&nbsp;: à mesurer pendant l'étude.</span></p>
+        </section>
+
+        <section class="ck-card ck-simc rise" style="--i:3" aria-label="Résultat simulé">
+          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers actifs sur 6</span></div>
           <div class="ck-sim" aria-live="polite">
-            <div>
-              <p class="ck-sim-l">Délai moyen</p>
-              <b class="ck-hero"><span id="ck-sim-d">5,8</span><small>j</small></b>
-              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,4&nbsp;j de moins</span></span></div>
-            </div>
-            <div class="ck-gains">
-              <div class="ck-gain"><b><span id="ck-sim-v">+5</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
-              <div class="ck-gain"><b><span id="ck-sim-ca">+17&nbsp;250&nbsp;€</span> <small>par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 207&nbsp;000&nbsp;€ sur un an</span></div>
+            <p class="ck-sim-l">Délai moyen, carrosserie-peinture</p>
+            <div class="ck-sim-d">
+              <b class="ck-hero"><span id="ck-sim-d">5,6</span><small>j</small></b>
+              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;j de moins</span></span></div>
             </div>
           </div>
-          <div class="ck-gauge" id="ck-gauge" style="--a:50%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
+          <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
             <i class="ck-gauge-tr"></i><i class="ck-gauge-g"></i>
             <i class="ck-gauge-mk" style="--p:41.700%"></i><i class="ck-gauge-mk ck-gauge-mk--now" style="--p:88.900%"></i>
             <i class="ck-gauge-dot"></i>
@@ -184,15 +198,13 @@
             <span class="ck-gauge-t" style="--p:41.700%">Objectif 5,5&nbsp;j</span>
             <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Aujourd'hui 7,2&nbsp;j</span>
           </div>
+          <div class="ck-gains">
+            <div class="ck-gain"><b><span id="ck-sim-v">+6</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
+            <div class="ck-gain" data-only="direction"><b><span id="ck-sim-ca">+20&nbsp;700&nbsp;€</span> <small>HT par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 248&nbsp;400&nbsp;€ sur un an</span></div>
+            <div class="ck-gain" data-only="garage"><span class="ck-fin-m"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Vue direction</span><span>Chiffre d'affaires simulé&nbsp;: réservé à la direction</span></div>
+          </div>
         </section>
       </div>
-
-      <section class="ck-card ck-lev rise" style="--i:2" aria-label="Cinq attentes, cinq leviers">
-        <div class="ck-card-h"><h2 class="ck-h">Cinq attentes, cinq leviers</h2><span class="ck-hs">Activez un levier&nbsp;: le délai, le volume et le chiffre d'affaires se recalculent</span></div>
-        <div class="ck-lev-head"><span>Attente mesurée</span><span>Jours perdus par véhicule</span><span></span><span>Levier</span><span>Gain estimé</span></div>
-        <div class="ck-lev-rows" id="ck-levers"></div>
-        <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Gains estimés sur l'historique. À confirmer par une mesure réelle sur quatre semaines avant tout investissement.</p>
-      </section>
     </main>
   </div>
 </section>
