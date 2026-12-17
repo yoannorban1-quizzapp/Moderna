@@ -108,6 +108,20 @@
     clearTimers();
   }
 
+  /* la voiture de l'accueil change de teinte toutes les 4 s, comme l'ancienne animation hero-teintes :
+     une transition par changement, au lieu d'un recalcul de style à chaque image, même entre deux teintes */
+  const TEINTES = ['#9E1B22', '#1D3E78', '#1E4A38', '#E3B505', '#C9C6BD'];
+  let teinte = 0, premier = 0; // changements faits, heure du premier
+  function heroTeintes(back) {
+    const hp = $('.hero-paint');
+    if (!hp) return;
+    if (back || !premier) { hp.style.removeProperty('--paint'); teinte = 0; premier = performance.now() + 7300; } // chaque retour repart du gris d'usine
+    if (reduced()) return;
+    const change = () => hp.style.setProperty('--paint', TEINTES[teinte++ % TEINTES.length]);
+    const reste = premier - performance.now(); // Échap sur l'accueil : le cycle garde son rythme
+    later(() => { change(); every(change, 4000); }, reste > 0 ? reste : 4000 - (-reste % 4000));
+  }
+
   /* l'élément qui avait le focus vient d'être masqué (écran quitté, passage accueil / lecteur) :
      le focus passe au bouton suivant ou à la voiture, au lieu de retomber sur la page */
   function refocus(was) {
@@ -121,7 +135,9 @@
     leave();
     closeSheet();
     if (product === 'home') {
+      const back = cur.view !== 'home';
       cur = { view: 'home', product: null, step: 0 };
+      heroTeintes(back);
       app.dataset.view = 'home';
       cutAll();
       setTimeout(cutAll, 700);

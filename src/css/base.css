@@ -108,9 +108,9 @@ svg{display:block}
 #app{position:relative;isolation:isolate;height:100%;overflow:hidden;background:#050506}
 /* l'ambiance : un calque à part dans chaque cadre. Il dérive très lentement et suit l'inclinaison de l'appareil
    (core.js), pour que la lumière bouge derrière le verre. Animé par le compositeur : rien n'est repeint. */
-.amb{position:absolute;inset:-5%;z-index:-1;display:block;background:var(--img-amb-ink) center/cover no-repeat;will-change:transform;animation:amb 38s ease-in-out infinite alternate;transition:translate .5s cubic-bezier(.2,.6,.3,1);pointer-events:none}
+.amb{position:absolute;inset:-5%;z-index:-1;display:block;background:var(--img-amb-ink) center/cover no-repeat;will-change:transform;animation:amb 38s steps(380) infinite alternate;transition:translate .5s cubic-bezier(.2,.6,.3,1);pointer-events:none}
 [data-skin="paper"]>.amb{background-image:var(--img-amb-paper)}
-@keyframes amb{from{transform:translate3d(-1.4%,-.8%,0) scale(1.02)}to{transform:translate3d(1.4%,1%,0) scale(1.07)}}
+@keyframes amb{from{transform:translate3d(-1.4%,-.8%,0) scale(1.02)}to{transform:translate3d(1.4%,1%,0) scale(1.07)}} /* dérive par pas de 0,1 s (moins d'un pixel) : aussi fluide à l'œil, mais 10 images par seconde au repos au lieu de 60 */
 
 /* ---------- Verre : classes prêtes ---------- */
 .glass{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
@@ -301,12 +301,11 @@ svg{display:block}
 .hero-car::before{content:"";position:absolute;left:6%;right:6%;top:52%;height:40%;background:radial-gradient(50% 60% at 50% 50%,rgba(255,255,255,.1),transparent 72%)}
 .hero-car svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hero-line{stroke-dasharray:1;animation:draw 2.200s var(--ease) both,hero-out .9s ease 2.300s both}
-.hero-paint{animation:fade 1.100s ease 2.100s both,hero-teintes 20s ease-in-out 4.500s infinite}
+.hero-paint{animation:fade 1.100s ease 2.100s both;transition:--paint 1.200s ease-in-out} /* teintes : heroTeintes() de core.js, une toutes les 4 s */
 .hero-shine{transform:translateX(-140px) skewX(-24deg);animation:hero-reflet 6.500s ease-in-out 3.400s infinite}
 .hero-car:hover .hero-paint,.hero-car:focus-visible .hero-paint{filter:brightness(1.06)}
 @keyframes hero-reflet{0%{transform:translateX(-140px) skewX(-24deg)}32%,100%{transform:translateX(520px) skewX(-24deg)}}
 @keyframes hero-out{to{opacity:0}}
-@keyframes hero-teintes{0%,14%{--paint:#C9C6BD}20%,34%{--paint:#9E1B22}40%,54%{--paint:#1D3E78}60%,74%{--paint:#1E4A38}80%,94%{--paint:#E3B505}100%{--paint:#C9C6BD}}
 .suite{display:flex;flex-direction:column;gap:14px}
 .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .pcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:var(--r-xl);border:1px solid var(--edge);background:linear-gradient(140deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 40%,rgba(255,255,255,.075));box-shadow:var(--rim),var(--shadow-s);cursor:pointer;transition:transform .4s var(--spring),border-color .2s,filter .2s}
