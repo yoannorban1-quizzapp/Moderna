@@ -1083,7 +1083,8 @@
       },
       pros: {
         eye: 'Comptes · clients pros : concessions, loueurs, flottes',
-        kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart'], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock']],
+        /* [libellé, valeur, état, sous-titre, icône, icône d'état, finances : masquées en vue responsable] */
+        kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
         jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main par le dirigeant.',
@@ -1108,11 +1109,13 @@
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     let key = 'garages', extra = null;
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
+    /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
+    const opBtn = (lbl, more) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + '>' + esc(lbl) + '</button>';
     function row(r, i, fresh) {
       const blocked = r[4] !== 'n';
       return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        '<button type="button" class="btn ck-btn" data-op-go>' + esc(r[7]) + '</button>' +
+        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"') + opBtn('Transmettre', ' data-only="garage" data-relay') : opBtn(r[7])) +
         '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
     }
     function render() {
@@ -1121,7 +1124,7 @@
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
       $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
-        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1]) + '</b>' +
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1])) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
         '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
@@ -1135,7 +1138,7 @@
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
       colChart($('#ck-acc-cols'), {
-        w: 412, h: 172, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        w: 412, h: 132, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
         xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
       });
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
@@ -1174,9 +1177,10 @@
       const go = e.target.closest('[data-op-go]');
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        const relay = go.hasAttribute('data-relay');
         r.classList.add('is-sent');
-        go.innerHTML = ico('check') + 'Fait';
-        MO.toast(ico('send') + '<span>' + t(d[8]) + '</span>');
+        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); });
+        MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
     render();

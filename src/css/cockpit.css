@@ -571,6 +571,15 @@
 .ck-lane ul{display:flex;flex-direction:column;gap:2px}
 
 /* ---------- 6 · Comptes ---------- */
+/* Vos établissements, repris de l'outil du dirigeant : une bande, au-dessus des comptes ouverts aux autres */
+.ck-sites{flex:none;display:flex;align-items:center;gap:18px;padding:7px 16px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);font-size:12px;color:var(--text-2);white-space:nowrap}
+.ck-sites-h{display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.ck-sites-h b{font-size:13px;font-weight:600;color:var(--text)}
+.ck-sites-h small{font-size:11px}
+.ck-sites-i{display:flex;align-items:center;gap:7px;min-width:0}
+.ck-sites-i+.ck-sites-i{padding-left:18px;border-left:1px solid var(--line)}
+.ck-sites-i .i{width:14px;height:14px;flex:none}
+.ck-sites-i b{margin-right:6px;font-weight:600;color:var(--text)}
 .ck-acc{flex:1;min-height:0;display:grid;grid-template-columns:440px minmax(0,1fr);gap:14px}
 .ck-steps-h,.ck-stp{display:grid;grid-template-columns:124px minmax(0,1fr) 46px 96px;column-gap:10px;align-items:center}
 .ck-steps-h{flex:none;padding-bottom:5px;font-size:11px;color:var(--text-3);white-space:nowrap}
