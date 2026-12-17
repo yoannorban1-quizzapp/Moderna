@@ -864,33 +864,82 @@
     const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
     /* Ligne : [poste, rôle, charge avant, charge après, 6 cellules, véhicule en trop le jeudi | 'soir']
-       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail.
-       Une voiture n'occupe qu'un poste par demi-journée (le marbre compte avec le carrossier qui y travaille) ;
-       la 911 suit l'Espace Client : démontage jeudi matin, tôlerie vendredi (Thomas R.), apprêt samedi matin (Mehdi K.). */
+       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail.
+       Personne n'est attaché à une cabine : les peintres tournent d'un jour à l'autre, et le planning dit qui est où ce jour-là
+       (aujourd'hui, Sofiane A. en cabine 1 avec la Roma et la Bentayga, Julien P. en cabine 2, comme dans « Vos états »).
+       Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()). */
     const ROWS = [
-      ['Cabine 1', 'Peinture · Sofiane A.', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture · Julien P.', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Cabine 1', 'Peinture', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
+      ['Cabine 2', 'Peinture', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
       ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=F8 Tributo', '=-Libre', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['G63|tôlerie/F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', '*911 Carrera S|démontage/BMW M3', '=*911 Carrera S|tôlerie', 'Urus|remontage/-Repos']],
+      ['Thomas R.', 'Carrossier', '96 %', '96 %', 'TR'],
       ['Lucas M.', 'Carrossier', '88 %', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/BMW M3', '*911 Carrera S|apprêt/-Repos']],
-      ['Sofiane A.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
-      ['Julien P.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=-Repos'], 'soir'],
+      ['Mehdi K.', 'Préparateur peinture', '92 %', '92 %', 'MK'],
+      ['Sofiane A.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
+      ['Julien P.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
+      ['Yanis T.', 'Préparateur esthétique', '94 %', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
     ];
-    /* Arrivées et livraisons : [titre, [état, texte]…] ; le vendredi dépend du créneau du soir. */
+    /* Demi-journées de Thomas R. et de Mehdi K. sans la 911 : ce que la 911 libère reste libre. */
+    const BASE = {
+      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['Taycan 4S|démontage', 'G63|tôlerie'], ['G63|tôlerie', 'Huracán EVO|finitions'], ['-Libre', 'BMW M3|tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
+      MK: [['Roma', 'Bentayga'], ['911 Turbo S', 'Model S'], ['~MC20|accord client', 'RS Q8'], ['G63', 'MC20'], ['Range Rover', 'BMW M3'], ['-Libre', '-Repos']],
+    };
+
+    /* Fil rouge : la 911 suit le créneau choisi dans Devis Express (MO.state.devis), sinon jeudi 17 déc., 9 h 00.
+       Mêmes règles que Devis : un dépôt l'après-midi démarre le lendemain, l'atelier ferme le dimanche et le 25.
+       Démontage puis tôlerie (Thomas R.), apprêt le jour suivant (Mehdi K.) ; le reste tombe la semaine suivante. */
+    const WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+    const dow = (d) => new Date(2026, 11, d).getDay();
+    const open = (d) => dow(d) !== 0 && d !== 25;
+    const next = (d) => { let n = d + 1; while (!open(n)) n++; return n; };
+    const day = (d) => WD[dow(d)] + ' ' + (d === 1 ? '1er' : d);
+    function fil() {
+      const S = MO.state.devis || {};
+      const a = String(S.arrivee || '').match(/(\d{1,2})(?:er)?\s+déc\.?,?\s+(\d{1,2})\s*h\s*(\d{2})/);
+      const d = a ? +a[1] : 17, h = a ? +a[2] : 9, m = a ? a[3] : '00';
+      const pm = h >= 12, start = pm ? next(d) : d, tol = next(start), app = next(tol);
+      let out = start;
+      for (let i = 0; i < 4; i++) out = next(out);
+      const l = String(S.livraison || '').match(/(\d{1,2})(?:er)?\s+déc/);
+      if (l) out = +l[1];
+      const cells = { TR: {}, MK: {} };
+      /* Hors du jeudi, plus étroit, « démontage » ne tient qu'avec le nom court */
+      const put = (who, dd, half, step) => {
+        if (dd < 14 || dd > 19) return;
+        cells[who][(dd - 14) + ':' + half] = '*' + (step === 'démontage' && dd !== 17 ? '911' : '911 Carrera S') + '|' + step;
+      };
+      put('TR', start, !pm && h >= 11 ? 1 : 0, 'démontage');
+      put('TR', tol, 0, 'tôlerie');
+      if (dow(tol) !== 6) put('TR', tol, 1, 'tôlerie');
+      put('MK', app, 0, 'apprêt');
+      return { d: d, col: d >= 14 && d <= 19 ? d - 14 : -1, at: h + N + 'h' + N + m, out: out, cells: cells };
+    }
+    const cellsOf = (who, F) => BASE[who].map((pair, i) => {
+      const a = F.cells[who][i + ':0'] || pair[0], b = F.cells[who][i + ':1'] || pair[1];
+      return a === b ? '=' + a : a + '/' + b;
+    });
+
+    /* Restitutions : [titre, [état, texte]…], comptées comme dans « Vos états » ; le vendredi dépend du créneau du soir. */
     const LANES = [
-      ['3 livraisons', [['ok', '2 à l\'heure'], ['bad', 'AMG GT reportée']]],
-      ['4 livraisons', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
-      ['3 livraisons', [['warn', 'Roma · à risque'], ['ok', 'Huracán EVO'], ['ok', 'A110 S']]],
-      ['4 livraisons, 1 arrivée', [['hot', '911 Carrera S · jockey 9 h 00'], ['ok', "3 livraisons à l'heure"], ['warn', 'Vantage · à risque']]],
+      ['3 restitutions', [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
+      ['4 restitutions', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
+      ['6 restitutions', [['warn', 'Roma · à risque'], ['ok', "5 à l'heure"]]],
+      ['6 restitutions', [['warn', 'Vantage · à risque'], ['ok', "5 à l'heure"]]],
       null,
-      ['Atelier ouvert', [['ok', '9 h–19 h'], ['n', 'Aucune livraison']]],
+      ['1 restitution', [['ok', 'Range Rover Sport']]],
     ];
-    const friday = (fixed) => ['6 livraisons', fixed
-      ? [['ok', 'G63 · à l\'heure'], ['ok', 'MC20 · à l\'heure'], ['ok', '4 autres à l\'heure']]
-      : [['warn', 'G63 · à risque'], ['warn', 'MC20 · à risque'], ['ok', '4 autres à l\'heure']]];
-    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', hot: 'truck', n: 'minus' };
-    const lane = (l) => '<b>' + t(l[0]) + '</b><ul>' + l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>').join('') + '</ul>';
+    const friday = (fixed) => ['8 restitutions', fixed
+      ? [['ok', "G63 · à l'heure"], ['ok', "MC20 · à l'heure"], ['ok', "6 autres à l'heure"]]
+      : [['warn', 'G63 · à risque'], ['warn', 'MC20 · à risque'], ['ok', "6 autres à l'heure"]]];
+    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', n: 'minus' };
+    let F = fil();
+    const lane = (i, fixed) => {
+      const l = i === 4 ? friday(fixed) : LANES[i];
+      const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
+      /* Le dépôt de la 911, le jour choisi dans Devis Express */
+      if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S de Camille Laurent, déposée à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
+      return '<b>' + t(l[0]) + '</b><ul>' + items.join('') + '</ul>';
+    };
 
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
@@ -900,37 +949,47 @@
       const p = s.split('|');
       return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
     }
-    let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
-      DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
-        (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
-    ROWS.forEach((r, k) => {
-      h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + esc(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
-      r[4].forEach((c, i) => {
-        const eve = i === 3 && r[5] && r[5] !== 'soir', full = c[0] === '=';
-        const parts = full ? [c.slice(1)] : c.split('/');
-        h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[5] + '"' : '') + '>' +
-          parts.map((p) => block(p, full)).join('') +
-          (i === 3 && r[5] === 'soir' ? '' : '') + '</div>';
+    let eves = [];
+    /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. */
+    function build() {
+      F = fil();
+      let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
+        DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
+          (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
+      ROWS.forEach((r, k) => {
+        const cells = typeof r[4] === 'string' ? cellsOf(r[4], F) : r[4];
+        h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
+        cells.forEach((c, i) => {
+          const eve = i === 3 && r[5] && r[5] !== 'soir', full = c[0] === '=';
+          const parts = full ? [c.slice(1)] : c.split('/');
+          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[5] + '"' : '') + '>' +
+            parts.map((p) => block(p, full)).join('') + '</div>';
+        });
       });
-    });
-    h += '<div class="ck-lane-l">Arrivées et livraisons<small>temps avant livraison</small></div>' +
-      DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(LANES[i] || friday(false)) + '</div>').join('');
-    plan.innerHTML = h;
+      h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small></div>' +
+        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, false) + '</div>').join('');
+      plan.innerHTML = h;
 
-    const eves = $$('[data-eve]', plan).map((cell) => {
-      const slot = document.createElement('div'), over = document.createElement('span');
-      slot.className = 'ck-eve';
-      cell.appendChild(slot); cell.appendChild(over);
-      return { cell: cell, slot: slot, over: over, name: cell.dataset.eve };
-    });
-    /* Peintres : la soirée s'ajoute à leur jeudi une fois le créneau ouvert */
-    ROWS.forEach((r, k) => {
-      if (r[5] !== 'soir') return;
-      const cell = $$('.ck-cell', plan)[k * 6 + 3], b = $('.ck-b', cell);
-      const x = document.createElement('small');
-      x.className = 'ck-extra'; x.textContent = fr('+ 19 h–21 h');
-      b.appendChild(x);
-    });
+      eves = $$('[data-eve]', plan).map((cell) => {
+        const slot = document.createElement('div'), over = document.createElement('span');
+        slot.className = 'ck-eve';
+        cell.appendChild(slot); cell.appendChild(over);
+        return { cell: cell, slot: slot, over: over, name: cell.dataset.eve };
+      });
+      /* Peintres : la soirée s'ajoute à leur jeudi une fois le créneau ouvert, quelle que soit leur cabine ce jour-là */
+      ROWS.forEach((r, k) => {
+        if (r[5] !== 'soir') return;
+        const cell = $$('.ck-cell', plan)[k * 6 + 3], b = $('.ck-b', cell);
+        const x = document.createElement('small');
+        x.className = 'ck-extra'; x.textContent = fr('+ 19 h–21 h');
+        b.appendChild(x);
+      });
+
+      /* Les deux durées de la 911 : la fin prévue par l'atelier, et la date annoncée à la cliente, plus prudente */
+      $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
+      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 15 h');
+      $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
+    }
 
     let fixed = false;
     function apply(on, animate) {
@@ -971,22 +1030,23 @@
       $('[data-thu]', plan).innerHTML = on ? state('ok', 'Cabines 100 %') : state('bad', 'Cabines 150 %');
       chip.className = 'chip ' + (on ? 'chip--ok' : 'chip--bad');
       chip.innerHTML = ico(on ? 'check-circle' : 'alert') + '<span>' + fr(on ? 'Jeudi : cabines à 100 %' : 'Jeudi : cabines à 150 %') + '</span>';
-      $('#ck-fri').innerHTML = lane(friday(on));
+      $('#ck-fri').innerHTML = lane(4, on);
       sug.classList.toggle('is-done', on);
       $('use', sug).setAttribute('href', on ? '#i-check-circle' : '#i-sparkle');
       $('#ck-sug-t').innerHTML = on
-        ? '<b>' + fr('Créneau ouvert jeudi de 19 h à 21 h.') + '</b> ' + fr('Sofiane A. et Julien P. sont prévenus. La G63 et la MC20 sortent vendredi, comme promis.')
-        : '<b>' + fr('Créneau proposé : jeudi de 19 h à 21 h, dans les deux cabines.') + '</b> ' + fr('La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.');
+        ? '<b>' + t('Créneau ouvert jeudi de 19 h à 21 h.') + '</b> ' + t('Les peintres de jeudi sont prévenus. La G63 et la MC20 sortent vendredi, comme promis.')
+        : '<b>' + t('Créneau proposé : jeudi de 19 h à 21 h, dans les deux cabines.') + '</b> ' + t('La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.');
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (on ? 'btn--ghost' : 'btn--primary');
       btn.textContent = on ? 'Annuler' : 'Ouvrir le créneau';
     }
     $('#ck-sug-go').addEventListener('click', () => {
       apply(!fixed, true);
-      if (fixed) MO.toast(ico('check-circle') + '<span>' + t('Créneau du soir ouvert. Cabines à 100 %, aucune livraison ne glisse.') + '</span>');
+      if (fixed) MO.toast(ico('check-circle') + '<span>' + t('Créneau du soir ouvert. Cabines à 100 %, aucune restitution ne glisse.') + '</span>');
     });
+    build();
     apply(false, false);
-    MO.onEnter('cockpit', 5, () => apply(false, false));
+    MO.onEnter('cockpit', 5, () => { build(); apply(false, false); });
   });
 
   /* =====================================================================
