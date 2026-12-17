@@ -376,8 +376,8 @@
   </div>
 </section>
 
-<!-- ===================== 6/7 · Créneau, temps avant livraison, options ===================== -->
-<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Options et créneau, sans téléphone" data-goulot="Réserver un créneau sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant son prix et sa date de livraison. Le créneau s'inscrit au planning de l'atelier.">
+<!-- ===================== 6/7 · Créneau de dépôt, date de restitution prudente, empreinte, options ===================== -->
+<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant son prix et une date de restitution prudente. Le créneau s'inscrit au planning de l'atelier." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -386,25 +386,27 @@
     </header>
 
     <div class="m-body">
-      <h1 class="m-title">Votre créneau</h1>
+      <h1 class="m-title">Votre créneau de dépôt</h1>
 
       <div class="dv-when">
-        <div class="seg dv-mode" id="dv-mode" role="radiogroup" aria-label="Prise en charge du véhicule">
-          <button class="on" type="button" role="radio" aria-checked="true" data-m="jockey"><svg class="i i--s"><use href="#i-truck"/></svg>Jockey à domicile</button>
-          <button type="button" role="radio" aria-checked="false" data-m="depot"><svg class="i i--s"><use href="#i-building"/></svg>Dépôt à l'atelier</button>
-        </div>
+        <!-- dépôt à l'atelier seulement : pas de jockey pour l'instant -->
         <div class="row dv-place">
-          <svg class="i"><use href="#i-pin"/></svg>
-          <p><b id="dv-place-t">Chez vous, à Neuilly-sur-Seine</b><span id="dv-place-s">Garage&nbsp;: Modena Courbevoie</span></p>
+          <svg class="i"><use href="#i-building"/></svg>
+          <p><b>Dépôt à l'atelier · 17 rue Pierre Curie</b><span>Sarah D. vous accueille pour l'état des lieux.</span></p>
         </div>
-        <div class="dv-days" id="dv-days" role="radiogroup" aria-label="Jour">
+        <!-- coordonnées de la cliente, reprises de son compte : d'où viennent le prénom, le SMS et l'e-mail de l'écran 7 (DV-10, CT7) -->
+        <div class="row dv-place">
+          <svg class="i"><use href="#i-user"/></svg>
+          <p><b>Camille Laurent</b><span>06&nbsp;••&nbsp;••&nbsp;••&nbsp;38 · e-mail de votre compte</span></p>
+        </div>
+        <div class="dv-days" id="dv-days" role="radiogroup" aria-label="Jour du dépôt">
           <button class="dv-day on" type="button" role="radio" aria-checked="true" data-d="2026-12-17"><span>jeu.</span><b>17</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-18"><span>ven.</span><b>18</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-19"><span>sam.</span><b>19</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-21"><span>lun.</span><b>21</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" data-d="2026-12-22"><span>mar.</span><b>22</b><span>déc.</span></button>
         </div>
-        <div class="dv-slots" id="dv-slots" role="radiogroup" aria-label="Heure">
+        <div class="dv-slots" id="dv-slots" role="radiogroup" aria-label="Heure du dépôt">
           <button class="dv-slot on" type="button" role="radio" aria-checked="true" data-i="0">9&nbsp;h&nbsp;00</button>
           <button class="dv-slot full" type="button" role="radio" aria-checked="false" data-i="1" disabled>11&nbsp;h&nbsp;00</button>
           <button class="dv-slot" type="button" role="radio" aria-checked="false" data-i="2">14&nbsp;h&nbsp;00</button>
@@ -412,21 +414,16 @@
         </div>
       </div>
 
+      <!-- au client, la seule date de restitution, déjà prudente : ni durée d'atelier ni planning jour par jour -->
       <div class="glass--dark dv-etabox" data-skin="ink" id="dv-etabox">
-        <div class="dv-etabox-top">
-          <p class="eyebrow">Temps avant livraison</p>
-          <span class="chip chip--accent nowrap">Atelier&nbsp;: 5&nbsp;jours</span>
-        </div>
-        <p class="dv-cd num" id="dv-cd"><b data-u="d">7</b><span>j</span><b data-u="h">09</b><span>h</span><b data-u="m">20</b><span>min</span><b data-u="s">00</b><span>s</span></p>
-        <p class="dv-ready"><svg class="i i--s"><use href="#i-flag"/></svg><span>Voiture prête <b id="dv-eta-out">mar. 22 déc. à 17&nbsp;h&nbsp;30</b></span></p>
-        <ol class="dv-track" id="dv-track" aria-label="Les 5 jours d'atelier">
-          <li><i></i><b>jeu. 17</b>Démontage</li>
-          <li><i></i><b>ven. 18</b>Tôlerie</li>
-          <li><i></i><b>sam. 19</b>Apprêt</li>
-          <li><i></i><b>lun. 21</b>Peinture</li>
-          <li><i></i><b>mar. 22</b>Finition</li>
-        </ol>
-        <p class="dv-eta-note" id="dv-eta-note">Atelier fermé dimanche 20.</p>
+        <p class="eyebrow">Restitution prévue</p>
+        <p class="dv-out"><b id="dv-eta-out">Mardi 22 déc.</b> <span>à partir de 17&nbsp;h&nbsp;30</span></p>
+        <p class="dv-ready"><svg class="i i--s"><use href="#i-clock"/></svg><span>Dans <b class="num" id="dv-cd">7&nbsp;j 09&nbsp;h</b>. Nous vous prévenons dès que votre 911 est prête.</span></p>
+      </div>
+
+      <div class="row dv-place dv-pay">
+        <svg class="i"><use href="#i-card"/></svg>
+        <p><b>Empreinte bancaire</b><span>Aucun débit avant la restitution.</span></p>
       </div>
 
       <div class="dv-optsbox">
@@ -444,17 +441,6 @@
           </li>
         </ul>
       </div>
-
-      <!-- coordonnées de la cliente, reprises de son compte : origine du prénom, du SMS et de l'e-mail de l'écran 7 -->
-      <div class="dv-optsbox">
-        <p class="eyebrow">Vos coordonnées</p>
-        <ul class="card dv-opts">
-          <li class="row">
-            <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
-            <div class="row-main"><p class="row-title">Camille Laurent</p><p class="row-sub">06&nbsp;••&nbsp;••&nbsp;••&nbsp;38 · e-mail de votre compte</p></div>
-          </li>
-        </ul>
-      </div>
     </div>
 
     <div class="m-cta">
@@ -463,8 +449,8 @@
   </div>
 </section>
 
-<!-- ===================== 7/7 · Confirmation : le dossier existe déjà côté atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier est créé, l'atelier le voit déjà" data-goulot="Formulaire, rappel, réservation&nbsp;: la même demande risque d'être ressaisie à chaque étape." data-effet="Le dossier est déjà dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau.">
+<!-- ===================== 7/7 · Confirmation : le dossier arrive dans le planning et les réservations de l'atelier ===================== -->
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier arrive dans votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="À voir ensemble&nbsp;: comment votre outil reçoit le dossier (export, API), sans ressaisie.">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -488,30 +474,30 @@
             <span class="plate plate--s"><span>GH-482-KD</span></span>
           </div>
           <div class="dv-ticket-car">
-            <svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 teinte Craie"><use href="#car-paint"/></svg>
+            <svg class="car dv-ticket-line" viewBox="0 0 400 128" role="img" aria-label="Silhouette de la Porsche 911"><use href="#car-side"/></svg>
             <p>911 Carrera&nbsp;S · Craie&nbsp;M9A</p>
           </div>
         </div>
         <div class="glass dv-ticket-body">
           <dl class="dv-ticket-rows">
-          <div><dt>Prestation</dt><dd>Carrosserie &amp; Peinture</dd></div>
-          <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
-          <div><dt id="dv-t-k">Jockey à domicile</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
-          <div><dt>Voiture prête</dt><dd id="dv-t-out">mar. 22 déc. · 17&nbsp;h&nbsp;30</dd></div>
-        </dl>
-        <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Livraison dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h 20&nbsp;min</b></span></p>
-        <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
+            <div><dt>Prestation</dt><dd>Carrosserie et peinture</dd></div>
+            <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
+            <div><dt>Dépôt à l'atelier</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
+            <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · dès 17&nbsp;h&nbsp;30</dd></div>
+          </dl>
+          <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Restitution dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h</b></span></p>
+          <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
         </div>
       </article>
-      <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (jockey, jeudi 17, 9 h 00) -->
-      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le planning de l'atelier et l'Espace Client gardent le créneau de référence&nbsp;: jockey le jeudi 17 à 9&nbsp;h&nbsp;00, livraison le mardi 22.</span></p>
+      <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le planning de l'atelier et l'Espace Client gardent le créneau de référence&nbsp;: dépôt le jeudi 17 à 9&nbsp;h&nbsp;00, restitution le mardi 22.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
         <ol class="dv-todo">
-          <li><b>1</b><p><strong>Sarah confirme votre devis ferme</strong><span>Sous 2&nbsp;h ouvrées, par SMS et e-mail.</span></p></li>
-          <li><b>2</b><p><strong id="dv-n2-t">Notre jockey récupère votre 911</strong><span id="dv-n2-s">Jeudi 17 à 9&nbsp;h&nbsp;00, à Neuilly-sur-Seine.</span></p></li>
-          <li><b>3</b><p><strong>Vous suivez les travaux en direct</strong><span>Photos et étapes dans votre Espace Client.</span></p></li>
+          <li><b>1</b><p><strong>Sarah D., responsable du garage, confirme votre devis ferme</strong><span>Sous 2&nbsp;h ouvrées, par SMS et e-mail.</span></p></li>
+          <li><b>2</b><p><strong>Vous déposez votre 911 à l'atelier</strong><span id="dv-n2-s">Jeudi 17 déc. à 9&nbsp;h&nbsp;00, 17 rue Pierre Curie.</span></p></li>
+          <li><b>3</b><p><strong>Vous suivez chaque étape</strong><span>Photos dans votre Espace Client&nbsp;; la teinte se valide à l'atelier, à la lumière.</span></p></li>
         </ol>
       </div>
     </div>

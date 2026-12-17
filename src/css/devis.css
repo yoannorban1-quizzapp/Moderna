@@ -248,12 +248,11 @@
 .dv-lines .dv-lines-tot dd{font-weight:600}
 .dv-lines-note{padding:6px 14px 14px;font-size:12.500px;line-height:1.4;color:var(--text-3)}
 
-/* ---------- 6 · créneau, temps avant livraison, options ---------- */
+/* ---------- 6 · créneau de dépôt, date de restitution, empreinte, options ---------- */
 .dv-when{display:flex;flex-direction:column;gap:8px}
-.dv-mode{display:flex}
-.dv-mode button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 8px}
 .dv-place{align-items:flex-start;gap:8px;padding:2px 2px 2px 4px;font-size:13px;line-height:1.4;color:var(--text-2)}
 .dv-place .i{width:16px;height:16px;margin-top:1px;color:var(--text)}
+.dv-place p{min-width:0}
 .dv-place b,.dv-place span{display:block}
 .dv-place b{font-weight:600;color:var(--text)}
 .dv-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -264,20 +263,16 @@
 .dv-slot{height:40px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;font-weight:500;text-align:center;white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
 .dv-slot.full{border:1px dashed var(--line-2);background:transparent;box-shadow:none;color:var(--text-3);text-decoration:line-through;cursor:default}
 .dv-slot.full:active{transform:none}
-.dv-etabox{display:flex;flex-direction:column;gap:7px;padding:13px 16px;border-radius:var(--r-xl)}
-.dv-etabox-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dv-cd{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-.dv-cd b{font:500 32px/1.1 var(--f-ui);letter-spacing:-.01em}
-.dv-cd span{margin-right:8px;font-size:13px;color:var(--text-2)}
-.dv-ready{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
-.dv-ready .i{color:var(--text)}
-.dv-ready b{display:inline-block;font-weight:600;color:var(--text);white-space:nowrap}
-.dv-ready b.bump{animation:dv-bump .45s var(--ease)}
-.dv-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:2px}
-.dv-track li{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:10.500px;line-height:1.2;color:var(--text-2);white-space:nowrap}
-.dv-track i{height:4px;margin-bottom:4px;border-radius:2px;background:var(--text)}
-.dv-track b{font:500 10px/1.2 var(--f-mono);color:var(--text)}
-.dv-eta-note{font-size:12px;line-height:1.35;color:var(--text-2)}
+.dv-etabox{display:flex;flex-direction:column;gap:6px;padding:13px 16px 14px;border-radius:var(--r-xl)}
+/* la date en grand, l'heure « à partir de » à côté : une seule promesse, déjà prudente */
+.dv-out{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;row-gap:2px}
+.dv-out b{display:inline-block;font:500 26px/1.15 var(--f-ui);letter-spacing:-.01em;white-space:nowrap}
+.dv-out b.bump{animation:dv-bump .45s var(--ease)}
+.dv-out span{font-size:15px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.dv-ready{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-ready .i{margin-top:1px;color:var(--text)}
+.dv-ready b{font-weight:600;color:var(--text);white-space:nowrap}
+.dv-pay{margin-top:-4px}
 .dv-optsbox{display:flex;flex-direction:column;gap:8px}
 .dv-opts{display:flex;flex-direction:column;padding:2px 14px}
 .dv-opts li{padding:10px 0}
@@ -299,6 +294,7 @@
 .dv-ticket-n{font-size:19px;font-weight:600;line-height:1.1}
 .dv-ticket-car{display:flex;flex-direction:column;gap:6px}
 .dv-ticket-car .car{display:block}
+.dv-ticket-line{color:rgba(0,0,0,.72)} /* silhouette au trait : la teinte se juge sur plaquette, pas sur une image */
 .dv-ticket-car p{font-size:11.500px;line-height:1.2;color:var(--text-2);text-align:center;white-space:nowrap}
 .dv-ticket-rows{display:flex;flex-direction:column}
 .dv-ticket-rows div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13.500px}
