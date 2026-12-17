@@ -199,7 +199,7 @@
   });
   on(tReset, 'click', function () { setPaint($('button', paints)); });
   on(tDevis, 'click', function () { MO.toast(icon('i-check') + 'Demande transmise à Sarah. Devis sous 24' + NB + 'h.'); });
-  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Teinte Craie M9A validée'); });
+  on($('#ec-tint-ok'), 'click', function () { MO.toast(icon('i-check') + 'Validation du sam. 19' + NB + 'déc. jointe au dossier'); });
   MO.onEnter(P, 3, function () {
     setLight('atelier');
     setPaint($('button', paints), true);
