@@ -490,6 +490,16 @@ svg{display:block}
   #app[data-size="m"] .player[data-kind="desk"] .dock-label{display:flex;flex-direction:column;gap:1px;min-width:0;max-width:260px;padding:2px 6px;text-align:left}
   #app[data-size="m"] .player[data-kind="desk"] .dots{display:none}
 }
+@media (max-height:479px){
+  /* téléphone en paysage : les notes se resserrent et ne passent plus sous la barre du bas */
+  #app[data-size="m"] .player[data-kind="phone"] .stage{gap:8px 22px;padding-top:8px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-a{gap:6px;padding-top:4px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-step b{font-size:40px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-title{font-size:19px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-v{font-size:13px}
+  #app[data-size="m"] .player[data-kind="phone"] .note-b{gap:6px;padding-top:10px;align-self:stretch;min-height:0;overflow-y:auto;scrollbar-width:none}
+  #app[data-size="m"] .player[data-kind="phone"] .note-b .note-v{font-size:14.500px}
+}
 
 /* ---------- Taille n : téléphone. La maquette mobile occupe tout l'écran ---------- */
 #app[data-size="n"] .bar,#app[data-size="n"] .note,#app[data-size="n"] .dots{display:none}
