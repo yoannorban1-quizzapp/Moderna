@@ -137,7 +137,7 @@
             <button type="button" class="at-key" data-k="9">9</button>
             <button type="button" class="at-key at-key--fn" data-k="clear">Effacer</button>
             <button type="button" class="at-key" data-k="0">0</button>
-            <button type="button" class="at-key at-key--fn" data-k="back" aria-label="Effacer le dernier chiffre"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m12.500 9.500 5 5M17.500 9.500l-5 5"/></svg></button>
+            <button type="button" class="at-key at-key--fn" data-k="back" aria-label="Effacer le dernier chiffre"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m12.5 9.5 5 5M17.5 9.5l-5 5"/></svg></button>
           </div>
           <p class="at-pad-hint">Au doigt, même avec des gants, ou au clavier.</p>
         </section>
@@ -152,9 +152,9 @@
             <div class="at-hi-h">
               <span class="at-av at-av--l" aria-hidden="true">YT</span>
               <div>
-                <p class="eyebrow" id="at-hi-when">Code reconnu · 8&nbsp;h&nbsp;58</p>
+                <p class="eyebrow">Code personnel reconnu</p>
                 <h2 class="at-hi" tabindex="-1" id="at-hi">Bonjour Yanis</h2>
-                <p class="at-hi-s">Yanis&nbsp;T. · préparateur esthétique</p>
+                <p class="at-hi-s">Yanis&nbsp;T. · préparateur esthétique · connecté à <span id="at-hi-when">8&nbsp;h&nbsp;58</span></p>
               </div>
             </div>
             <div class="at-rot" aria-label="Rotation des postes">
@@ -226,7 +226,7 @@
           </div>
           <div class="at-next" id="at-next"></div>
           <dl class="at-now-f">
-            <div><dt>Attente avant démarrage</dt><dd id="at-now-wait">arrivée à 8&nbsp;h&nbsp;52, attend depuis 12&nbsp;min</dd></div>
+            <div><dt>Attente avant démarrage</dt><dd id="at-now-wait"><b>12&nbsp;min</b><span class="at-wait-s">depuis l'arrivée, à 8&nbsp;h&nbsp;52</span></dd></div>
             <div><dt>Annoncée au client</dt><dd>prête à 18&nbsp;h</dd></div>
           </dl>
         </section>
@@ -311,8 +311,12 @@
           <section class="at-panel at-dict" id="at-dict" aria-label="Dicter les quantités">
             <div class="at-panel-h"><h2 class="at-h2">Dicter les quantités de la fiche</h2><span class="at-lockchip"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Direction</span></div>
             <p class="at-dict-p">Vous connaissez les quantités&nbsp;: vous les dictez une fois, l'équipe les confirme ensuite d'un geste.</p>
+            <div class="at-dict-ex" id="at-dict-ex">
+              <p><small>Vous dites</small><span>«&nbsp;Plastiques intérieurs, nettoyant plastiques, trente millilitres.&nbsp;»</span></p>
+              <p><small>La fiche se remplit</small><span>Étape 7 · nettoyant plastiques · 30&nbsp;ml</span></p>
+            </div>
             <ol class="at-dict-log" id="at-dict-log" aria-live="polite"></ol>
-            <button type="button" class="btn at-btn at-btn--ghost" id="at-dict-go"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg><span>Dicter un exemple</span></button>
+            <button type="button" class="btn at-btn at-btn--ghost" id="at-dict-go"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Dicter un exemple</span></button>
           </section>
         </aside>
       </div>

@@ -183,7 +183,7 @@
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
       now: 'En cours : dépose des monogrammes et des capteurs, avec Thomas R.', next: 'Ensuite : découpe des films' },
     { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental GT', pl: 'GE-829-HM', pr: 'Lavage intégral',
-      w: 'Poste lavage', due: 'prête à 12 h', k: [11, 12, 12],
+      w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservé en ligne, prix public', atelier: '4 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
       now: 'Reste ouverte : parfum d\'habitacle', next: 'Dernière étape validée samedi à 12 h 48, par Yanis T.' },
@@ -197,7 +197,7 @@
       cl: 'Cliente : Mme Duval', sale: 'Devis Express, accepté en ligne', atelier: '9 h de main-d\'œuvre', annonce: "aujourd'hui à 11 h",
       arr: [['Arrivée', 'mercredi 16 déc. à 8 h 30'], ['Terminée', 'samedi 19 déc. à 16 h 20, contrôle qualité signé Karim B.']],
       now: 'Reste : la restitution, à 11 h', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
-    { id: 'c63', st: 'ren', fam: 'est', mk: 'Mercedes-AMG', md: 'C 63', pl: 'GA-731-PE', pr: 'Lavage essentiel',
+    { id: 'c63', st: 'ren', fam: 'est', mk: 'Mercedes-AMG', md: 'C\u00A063', pl: 'GA-731-PE', pr: 'Lavage essentiel',
       w: 'Remise par Sarah D.', i: ['key', 'rendue à 8 h 15'], due: '', k: [12, 12],
       cl: 'Client : M. Blanchard', sale: 'réservé en ligne, prix public', atelier: '2 h, réalisé en 2 h 09', annonce: 'samedi 19 déc. à 18 h',
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 00'], ['Rendue', "aujourd'hui à 8 h 15"]],
@@ -209,23 +209,49 @@
      1 · L'écran de l'entrée : chaque voiture, son état
      ===================================================================== */
   let drawer1 = null, fam1 = 'all';
+  /* départs du jour, à l'heure annoncée au client */
+  const DEPARTS = [
+    ['11 h', 'r8', "terminée · clés à l'accueil"],
+    ['12 h', 'bentley', 'dernière étape encore ouverte', 'warn'],
+    ['18 h', 'm4', 'jantes de retour vers 15 h'],
+    ['18 h', 'mini', 'attendue vers 8 h 45'],
+  ];
+  const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
     const enc = c.st === 'enc';
     const info = c.st === 'sur'
       ? '<span class="at-card-i">' + ico('clock') + '<span>attend depuis <b data-at-wait="' + c.since + '">' + dur(now() - c.since) + '</b></span></span>'
-      : (c.i ? '<span class="at-card-i">' + ico(c.i[0]) + '<span>' + t(c.i[1]) + '</span></span>' : '');
-    const k = enc ? '<span class="at-card-k" aria-hidden="true">' + t(c.k[0] + ' sur ' + c.k[1]) + '</span>' : '';
+      : (c.i ? '<span class="at-card-i' + (c.i[2] ? ' at-card-i--' + c.i[2] : '') + '">' + ico(c.i[0]) + '<span>' + t(c.i[1]) + '</span></span>' : '');
+    /* en cours : l'étape en cours sur le total, à la place de l'icône de famille */
+    const top = enc ? '<span class="at-card-k">' + t('Étape ' + c.k[2] + ' sur ' + c.k[1]) + '</span>' : ico(c.fam === 'car' ? 'spray' : 'sparkle');
     let barHtml = '';
-    if (enc) { barHtml = '<span class="at-card-bar" aria-hidden="true">'; for (let j = 0; j < c.k[1]; j++) barHtml += '<i' + (j < c.k[0] ? ' class="on"' : '') + '></i>'; barHtml += '</span>'; }
-    const label = carName(c) + ', ' + c.pl + ', ' + c.pr + ', ' + ST[c.st][3].toLowerCase() + (enc ? ', ' + c.k[0] + (c.k[0] > 1 ? ' étapes faites' : ' étape faite') + ' sur ' + c.k[1] : '') + '. Ouvrir le détail';
+    if (enc) {
+      barHtml = '<span class="at-card-bar" aria-hidden="true">';
+      for (let j = 0; j < c.k[1]; j++) barHtml += '<i' + (j < c.k[0] ? ' class="on"' : (j === c.k[2] - 1 ? ' class="now"' : '')) + '></i>';
+      barHtml += '</span>';
+    }
+    const label = [carName(c).replace(/\u00A0/g, ' '), 'plaque ' + c.pl, c.pr, ST[c.st][3].toLowerCase()]
+      .concat(enc ? ['étape ' + c.k[2] + ' sur ' + c.k[1] + ', ' + c.k[0] + (c.k[0] > 1 ? ' étapes faites' : ' étape faite')] : [])
+      .concat([c.w, c.st === 'sur' ? 'attend depuis ' + dur(now() - c.since).replace(/\u00A0/g, ' ') : (c.i ? c.i[1] : ''), c.due])
+      .filter(Boolean).join(', ') + '. Ouvrir le détail';
     return '<button type="button" class="at-card at-card--' + c.st + ' at-in" style="--i:' + n + '" data-car="' + c.id + '" data-fam="' + c.fam + '" aria-haspopup="dialog" aria-label="' + esc(label) + '">' +
-      '<span class="at-card-top">' + plate(c.pl) + ico(c.fam === 'car' ? 'spray' : 'sparkle') + '</span>' +
-      '<b class="at-card-m">' + esc(c.mk) + ' <span>' + esc(c.md) + '</span></b>' +
-      '<span class="at-card-p"><span>' + t(c.pr) + '</span>' + k + '</span>' +
+      '<span class="at-card-top">' + plate(c.pl) + top + '</span>' +
+      '<b class="at-card-m"><span class="at-mk">' + esc(c.mk) + '</span> <span class="at-md">' + esc(c.md) + '</span></b>' +
+      '<span class="at-card-p"><span>' + t(c.pr) + '</span></span>' +
       '<span class="at-card-w"><span>' + t(c.w) + '</span></span>' +
       info +
       (c.due ? '<span class="at-card-d">' + ico('flag') + '<span>' + t(c.due) + '</span></span>' : '') +
       barHtml + '</button>';
+  }
+  function depHtml(n0) {
+    return '<section class="at-dep at-in" style="--i:' + n0 + '" aria-labelledby="at-dep-t">' +
+      '<header class="at-dep-hd">' + ico('flag') + '<h2 id="at-dep-t">Départs prévus aujourd\'hui</h2><span class="at-dep-sub">' + t('heure annoncée au client') + '</span><b class="at-col-n" id="at-dep-n">' + DEPARTS.length + '</b></header>' +
+      '<ul class="at-dep-l">' + DEPARTS.map((d) => {
+        const c = carById(d[1]);
+        return '<li><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0].replace(/\u00A0/g, ' ') + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
+          '<b class="at-dep-h">' + t(d[0]) + '</b><span class="at-dep-m"><i class="at-dot" aria-hidden="true"></i>' + esc(carName(c)) + '</span>' +
+          '<span class="at-dep-s' + (d[3] ? ' at-dep-s--' + d[3] : '') + '">' + t(d[2]) + '</span></button></li>';
+      }).join('') + '</ul><p class="at-col-none at-dep-none" hidden>Aucun départ pour ces prestations</p></section>';
   }
   function board(el) {
     const host = $('#at-board', el);
@@ -235,7 +261,7 @@
       return '<section class="at-col at-col--' + s[0] + '" aria-labelledby="at-col-' + s[0] + '">' +
         '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1]) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
-    }).join('');
+    }).join('') + depHtml(n);
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.length;
   }
@@ -254,6 +280,12 @@
       $('.at-col-n', col).textContent = shown;
       $('.at-col-none', col).hidden = shown > 0;
     });
+    let deps = 0;
+    $$('.at-dep-r', el).forEach((r) => { const ok = fam === 'all' || r.dataset.fam === fam; r.parentNode.hidden = !ok; if (ok) deps++; });
+    const dn = $('#at-dep-n', el);
+    if (dn) dn.textContent = deps;
+    const dz = $('.at-dep-none', el);
+    if (dz) dz.hidden = deps > 0;
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.filter((c) => fam === 'all' || c.fam === fam).length;
   }
@@ -285,13 +317,13 @@
   safe('entree', () => {
     const el = scr(1);
     drawer1 = overlay(1, $('#at-veil-1', el), $('#at-drawer-1', el));
-    drawer1.onClose = () => $$('.at-card.is-open', el).forEach((c) => c.classList.remove('is-open'));
+    drawer1.onClose = () => $$('[data-car].is-open', el).forEach((c) => c.classList.remove('is-open'));
     el.addEventListener('click', (e) => {
-      const card = e.target.closest('.at-card');
+      const card = e.target.closest('.at-card, .at-dep-r');
       if (card) {
-        const c = CARS.find((x) => x.id === card.dataset.car);
+        const c = carById(card.dataset.car);
         if (!c) return;
-        $$('.at-card.is-open', el).forEach((x) => x.classList.remove('is-open'));
+        $$('[data-car].is-open', el).forEach((x) => x.classList.remove('is-open'));
         card.classList.add('is-open');
         drawer1.open(drawerHtml(c), card);
         return;
@@ -374,14 +406,15 @@
       i++;
       v.textContent = MINI_PLATE.slice(0, i);
       box.classList.add('has-v');
-      if (i < MINI_PLATE.length) later2(type, 120);
-      else later2(() => { s.innerHTML = t('Recherche du véhicule et de sa réservation…'); later2(recognised, 520); }, 260);
+      if (i < MINI_PLATE.length) later2(type, 100);
+      else later2(() => { s.innerHTML = t('Recherche du véhicule et de sa réservation…'); later2(recognised, 480); }, 240);
     };
-    later2(type, 650);
-    const t0 = 650 + MINI_PLATE.length * 120 + 260 + 520;
-    later2(() => $('#at-resa', el).classList.remove('is-off'), t0 + 450);
-    SHOTS.forEach((p, k) => later2(() => photo2(el, k), t0 + 1100 + k * 380));
-    later2(() => { $('#at-edl', el).classList.remove('is-off'); $('#at-arrive', el).disabled = false; }, t0 + 1100 + 4 * 380);
+    later2(type, 600);
+    /* environ 4,3 s du premier caractère au bouton « Enregistrer l'arrivée » */
+    const t0 = 600 + MINI_PLATE.length * 100 + 240 + 480;
+    later2(() => $('#at-resa', el).classList.remove('is-off'), t0 + 350);
+    SHOTS.forEach((p, k) => later2(() => photo2(el, k), t0 + 800 + k * 320));
+    later2(() => { $('#at-edl', el).classList.remove('is-off'); $('#at-arrive', el).disabled = false; }, t0 + 800 + 4 * 320);
   }
   safe('plaque', () => {
     const el = scr(2);
@@ -432,7 +465,7 @@
     $('#at-lock-t', el).textContent = 'Code reconnu';
     $('#at-lock-s', el).textContent = 'Yanis T. · tablette du poste lavage';
     $$('#at-pad .at-key', el).forEach((k) => { k.disabled = true; });
-    $('#at-hi-when', el).textContent = fr('Code reconnu · ' + hm(now()).replace(/\u00A0/g, ' '));
+    $('#at-hi-when', el).textContent = hm(now());
     $('#at-hello-off', el).hidden = true;
     $('#at-hello-on', el).hidden = false;
     setWho(el, BARS.yanis.who);
@@ -495,16 +528,16 @@
   const PICTO = {
     foam: '<circle cx="8.5" cy="15" r="4.5"/><circle cx="15.5" cy="8.5" r="3.5"/><circle cx="17.5" cy="17" r="2.5"/><circle cx="6.5" cy="6.5" r="1.8"/>',
     wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5V3M14.4 11.2l6.2-2M13.5 14l3.8 5.3M10.5 14l-3.8 5.3M9.6 11.2l-6.2-2"/>',
-    buckets: '<path d="M3 10h7.500l-1 10H4z"/><path d="M13.500 10H21l-1 10h-5.500z"/><path d="M4 10c0-3.400 5.500-3.400 5.500 0M14.500 10c0-3.400 5.500-3.400 5.500 0"/>',
-    drop: '<path d="M12 3.500C9 7.500 6.500 10.500 6.500 14a5.500 5.500 0 0 0 11 0c0-3.500-2.500-6.500-5.500-10.500z"/><path d="M9.500 14.500a2.500 2.500 0 0 0 2.500 2.500"/>',
-    dry: '<path d="M3 9h10a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7"/>',
-    vac: '<path d="M3 19h11v-3.500a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4z"/><path d="M14 15.500c4 0 6-2.500 6-6.500V4.500M17.500 4.500H22"/><circle cx="6.500" cy="21" r=".6"/><circle cx="11" cy="21" r=".6"/>',
-    steer: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2.500"/><path d="M3.600 10.500h6M14.400 10.500h6M12 14.500v6"/>',
-    glass: '<path d="M3.500 18 6 7.500h12L20.500 18z"/><path d="M9.500 10.500 8 14.500M12.500 10.500l-1 2.500"/>',
-    door: '<path d="M5 20V8a3 3 0 0 1 3-3h6.500l4.500 5.500V20"/><path d="M5 11.500h14M3 20h18M14 14.500h2.500"/>',
-    tire: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>',
-    spark: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/><path d="M18.500 15.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z"/>',
-    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16.500 9.500"/>',
+    buckets: '<path d="M3 10h7.5l-1 10H4z"/><path d="M13.5 10H21l-1 10h-5.5z"/><path d="M4 10c0-3.4 5.5-3.4 5.5 0M14.5 10c0-3.4 5.5-3.4 5.5 0"/>',
+    drop: '<path d="M12 3.5C9 7.5 6.5 10.5 6.5 14a5.5 5.5 0 0 0 11 0c0-3.5-2.5-6.5-5.5-10.5z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+    dry: '<path d="M3 9h10a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/>',
+    vac: '<path d="M3 19h11v-3.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4z"/><path d="M14 15.5c4 0 6-2.5 6-6.5V4.5M17.5 4.5H22"/><circle cx="6.5" cy="21" r=".6"/><circle cx="11" cy="21" r=".6"/>',
+    steer: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M3.6 10.5h6M14.4 10.5h6M12 14.5v6"/>',
+    glass: '<path d="M3.5 18 6 7.5h12L20.5 18z"/><path d="M9.5 10.5 8 14.5M12.5 10.5l-1 2.5"/>',
+    door: '<path d="M5 20V8a3 3 0 0 1 3-3h6.5l4.5 5.5V20"/><path d="M5 11.5h14M3 20h18M14 14.5h2.5"/>',
+    tire: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>',
   };
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
   /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min */
@@ -595,10 +628,10 @@
     if (!dd) return;
     if (s4.start) {
       dd.classList.add('is-ok');
-      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b>' + t(' · arrivée ' + hm(MINI_ARR).replace(/\u00A0/g, ' ') + ', démarrage ' + hm(s4.start).replace(/\u00A0/g, ' '));
+      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b><span class="at-wait-s">' + t('de ' + hm(MINI_ARR) + ' à ' + hm(s4.start) + ', de l\'arrivée au démarrage') + '</span>';
     } else {
       dd.classList.remove('is-ok');
-      dd.innerHTML = t('arrivée à ' + hm(MINI_ARR).replace(/\u00A0/g, ' ') + ', attend depuis ') + '<b data-at-wait="' + MINI_ARR + '">' + dur(now() - MINI_ARR) + '</b>';
+      dd.innerHTML = '<b data-at-wait="' + MINI_ARR + '">' + dur(now() - MINI_ARR) + '</b><span class="at-wait-s">' + t('depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
     }
   }
   safe('fiche', () => {
@@ -781,7 +814,6 @@
   function stop6() { run6.forEach((x) => clearTimeout(x)); run6 = []; }
   const litres = (v) => MO.fmt(v, 2) + NB + 'L';
   function qCell(q, isNew) {
-    if (q === 'none') return '<span class="at-pr-q is-none">aucun produit</span>';
     if (q === 'todo') return '<span class="at-pr-q is-todo">à dicter</span>';
     return '<span class="at-pr-q">' + t(q) + (isNew ? '<em>dicté · exemple</em>' : '') + '</span>';
   }
@@ -789,7 +821,7 @@
     const step = '<span class="at-pr-s"><small>' + p[0] + '</small><span>' + t(p[1]) + '</span></span>';
     if (p[3] === 'none') {
       return '<li class="at-pr' + (isNew ? ' is-new' : '') + '" data-s="' + p[0] + '">' + step +
-        '<span class="at-pr-p at-pr-none">Aucun produit' + (isNew ? '<em>dicté · exemple</em>' : '') + '</span></li>';
+        '<span class="at-pr-p is-none">Aucun produit</span><span class="at-pr-q">' + (isNew ? '<em>dicté · exemple</em>' : '') + '</span></li>';
     }
     return '<li class="at-pr' + (isNew ? ' is-new' : '') + '" data-s="' + p[0] + '">' + step +
       '<span class="at-pr-p">' + (p[2] ? t(p[2]) : '<span class="at-pr-dash" aria-label="produit à dicter">—</span>') + '</span>' +
@@ -832,9 +864,11 @@
     if (s6.dict) return;
     s6.dict = true;
     stop6();
-    btn.disabled = true;
+    /* aria-disabled plutôt que disabled : le focus reste sur le bouton pendant la dictée */
+    btn.setAttribute('aria-disabled', 'true');
     btn.classList.add('is-rec');
     btn.lastElementChild.textContent = 'Dictée en cours…';
+    $('#at-dict-ex', el).hidden = true;
     log.innerHTML = '';
     const step = reduced() ? 0 : 900;
     DICT.forEach((d, k) => run6.push(MO.later(() => {
@@ -842,13 +876,14 @@
       const li = document.createElement('li');
       li.textContent = fr('« ' + d[1] + ' »');
       log.appendChild(li);
+      while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases ; la fiche, à gauche, garde tout
       const row = $('#at-plist [data-s="' + d[0] + '"]', el);
       if (row) row.outerHTML = prow([d[0], PRODS.find((p) => p[0] === d[0])[1], d[2], d[3]], true);
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
       btn.classList.remove('is-rec');
-      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
       btn.lastElementChild.textContent = 'Dicter à nouveau';
       s6.dict = false;
       const li = document.createElement('li');
@@ -889,9 +924,10 @@
       s6.q = 120; s6.ok = false; s6.dict = false; s6.okAt = 0;
       pnow6(el); plist6(el); stock6(el);
       const btn = $('#at-dict-go', el);
-      btn.disabled = false; btn.classList.remove('is-rec');
+      btn.removeAttribute('aria-disabled'); btn.classList.remove('is-rec');
       btn.lastElementChild.textContent = 'Dicter un exemple';
       $('#at-dict-log', el).innerHTML = '';
+      $('#at-dict-ex', el).hidden = false;
     });
     MO.onLeave(P, 6, stop6);
   });
