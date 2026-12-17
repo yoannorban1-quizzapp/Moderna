@@ -108,8 +108,8 @@
   </div>
 </section>
 
-<!-- ===================== COCKPIT · 2/7 · Atelier : le flux en direct ===================== -->
-<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, véhicule par véhicule" data-goulot="Sans vue du flux complet, un retard se découvre le jour de la livraison." data-effet="Chaque véhicule a une étape, un responsable et un temps restant avant livraison.">
+<!-- ===================== COCKPIT · 2/7 · Atelier : vos états, véhicule par véhicule ===================== -->
+<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue du flux complet, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--tight">
@@ -118,10 +118,12 @@
           <p class="eyebrow">Atelier en direct · 31 véhicules · mardi 15 décembre, 8&nbsp;h&nbsp;12</p>
           <h1 class="d-title">L'atelier, véhicule par véhicule</h1>
         </div>
-        <div class="ck-head-r" id="ck-legend" aria-label="Temps avant livraison"></div>
+        <div class="ck-head-r" id="ck-legend" aria-label="Temps avant restitution"></div>
       </header>
+      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le garage"></section>
       <div class="ck-bar">
         <div class="ck-tabs" id="ck-flows" role="tablist" aria-label="Prestation"></div>
+        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Source&nbsp;: votre outil et les tablettes de l'Atelier</p>
         <div class="seg" id="ck-filter" role="group" aria-label="Filtrer les véhicules"></div>
       </div>
       <div class="ck-board" id="ck-board"></div>

@@ -97,7 +97,7 @@
 .ck-st--ok{color:var(--ok)}
 .ck-st--warn{color:var(--warn)}
 .ck-st--bad{color:var(--bad)}
-/* Temps avant livraison : à l'heure (discret), à risque, en retard */
+/* Temps avant restitution : à l'heure (discret), à risque, en retard */
 .ck-eta{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 5px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 .ck-eta .i{width:12px;height:12px;stroke-width:2.200}
 .ck-eta--ok .i{color:var(--ok)}
@@ -173,6 +173,12 @@
 .ck-dr-box{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
+.ck-dr-k--top{margin-top:3px;padding-top:8px;border-top:1px solid var(--line)}
+.ck-dr-m{text-align:right;color:var(--text)}
+.ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2)}
+.ck-dr-k--note{padding-top:2px;color:var(--text-2)}
+.ck-dr-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r-m);border:1px dashed var(--line-2);font-size:12px;color:var(--text-2)}
+.ck-dr-lock .i{width:14px;height:14px;flex:none}
 /* Valeur reprise du Devis (zones, créneau) : elle passe à la ligne, alignée à droite, si le choix de la cliente l'allonge */
 .ck-dr-k--wrap{align-items:baseline}
 .ck-dr-k--wrap>span{flex:none}
@@ -299,6 +305,17 @@
 
 /* ---------- 2 · Atelier ---------- */
 .ck-main--tight{padding:16px 16px 14px;gap:10px}
+/* Vos états, pour tout le garage : six cases et la source */
+.ck-states{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.250fr) repeat(4,minmax(0,1fr));align-items:stretch;padding:7px 4px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass)}
+.ck-state{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:0 11px;border-left:1px solid var(--line)}
+.ck-state:first-child{border-left:0}
+.ck-state-l{display:flex;align-items:center;gap:5px;font-size:11.500px;color:var(--text-2);white-space:nowrap}
+.ck-state-l .i{width:13px;height:13px;flex:none}
+.ck-state-v{display:flex;align-items:baseline;gap:7px;min-width:0}
+.ck-state-v b{font:500 21px/1.1 var(--f-ui);letter-spacing:-.02em}
+.ck-state-v span{min-width:0;font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap}
+.ck-src-note{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;font-size:11px;color:var(--text-2);white-space:nowrap}
+.ck-src-note .i{width:13px;height:13px;flex:none}
 .ck-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ck-tabs{display:flex;gap:6px}
 .ck-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim);font-size:12.500px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background .15s,color .15s}
@@ -325,19 +342,23 @@
 .ck-car:hover{border-color:var(--line-2);background:var(--surface-3)}
 .ck-car.is-dim{opacity:.22}
 .ck-car-m{display:block;min-width:0;font-size:12.500px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ck-car-c{font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-car-c{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;font-size:11px;line-height:1.25;color:var(--text-2)}
+.ck-car-c>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-car-c .ck-av{flex:none}
 .ck-av{width:19px;height:19px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 10.500px/1 var(--f-ui);color:var(--text)}
 .ck-av--l{width:26px;height:26px;font-size:10.500px}
 .ck-plate{flex:none;height:17px;border-radius:3px;font-size:10.500px;letter-spacing:0}
 .ck-plate::before{width:8px;padding-bottom:2px;font-size:5px}
 .ck-plate>span{padding:0 3px}
-.ck-car-r,.ck-car-e{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ck-car-e{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:1px}
 .ck-car .ck-eta{height:18px;font-size:10.500px}
 .ck-due{font-size:10.500px;color:var(--text-2);white-space:nowrap}
 .ck-car--warn{box-shadow:inset 2px 0 0 var(--warn)}
 .ck-car--bad{box-shadow:inset 2px 0 0 var(--bad)}
 .ck-lock{display:flex;align-items:center;gap:4px;margin:1px -2px -1px;padding:2px 6px;border-radius:999px;background:var(--surface-3);font-size:10.500px;font-weight:500;line-height:1.2;color:var(--text);white-space:nowrap}
 .ck-lock .i{width:11px;height:11px;stroke-width:2.200;color:var(--text-2)}
+.ck-lock--wait{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+.ck-lock--out{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
 .ck-board--wide .ck-car{padding:8px 10px 9px;gap:4px}
 .ck-board--wide .ck-car-m{font-size:13px}
 

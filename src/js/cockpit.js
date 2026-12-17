@@ -441,98 +441,121 @@
   });
 
   /* =====================================================================
-     2 · Atelier : le flux par prestation
+     2 · Atelier : vos états, et le flux par prestation
      ===================================================================== */
-  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', SD: 'Sarah D.' };
+  /* Personne n'est attaché à une cabine : on tourne. Les initiales disent qui a le véhicule en main aujourd'hui. */
+  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', SD: 'Sarah D.' };
   /* Blocage : [étiquette, titre, détail, action, message] */
   const BLOCK = {
     devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
     pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
     accord: ['Attente client', 'Supplément de 380 € à valider', "Jante arrière à reprendre. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
   };
-  /* Véhicule : [étape, marque, modèle, plaque, client, compagnon, temps avant livraison, état, échéance, blocage, dossier, h vendues, h passées, marge %, commentaire] */
+  /* Véhicule : [étape, marque, modèle, plaque, client, en main, temps avant restitution, état, échéance, blocage, dossier, h vendues, h passées, marge %, commentaire]
+     La dernière étape, « Restitution », réunit les véhicules terminés, prêts à rendre. */
   const FLOWS = [
-    { id: 'car', tab: 'Carrosserie & Peinture', full: 'Carrosserie & Peinture',
-      stages: [['Réception', 4], ['Démontage', 3], ['Tôlerie', 4], ['Préparation', 3], ['Peinture', 4], ['Remontage', 3], ['Finition & contrôle', 3], ['Prêt à livrer', 4]],
+    { id: 'car', tab: 'Carrosserie & peinture', full: 'Carrosserie & peinture',
+      stages: [['Réception', 4], ['Démontage', 3], ['Tôlerie', 4], ['Préparation', 3], ['Peinture', 4], ['Remontage', 3], ['Finition & contrôle', 3], ['Restitution', 4]],
       cars: [
-        [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'KB', 'J-7', 'ok', 'mar. 22', '', 1247],
+        [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
         [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244],
-        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'LuxDrive Location', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
-        [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 57, 'À risque : la cabine de peinture est saturée jeudi.'],
+        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
+        [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 57, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
         [2, 'Audi', 'RS Q8', 'GH-116-TC', 'Flotte Altéa', 'LM', 'J-3', 'ok', 'ven. 18', '', 1239],
         [2, 'Land Rover', 'Range Rover', 'GC-892-HF', 'Mme Castel', 'LM', 'J-6', 'ok', 'lun. 21', '', 1242],
         [3, 'Porsche', '911 Turbo S', 'GE-303-ZK', 'M. Marchetti', 'MK', 'J-2', 'ok', 'jeu. 17', '', 1236],
-        [3, 'Maserati', 'MC20', 'GF-518-WY', 'M. Darmon', 'MK', 'J-3', 'warn', 'ven. 18', 'accord', 1238, 36.5, 12.5, 64, 'À risque : accord client en attente, puis cabine saturée jeudi.'],
+        [3, 'Maserati', 'MC20', 'GF-518-WY', 'M. Darmon', 'MK', 'J-3', 'warn', 'ven. 18', 'accord', 1238, 36.5, 12.5, 64, 'À risque : accord client en attente, puis cabines saturées jeudi.'],
         [3, 'Tesla', 'Model S', 'GJ-044-NE', 'Mme Perrin', 'MK', 'J-3', 'ok', 'ven. 18', '', 1241],
         [4, 'Ferrari', 'Roma', 'GD-750-PL', 'M. Lemaire', 'SA', 'J-1', 'warn', 'mer. 16', '', 1231, 31, 28.5, 62, 'À risque : vernis ce matin, remontage et contrôle demain.'],
         [4, 'Bentley', 'Bentayga', 'FY-282-GM', 'M. Okafor', 'SA', 'J-2', 'ok', 'jeu. 17', '', 1233],
         [4, 'Porsche', 'Cayenne GTS', 'GG-609-DA', 'Groupe Étoile', 'JP', 'J-2', 'ok', 'jeu. 17', '', 1234],
         [4, 'BMW', 'X5 M', 'GH-375-RB', 'VTC Prestige', 'JP', 'J-3', 'ok', 'ven. 18', '', 1237],
-        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, null, "À risque : en file d'attente pour la cabine."],
+        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, null, "À risque : en file d'attente pour une cabine."],
         [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'JP', 'J-3', 'ok', 'ven. 18', '', 1225],
         [5, 'Lamborghini', 'Huracán EVO', 'GB-961-MT', 'M. Elbaz', 'TR', 'J-1', 'ok', 'mer. 16', '', 1230],
         [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
-        [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, -6, "En retard : reprise peinture. Livraison reportée à aujourd'hui, 17 h 30."],
+        [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, -6, "En retard : reprise peinture. Restitution reportée à aujourd'hui, 17 h 30."],
         [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
         [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
         [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10, 60],
       ] },
-    { id: 'ppf', tab: 'PPF & Covering', full: 'PPF & Covering',
-      stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage & finitions', 2], ['Prêt à livrer', 3]],
+    { id: 'ppf', tab: 'PPF & films', full: 'PPF & films',
+      stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage & finitions', 2], ['Restitution', 3]],
       cars: [
-        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'KB', 'J-4', 'ok', 'sam. 19', '', 1222],
-        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'MK', 'J-3', 'ok', 'ven. 18', '', 1221],
+        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'SD', 'J-4', 'ok', 'sam. 19', '', 1222],
+        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'YT', 'J-3', 'ok', 'ven. 18', '', 1221],
         [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'MK', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19, 61],
-        [4, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'LM', 'J-1', 'ok', 'mer. 16', '', 1216],
+        [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'YT', 'J-1', 'ok', 'mer. 16', '', 1216],
       ] },
     { id: 'cer', tab: 'Céramique', full: 'Céramique intégrale',
-      stages: [['Réception', 2], ['Décontamination', 2], ['Polissage', 2], ['Application', 1], ['Séchage', 2], ['Prêt à livrer', 3]],
+      stages: [['Réception', 2], ['Décontamination', 2], ['Polissage', 2], ['Application', 1], ['Séchage', 2], ['Restitution', 3]],
       cars: [
-        [2, 'BMW', 'BMW M5', 'GJ-642-SB', 'M. Petit', 'LM', 'J-2', 'ok', 'jeu. 17', '', 1217],
-        [3, 'Ferrari', 'Purosangue', 'GL-118-CM', 'M. Almeida', 'MK', 'J-1', 'ok', 'mer. 16', '', 1220],
+        [2, 'BMW', 'BMW M5', 'GJ-642-SB', 'M. Petit', 'YT', 'J-2', 'ok', 'jeu. 17', '', 1217],
+        [2, 'Aston Martin', 'DBX', 'GK-377-LN', 'Mme Morel', 'MK', 'J-1', 'ok', 'mer. 16', '', 1215],
+        [3, 'Ferrari', 'Purosangue', 'GL-118-CM', 'M. Almeida', 'YT', 'J-1', 'ok', 'mer. 16', '', 1220],
       ] },
-    { id: 'pol', tab: 'Polissage', full: 'Polissage & Lustrage',
-      stages: [['Réception', 2], ['Lavage', 2], ['Polissage', 2], ['Lustrage', 2], ['Contrôle', 2], ['Prêt à livrer', 3]],
-      cars: [[2, 'Aston Martin', 'DBX', 'GK-377-LN', 'Mme Morel', 'MK', 'J-1', 'ok', 'mer. 16', '', 1215]] },
     { id: 'jan', tab: 'Jantes', full: 'Rénovation des jantes',
-      stages: [['Réception', 2], ['Dépose', 2], ['Réparation', 2], ['Peinture & vernis', 2], ['Remontage', 2], ['Prêt à livrer', 3]],
-      cars: [[3, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'JP', 'J-1', 'ok', 'mer. 16', '', 1214]] },
+      stages: [['Réception', 2], ['Dépose', 2], ['Chez le partenaire', 2], ['Remontage', 2], ['Restitution', 3]],
+      cars: [[2, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'KB', 'J-3', 'ok', 'ven. 18', '', 1214]] },
   ];
+  /* Vos états, repris de votre outil et des tablettes de l'Atelier : sur place sans être commencé, hors du garage */
+  const SITU = {
+    1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
+    1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
+    1222: ['wait', 'Pas commencé', 'Sur place depuis 8 h 05. Décontamination à 9 h 00.'],
+    1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
+  };
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
+  const OPEN = ['mar. 15', 'mer. 16', 'jeu. 17', 'ven. 18', 'sam. 19', 'lun. 21', 'mar. 22', 'mer. 23'];
   const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
+  const START = ['0 h 35', '1 h 10', '0 h 50', '2 h 20', '0 h 25', '1 h 45', '0 h 40', '3 h 05', '1 h 20'];
 
   safe('atelier', () => {
-    const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend');
+    const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend'), band = $('#ck-states');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
     let flow = FLOWS[0], filter = 'all', open = null;
-    /* La légende de l'en-tête compte tout l'atelier, comme le sur-titre « 31 véhicules » et la tuile de cockpit-1 ;
-       le filtre « À surveiller » compte l'onglet affiché. */
-    const all = { ok: 0, warn: 0, bad: 0 };
-    FLOWS.forEach((f) => f.cars.forEach((c) => { all[c[7]]++; }));
+    /* La légende de l'en-tête et la bande des états comptent tout le garage ; le filtre compte l'onglet affiché. */
+    const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
+    FLOWS.forEach((f) => f.cars.forEach((c) => {
+      all[c[7]]++;
+      const S = SITU[c[10]];
+      st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
+    }));
+    band.innerHTML = [
+      ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, PPF face avant, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
+      ['clock', 'Sur place, pas commencés', st.wait, 'attente 1 h 50', 'attente moyenne avant démarrage : 1 h 50'],
+      ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
+      ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
+      ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
+      ['key', 'Rendus', 0, '4 prévus', 'aucun pour l\'instant, 4 restitutions prévues aujourd\'hui'],
+    ].map((s, i) => '<div class="ck-state ck-in" style="--i:' + i + '" title="' + esc(fr(s[4])) + '"><span class="ck-state-l">' + ico(s[0]) + t(s[1]) + '</span>' +
+      '<span class="ck-state-v"><b>' + s[2] + '</b><span aria-hidden="true">' + t(s[3]) + '</span><span class="ck-sr">' + t(', ' + s[4]) + '</span></span></div>').join('');
 
     function card(c, k) {
+      const S = SITU[c[10]];
       return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
-        esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1]) + '">' +
+        esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1] + (S ? ', ' + S[1].toLowerCase() : '')) + '">' +
         '<span class="ck-car-m">' + esc(c[2]) + '</span>' +
-        '<span class="ck-car-c">' + t(c[4]) + '</span>' +
-        '<span class="ck-car-r"><span class="plate plate--s ck-plate"><span>' + c[3] + '</span></span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
+        /* Client et personne qui a le véhicule en main ; la plaque est dans la fiche. */
+        '<span class="ck-car-c"><span>' + t(c[4]) + '</span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
         /* L'échéance complète le compte à rebours en jours ; le jour même, la pastille suffit (l'heure est dans la fiche). */
         '<span class="ck-car-e">' + pill(c[7], c[6]) + (/^J-/.test(c[6]) ? '<span class="ck-due">' + t(c[8]) + '</span>' : '') + '</span>' +
-        (c[9] ? '<span class="ck-lock">' + ico('lock') + BLOCK[c[9]][0] + '</span>' : '') + '</button>';
+        (c[9] ? '<span class="ck-lock">' + ico('lock') + BLOCK[c[9]][0] + '</span>'
+          : S ? '<span class="ck-lock ck-lock--' + S[0] + '">' + ico(S[0] === 'out' ? 'truck' : 'clock') + S[1] + '</span>' : '') + '</button>';
     }
     function render() {
       const n = { ok: 0, warn: 0, bad: 0 };
       flow.cars.forEach((c) => { n[c[7]]++; });
       const blocked = flow.cars.filter((c) => c[9]).length;
-      tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" data-flow="' + f.id + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
-      legend.innerHTML = '<span class="ck-hs">Temps avant livraison</span>' +
+      tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" tabindex="' + (f === flow ? 0 : -1) + '" data-flow="' + f.id + '" aria-label="' + esc(f.tab) + ', ' + f.cars.length + ' véhicule' + (f.cars.length > 1 ? 's' : '') + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
+      legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
         '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
         '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
         '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
-        '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
+        '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '" aria-label="' + f[1] + ', ' + f[2] + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
       board.classList.toggle('ck-board--wide', flow.stages.length < 8);
       board.innerHTML = flow.stages.map((s, k) => {
         const cars = flow.cars.filter((c) => c[0] === k), jam = cars.length > s[1];
@@ -559,30 +582,46 @@
       const i = flow.cars.indexOf(c), n = flow.stages.length;
       const hv = c[11] != null ? c[11] : 12 + (i * 7) % 17 + (i % 2 ? 0.5 : 0);
       const ratio = [0.04, 0.16, 0.38, 0.55, 0.72, 0.86, 0.95, 1][Math.round(c[0] * 7 / (n - 1))];
-      const hp = c[12] != null ? c[12] : Math.round(hv * ratio * 0.97 * 2) / 2;
+      /* Pas encore commencé : aucune heure passée. */
+      const hp = c[12] != null ? c[12] : SITU[c[10]] && SITU[c[10]][0] === 'wait' ? 0 : Math.round(hv * ratio * 0.97 * 2) / 2;
       const mg = c[13] != null ? c[13] : 54 + (i * 5) % 11;
       return [hv, hp, mg];
     }
+    /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution) */
+    function twoDur(c) {
+      const last = c[0] === flow.stages.length - 1;
+      if (last) return ['Prête', "prête avant l'heure annoncée"];
+      if (c[7] === 'bad') return ["Aujourd'hui, vers 16 h 30", "promise hier : en retard sur l'annonce"];
+      if (!/^J-/.test(c[6])) return ["Aujourd'hui, vers 16 h", c[7] === 'warn' ? "30 min d'avance seulement" : "en avance sur l'heure annoncée"];
+      const i = OPEN.indexOf(c[8]);
+      if (c[7] === 'warn') return [c[8] + ', vers 17 h', "30 min d'avance seulement"];
+      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "un jour d'avance sur l'annonce"];
+    }
     function sheet(c, from) {
-      const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c);
-      const due = DUE[c[8]] ? DUE[c[8]] + ', 17 h 30' : c[8] === 'hier' ? "Hier, reportée à aujourd'hui 17 h 30" : "Aujourd'hui, " + c[8];
+      const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
+      const due = DUE[c[8]] ? DUE[c[8]] + ', à partir de 17 h 30' : c[8] === 'hier' ? 'Lundi 14 décembre, à partir de 17 h 30' : "Aujourd'hui, " + c[8];
       const left = st.length - 1 - k;
       const note = c[14] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
+      const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
       open = c;
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>' + c[3] + '</span></span><span>' + t(c[4]) + '</span><span>·</span><span>' + esc(flow.full) + '</span></div>' +
-        '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Livraison promise</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
-        '<p class="ck-dr-k"><span>' + t(note) + '</span></p></div>' +
+        '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Annoncée au client</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
+        '<div class="ck-dr-k ck-dr-k--top"><span>Prête côté atelier</span><b>' + t(D2[0]) + '</b></div>' +
+        '<p class="ck-dr-sub">' + t(D2[1]) + '</p>' +
+        '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente avant démarrage') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
+        '<p class="ck-dr-k ck-dr-k--note"><span>' + t(note) + '</span></p></div>' +
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
-          '<span>' + (j < k ? 'terminé' : j === k ? TEAM[c[5]] + (B ? ' · bloqué' : ' · en cours') : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
-        '<div class="ck-dr-box">' + (c[9] === 'devis'
+          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + (B ? ' · bloqué' : S && S[0] === 'out' ? ' · partenaire' : ' · en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+        '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues et marge</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
             '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + (Math.min(fg[0], fg[1]) / Math.max(fg[0], fg[1]) * 100).toFixed(1) + '%"></i></div>' +
             '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
             (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
+        '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues et marge du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
           ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
