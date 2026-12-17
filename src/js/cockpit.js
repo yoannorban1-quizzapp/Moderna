@@ -82,6 +82,8 @@
     root.addEventListener('focusin', (e) => {
       const el = e.target.closest && e.target.closest('[data-tv]');
       if (!el) return;
+      /* Le lecteur d'écran lit ce que montre l'infobulle, valeurs simulées comprises */
+      if (el === e.target) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', el.dataset.tv + (el.dataset.tl ? ', ' + el.dataset.tl : '')); }
       const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
       show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
     });
@@ -114,6 +116,15 @@
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
+    /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
+    panel.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const f = $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.offsetParent);
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
     overlays.push(o);
     return o;
   }
@@ -131,7 +142,7 @@
     const iw = W - L - R, ih = H - T - B, n = o.pts.length;
     const X = (i) => L + iw * i / (n - 1), Y = (v) => T + ih * (1 - (v - o.min) / (o.max - o.min));
     const f = (v) => v.toFixed(1);
-    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(o.label) + '">';
     o.ticks.forEach((v) => {
       s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
         '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + esc(o.tick(v)) + '</text>';
@@ -191,7 +202,7 @@
     const iw = W - L - R, ih = H - T - B, n = o.vals.length, slot = iw / n, bw = Math.min(24, Math.max(6, slot - 9));
     const Y = (v) => T + ih * (1 - v / o.max);
     const f = (v) => v.toFixed(1);
-    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">';
+    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(o.label) + '">';
     o.ticks.forEach((v) => {
       s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
         '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + v + '</text>';
@@ -613,6 +624,7 @@
         validated = true;
         ok.setAttribute('disabled', '');
         ok.innerHTML = ico('check') + 'Devis validé';
+        ok.nextElementSibling.focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir
         const note = $('[data-lead-note]', root), c = $('.ck-q.is-lead .chip', list);
         if (note) note.innerHTML = leadNote();
         if (c) { c.className = 'chip chip--ok'; c.textContent = 'Validé'; }
