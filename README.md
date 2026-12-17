@@ -20,7 +20,11 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
 - Flèches gauche / droite : écran précédent / suivant
 - Touches 1, 2, 3 : aller à un produit
 - Échap : retour à l'accueil
-- Le lecteur s'adapte à l'écran : cadres d'appareil et notes autour sur ordinateur ; écran à taille réelle et notes à côté sur tablette ou pliable déplié ; plein écran sur téléphone
+- Le lecteur s'adapte à la taille de la fenêtre, pas à l'appareil :
+  - sous 600 px de large (téléphone) : l'écran seul, sur tout l'affichage ;
+  - sous 900 px de large ou 700 px de haut (tablette en portrait, pliable déplié, fenêtre basse) : l'écran sans cadre, à taille réelle quand la hauteur le permet, et les notes à côté ;
+  - au-delà (ordinateur, tablette en paysage) : l'appareil dans son cadre et les notes autour, si le cadre tient sans être réduit de plus de 20 % (à 1440 px de large, dès 800 px de haut pour le téléphone et 850 px pour le Cockpit) ; sinon l'écran sans cadre : le téléphone réduit de 15 % au plus, le Cockpit à pleine largeur, qui défile et dont le bas se fond tant qu'il reste à lire
+- Sur un portable en fenêtre (1440 × 790, 1366 × 768…), le Cockpit s'affiche donc sans cadre ; le bouton plein écran, en haut à droite, rend les cadres à partir de 1440 × 900
 - Le Cockpit se lit mieux en tenant la tablette ou le pliable en paysage
 - Sur téléphone ou pliable : le bouton en haut à droite de l'accueil passe en plein écran, et le geste « retour » revient à l'écran précédent sans quitter la maquette
 
