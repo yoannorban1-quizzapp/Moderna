@@ -278,9 +278,10 @@
     return { inAt: inAt, outAt: outAt, days: days, note: notes.join(' ') };
   }
 
-  /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 9 h 41 */
+  /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 8 h 10,
+     l'heure où la demande part (barre d'état « 8:10 » des écrans 6 et 7) et où le Cockpit la reçoit (« il y a 2 min » à 8 h 12) */
   const T0 = Date.now();
-  const STORY = new Date(2026, 11, 15, 9, 41, 0).getTime();
+  const STORY = new Date(2026, 11, 15, 8, 10, 0).getTime();
   const LIVE_FROM = new Date(2026, 11, 15).getTime(), LIVE_TO = new Date(2026, 11, 17).getTime();
   const now = () => { const r = Date.now(); return r >= LIVE_FROM && r < LIVE_TO ? r : STORY + (r - T0); };
   const left = (to) => {
