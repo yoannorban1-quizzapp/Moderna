@@ -156,18 +156,18 @@
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
-      cl: 'Client : M. Mercier', sale: 'réservée en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
+      cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', 'attendue vers 8 h 45, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0, 9],
-      cl: 'Cliente : Mme Leroy', sale: 'estimée sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
+      cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : dépose des monogrammes', next: 'Au poste films mardi après-midi, après la céramique du Range Rover' },
     { id: 'rrs', st: 'sur', fam: 'est', mk: 'Range Rover', md: 'Sport', pl: 'GL-472-SX', pr: 'Céramique',
       w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 10],
-      cl: 'Cliente : Mme Fabre', sale: 'réservée en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
-      arr: [['Arrivée', '8 h 05, déposée avant le travail'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 14 h 30, quand le poste films se libère']],
+      cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
+      arr: [['Arrivée', '8 h 05, déposée avant le travail'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
       now: 'Première étape : décontamination', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
@@ -181,17 +181,17 @@
       now: 'En cours : tôlerie, avec Lucas M.', next: 'Ensuite : préparation' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
       w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 8, 2],
-      cl: 'Client : M. Rossi', sale: 'vendu sur rendez-vous, après avoir vu et touché le film', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
+      cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
       now: 'En cours : dépose des monogrammes et des capteurs, avec Thomas R.', next: 'Ensuite : découpe des films' },
     { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental GT', pl: 'GE-829-HM', pr: 'Lavage intégral',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
-      cl: 'Client : M. Carvalho', sale: 'réservé en ligne, prix public', atelier: '4 h', annonce: "aujourd'hui à 12 h",
+      cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '4 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
       now: 'Reste ouverte : parfum d\'habitacle', next: 'Dernière étape validée samedi à 12 h 48, par Yanis T.' },
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 6],
-      cl: 'Client : M. Lambert', sale: 'estimée sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
+      cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', '7 h 50'], ['Jantes parties', '8 h 10, retour vers 15 h']],
       now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage de livraison avec Yanis T.' },
     { id: 'r8', st: 'ter', fam: 'car', mk: 'Audi', md: 'R8', pl: 'GF-264-LT', pr: 'Carrosserie-peinture',
@@ -201,7 +201,7 @@
       now: 'Reste : la restitution, à 11 h', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
     { id: 'c63', st: 'ren', fam: 'est', mk: 'Mercedes-AMG', md: 'C\u00A063', pl: 'GA-731-PE', pr: 'Lavage essentiel',
       w: 'Remise par Sarah D.', i: ['key', 'rendue à 8 h 15'], due: '', k: [12, 12],
-      cl: 'Client : M. Blanchard', sale: 'réservé en ligne, prix public', atelier: '2 h, réalisé en 2 h 09', annonce: 'samedi 19 déc. à 18 h',
+      cl: 'Client : M. Blanchard', sale: 'réservation en ligne, prix public', atelier: '2 h, réalisé en 2 h 09', annonce: 'samedi 19 déc. à 18 h',
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 00'], ['Rendue', "aujourd'hui à 8 h 15"]],
       now: 'Les 12 étapes de la fiche sont faites', next: 'Le client est reparti avec sa voiture' },
   ];
@@ -704,7 +704,7 @@
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b>8' + NB + 'min</b>' + t(' · arrivée 8 h 00, démarrage 8 h 08')) +
           row('Étapes 1 et 2', '<b class="is-under">' + t('1 h 04 réelles') + '</b>' + t(' pour 1 h 10 de fiche')) +
-          row('Deux durées', t('atelier 7 h, poste occupé jusqu\'à 14 h 30 environ · annoncée : mar. 22 à 12 h')) +
+          row('Deux durées', t('atelier 7 h, poste occupé jusqu\'à 15 h environ · annoncée : mar. 22 à 12 h')) +
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(64, 70) + '</div>' +
       '</section>' +
@@ -715,10 +715,10 @@
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarré')) +
-          row('Démarrage prévu', t('vers 14 h 30, quand le poste films se libère')) +
+          row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan jusqu\'à 14 h 30 environ.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan jusqu\'à 15 h environ.') + '</span></p>' +
       '</section>';
   }
   function bentley5(closed) {
@@ -731,14 +731,14 @@
       return head + '<dl class="at-tc-rows">' +
           row('Fin forcée', '<b>' + t(hm(closed.at).replace(/\u00A0/g, ' ')) + '</b>' + t(' · par Yanis T.')) +
           row('Motif tracé', t(closed.motif)) +
-          row('Durée réelle', t('3 h 38 pour 4 h de fiche, sur 11 étapes')) +
+          row('Durée réelle', t('3 h 26 pour 4 h de fiche, sur 11 étapes')) +
         '</dl>' +
         '<p class="at-tc-flag is-ok">' + ico('check-circle') + '<span>' + t('Étape « parfum d\'habitacle » non faite, avec son motif. La voiture passe à « Terminé ».') + '</span></p>';
     }
     return head + '<dl class="at-tc-rows">' +
         row('Reste ouverte', t('étape 12, parfum d\'habitacle')) +
         row('Dernière étape validée', t('samedi à 12 h 48, par Yanis T.')) +
-        row('Durée réelle', t('3 h 38 pour 4 h de fiche')) +
+        row('Durée réelle', t('3 h 26 pour 4 h de fiche')) +
       '</dl>' +
       '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Encore « en cours » depuis samedi : la dernière étape n\'a jamais été validée.') + '</span></p>' +
       '<div class="at-tc-foot"><span class="at-tc-hint">' + t('Fin forcée possible, avec un motif') + '</span>' +
