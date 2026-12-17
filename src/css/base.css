@@ -243,7 +243,7 @@ svg{display:block}
 .tabbar{position:absolute;left:14px;right:14px;bottom:12px;z-index:5;display:flex;gap:2px;padding:5px;border-radius:999px;border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow)}
 .tabbar button{position:relative;flex:1;display:grid;justify-items:center;gap:2px;min-width:0;padding:7px 0 6px;border-radius:999px;font-size:10.500px;font-weight:500;color:var(--text-2);transition:background .25s,color .2s}
 .tabbar button.on{color:var(--text);background:var(--surface-3)}
-.m:has(>.tabbar) .m-body{padding-bottom:92px}
+.m:has(>.tabbar) .m-body{padding-bottom:92px;scroll-padding-bottom:92px} /* un élément atteint au clavier s'arrête au-dessus de la barre d'onglets */
 
 /* ---------- Gabarit grand écran (dans .screen) ---------- */
 .d{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);color:var(--text);font-size:13.500px}

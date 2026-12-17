@@ -340,13 +340,32 @@
   });
   document.addEventListener('click', () => { setTimeout(() => { cutAll(); typo($('.screen.is-active')); }, 80); setTimeout(cutAll, 600); });
 
+  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier */
+  let viaPointer = false;
+  document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
+
   document.addEventListener('keydown', (e) => {
     const el = e.target;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
     const activate = e.key === 'Enter' || e.key === ' ';
     if (activate && el && el.matches && el.matches('[data-go]:not(button):not(a)')) { e.preventDefault(); go(el.dataset.go); return; }
-    if (el && el.closest && el.closest('[role="slider"]')) return;
+    // curseur focalisé : il garde ses touches de déplacement ; Échap, 1, 2 et 3 restent au lecteur
+    if (el && el.closest && el.closest('[role="slider"]') && /^(Arrow|Page|Home$|End$)/.test(e.key)) return;
+    // groupe de choix atteint au clavier : les flèches déplacent la sélection au lieu de changer d'écran
+    const grp = !viaPointer && /^Arrow/.test(e.key) && el && el.closest && el.closest('[role="radiogroup"],[role="tablist"]');
+    if (grp) {
+      const items = () => $$('[role="radio"],[role="tab"]', grp).filter((n) => !n.disabled && n.getClientRects().length);
+      const it = items(), i = it.indexOf(el.closest('[role="radio"],[role="tab"]'));
+      if (i >= 0) {
+        const j = (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length;
+        e.preventDefault();
+        it[j].click();
+        (items()[j] || it[j]).focus(); // relu : les onglets de cockpit-2 sont refaits au clic
+        return;
+      }
+    }
     switch (e.key) {
       case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
       case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
