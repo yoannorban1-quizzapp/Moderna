@@ -158,10 +158,10 @@
       arr: [['Arrivée', 'attendue vers 8 h 45, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe G', pl: 'GJ-318-WP', pr: 'Déchromage',
-      w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mar. 22, 18 h', k: [0, 9],
-      cl: 'Cliente : Mme Leroy', sale: 'estimée sur photos, acceptée', atelier: '7 h', annonce: 'mardi 22 déc. à 18 h',
+      w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0, 9],
+      cl: 'Cliente : Mme Leroy', sale: 'estimée sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'Première étape : dépose des monogrammes', next: 'Au poste films quand il se libère, vers 14 h 30' },
+      now: 'Première étape : dépose des monogrammes', next: 'Au poste films mardi après-midi, après la céramique du Range Rover' },
     { id: 'rrs', st: 'sur', fam: 'est', mk: 'Range Rover', md: 'Sport', pl: 'GL-472-SX', pr: 'Céramique',
       w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 10],
       cl: 'Cliente : Mme Fabre', sale: 'réservée en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
@@ -191,7 +191,7 @@
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 6],
       cl: 'Client : M. Lambert', sale: 'estimée sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', '7 h 50'], ['Jantes parties', '8 h 10, retour vers 15 h']],
-      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage et contrôle' },
+      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage de livraison avec Yanis T.' },
     { id: 'r8', st: 'ter', fam: 'car', mk: 'Audi', md: 'R8', pl: 'GF-264-LT', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 11 h', k: [7, 8],
       cl: 'Cliente : Mme Duval', sale: 'Devis Express, accepté en ligne', atelier: '9 h de main-d\'œuvre', annonce: "aujourd'hui à 11 h",
@@ -304,8 +304,8 @@
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
       '<p class="at-dr-id" style="margin-top:6px">' + t(c.cl + ' · ' + c.sale) + '</p></div>' +
-      '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r">' +
-        '<div><dt>Durée atelier</dt><dd><b>' + t(c.atelier) + '</b></dd></div>' +
+      '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r at-dr-r--two">' +
+        '<div><dt>Durée atelier</dt><dd><b>' + t(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
         '<div><dt>Annoncée au client</dt><dd><b>' + t(c.annonce) + '</b></dd></div></dl>' +
         '<p class="at-dr-note">' + ico('info') + '<span>' + t("L'équipe voit les deux. Le client ne voit que la date annoncée, avec sa marge.") + '</span></p></section>' +
       '<section class="at-dr-s"><p class="eyebrow">Arrivée et attente</p><dl class="at-dr-r">' + rows + '</dl></section>' +
@@ -538,6 +538,7 @@
     tire: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>',
+    key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
   };
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
   /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min */
@@ -587,6 +588,7 @@
     $('#at-prog-s', el).textContent = fin ? fr('Fiche terminée à ' + hm(s4.doneAt[11] || now()).replace(/\u00A0/g, ' ')) : fr(cur ? 'reste ' + dur(left).replace(/\u00A0/g, ' ') + ' sur la fiche' : '2 h prévues à l\'atelier');
     const now4 = $('#at-now', el), stc = $('#at-now-st', el), go = $('#at-go', el), nx = $('#at-next', el);
     now4.classList.toggle('is-run', s4.run);
+    now4.classList.toggle('is-fin', fin);
     if (fin) {
       stc.className = 'at-st at-st--ter'; stc.innerHTML = ico('check-circle') + 'Fiche terminée';
       $('#at-now-n', el).textContent = fr('12 étapes sur 12');
@@ -596,7 +598,7 @@
       $('#at-chrono', el).textContent = mmss(0);
       $('#at-chrono-r', el).textContent = fr('fiche : 2 h');
       $('#at-chrono-bar', el).style.width = '100%';
-      nx.innerHTML = '';
+      nx.innerHTML = '<p class="eyebrow">Ensuite</p><div class="at-next-r">' + picto('key') + '<div><b>' + t('Restitution à M. Mercier') + '</b><span>' + t('annoncée au client : prête à 18 h') + '</span></div></div>';
       go.disabled = false;
       go.innerHTML = ico('refresh') + '<span>Rejouer la fiche</span>';
       return;
@@ -628,7 +630,7 @@
     if (!dd) return;
     if (s4.start) {
       dd.classList.add('is-ok');
-      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b><span class="at-wait-s">' + t('de ' + hm(MINI_ARR) + ' à ' + hm(s4.start) + ', de l\'arrivée au démarrage') + '</span>';
+      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b><span class="at-wait-s">' + t('de ' + hm(MINI_ARR) + ' à ' + hm(s4.start)) + '</span>';
     } else {
       dd.classList.remove('is-ok');
       dd.innerHTML = '<b data-at-wait="' + MINI_ARR + '">' + dur(now() - MINI_ARR) + '</b><span class="at-wait-s">' + t('depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
@@ -655,7 +657,7 @@
     });
     MO.onEnter(P, 4, () => {
       start4(el);
-      MO.every(() => { if (s4.run) chrono4(el); }, 500);
+      MO.every(() => { if (s4.run) chrono4(el); }, 250);
     });
   });
   function start4(el) {
@@ -1008,4 +1010,6 @@
     tick(el);
     MO.every(() => tick(el), 1000);
   });
+  /* le message de confirmation d'un écran ne déborde pas sur l'écran suivant de la tablette */
+  MO.onLeave(P, '*', () => { $$('.device[data-product="atelier"] .toast').forEach((n) => n.remove()); });
 })();

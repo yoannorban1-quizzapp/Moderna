@@ -178,7 +178,11 @@
 .at-dr-id{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--text-2)}
 .at-dr-s{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:var(--r-m);background:rgba(255,255,255,.055);border:1px solid var(--line)}
 .at-dr-s .eyebrow{margin-bottom:1px}
-.at-dr-r{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.35}
+.at-dr-r{display:grid;gap:7px;font-size:14px;line-height:1.35}
+.at-dr-r>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px}
+.at-dr-r--two{grid-template-columns:1fr 1fr;gap:10px 14px}
+.at-dr-r--two>div{display:flex;flex-direction:column;gap:2px}
+.at-nw{white-space:nowrap}
 .at-dr-r dt{color:var(--text-2)}
 .at-dr-r dd{font-weight:500}
 .at-dr-r dd b{font-weight:600;color:var(--c,var(--text))}
@@ -319,8 +323,8 @@
 .at-step-done{display:none;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--ok)}
 .at-step-done .i{width:15px;height:15px;stroke-width:2.4}
 .at-step.is-done{color:var(--text-3)}
-.at-step.is-done .at-step-name{color:var(--text-2);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
-.at-step.is-done .at-step-pr>span{display:none}
+.at-step.is-done .at-step-name{color:var(--text-2)}
+.at-step.is-done .at-step-pr>span:not(.at-step-done){display:none}
 .at-step.is-done .at-step-done{display:inline-flex}
 .at-step.is-now{background:color-mix(in srgb,var(--at-enc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--at-enc) 45%,transparent)}
 .at-step.is-now .at-step-n{color:var(--at-enc)}
@@ -340,6 +344,7 @@
 .at-chrono-v{font:500 54px/1 var(--f-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-3)}
 .at-now.is-run .at-chrono-v{color:var(--text)}
 .at-chrono-r{font-size:15px;color:var(--text-2)}
+.at-now.is-fin .at-chrono,.at-now.is-fin .at-chrono-bar{display:none}
 .at-chrono-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .at-chrono-bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--at-enc);transition:width .9s linear}
 .at-prog-l{display:flex;flex-direction:column;gap:7px}
@@ -556,8 +561,9 @@
 .at-msg-sig{font-size:13px;color:var(--text-3)}
 .at-send-f{display:flex;align-items:center;gap:10px;margin-top:auto}
 .at-send-f .btn{flex:1}
-.at-send-f .btn.is-sent{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);box-shadow:none;opacity:1}
-.at-send-f .btn.is-sent .i{color:var(--ok)}
+/* geste fait (arrivée enregistrée, photo envoyée) : un état vert, pas un bouton grisé */
+.screen[data-product="atelier"] .btn.is-sent{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);box-shadow:none;opacity:1}
+.screen[data-product="atelier"] .btn.is-sent .i{color:var(--ok)}
 .at-see{background:var(--surface-2)}
 
 /* =============================================================================
