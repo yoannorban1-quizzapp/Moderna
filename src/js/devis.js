@@ -71,8 +71,8 @@
       const typed = 240 + PLATE.length * 68;
       run.at(() => { box.dataset.s = '1'; state('search'); }, typed);
       run.at(() => { box.dataset.s = '2'; state('ok'); }, typed + 440);
-      run.at(() => { box.dataset.s = '3'; }, typed + 960);
-      run.at(() => { box.removeAttribute('data-s'); }, typed + 2080);
+      run.at(() => { box.dataset.s = '3'; }, typed + 1040);
+      run.at(() => { box.removeAttribute('data-s'); }, typed + 1900);
     };
     MO.onEnter('devis', 2, play);
     MO.onLeave('devis', 2, finish);
@@ -195,16 +195,12 @@
     MO.onLeave('devis', 4, finish);
   }
 
-  /* ---------- 5 · estimation + projection après réparation ---------- */
+  /* ---------- 5 · estimation : la fourchette sur photos, le résumé des zones à reprendre ---------- */
   const s5 = screen(5);
   if (s5) {
-    const box = $('.dv-s5', s5), scan = $('#dv-scan', s5), title = $('#dv-scan-t', s5);
-    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5), detail = $('#dv-detail', s5);
-    const view = (v) => {
-      scan.dataset.view = v;
-      $$('#dv-seg button', s5).forEach((b) => press(b, b.dataset.v === v));
-      title.textContent = v === 'apres' ? 'Après réparation' : '2 dégâts détectés';
-    };
+    const box = $('.dv-s5', s5), detail = $('#dv-detail', s5), zref = $('#dv-zref', s5);
+    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5);
+    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière']; // les zones du scénario, celles de l'estimation
     // Montants avec une espace insécable normale : l'espace fine de Intl (U+202F) est presque invisible en Outfit
     const euro = (n) => MO.fmt(Math.round(n)).replace(/\u202F/g, NB);
     let turn = 0;
@@ -220,28 +216,24 @@
     const done = () => {
       turn++;
       box.removeAttribute('data-s');
-      view('avant');
       lo.textContent = euro(1850);
       hi.textContent = euro(2150);
     };
     MO.onEnter('devis', 5, () => {
       detail.open = false;
+      // zones changées à l'écran 3 : l'estimation reste celle des 2 zones du scénario, et le dit
+      const z = S.zones || ZONES;
+      zref.hidden = z.length === ZONES.length && ZONES.every((n) => z.indexOf(n) > -1);
       done();
       if (reduced()) return;
       box.dataset.s = 'scan';
-      title.textContent = 'Analyse en cours…';
       MO.later(() => {
         box.removeAttribute('data-s');
-        title.textContent = '2 dégâts détectés';
         climb(lo, 1200, 1850, 850);
         climb(hi, 1500, 2150, 850);
       }, 1500);
     });
     MO.onLeave('devis', 5, done);
-    $('#dv-seg', s5).addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-v]');
-      if (b) view(b.dataset.v);
-    });
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);

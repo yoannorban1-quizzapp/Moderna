@@ -93,7 +93,7 @@
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Votre immatriculation</h1>
-        <p class="m-lead">Nous retrouvons modèle et teinte d'origine.</p>
+        <p class="m-lead">Nous retrouvons modèle, année et code teinte.</p>
       </div>
 
       <div class="dv-platebox">
@@ -105,31 +105,26 @@
         <p class="dv-plate-state is-ok" id="dv-plate-state"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Véhicule reconnu</span></p>
       </div>
 
+      <!-- la voiture au trait, sans rendu de teinte : le dirigeant veut que la teinte se juge sur plaquette, à la lumière -->
       <article class="glass dv-idcard">
         <div class="dv-studio">
           <i class="dv-studio-bg photo-cabine"></i>
           <div class="dv-studio-car">
-            <svg class="car dv-car-refl" viewBox="0 0 400 128" style="--paint:#C9C6BD" aria-hidden="true"><use href="#car-paint"/></svg>
-            <svg class="car dv-car-line" viewBox="0 0 400 128" aria-hidden="true"><use href="#car-side"/></svg>
-            <svg class="car dv-car-paint" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 dans sa teinte Craie"><use href="#car-paint"/></svg>
+            <svg class="car dv-car-line" viewBox="0 0 400 128" role="img" aria-label="Silhouette de la Porsche 911"><use href="#car-side"/></svg>
           </div>
-          <i class="dv-spraybar"></i>
-          <span class="shot-tag dv-studio-tag"><svg class="i i--s"><use href="#i-spray"/></svg>Teinte réelle</span>
         </div>
         <div class="dv-id-main">
-          <div>
-            <p class="eyebrow">Porsche</p>
-            <h2 class="dv-id-name">911 Carrera&nbsp;S <span>(992)</span></h2>
-          </div>
-          <p class="dv-id-sub">2021 · Coupé<br>450&nbsp;ch</p>
+          <p class="eyebrow">Porsche</p>
+          <h2 class="dv-id-name">911 Carrera&nbsp;S</h2>
         </div>
+        <dl class="dv-specs">
+          <div class="dv-spec dv-spec--key"><dt>Année exacte</dt><dd>2021</dd></div>
+          <div class="dv-spec dv-spec--key"><dt>Génération</dt><dd>992</dd></div>
+          <div class="dv-spec"><dt>Carrosserie</dt><dd>Coupé</dd></div>
+        </dl>
         <div class="dv-paint">
-          <i class="dv-swatch" style="--c:#C9C6BD"></i>
-          <div class="dv-paint-txt">
-            <p class="dv-paint-k">Teinte d'origine</p>
-            <p class="dv-paint-v">Craie <span class="mono">M9A</span></p>
-          </div>
-          <span class="chip chip--accent">Code constructeur</span>
+          <p class="dv-paint-pill"><svg class="i i--s"><use href="#i-spray"/></svg><span>Craie · code <b class="mono">M9A</b> (constructeur)</span></p>
+          <p class="dv-paint-note"><svg class="i i--s"><use href="#i-eye"/></svg><span>La teinte se vérifie sur plaquette, à l'atelier.</span></p>
         </div>
       </article>
     </div>
@@ -294,8 +289,9 @@
   </div>
 </section>
 
-<!-- ===================== 5/7 · Devis : estimation + projection après réparation, dans la teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une estimation en trente secondes" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier ou sur photos." data-effet="Une fourchette immédiate. Le conseiller valide au lieu de tout saisir.">
+<!-- ===================== 5/7 · Devis : la fourchette sur photos, le devis ferme confirmé par Sarah D. ===================== -->
+<!-- pas de rendu « après » ni de teinte à l'écran : un résumé des zones à reprendre et la fourchette ; la teinte se juge à l'atelier -->
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; le prix se confirme après examen, et la teinte à l'atelier.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -304,56 +300,71 @@
     </header>
 
     <div class="m-body">
-      <div class="card dv-scan" id="dv-scan" data-view="avant">
-        <div class="dv-scan-head">
-          <p class="dv-scan-title"><svg class="i i--s"><use href="#i-sparkle"/></svg><span id="dv-scan-t">2 dégâts détectés</span></p>
-          <div class="seg" id="dv-seg">
-            <button class="on" type="button" data-v="avant" aria-pressed="true">Avant</button>
-            <button type="button" data-v="apres" aria-pressed="false">Après</button>
-          </div>
-        </div>
-        <div class="dv-studio">
-          <i class="dv-studio-bg photo-cabine"></i>
-          <div class="dv-studio-car">
-            <svg class="car dv-car-refl dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD" aria-hidden="true"><use href="#car-paint"/></svg>
-            <svg class="car dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD" role="img" aria-label="Porsche 911 teinte Craie, flanc droit"><use href="#car-paint"/></svg>
-            <svg class="dv-ov" viewBox="0 0 400 128" aria-hidden="true">
-              <use class="dv-dmg" href="#dv-dmg"/>
-              <rect class="dv-box dv-box--1" x="94" y="50" width="66" height="40" rx="6"/>
-              <rect class="dv-box dv-box--2" x="6" y="73" width="50" height="28" rx="6"/>
-            </svg>
-            <b class="dv-badge dv-badge--1">1</b>
-            <b class="dv-badge dv-badge--2">2</b>
-            <svg class="i dv-spark dv-spark--1" aria-hidden="true"><use href="#i-sparkle"/></svg>
-            <svg class="i dv-spark dv-spark--2" aria-hidden="true"><use href="#i-sparkle"/></svg>
-          </div>
-          <i class="dv-spraybar"></i>
-          <i class="dv-scanline"></i>
-          <p class="shot-tag dv-proj"><i class="dv-swatch dv-swatch--xs" style="--c:#C9C6BD"></i><span>Projection après réparation · Craie&nbsp;M9A</span></p>
-        </div>
+      <div class="dv-head">
+        <h1 class="m-title">Votre estimation</h1>
+        <p class="m-lead">Établie sur vos 4 photos et les zones signalées.</p>
       </div>
 
       <div class="glass--dark dv-price" data-skin="ink">
         <div class="dv-price-in">
-          <div class="dv-price-head">
-            <p class="eyebrow">Votre estimation</p>
-            <span class="chip chip--accent">2 éléments à reprendre</span>
-          </div>
+          <p class="eyebrow">Fourchette sur photos</p>
           <p class="dv-range"><span id="dv-lo">1&nbsp;850</span><i>–</i><span id="dv-hi">2&nbsp;150</span><small>€&nbsp;TTC</small></p>
-          <div class="dv-eta">
-            <svg class="i"><use href="#i-clock"/></svg>
-            <p><b>Voiture prête en 5&nbsp;jours</b><span>Mardi 22 déc. pour un dépôt jeudi 17</span></p>
-          </div>
-          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span>Devis ferme confirmé sous 2&nbsp;h ouvrées</span></p>
+          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span><b>Sarah D., responsable du garage</b>, confirme le devis ferme sous 2&nbsp;h ouvrées.</span></p>
         </div>
-        <p class="dv-price-wait"><span class="dv-spin"></span>Analyse de vos 4 photos…</p>
+        <p class="dv-price-wait" aria-hidden="true"><span class="dv-spin"></span>Analyse de vos 4 photos…</p>
       </div>
 
-      <ul class="card dv-ops">
-        <li class="row"><b class="dv-num">1</b><div class="row-main"><p class="row-title">Aile arrière droite</p><p class="row-sub">Redressage, apprêt, peinture en cabine</p></div><span class="dv-hrs num">9,0&nbsp;h</span></li>
-        <li class="row"><b class="dv-num">2</b><div class="row-main"><p class="row-title">Pare-chocs arrière</p><p class="row-sub">Dépose, ponçage, peinture en cabine</p></div><span class="dv-hrs num">4,5&nbsp;h</span></li>
-        <li class="row"><i class="dv-swatch dv-swatch--s" style="--c:#C9C6BD"></i><div class="row-main"><p class="row-title">Teinte d'origine Craie M9A</p><p class="row-sub">Raccords fondus sur les éléments voisins</p></div><span class="chip chip--ok">Inclus</span></li>
-      </ul>
+      <!-- résumé des zones à reprendre : le schéma de l'écran 3, en lecture seule -->
+      <div class="card dv-sum">
+        <p class="dv-sum-title">2 éléments à reprendre</p>
+        <div class="dv-sum-top">
+          <div class="dv-mini">
+            <div class="dv-mini-in">
+              <svg class="dv-top" viewBox="0 22 340 156" role="img" aria-label="Schéma vu de dessus, avant à droite&nbsp;: aile arrière droite et pare-chocs arrière à reprendre">
+                <defs><clipPath id="dv-body5"><path d="M100 8C134 8 153 15 157 40C160 62 161 84 162 110C164 150 165 200 165 240C165 268 164 290 160 306C155 326 136 333 100 333C64 333 45 326 40 306C36 290 35 268 35 240C35 200 36 150 38 110C39 84 40 62 43 40C47 15 66 8 100 8Z"/></clipPath></defs>
+                <g transform="translate(340 0) rotate(90)">
+                  <path class="dv-mirror" d="M41 118 29 121Q26 127 31 129L42 127ZM159 118 171 121Q174 127 169 129L158 127Z"/>
+                  <g clip-path="url(#dv-body5)">
+                    <path class="dv-mz" d="M0 0H200V42L136 38Q100 28 64 38L0 42Z"/>
+                    <path class="dv-mz" d="M64 38Q100 28 136 38L142 106Q100 98 58 106Z"/>
+                    <path class="dv-mz" d="M0 42 64 38 58 106 54 120H0Z"/>
+                    <path class="dv-mz" d="M200 42 136 38 142 106 146 120H200Z"/>
+                    <path class="dv-mz" d="M0 120H54L58 106 62 140V210L52 224H0Z"/>
+                    <path class="dv-mz" d="M200 120H146L142 106 138 140V210L148 224H200Z"/>
+                    <path class="dv-mz" d="M62 140Q100 134 138 140V210Q100 214 62 210Z"/>
+                    <path class="dv-mz" d="M0 224H52L62 210 64 252 62 308H0Z"/>
+                    <path class="dv-mz on" d="M200 224H148L138 210 136 252 138 308H200Z"/>
+                    <path class="dv-mz" d="M64 252Q100 258 136 252L138 308Q100 314 62 308Z"/>
+                    <path class="dv-mz on" d="M0 308H62Q100 314 138 308H200V340H0Z"/>
+                    <path class="dv-glass" d="M58 106Q100 98 142 106L138 140Q100 134 62 140Z"/>
+                    <path class="dv-glass" d="M62 210Q100 214 138 210L136 252Q100 258 64 252Z"/>
+                  </g>
+                  <path class="dv-outline" d="M100 8C134 8 153 15 157 40C160 62 161 84 162 110C164 150 165 200 165 240C165 268 164 290 160 306C155 326 136 333 100 333C64 333 45 326 40 306C36 290 35 268 35 240C35 200 36 150 38 110C39 84 40 62 43 40C47 15 66 8 100 8Z"/>
+                </g>
+              </svg>
+              <b class="dv-mini-n dv-mini-n--1" aria-hidden="true">1</b>
+              <b class="dv-mini-n dv-mini-n--2" aria-hidden="true">2</b>
+            </div>
+            <i class="dv-scanline"></i>
+          </div>
+          <ol class="dv-sum-list">
+            <li><b class="dv-num">1</b><p><b>Aile arrière droite</b><span>Choc et rayure</span></p></li>
+            <li><b class="dv-num">2</b><p><b>Pare-chocs arrière</b><span>Rayure</span></p></li>
+          </ol>
+        </div>
+        <div class="dv-sum-paint">
+          <svg class="i"><use href="#i-spray"/></svg>
+          <p><b>Teinte Craie · code <span class="mono">M9A</span></b><span>Ajustée sur plaquette, à l'atelier.</span></p>
+          <span class="chip chip--ok">Incluse</span>
+        </div>
+        <p class="dv-refnote" id="dv-zref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la démonstration, l'estimation reprend les 2 zones du scénario.</span></p>
+      </div>
+
+      <!-- l'alternative humaine : montrer la voiture plutôt que des photos -->
+      <div class="row dv-place dv-visit">
+        <svg class="i"><use href="#i-building"/></svg>
+        <p><b>Vous préférez montrer la voiture&nbsp;?</b><span>Passez à l'atelier, sans rendez-vous le matin&nbsp;:<br>17&nbsp;rue Pierre&nbsp;Curie, Courbevoie.</span></p>
+      </div>
 
       <details class="card dv-detail" id="dv-detail">
         <summary><span>Détail du chiffrage</span><svg class="i"><use href="#i-chev-d"/></svg></summary>
@@ -366,7 +377,7 @@
           <div><dt>TVA 20&nbsp;%</dt><dd class="num">327,50&nbsp;€</dd></div>
           <div class="dv-lines-tot"><dt>Total TTC indicatif</dt><dd class="num">1&nbsp;965,00&nbsp;€</dd></div>
         </dl>
-        <p class="dv-lines-note">Polissage de finition et nettoyage du véhicule inclus. Montant confirmé par Sarah, votre conseillère, sous 2&nbsp;h ouvrées.</p>
+        <p class="dv-lines-note">Polissage de finition et nettoyage du véhicule inclus. Montant indicatif, établi sur vos photos.</p>
       </details>
     </div>
 
