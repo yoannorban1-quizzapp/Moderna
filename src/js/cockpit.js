@@ -438,7 +438,7 @@
         '<div class="ck-dr-box">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues et marge</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
-            '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + Math.min(100, fg[1] / fg[0] * 100).toFixed(1) + '%"></i></div>' +
+            '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + (Math.min(fg[0], fg[1]) / Math.max(fg[0], fg[1]) * 100).toFixed(1) + '%"></i></div>' +
             '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
             (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
@@ -569,7 +569,7 @@
       ['Audi RS3', 'M. Nguyen', 'Rénovation des jantes', '680 €', '2 jours', 'Téléphone', 1, 'J+3 demain', ''],
       ['Mercedes Classe V', 'Flotte Altéa Conseil', 'Vitres teintées', '540 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', ''],
       ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 2, 'J+6 demain', ''],
-      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'séquence terminée', ''],
+      ['Maserati Grecale', 'Mme Lopez', 'Polissage & Lustrage', '890 €', '6 jours', 'Téléphone', 3, 'terminée', ''],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     let validated = false;   // devis du fil rouge validé pendant cette visite de l'écran
@@ -625,7 +625,7 @@
       row.classList.add('is-sent');
       b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Envoyée');
       if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
-      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("envoyée à l'instant");
+      $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("à l'instant");
       MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.'
         : last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
     });

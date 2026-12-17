@@ -177,7 +177,8 @@
 .ck-steps{position:relative;z-index:0}
 .ck-hours{position:relative;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .ck-hours i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:inherit;background:var(--ck-ink)}
-.ck-hours.is-over i{background:var(--bad)}
+/* Dépassement : la part vendue reste claire, les heures non vendues en rouge */
+.ck-hours.is-over{background:var(--bad)}
 .ck-dr-wait{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.4;color:var(--text-2)}
 .ck-dr-wait .i{width:16px;height:16px;margin-top:1px}
 .ck-dr-wait b{display:block;font-size:12.500px;font-weight:600;color:var(--text)}
@@ -233,7 +234,8 @@
 .ck-feed li.is-new.is-in{animation:rise .45s var(--ease) both,ck-flash 1.400s ease both}
 .ck-feed li.is-wait{display:none}
 
-.ck-notif{position:absolute;top:12px;right:16px;z-index:30;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;width:330px;padding:11px 14px;border-radius:20px;background:var(--text);color:var(--bg);box-shadow:var(--shadow);text-align:left;animation:ck-slide .4s var(--ease) both}
+/* Notification sous l'en-tête : « Voir l'atelier » reste cliquable pendant qu'elle est affichée */
+.ck-notif{position:absolute;top:84px;right:16px;z-index:30;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;width:330px;padding:11px 14px;border-radius:20px;background:var(--text);color:var(--bg);box-shadow:var(--shadow);text-align:left;animation:ck-slide .4s var(--ease) both}
 .ck-notif .ck-fi{grid-row:1/3;width:34px;height:34px;border-radius:11px;background:var(--bg);color:var(--text)}
 .ck-notif b{font-size:13px;font-weight:600;line-height:1.3}
 .ck-notif b span{margin-left:6px;font-weight:400;opacity:.6}
@@ -269,7 +271,7 @@
 .ck-car.is-dim{opacity:.22}
 .ck-car-m{display:block;min-width:0;font-size:12.500px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-car-c{font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 8.500px/1 var(--f-ui);color:var(--text)}
+.ck-av{width:17px;height:17px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-3);font:600 9.500px/1 var(--f-ui);color:var(--text)}
 .ck-av--l{width:26px;height:26px;font-size:10.500px}
 .ck-plate{flex:none;height:16px;border-radius:3px;font-size:9.500px;letter-spacing:.01em}
 .ck-plate::before{width:8px;padding-bottom:2px;font-size:5px}
@@ -383,7 +385,7 @@
 .ck-q-s{white-space:nowrap}
 .ck-q-s b{display:block;font-size:12.500px;font-weight:500}
 .ck-seq{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10.500px;color:var(--text-3)}
-.ck-seq i{width:7px;height:7px;border-radius:50%;border:1.500px solid var(--ck-ink-2)}
+.ck-seq i{flex:none;width:7px;height:7px;border-radius:50%;border:1.500px solid var(--ck-ink-2)}
 .ck-seq i.on{background:var(--ck-ink);border-color:var(--ck-ink)}
 .ck-seq span{margin-left:3px}
 .ck-q .btn{width:100%}
@@ -420,7 +422,7 @@
 .ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:3px;border-radius:10px;background:var(--surface)}
 .ck-cell.is-past{opacity:.55}
 .ck-cell.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
-.ck-cell--eve{grid-template-columns:minmax(0,1fr) 64px}
+.ck-cell--eve{grid-template-columns:minmax(0,1fr) 56px}
 .ck-b{display:flex;align-items:center;gap:4px;min-width:0;padding:0 6px;border-radius:7px;background:var(--ck-ghost);font-size:11px;line-height:1;white-space:nowrap;overflow:hidden}
 .ck-b small{font-size:10px;color:var(--text-2)}
 .ck-b .i{width:11px;height:11px;stroke-width:2.200;flex:none}
@@ -487,7 +489,7 @@
 .ck-op.is-new{animation:ck-flash 1.600s ease both}
 .ck-op.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-modal{position:absolute;left:50%;top:50%;z-index:21;width:456px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--ck-float);transform:translate(-50%,-50%);animation:fade .22s ease both}
-.ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.400fr);gap:10px}
+.ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);gap:10px}
 .ck-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.500px;color:var(--text-2)}
 .ck-field input{width:100%;min-width:0;height:36px;padding:0 12px;border-radius:var(--r-s);border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:400 13.500px/1 var(--f-ui);outline-offset:1px}
 .ck-field input::placeholder{color:var(--text-3)}
