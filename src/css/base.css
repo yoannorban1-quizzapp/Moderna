@@ -334,6 +334,7 @@ svg{display:block}
 .tab.on .tab-n{color:inherit;opacity:.6}
 .bar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1}
 .bar .demo-flag{background:none;border-color:var(--line);box-shadow:none;color:var(--text-3)}
+@media (max-width:1099px){.bar .flag-long{display:none}} /* barre étroite : la mention garde l'essentiel, « Maquette · données fictives » */
 .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--surface);color:var(--text-2)}
 
 .bar{grid-row:1}.dock{grid-row:3}
@@ -484,6 +485,13 @@ svg{display:block}
 #app[data-size="m"] .dots button{width:16px}
 #app[data-size="m"] .dots li.on button{width:28px}
 #app[data-size="m"] .sheet{left:auto;right:14px;width:min(440px,calc(100% - 28px))}
+@media (max-width:699px){
+  /* taille m étroite (petite tablette en portrait) : le dock prend la forme de celui du téléphone */
+  #app[data-size="m"] .dock-tabs .tab-n{display:none}
+  #app[data-size="m"] .dock-btn--next span{display:none}
+  #app[data-size="m"] .dock-btn--next{width:40px;padding:0;justify-content:center}
+  #app[data-size="m"] .dots button{width:22px}
+}
 @media (max-height:619px){
   /* trop bas pour garder les notes sous le Cockpit : elles passent dans la fiche, ouverte depuis la barre du bas */
   #app[data-size="m"] .player[data-kind="desk"] .note{display:none}
