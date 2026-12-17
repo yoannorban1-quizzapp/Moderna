@@ -210,6 +210,8 @@
   function fit() {
     const size = sizeOf();
     if (app.dataset.size !== size) app.dataset.size = size;
+    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme
+    if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (cur.view !== 'player') return;
     const dev = $('.device.is-on');
     if (!dev) return;
@@ -310,6 +312,7 @@
   document.addEventListener('click', (e) => {
     const label = e.target.closest('#dock-label');
     if (label) { toggleSheet(); return; }
+    if (!sheet.hidden && !e.target.closest('#sheet')) closeSheet(); // un appui à côté referme la fiche
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
     e.preventDefault();
@@ -327,7 +330,11 @@
     switch (e.key) {
       case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
       case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
-      case 'Escape': case 'Home': go('home'); break;
+      case 'Escape':
+        // la fiche ouverte se ferme d'abord, et rend le focus à son bouton s'il était dedans
+        if (!sheet.hidden) { const back = sheet.contains(document.activeElement); closeSheet(); if (back) $('#dock-label').focus(); break; }
+        go('home'); break;
+      case 'Home': go('home'); break;
       case '1': go('devis-1'); break;
       case '2': go('cockpit-1'); break;
       case '3': go('client-1'); break;

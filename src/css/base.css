@@ -406,6 +406,9 @@ svg{display:block}
 .dots li.on button{width:30px}
 .dock-l1{display:flex;align-items:baseline;gap:8px;font:500 10.500px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 .dock-l1 b{font-weight:500;color:var(--accent)}
+/* le libellé ouvre la fiche des notes : un chevron tourné vers le haut l'annonce, et pivote quand elle est ouverte */
+.dock-more{width:12px;height:12px;align-self:center;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
+.dock-label[aria-expanded="true"] .dock-more{transform:none}
 .dock-l2{font-size:13.500px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet{position:absolute;left:10px;right:10px;bottom:74px;z-index:40;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);animation:rise .35s var(--ease) backwards}
 .sheet .note-title{font-size:20px}
