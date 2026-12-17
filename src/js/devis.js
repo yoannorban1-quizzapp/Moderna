@@ -1,11 +1,13 @@
 /* Devis Express · interactions des 7 écrans (src/screens/devis.html).
    Chaque écran est complet sans ce script : il rejoue les séquences à l'entrée
-   (toutes terminées en moins de 3 s) et relie le créneau, les options et le
-   temps avant livraison entre les écrans 6 et 7 (MO.state.devis).
+   (toutes terminées en moins de 3 s) et relie le créneau de dépôt, les options et
+   la date de restitution annoncée entre les écrans 6 et 7 (MO.state.devis).
    Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones
-   (libellés de l'écran 3), arrivee et livraison (textes en espaces ordinaires,
-   la typographie est posée à l'affichage), reference (créneau de référence
-   choisi). Ces champs sont à jour dès le chargement, puis à chaque choix. */
+   (libellés de l'écran 3), arrivee (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier »)
+   et livraison (« Mardi 22 déc., 17 h 30 », l'heure à partir de laquelle la
+   voiture est rendue), en espaces ordinaires, la typographie étant posée à
+   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot'.
+   Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
   'use strict';
   const MO = window.MO;
@@ -17,6 +19,8 @@
   const icon = (name, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="#i-' + name + '"/></svg>';
   const screen = (n) => $('.screen[data-product="devis"][data-step="' + n + '"]');
   const press = (el, on, attr) => { el.classList.toggle('on', on); el.setAttribute(attr || 'aria-pressed', String(on)); };
+  // bouton radio : un seul arrêt de tabulation par groupe, sur le choix en cours ; les flèches font le reste (core.js)
+  const radio = (el, on) => { press(el, on, 'aria-checked'); el.tabIndex = on ? 0 : -1; };
 
   /* Suite de minuteries d'une séquence, annulable d'un bloc (rejouer, quitter, clic pendant la séquence) */
   function sequence() {
@@ -27,24 +31,57 @@
     };
   }
 
-  /* Créneau de référence : celui que suivent le planning de l'atelier (Cockpit) et l'Espace Client */
-  const REF = { mode: 'jockey', day: '2026-12-17', slot: 0 };
+  /* Créneau de référence : celui que suivent le planning de l'atelier (Cockpit) et l'Espace Client.
+     Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
+  const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
   /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
     mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
   };
+  S.mode = 'depot';
 
-  /* ---------- 1 · page service ---------- */
+  /* ---------- 1 · le site : prix en ligne, rendez-vous PPF, estimation sur photos ---------- */
   const s1 = screen(1);
   if (s1) {
+    const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
+    const slots = $$('.dv-ppf-slot', s1);
+    const pick = (b) => slots.forEach((x) => radio(x, x === b));
+    // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
+    const reveal = () => {
+      const body = $('.m-body', s1), cta = $('.m-cta', s1);
+      const bottom = Math.min(body.getBoundingClientRect().bottom, cta ? cta.getBoundingClientRect().top : Infinity);
+      const over = box.getBoundingClientRect().bottom + 30 - bottom;
+      if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    const open = (on) => {
+      ppf.setAttribute('aria-expanded', String(on));
+      box.hidden = !on;
+      if (on) MO.later(reveal, 40);
+    };
+    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); };
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
-    $('#dv-callback', s1).addEventListener('click', () => MO.toast(
-      icon('check', 'i--s') + '<span class="dv-toast">Demande enregistrée.<br>Un conseiller vous rappelle sous 24' + NB + 'h.</span>', 3400));
+    // prix en ligne : la réservation que l'atelier utilise déjà prend le relais
+    $('#dv-book', s1).addEventListener('click', () => MO.toast(
+      icon('calendar', 'i--s') + '<span class="dv-toast">Réservation en ligne' + NB + ': formule, gabarit de votre voiture et créneau.</span>', 3000));
+    // PPF : l'encart s'ouvre sous la carte, la demande part sans quitter la page
+    ppf.addEventListener('click', () => open(box.hidden));
+    $('#dv-ppf-slots', s1).addEventListener('click', (e) => {
+      const b = e.target.closest('.dv-ppf-slot');
+      if (b) pick(b);
+    });
+    $('#dv-ppf-go', s1).addEventListener('click', () => {
+      const b = slots.find((x) => x.classList.contains('on')) || slots[0];
+      $('#dv-ppf-when', s1).textContent = b.dataset.when;
+      ask.hidden = true;
+      ok.hidden = false;
+      ok.focus();
+    });
+    MO.onEnter('devis', 1, reset);
   }
 
-  /* ---------- 2 · plaque → véhicule dans sa teinte réelle ---------- */
+  /* ---------- 2 · plaque → véhicule reconnu : modèle, année exacte, génération, code teinte constructeur ---------- */
   const s2 = screen(2);
   if (s2) {
     const box = $('.dv-s2', s2), txt = $('#dv-plate-txt', s2), st = $('#dv-plate-state', s2);
@@ -67,8 +104,8 @@
       const typed = 240 + PLATE.length * 68;
       run.at(() => { box.dataset.s = '1'; state('search'); }, typed);
       run.at(() => { box.dataset.s = '2'; state('ok'); }, typed + 440);
-      run.at(() => { box.dataset.s = '3'; }, typed + 960);
-      run.at(() => { box.removeAttribute('data-s'); }, typed + 2080);
+      run.at(() => { box.dataset.s = '3'; }, typed + 1040);
+      run.at(() => { box.removeAttribute('data-s'); }, typed + 1900);
     };
     MO.onEnter('devis', 2, play);
     MO.onLeave('devis', 2, finish);
@@ -191,16 +228,12 @@
     MO.onLeave('devis', 4, finish);
   }
 
-  /* ---------- 5 · estimation + projection après réparation ---------- */
+  /* ---------- 5 · estimation : la fourchette sur photos, le résumé des zones à reprendre ---------- */
   const s5 = screen(5);
   if (s5) {
-    const box = $('.dv-s5', s5), scan = $('#dv-scan', s5), title = $('#dv-scan-t', s5);
-    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5), detail = $('#dv-detail', s5);
-    const view = (v) => {
-      scan.dataset.view = v;
-      $$('#dv-seg button', s5).forEach((b) => press(b, b.dataset.v === v));
-      title.textContent = v === 'apres' ? 'Après réparation' : '2 dégâts détectés';
-    };
+    const box = $('.dv-s5', s5), detail = $('#dv-detail', s5), zref = $('#dv-zref', s5);
+    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5);
+    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière']; // les zones du scénario, celles de l'estimation
     // Montants avec une espace insécable normale : l'espace fine de Intl (U+202F) est presque invisible en Outfit
     const euro = (n) => MO.fmt(Math.round(n)).replace(/\u202F/g, NB);
     let turn = 0;
@@ -216,28 +249,24 @@
     const done = () => {
       turn++;
       box.removeAttribute('data-s');
-      view('avant');
       lo.textContent = euro(1850);
       hi.textContent = euro(2150);
     };
     MO.onEnter('devis', 5, () => {
       detail.open = false;
+      // zones changées à l'écran 3 : l'estimation reste celle des 2 zones du scénario, et le dit
+      const z = S.zones || ZONES;
+      zref.hidden = z.length === ZONES.length && ZONES.every((n) => z.indexOf(n) > -1);
       done();
       if (reduced()) return;
       box.dataset.s = 'scan';
-      title.textContent = 'Analyse en cours…';
       MO.later(() => {
         box.removeAttribute('data-s');
-        title.textContent = '2 dégâts détectés';
         climb(lo, 1200, 1850, 850);
         climb(hi, 1500, 2150, 850);
       }, 1500);
     });
     MO.onLeave('devis', 5, done);
-    $('#dv-seg', s5).addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-v]');
-      if (b) view(b.dataset.v);
-    });
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);
@@ -245,7 +274,7 @@
     });
   }
 
-  /* ---------- 6 et 7 · créneau, temps avant livraison, récapitulatif ---------- */
+  /* ---------- 6 et 7 · créneau de dépôt, date de restitution, récapitulatif ---------- */
   const WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
   const WDL = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const MON = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -266,33 +295,25 @@
   const dMed = (d) => dShort(d) + ' ' + MON[d.getMonth()];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  /* Cinq jours d'atelier à partir du dépôt (dès le lendemain si le dépôt a lieu l'après-midi) */
+  /* Date de restitution annoncée : le soir du cinquième jour ouvré à compter du dépôt (du lendemain si le
+     dépôt a lieu l'après-midi), « à partir de 17 h 30 ». Elle est volontairement large : le client ne voit
+     ni la durée d'atelier ni le planning jour par jour, qui restent à l'équipe et à la direction. */
   function plan() {
     const p = S.day.split('-').map(Number), t = SLOTS[S.slot];
     const inAt = new Date(p[0], p[1] - 1, p[2], t[0], t[1]);
-    const pm = t[0] >= 12;
     let d = new Date(p[0], p[1] - 1, p[2]);
-    if (pm) d = nextOpen(d);
-    const days = [d];
-    while (days.length < 5) days.push(nextOpen(days[days.length - 1]));
-    const last = days[4];
-    const outAt = new Date(last.getFullYear(), last.getMonth(), last.getDate(), 17, 30);
-    const closed = [];
-    for (let c = new Date(p[0], p[1] - 1, p[2]); c < last; c.setDate(c.getDate() + 1)) {
-      if (!isOpen(c)) closed.push(WDL[c.getDay()] + ' ' + dayNum(c) + (OFF[key(c)] ? ' (férié)' : ''));
-    }
-    const notes = [];
-    if (pm) notes.push((S.mode === 'jockey' ? 'Enlèvement' : 'Dépôt') + " l'après-midi" + NB + ': travaux dès le lendemain.');
-    if (closed.length) notes.push('Atelier fermé ' + closed.join(' et ') + '.');
-    return { inAt: inAt, outAt: outAt, days: days, note: notes.join(' ') };
+    if (t[0] >= 12) d = nextOpen(d);
+    for (let n = 1; n < 5; n++) d = nextOpen(d);
+    return { inAt: inAt, outAt: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17, 30) };
   }
 
-  /* Libellés repris par le Cockpit (« Jeudi 17 déc., 9 h 00, par jockey », « Mardi 22 déc., 17 h 30 ») */
+  /* Libellés repris par le Cockpit (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier », « Mardi 22 déc., 17 h 30 ») */
   const when = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + ' ' + MON[d.getMonth()] + ', ' + d.getHours() + ' h ' + pad(d.getMinutes());
   function share(P) {
-    S.arrivee = when(P.inAt) + (S.mode === 'jockey' ? ', par jockey' : ", dépôt à l'atelier");
+    S.mode = 'depot';
+    S.arrivee = when(P.inAt) + ", dépôt à l'atelier";
     S.livraison = when(P.outAt);
-    S.reference = S.mode === REF.mode && S.day === REF.day && S.slot === REF.slot;
+    S.reference = S.day === REF.day && S.slot === REF.slot;
   }
 
   /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 8 h 10,
@@ -301,44 +322,35 @@
   const STORY = new Date(2026, 11, 15, 8, 10, 0).getTime();
   const LIVE_FROM = new Date(2026, 11, 15).getTime(), LIVE_TO = new Date(2026, 11, 17).getTime();
   const now = () => { const r = Date.now(); return r >= LIVE_FROM && r < LIVE_TO ? r : STORY + (r - T0); };
+  /* Temps avant restitution, à l'heure près : la date annoncée est large, une précision à la seconde n'aurait pas de sens */
   const left = (to) => {
-    const s = Math.max(0, Math.floor((to.getTime() - now()) / 1000));
-    return { d: Math.floor(s / 86400), h: pad(Math.floor(s % 86400 / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60) };
+    const h = Math.max(0, Math.floor((to.getTime() - now()) / 3600000));
+    return Math.floor(h / 24) + NB + 'j ' + pad(h % 24) + NB + 'h';
   };
 
   const s6 = screen(6);
   if (s6) {
-    const days = $$('.dv-day', s6), slots = $$('.dv-slot', s6), digits = $$('#dv-cd b', s6);
+    const days = $$('.dv-day', s6), slots = $$('.dv-slot', s6), cd = $('#dv-cd', s6);
     const out = $('#dv-eta-out', s6), switches = $$('.switch', s6);
     let P = plan();
-    const tick = () => { const v = left(P.outAt); digits.forEach((b) => { b.textContent = v[b.dataset.u]; }); };
+    const tick = () => { cd.textContent = left(P.outAt); };
     const paint = (bump) => {
       const full = FULL[S.day] || [];
       if (full.indexOf(S.slot) >= 0) S.slot = [0, 1, 2, 3].filter((i) => full.indexOf(i) < 0)[0] || 0;
       P = plan();
       share(P);
-      const jockey = S.mode === 'jockey';
-      $$('#dv-mode button', s6).forEach((b) => press(b, b.dataset.m === S.mode, 'aria-checked'));
-      $('#dv-place-t', s6).textContent = jockey ? 'Chez vous, à Neuilly-sur-Seine' : 'Modena Courbevoie';
-      $('#dv-place-s', s6).textContent = jockey ? 'Garage' + NB + ': Modena Courbevoie' : '17 rue Pierre Curie, 92400 Courbevoie';
-      days.forEach((b) => press(b, b.dataset.d === S.day, 'aria-checked'));
+      days.forEach((b) => radio(b, b.dataset.d === S.day));
       slots.forEach((b, i) => {
         const taken = full.indexOf(i) >= 0;
         b.classList.toggle('full', taken);
         b.disabled = taken;
-        press(b, i === S.slot, 'aria-checked');
+        radio(b, i === S.slot);
       });
-      out.textContent = dMed(P.outAt) + ' à ' + hm(17, 30);
-      $$('#dv-track li', s6).forEach((li, i) => { $('b', li).textContent = dShort(P.days[i]); });
-      $('#dv-eta-note', s6).textContent = P.note;
+      out.textContent = cap(WDL[P.outAt.getDay()]) + ' ' + dayNum(P.outAt) + ' ' + MON[P.outAt.getMonth()];
       switches.forEach((sw) => press(sw, !!S.opts[sw.dataset.opt], 'aria-checked'));
       tick();
       if (bump && !reduced()) { out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); }
     };
-    $('#dv-mode', s6).addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-m]');
-      if (b) { S.mode = b.dataset.m; paint(false); }
-    });
     $('#dv-days', s6).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-day');
       if (b) { S.day = b.dataset.d; paint(true); }
@@ -351,7 +363,7 @@
       S.opts[sw.dataset.opt] = !S.opts[sw.dataset.opt];
       paint(false);
     }));
-    MO.onEnter('devis', 6, () => { paint(false); MO.every(tick, 1000); });
+    MO.onEnter('devis', 6, () => { paint(false); MO.every(tick, 30000); });
     paint(false);
   }
 
@@ -359,20 +371,18 @@
   if (s7) {
     const cd = $('#dv-t-cd', s7);
     MO.onEnter('devis', 7, () => {
-      const P = plan(), jockey = S.mode === 'jockey', t = SLOTS[S.slot];
-      $('#dv-t-k', s7).textContent = jockey ? 'Jockey à domicile' : "Dépôt à l'atelier";
+      const P = plan(), t = SLOTS[S.slot];
       $('#dv-t-in', s7).textContent = dMed(P.inAt) + ' · ' + hm(t[0], t[1]);
-      $('#dv-t-out', s7).textContent = dMed(P.outAt) + ' · ' + hm(17, 30);
+      $('#dv-t-out', s7).textContent = dMed(P.outAt) + ' · dès ' + hm(17, 30);
       $('#dv-t-opts', s7).innerHTML = '<span class="chip">' + icon('pin') + 'Modena Courbevoie</span>'
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
-      $('#dv-n2-t', s7).textContent = jockey ? 'Notre jockey récupère votre 911' : "Vous déposez votre 911 à l'atelier";
-      $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' à ' + hm(t[0], t[1])
-        + (jockey ? ', à Neuilly-sur-Seine.' : ', 17 rue Pierre Curie à Courbevoie.');
+      $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
+        + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : la suite de la démonstration garde celui de référence
-      const tick = () => { const v = left(P.outAt); cd.textContent = v.d + NB + 'j ' + v.h + NB + 'h ' + v.m + NB + 'min'; };
+      const tick = () => { cd.textContent = left(P.outAt); };
       tick();
-      MO.every(tick, 1000);
+      MO.every(tick, 30000);
     });
   }
 })();

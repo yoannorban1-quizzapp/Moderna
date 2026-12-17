@@ -1,12 +1,12 @@
-<!-- ===================== COCKPIT · 1/7 · Aujourd'hui : les trois décisions du jour ===================== -->
-<section class="screen" data-product="cockpit" data-step="1" data-title="Les trois décisions du jour" data-goulot="Reconstituer l'état de l'atelier prend du temps au dirigeant&nbsp;: tours d'atelier, appels, tableurs." data-effet="Trois décisions à prendre, le reste est sous contrôle. Le point du matin tient en cinq minutes.">
+<!-- ===================== COCKPIT · 1/7 · Aujourd'hui : le point du jour, puis trois décisions ===================== -->
+<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, mails, caisse." data-effet="Le point du jour, par garage, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque garage, les demandes, les clients, le panier moyen et le canal.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
-    <main class="d-main">
+    <main class="d-main ck-main--today">
       <header class="ck-head">
         <div>
           <p class="eyebrow">Mardi 15 décembre 2026 · 8&nbsp;h&nbsp;12 · ouverture à 9&nbsp;h</p>
-          <h1 class="d-title">Bonjour <span data-ck-boss>Mathieu</span>. Trois décisions, le reste suit son cours.</h1>
+          <h1 class="d-title"><span data-only="direction">Bonjour <span data-ck-boss>Mathieu</span>.</span><span data-only="garage">Bonjour Sarah.</span> Le point du jour, puis trois décisions.</h1>
         </div>
         <div class="ck-head-r">
           <span class="chip"><i class="live"></i>Atelier en direct</span>
@@ -14,43 +14,22 @@
         </div>
       </header>
 
-      <div class="ck-kpis ck-kpis--5">
-        <article class="ck-kpi rise" style="--i:0" data-go="cockpit-7" role="button" tabindex="0">
-          <span class="ck-kpi-l">Chiffre d'affaires de décembre</span>
-          <b class="ck-kpi-v"><span data-ck-count="131400">131&nbsp;400</span>&nbsp;€</b>
-          <div class="meter" role="img" aria-label="56 % de l'objectif"><i style="--v:56%"></i></div>
-          <span class="ck-kpi-s">56&nbsp;% de l'objectif, 235&nbsp;000&nbsp;€</span>
-          <span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+9&nbsp;% sur le rythme</span>
-        </article>
-        <article class="ck-kpi rise" style="--i:1" data-go="cockpit-2" role="button" tabindex="0">
-          <span class="ck-kpi-l">Véhicules en atelier</span>
-          <b class="ck-kpi-v" data-count="31">31</b>
-          <div class="ck-tri" role="img" aria-label="25 à l'heure, 5 à risque, 1 en retard"><i style="flex:25"></i><i class="w" style="flex:5"></i><i class="b" style="flex:1"></i></div>
-          <span class="ck-kpi-s">25 à l'heure sur leur livraison</span>
-          <span style="display:flex;gap:9px"><span class="ck-st ck-st--warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>5 à risque</span><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>1 en retard</span></span>
-        </article>
-        <article class="ck-kpi rise" style="--i:2" data-go="cockpit-3" role="button" tabindex="0">
-          <span class="ck-kpi-l">Délai moyen par véhicule</span>
-          <b class="ck-kpi-v"><span data-count="7.2" data-decimals="1">7,2</span>&nbsp;<small>jours</small></b>
-          <div class="ck-bullet" role="img" aria-label="7,2 jours pour un objectif de 5,5 jours"><i style="--v:80%"></i><b style="--t:61%"></b></div>
-          <span class="ck-kpi-s">Objectif&nbsp;: 5,5&nbsp;jours</span>
-          <span class="ck-st ck-st--warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>+1,7&nbsp;j sur l'objectif</span>
-        </article>
-        <article class="ck-kpi rise" style="--i:3" data-go="cockpit-4" role="button" tabindex="0">
-          <span class="ck-kpi-l">Devis transformés</span>
-          <b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b>
-          <div class="meter" role="img" aria-label="41 % des devis envoyés"><i style="--v:41%"></i></div>
-          <span class="ck-kpi-s">62 acceptés sur 151 envoyés</span>
-          <span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span>
-        </article>
-        <article class="ck-kpi rise" style="--i:4">
-          <span class="ck-kpi-l">Satisfaction client</span>
-          <b class="ck-kpi-v"><span data-count="4.8" data-decimals="1">4,8</span><small>&nbsp;/&nbsp;5</small></b>
-          <div class="ck-stars" role="img" aria-label="4,8 sur 5"><svg class="i i--fill"><use href="#i-star"/></svg><svg class="i i--fill"><use href="#i-star"/></svg><svg class="i i--fill"><use href="#i-star"/></svg><svg class="i i--fill"><use href="#i-star"/></svg><svg class="i i--fill"><use href="#i-star"/></svg></div>
-          <span class="ck-kpi-s">212 avis vérifiés</span>
-          <span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>9 délais tenus sur 10</span>
-        </article>
-      </div>
+      <section class="ck-card ck-pdj rise" aria-labelledby="ck-pdj-t">
+        <div class="ck-card-h">
+          <div class="ck-pdj-h">
+            <h2 class="ck-h" id="ck-pdj-t">Le point du jour</h2>
+            <span class="ck-hs" id="ck-pdj-s">Hier, lundi 14 décembre, et ce matin à 8&nbsp;h&nbsp;12</span>
+          </div>
+          <div class="ck-pdj-r">
+            <span class="chip ck-chip-proj" id="ck-pdj-chip" hidden><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Projection fictive</span>
+            <div class="seg" id="ck-sites" role="radiogroup" aria-label="Établissement">
+              <button type="button" role="radio" class="on" aria-checked="true" tabindex="0" data-site="one">Courbevoie</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 garages</button>
+            </div>
+          </div>
+        </div>
+        <div class="ck-pdj-b" id="ck-pdj"></div>
+      </section>
 
       <div class="ck-today">
         <div class="ck-col">
@@ -63,8 +42,8 @@
               <li class="ck-dec-row" data-dec="a">
                 <span class="ck-dec-n display" aria-hidden="true">1</span>
                 <div class="ck-dec-body">
-                  <h3 class="ck-dec-t">Cabine de peinture saturée jeudi</h3>
-                  <p class="ck-dec-p">Sans action, deux livraisons glissent d'un jour&nbsp;: la G63 de M.&nbsp;Ruiz et la MC20 de M.&nbsp;Darmon.</p>
+                  <h3 class="ck-dec-t">Cabines de peinture saturées jeudi</h3>
+                  <p class="ck-dec-p">Sans action, deux restitutions glissent d'un jour&nbsp;: la G63 de M.&nbsp;Ruiz et la MC20 de M.&nbsp;Darmon.</p>
                   <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
                 </div>
                 <div class="ck-dec-act">
@@ -76,13 +55,13 @@
               <li class="ck-dec-row" data-dec="b">
                 <span class="ck-dec-n display" aria-hidden="true">2</span>
                 <div class="ck-dec-body">
-                  <h3 class="ck-dec-t">Devis de 4&nbsp;820&nbsp;€ sans réponse depuis 3&nbsp;jours</h3>
-                  <p class="ck-dec-p">PPF intégral sur Bentley Continental GT, M.&nbsp;Delacroix. Deux relances sont parties, le devis a été rouvert hier soir.</p>
-                  <div class="ck-dec-m"><span class="chip chip--warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Sans réponse depuis 3&nbsp;jours</span><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Ouvert 3&nbsp;fois</span></div>
+                  <h3 class="ck-dec-t">PPF intégral à 4&nbsp;820&nbsp;€, sans réponse depuis 3&nbsp;jours</h3>
+                  <p class="ck-dec-p">Bentley Continental GT, M.&nbsp;Delacroix, devis rouvert hier soir. Un PPF se décide en voyant les films.</p>
+                  <div class="ck-dec-m"><span class="chip chip--warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Sans réponse depuis 3&nbsp;jours</span><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Sur rendez-vous</span></div>
                 </div>
                 <div class="ck-dec-act">
-                  <button class="btn ck-btn btn--primary" type="button" data-act="call"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</button>
-                  <button class="btn ck-btn btn--ghost" type="button" data-act="nudge">Relance automatique</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="invite">Inviter à venir voir les films</button>
+                  <button class="btn ck-btn btn--ghost" type="button" data-act="call"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Appeler</button>
                 </div>
                 <div class="ck-dec-done" aria-live="polite"></div>
               </li>
@@ -90,42 +69,37 @@
                 <span class="ck-dec-n display" aria-hidden="true">3</span>
                 <div class="ck-dec-body">
                   <h3 class="ck-dec-t">LuxDrive Location, contrat prêt à signer</h3>
-                  <p class="ck-dec-p">Compte pro loueur. Tarifs et accès au portail déjà paramétrés, il ne manque que votre signature.</p>
+                  <p class="ck-dec-p">Compte pro loueur. Tarifs et accès au portail déjà paramétrés, il ne manque que <span data-only="direction">votre signature</span><span data-only="garage">la signature de Mathieu</span>.</p>
                   <div class="ck-dec-m"><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>Environ 6 véhicules par mois</span><span class="chip chip--ok"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Contrat prêt</span></div>
                 </div>
                 <div class="ck-dec-act">
-                  <button class="btn ck-btn btn--primary" type="button" data-act="sign"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Signer</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="sign" data-only="direction"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Signer</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="relay" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Transmettre à Mathieu</button>
                   <button class="btn ck-btn btn--ghost" type="button" data-act="account">Voir le compte</button>
                 </div>
                 <div class="ck-dec-done" aria-live="polite"></div>
               </li>
             </ol>
           </section>
-          <div class="ck-calm">
-            <b>Sous contrôle</b>
-            <span><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>25 véhicules à l'heure</span>
-            <span><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>96 relances parties seules</span>
-            <span><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Pièces du jour reçues</span>
-          </div>
         </div>
 
         <aside class="ck-col">
-          <section class="ck-card" aria-label="Livraisons du jour">
-            <div class="ck-card-h"><h2 class="ck-h">Livraisons du jour</h2><span class="eyebrow">Temps avant livraison</span></div>
+          <section class="ck-card" aria-label="Restitutions du jour">
+            <div class="ck-card-h"><h2 class="ck-h">Restitutions du jour</h2><span class="ck-hs">Temps avant restitution</span></div>
             <ul class="ck-deliv">
-              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="8280">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer · prête à livrer · à l'heure</small></li>
-              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="20880">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad · prête à livrer · à l'heure</small></li>
+              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="8280">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer · prête · à l'heure</small></li>
+              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="20880">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad · prête · à l'heure</small></li>
               <li><span class="ck-time">16&nbsp;h&nbsp;30</span><b>Jaguar F-Type R</b><span class="ck-eta ck-eta--warn" title="À risque"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span data-ck-cd="29880">dans 8&nbsp;h&nbsp;18</span></span><small>M.&nbsp;Garnier · contrôle final à faire · à risque</small></li>
               <li><span class="ck-time">17&nbsp;h&nbsp;30</span><b>Mercedes-AMG GT</b><span class="ck-eta ck-eta--bad" title="En retard"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Retard 1&nbsp;j</span></span><small>M.&nbsp;Vasseur · reprise peinture · promise hier</small></li>
             </ul>
           </section>
           <section class="ck-card ck-feed" aria-label="En direct">
-            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site, atelier, caisse</span></div>
+            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site, WhatsApp, mail, caisse</span></div>
             <ul>
               <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S · 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg></span><b>Accord client reçu en ligne</b><time>il y a 14&nbsp;min</time><small>Audi RS Q8 · supplément de 280&nbsp;€ validé</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></span><b>Pose PPF démarrée</b><time>7&nbsp;h&nbsp;52</time><small>Rolls-Royce Ghost · capot et ailes avant</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b>Paiement reçu</b><time>7&nbsp;h&nbsp;40</time><small>Facture MP-26-1219 · 3&nbsp;180&nbsp;€</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G · déchromage, à chiffrer</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span><b>Demande reçue par mail</b><time>7&nbsp;h&nbsp;51</time><small>Lavage intégral, samedi matin · à confirmer</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b>Paiement reçu</b><time>7&nbsp;h&nbsp;40</time><small>Facture MP-26-1219 · <span data-only="direction">3&nbsp;180&nbsp;€, </span>réglée en ligne</small></li>
             </ul>
           </section>
         </aside>
@@ -134,8 +108,8 @@
   </div>
 </section>
 
-<!-- ===================== COCKPIT · 2/7 · Atelier : le flux en direct ===================== -->
-<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, véhicule par véhicule" data-goulot="Sans vue du flux complet, un retard se découvre le jour de la livraison." data-effet="Chaque véhicule a une étape, un responsable et un temps restant avant livraison.">
+<!-- ===================== COCKPIT · 2/7 · Atelier : vos états, véhicule par véhicule ===================== -->
+<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue du flux complet, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--tight">
@@ -144,27 +118,29 @@
           <p class="eyebrow">Atelier en direct · 31 véhicules · mardi 15 décembre, 8&nbsp;h&nbsp;12</p>
           <h1 class="d-title">L'atelier, véhicule par véhicule</h1>
         </div>
-        <div class="ck-head-r" id="ck-legend" aria-label="Temps avant livraison"></div>
+        <div class="ck-head-r" id="ck-legend" aria-label="Temps avant restitution"></div>
       </header>
+      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le garage"></section>
       <div class="ck-bar">
         <div class="ck-tabs" id="ck-flows" role="tablist" aria-label="Prestation"></div>
+        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Source&nbsp;: votre outil et les tablettes de l'Atelier</p>
         <div class="seg" id="ck-filter" role="group" aria-label="Filtrer les véhicules"></div>
       </div>
       <div class="ck-board" id="ck-board"></div>
       <div class="ck-veil" id="ck-veil-2" hidden></div>
-      <aside class="ck-drawer" id="ck-drawer-2" hidden aria-label="Fiche du véhicule"></aside>
+      <div class="ck-drawer" id="ck-drawer-2" hidden role="dialog" aria-modal="true" aria-label="Fiche du véhicule"></div>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 3/7 · Goulots : mesurer, puis simuler ===================== -->
-<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="Les goulots se devinent à l'intuition. Sans mesure, on subit ou on embauche." data-effet="Chaque attente est chiffrée. On simule un levier avant d'investir.">
+<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="Les goulots se devinent à l'intuition. Sans mesure, on subit ou on embauche." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: la durée réelle des prestations vous intéresse, et le temps passé sur place avant le début.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
-    <main class="d-main">
+    <main class="d-main ck-main--goul">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Goulots · 204 dossiers mesurés sur 90 jours</p>
+          <p class="eyebrow">Goulots · 90 derniers jours · tablettes de l'Atelier</p>
           <h1 class="d-title">Où part le temps, et ce qu'on y gagne</h1>
         </div>
         <div class="ck-head-r">
@@ -177,30 +153,44 @@
         </div>
       </header>
 
-      <div class="ck-g-top">
-        <section class="ck-card rise" aria-label="Où part le temps">
-          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Délai moyen, de la demande à la restitution</span></div>
+      <div class="ck-goul">
+        <section class="ck-card ck-g-time rise" aria-label="Où part le temps">
+          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture · 204&nbsp;dossiers</span></div>
           <div class="ck-time-top">
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
-            <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>64&nbsp;% du délai, le véhicule attend&nbsp;: personne n'y travaille.</p>
+            <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution, le véhicule attend 64&nbsp;% du temps.</p>
           </div>
           <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
           <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span><i class="g"></i>Temps gagné par les leviers actifs</span></div>
         </section>
-        <section class="ck-card rise" style="--i:1" aria-label="Résultat simulé">
-          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">3 leviers actifs sur 5</span></div>
+
+        <section class="ck-card ck-g-dur rise" style="--i:1" aria-label="Durée réelle et attente avant démarrage, par prestation">
+          <div class="ck-card-h"><h2 class="ck-h">Durée réelle et attente, par prestation</h2><span class="ck-hs">face à la durée atelier</span></div>
+          <table class="ck-dur" id="ck-dur">
+            <thead><tr><th scope="col">Prestation</th><th scope="col">Référence</th><th scope="col">Réel</th><th scope="col">Écart</th><th scope="col">Avant démarrage</th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th scope="row" colspan="4">Moyenne, toutes prestations</th><td>1&nbsp;h&nbsp;50</td></tr></tfoot>
+          </table>
+          <p class="ck-dur-src"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Référence&nbsp;: votre catalogue, et pour le Lavage essentiel les 12&nbsp;étapes de votre fiche.</span></p>
+        </section>
+
+        <section class="ck-card ck-lev rise" style="--i:2" aria-label="Six attentes, six leviers">
+          <div class="ck-card-h"><h2 class="ck-h">Six attentes, six leviers</h2><span class="ck-hs">Activez un levier&nbsp;: tout se recalcule</span></div>
+          <div class="ck-lev-head"><span>Attente mesurée</span><span>Par véhicule</span><span>Levier</span><span>Gain</span></div>
+          <div class="ck-lev-rows" id="ck-levers"></div>
+          <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Gains estimés, à confirmer sur quatre semaines. Manœuvres de véhicules&nbsp;: à mesurer pendant l'étude.</span></p>
+        </section>
+
+        <section class="ck-card ck-simc rise" style="--i:3" aria-label="Résultat simulé">
+          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers actifs sur 6</span></div>
           <div class="ck-sim" aria-live="polite">
-            <div>
-              <p class="ck-sim-l">Délai moyen</p>
-              <b class="ck-hero"><span id="ck-sim-d">5,8</span><small>j</small></b>
-              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,4&nbsp;j de moins</span></span></div>
-            </div>
-            <div class="ck-gains">
-              <div class="ck-gain"><b><span id="ck-sim-v">+5</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
-              <div class="ck-gain"><b><span id="ck-sim-ca">+17&nbsp;250&nbsp;€</span> <small>par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 207&nbsp;000&nbsp;€ sur un an</span></div>
+            <p class="ck-sim-l">Délai moyen, carrosserie-peinture</p>
+            <div class="ck-sim-d">
+              <b class="ck-hero"><span id="ck-sim-d">5,6</span><small>j</small></b>
+              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;j de moins</span></span></div>
             </div>
           </div>
-          <div class="ck-gauge" id="ck-gauge" style="--a:50%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
+          <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
             <i class="ck-gauge-tr"></i><i class="ck-gauge-g"></i>
             <i class="ck-gauge-mk" style="--p:41.700%"></i><i class="ck-gauge-mk ck-gauge-mk--now" style="--p:88.900%"></i>
             <i class="ck-gauge-dot"></i>
@@ -208,21 +198,19 @@
             <span class="ck-gauge-t" style="--p:41.700%">Objectif 5,5&nbsp;j</span>
             <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Aujourd'hui 7,2&nbsp;j</span>
           </div>
+          <div class="ck-gains">
+            <div class="ck-gain"><b><span id="ck-sim-v">+6</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
+            <div class="ck-gain" data-only="direction"><b><span id="ck-sim-ca">+20&nbsp;700&nbsp;€</span> <small>HT par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 248&nbsp;400&nbsp;€ sur un an</span></div>
+            <div class="ck-gain" data-only="garage"><span class="ck-fin-m"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Vue direction</span><span>Chiffre d'affaires simulé&nbsp;: réservé à la direction</span></div>
+          </div>
         </section>
       </div>
-
-      <section class="ck-card ck-lev rise" style="--i:2" aria-label="Cinq attentes, cinq leviers">
-        <div class="ck-card-h"><h2 class="ck-h">Cinq attentes, cinq leviers</h2><span class="ck-hs">Activez un levier&nbsp;: le délai, le volume et le chiffre d'affaires se recalculent</span></div>
-        <div class="ck-lev-head"><span>Attente mesurée</span><span>Jours perdus par véhicule</span><span></span><span>Levier</span><span>Gain estimé</span></div>
-        <div class="ck-lev-rows" id="ck-levers"></div>
-        <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Gains estimés sur l'historique. À confirmer par une mesure réelle sur quatre semaines avant tout investissement.</p>
-      </section>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 4/7 · Ventes : aucun devis ne dort ===================== -->
-<section class="screen" data-product="cockpit" data-step="4" data-title="Aucun devis ne dort" data-goulot="Un devis envoyé reste sans réponse&nbsp;: qui relance, et quand&nbsp;? Chaque oubli est un chantier perdu." data-effet="Relances automatiques à J+1 et J+3. Le conseiller n'appelle que les dossiers chauds.">
+<section class="screen" data-product="cockpit" data-step="4" data-title="Aucun devis ne dort" data-goulot="Les demandes arrivent sur votre portable, sur WhatsApp et par mail&nbsp;: sans suivi commun, un devis envoyé reste sans réponse." data-effet="Relances automatiques pour les devis en ligne&nbsp;; pour le PPF, une invitation à venir voir et toucher." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: le PPF se vend sur rendez-vous&nbsp;; pour ces demandes, on invite à venir voir plutôt que de relancer.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -232,15 +220,16 @@
           <h1 class="d-title">Aucun devis ne dort</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Relances automatiques actives</span>
+          <span class="chip"><i class="live"></i>Relances automatiques&nbsp;: devis en ligne</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>PPF&nbsp;: sur rendez-vous</span>
         </div>
       </header>
 
       <div class="ck-kpis ck-kpis--4">
-        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s">127&nbsp;600&nbsp;€ en jeu</span></article>
+        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">127&nbsp;600&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
         <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 2&nbsp;jours, examen à l'atelier</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis transformés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
-        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Relances parties seules<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action du conseiller</span></article>
+        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Relances parties seules<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
 
       <div class="ck-sales">
@@ -248,19 +237,21 @@
           <section class="ck-card" aria-label="Du contact au devis accepté">
             <div class="ck-card-h"><h2 class="ck-h">Du contact au devis accepté</h2><span class="ck-hs">Décembre</span></div>
             <div class="ck-fun" style="--room:82px">
-              <div class="ck-fun-r"><span>Demandes</span><div class="ck-hbar" tabindex="0" data-tv="164 demandes" data-tl="Tous canaux, décembre à date"><i style="--k:1;--i:0"></i><b>164</b></div></div>
+              <div class="ck-fun-r"><span>Demandes</span><div class="ck-hbar" tabindex="0" data-tv="164 demandes" data-tl="Tous canaux : téléphone, site, WhatsApp, mail, recommandation, comptes pros"><i style="--k:1;--i:0"></i><b>164</b></div></div>
               <div class="ck-fun-r"><span>Devis envoyés</span><div class="ck-hbar" tabindex="0" data-tv="151 devis envoyés" data-tl="92 % des demandes"><i style="--k:.921;--i:1"></i><b>151</b><span>92&nbsp;%</span></div></div>
               <div class="ck-fun-r"><span>Relancés</span><div class="ck-hbar" tabindex="0" data-tv="96 devis relancés" data-tl="64 % des devis envoyés, sans intervention"><i style="--k:.585;--i:2"></i><b>96</b><span>64&nbsp;%</span></div></div>
               <div class="ck-fun-r is-on"><span>Acceptés</span><div class="ck-hbar is-on" tabindex="0" data-tv="62 devis acceptés" data-tl="41 % des devis envoyés"><i style="--k:.378;--i:3"></i><b>62</b><span>41&nbsp;% des devis envoyés</span></div></div>
             </div>
           </section>
-          <section class="ck-card" style="flex:1" aria-label="Transformation par source">
-            <div class="ck-card-h"><h2 class="ck-h">Transformation par source</h2><span class="ck-hs">Acceptés sur envoyés</span></div>
+          <section class="ck-card" style="flex:1" aria-label="Transformation par canal">
+            <div class="ck-card-h"><h2 class="ck-h">Transformation par canal</h2><span class="ck-hs">Acceptés sur envoyés</span></div>
             <div class="ck-src" style="--k:.5125">
               <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64 %" data-tl="Comptes pros · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
               <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58 %" data-tl="Site web · 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
               <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44 %" data-tl="Recommandation · 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>Téléphone<small>96 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34 %" data-tl="Téléphone et passage · 33 acceptés sur 96"><i style="--k:.425;--i:3"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Mail<small>7 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="43 %" data-tl="Mail · 3 acceptés sur 7"><i style="--k:.5375;--i:3"></i><b>43&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Téléphone<small>58 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34 %" data-tl="Téléphone · 20 acceptés sur 58"><i style="--k:.425;--i:4"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32 %" data-tl="WhatsApp · 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
               <i class="ck-src-ref" aria-hidden="true"><span>Moyenne 41&nbsp;%</span></i>
             </div>
             <p class="ck-fun-note"><b>Le site web transforme à 58&nbsp;%</b> mais ne pèse que 13&nbsp;% des devis. C'est le canal à ouvrir avec Devis Express.</p>
@@ -268,29 +259,39 @@
         </div>
 
         <section class="ck-card ck-quotes" aria-label="Devis ouverts">
-          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><b>38</b> devis · <b>127&nbsp;600&nbsp;€</b> · les plus récents et les plus chauds</span></div>
-          <div class="ck-tbl-h"><span>Véhicule, client, prestation</span><span>Montant TTC</span><span>Âge et relances</span><span></span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><span><b>38</b> devis<span data-only="direction"> · <b>127&nbsp;600&nbsp;€</b></span> · les plus récents et les plus chauds</span></span></div>
+          <div class="ck-tbl-h"><span>Véhicule, client, prestation</span><span>Montant TTC</span><span>Âge et suite</span><span></span></div>
           <div class="ck-q-list" id="ck-quotes"></div>
-          <p class="ck-seq-foot"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Séquence&nbsp;: <b>J+1</b> SMS <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+3</b> e-mail <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+6</b> appel du conseiller, seulement si le devis a été rouvert</p>
+          <div class="ck-seq-foot">
+            <p><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Devis en ligne&nbsp;: <b>J+1</b> SMS <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+3</b> e-mail <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+6</b> appel de Sarah&nbsp;D., si le devis a été rouvert</p>
+            <p><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Sur rendez-vous&nbsp;: pas de relance, une invitation à venir voir et toucher les films</p>
+          </div>
         </section>
       </div>
       <div class="ck-veil" id="ck-veil-4" hidden></div>
-      <aside class="ck-drawer" id="ck-drawer-4" hidden aria-label="Dossier reçu par le site"></aside>
+      <div class="ck-drawer" id="ck-drawer-4" hidden role="dialog" aria-modal="true" aria-label="Dossier reçu par le site"></div>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 5/7 · Planning : la charge par poste ===================== -->
-<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Sans planning par poste, la cabine de peinture est tantôt saturée, tantôt vide." data-effet="Le système propose le créneau qui évite le retard.">
+<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, lue dans votre planning, cabines en rotation. Le système propose le créneau qui évite le retard, le garage décide." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main" style="gap:12px">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Planning · semaine 51 · du lundi 14 au samedi 19 décembre</p>
+          <p class="eyebrow">Planning · semaine 51 · repris de votre outil</p>
           <h1 class="d-title">La charge se lit par poste</h1>
         </div>
         <div class="ck-head-r">
+          <div class="ck-fil" id="ck-fil" role="group" aria-label="Fil rouge&nbsp;: la 911 Carrera S de Camille Laurent">
+            <dl>
+              <dt><span class="ck-fil-car">911 Carrera S</span></dt><dd data-fil="in">dépôt jeu. 17, 9&nbsp;h&nbsp;00</dd>
+              <dt>Durée atelier</dt><dd data-fil="ready">prête mar. 22 vers 15&nbsp;h</dd>
+              <dt>Annoncée au client</dt><dd data-fil="out">mar. 22, à partir de 17&nbsp;h&nbsp;30</dd>
+            </dl>
+          </div>
           <span class="chip chip--bad" id="ck-plan-chip"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Jeudi&nbsp;: cabines à 150&nbsp;%</span></span>
         </div>
       </header>
@@ -305,7 +306,7 @@
 </section>
 
 <!-- ===================== COCKPIT · 6/7 · Comptes : les ouvertures, marche par marche ===================== -->
-<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque ouverture de compte mobilise le dirigeant&nbsp;: démo, paramétrage, agenda." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable.">
+<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque ouverture de compte mobilise le dirigeant&nbsp;: démo, paramétrage, agenda." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="À valider&nbsp;: combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -323,6 +324,12 @@
         </div>
       </header>
       <div class="ck-kpis ck-kpis--4" id="ck-acc-kpis"></div>
+      <section class="ck-sites" aria-labelledby="ck-sites-t">
+        <p class="ck-sites-h"><b id="ck-sites-t">Vos établissements</b><small>repris de votre outil</small></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span><b>Modena Courbevoie</b>17 rue Pierre Curie</span></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Horaires synchronisés avec Google</span></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Acompte ou empreinte bancaire, par établissement</span></p>
+      </section>
       <div class="ck-acc">
         <div class="ck-col">
           <section class="ck-card" style="flex:1.180" id="ck-acc-steps" aria-label="Les marches de l'ouverture"></section>
@@ -336,52 +343,64 @@
   </div>
 </section>
 
-<!-- ===================== COCKPIT · 7/7 · Marge et trésorerie ===================== -->
-<section class="screen" data-product="cockpit" data-step="7" data-title="La marge par dossier, la trésorerie devant soi" data-goulot="La marge par dossier se lit trop tard. Les encours des comptes pros se relancent à la main." data-effet="Marge par dossier en temps réel, encours relancés automatiquement.">
+<!-- ===================== COCKPIT · 7/7 · Rentabilité approchée ===================== -->
+<section class="screen" data-product="cockpit" data-step="7" data-title="La rentabilité approchée, par prestation" data-goulot="La rentabilité d'une prestation se lit trop tard, une fois par mois, sans le temps passé ni les produits consommés." data-effet="Une estimation au jour, prestation par prestation&nbsp;: le prix, le temps des tablettes et les produits des fiches d'étapes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos cabinets vous suivent déjà chaque mois&nbsp;; ici, une estimation au jour, prestation par prestation.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Marge et trésorerie · décembre 2026, à date</p>
-          <h1 class="d-title">La marge par dossier, la trésorerie devant soi</h1>
+          <p class="eyebrow">Rentabilité · Courbevoie · mardi 15 décembre</p>
+          <h1 class="d-title">La rentabilité approchée, par prestation</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Mis à jour à chaque pointage d'heures</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Estimation · le suivi mensuel reste celui de vos cabinets</span>
         </div>
       </header>
 
-      <div class="ck-kpis ck-kpis--4">
-        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Marge brute<svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><b class="ck-kpi-v"><span data-count="58">58</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+2&nbsp;points sur novembre</span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Taux horaire effectif<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span data-count="91">91</span>&nbsp;€</b><span class="ck-kpi-s">pour 95&nbsp;€ affichés à l'heure</span></article>
-        <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Productivité de l'atelier<svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><b class="ck-kpi-v"><span data-count="87">87</span>&nbsp;%</b><span class="ck-kpi-s">heures facturées sur heures de présence</span></article>
+      <div class="ck-kpis ck-kpis--4" data-only="direction">
+        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Encaissé aujourd'hui<svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b class="ck-kpi-v"><span data-ck-count="3180">3&nbsp;180</span>&nbsp;€</b><span class="ck-kpi-s">1 paiement en ligne, à 7&nbsp;h&nbsp;40</span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Encaissé hier<svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><b class="ck-kpi-v"><span data-ck-count="12474">12&nbsp;474</span>&nbsp;€</b><span class="ck-kpi-s">9 prestations encaissées sur 11 faites</span></article>
+        <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Fiches d'étapes remplies<svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg></span><b class="ck-kpi-v">1 sur 7</b><span class="ck-kpi-s">le Lavage essentiel, produits compris</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pros<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
       </div>
 
-      <div class="ck-fin">
+      <div class="ck-fin" data-only="direction">
+        <section class="ck-card" aria-labelledby="ck-rt-t">
+          <div class="ck-card-h"><h2 class="ck-h" id="ck-rt-t">Rentabilité approchée, par prestation</h2><span class="ck-hs">30 derniers jours · prix moyen TTC</span></div>
+          <div class="ck-rt-w">
+            <table class="ck-rt" id="ck-rt">
+              <thead><tr><th scope="col">Prestation</th><th scope="col">Prix moyen</th><th scope="col">Temps réel / référence</th><th scope="col">Produits</th><th scope="col">Marge approchée</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="ck-rt-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Marge approchée&nbsp;: prix HT, moins le temps réel à 30&nbsp;€ de l'heure chargée (hypothèse, à remplacer par la vôtre), moins les produits de la fiche d'étapes. Sans produits saisis, c'est un plafond.</span></p>
+        </section>
         <div class="ck-col">
-          <section class="ck-card" style="flex:1.360" aria-label="Marge par dossier">
-            <div class="ck-card-h"><h2 class="ck-h">Marge par dossier</h2><span class="ck-hs">Heures passées, comparées aux heures vendues</span></div>
-            <div class="ck-mg-h"><span>Dossier</span><span>Facturé HT</span><span>Heures passées / vendues</span><span>Marge</span></div>
-            <div class="ck-mg-list" id="ck-margins"></div>
-          </section>
-          <section class="ck-card" style="flex:1" aria-label="Chiffre d'affaires par activité">
-            <div class="ck-card-h"><h2 class="ck-h">Chiffre d'affaires par activité</h2><span class="ck-hs">131&nbsp;400&nbsp;€ en décembre, à date</span></div>
-            <div class="ck-act" id="ck-acts"></div>
-          </section>
-        </div>
-        <div class="ck-col">
-          <section class="ck-card" aria-label="Trésorerie prévisionnelle">
-            <div class="ck-card-h"><h2 class="ck-h">Trésorerie prévisionnelle</h2><span class="ck-hs">8 semaines à venir</span></div>
-            <div class="ck-cash-top"><b>142&nbsp;000&nbsp;€</b><span>en banque ce matin, puis les flux connus</span></div>
-            <div id="ck-cash"></div>
-          </section>
-          <section class="ck-card" style="flex:1" aria-label="Encours des comptes pros">
-            <div class="ck-card-h"><h2 class="ck-h">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
+          <section class="ck-card" style="flex:1.150" aria-labelledby="ck-pay-t">
+            <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
             <div class="ck-pay" id="ck-pay"></div>
+          </section>
+          <section class="ck-card ck-bank" style="flex:1" aria-labelledby="ck-bank-t">
+            <div class="ck-card-h"><h2 class="ck-h" id="ck-bank-t">Solde bancaire et trésorerie</h2><span class="chip">Pas encore connecté</span></div>
+            <div class="ck-bank-b">
+              <svg class="ck-bank-g" viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true"><path class="ck-bank-gl" d="M0 24H360M0 48H360M0 72H360"/><path class="ck-bank-ln" d="M4 50L54 60L104 68L154 52L204 38L254 42L304 30L356 20"/></svg>
+              <p><b>Si vous connectez votre banque</b><span>le solde du matin, puis les flux connus, huit semaines devant vous.</span></p>
+            </div>
           </section>
         </div>
       </div>
+
+      <section class="ck-lockp" data-only="garage" aria-labelledby="ck-lockp-t">
+        <span class="ck-lockp-i"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <h2 class="ck-lockp-t" id="ck-lockp-t">Réservé à la direction</h2>
+        <p>La rentabilité, les encaissements et les encours des comptes pros sont réservés à la direction.</p>
+        <p>Vous gardez les arrivées, l'attente sur place, les véhicules en cours, le planning et les tâches.</p>
+        <div class="ck-lockp-a">
+          <button type="button" class="btn ck-btn btn--primary" data-go="cockpit-2"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Voir l'atelier</button>
+          <button type="button" class="btn ck-btn btn--ghost" data-ck-role-to="direction"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Démonstration&nbsp;: vue direction</button>
+        </div>
+      </section>
     </main>
   </div>
 </section>

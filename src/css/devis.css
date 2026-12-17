@@ -1,9 +1,11 @@
 /* =============================================================================
    DEVIS EXPRESS · 7 écrans mobiles (thème "paper"). Sélecteurs préfixés dv-.
-   Idée : la page « Carrosserie et peinture » de Modena rendue prête-devis, dans
-   la continuité du tunnel de réservation existant (Prestation, Véhicule, Photos,
-   Devis, Créneau, Confirmation). Noir et blanc ; la seule couleur vive est la
-   peinture de la voiture, toujours montrée dans sa teinte réelle.
+   Idée : l'entrée du site de Modena montre les trois modes de vente du catalogue
+   (prix en ligne, sur rendez-vous, estimation sur photos) ; l'estimation sur
+   photos suit le tunnel Véhicule, Photos, Devis, Créneau, Confirmation.
+   Noir et blanc. La voiture est dessinée au trait : la teinte se juge sur
+   plaquette, à l'atelier, jamais à l'écran ; seules les photos de la cliente
+   sont en couleur.
    Matière verre (voir base.css) : cartes et contrôles en verre posé (.glass,
    --surface, --edge, --rim), prix et délai en verre fumé (.glass--dark),
    étiquettes et boutons sur photo en verre flottant (.shot-tag, .glass--float).
@@ -16,9 +18,6 @@
 .dv-head{display:flex;flex-direction:column;gap:4px}
 .dv-flip{transform:scaleX(-1)}
 .dv-ov{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;pointer-events:none}
-.dv-swatch{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9),rgba(255,255,255,0) 44%),radial-gradient(circle at 72% 80%,rgba(0,0,0,.3),rgba(0,0,0,0) 62%),var(--c,#C9C6BD);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 5px 10px -5px rgba(0,0,0,.45)}
-.dv-swatch--s{width:24px;height:24px}
-.dv-swatch--xs{width:16px;height:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 /* message éphémère : deux lignes nettes au lieu d'un retour à la ligne subi */
 .dv-toast{display:block;width:max-content;max-width:262px;line-height:1.35}
 .dv-num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
@@ -26,46 +25,59 @@
 @keyframes dv-spin{to{transform:rotate(360deg)}}
 @keyframes dv-blink{50%{opacity:0}}
 @keyframes dv-flash{from{opacity:.95}to{opacity:0}}
-@keyframes dv-sweep{0%{left:-6%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:78%;opacity:0}}
-@keyframes dv-gloss{0%{left:-24%;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:104%;opacity:0}}
 @keyframes dv-scanx{0%{left:0;opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
 @keyframes dv-bump{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 
-/* Studio : la voiture dans la cabine de peinture, dans sa teinte réelle (fond : photo .photo-cabine) */
-.dv-studio{position:relative;overflow:hidden;isolation:isolate;border-radius:calc(var(--r-xl) - 12px);aspect-ratio:322/142;background:linear-gradient(180deg,#FFFFFF 0%,#EDF0F2 58%,#C9CED2 62%,#E2E5E7 100%)}
+/* Studio (écran 2) : la silhouette au trait dans la cabine de peinture (fond : photo .photo-cabine) */
+.dv-studio{position:relative;overflow:hidden;isolation:isolate;border-radius:calc(var(--r-xl) - 12px);aspect-ratio:322/106;background:linear-gradient(180deg,#FFFFFF 0%,#EDF0F2 58%,#C9CED2 62%,#E2E5E7 100%)}
 .dv-studio-bg{position:absolute;inset:0;background-position:50% 100%}
 .dv-studio-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 58%)}
-.dv-studio-car{position:absolute;left:7%;width:82%;bottom:15%}
+.dv-studio-car{position:absolute;left:13%;width:74%;bottom:12%}
 .dv-studio-car .car{display:block}
-.dv-car-refl{position:absolute;left:0;top:86%;transform:scaleY(-1);opacity:.22;filter:blur(1.200px);-webkit-mask-image:linear-gradient(to top,#000,rgba(0,0,0,0) 60%);mask-image:linear-gradient(to top,#000,rgba(0,0,0,0) 60%);pointer-events:none}
-.dv-car-refl.dv-flip{transform:scale(-1,-1)}
-.dv-spraybar{position:absolute;top:0;bottom:0;left:-24%;width:22%;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92) 70%,rgba(255,255,255,0));pointer-events:none}
-.dv-studio-tag{left:8px;top:8px}
 
-/* ---------- 1 · la page service du site ---------- */
+/* ---------- 1 · le site : trois modes de vente, l'estimation sur photos mise en avant ---------- */
 .dv-sitebar{justify-content:space-between;padding:8px 16px 8px 20px}
 .dv-logo{display:flex;align-items:center;gap:9px;flex:1;min-width:0;color:var(--text)}
 .dv-logo .logo-emblem{width:26px;height:26px}
 .dv-logo .logo-word{width:94px;height:15px}
 .dv-iconbtn{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--text)}
-.dv-hero{position:relative;height:140px;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);background-color:var(--surface-3);background-position:50% 30%}
-.dv-hero-cap{left:10px;top:auto;bottom:10px;gap:7px;height:28px;font-size:12.500px}
-.dv-headline{display:flex;flex-direction:column;gap:6px}
+.dv-hero{position:relative;height:96px;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);background-color:var(--surface-3);background-position:50% 34%}
+/* écran bas (petit téléphone, paysage, portable 1280 × 720) : la photo s'efface, les trois modes restent sous les yeux */
+@media (max-height:740px){.dv-site .dv-hero{display:none}}
+.dv-headline{display:flex;flex-direction:column;gap:5px}
 .dv-kicker{font-size:12.500px;font-weight:500;color:var(--text-2)}
-.dv-h1{font:400 32px/1.2 var(--f-display);text-wrap:balance}
-.dv-how{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 14px;border-radius:999px;background:var(--surface-3)}
-.dv-how li{display:flex;align-items:center;gap:6px;font-size:12.500px;font-weight:500;white-space:nowrap}
-.dv-how b{width:19px;height:19px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-mono)}
-/* pictogrammes plutôt que numéros : le tunnel compte 6 étapes, Prestation comprise (en-têtes « Véhicule 2/6 »…) */
-.dv-how b .i{width:12px;height:12px;stroke-width:2.200}
-.dv-trust{display:flex;flex-direction:column;border-radius:var(--r-l)}
-.dv-trust li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13.500px;font-weight:500;line-height:1.25}
-.dv-trust li+li{border-top:1px solid var(--line)}
-.dv-trust .i{width:18px;height:18px}
-.dv-method{display:flex;flex-direction:column;gap:8px;padding-top:4px}
-.dv-method ol{display:flex;flex-direction:column;counter-reset:dvm}
-.dv-method li{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
-.dv-method li::before{counter-increment:dvm;content:"0" counter(dvm);font:500 11px/1 var(--f-mono);color:var(--text-3)}
+.dv-h1{font:400 30px/1.18 var(--f-display);text-wrap:balance}
+/* une carte par mode ; toute la carte se touche, l'action est écrite en haut à droite */
+.dv-modes{display:flex;flex-direction:column;gap:10px}
+.dv-card{border-radius:var(--r-l)}
+.dv-mode{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 14px 13px;border-radius:inherit;text-align:left}
+.dv-mode .ico{width:34px;height:34px;margin-top:2px}
+.dv-mode-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dv-mode-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+.dv-mode-k{font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-2)}
+.dv-mode-act{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+.dv-mode-t{font-size:15px;font-weight:600;line-height:1.3}
+.dv-mode-s{font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-mode-chev{transition:transform .25s var(--ease)}
+.dv-mode[aria-expanded="true"] .dv-mode-chev{transform:rotate(180deg)}
+.dv-mode-go{flex:none;color:var(--text)}
+/* carte fumée (thème ink) : l'anneau de focus se dessine sur le fond clair de la page, il reste noir */
+.dv-card--photo>.dv-mode:focus-visible{outline-color:#000}
+.dv-card,.dv-mode{transition:transform .3s var(--spring)}
+.dv-card:has(>.dv-mode:active){transform:scale(.985)}
+/* encart du rendez-vous PPF : trois moments, une demande ; la réponse vient de l'atelier */
+.dv-ppf{display:flex;flex-direction:column;gap:10px;margin:0 14px 14px;padding-top:12px;border-top:1px solid var(--line)}
+.dv-ppf-ask{display:flex;flex-direction:column;gap:10px}
+.dv-ppf-t{font-size:13px;font-weight:600}
+.dv-ppf-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dv-ppf-slot{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 7px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:11.500px;line-height:1.2;color:var(--text-2);white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
+.dv-ppf-slot b{font-size:15px;font-weight:600;color:var(--text)}
+.dv-ppf-slot:active{transform:scale(.965)}
+.dv-ppf-slot.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
+.dv-ppf-slot.on b{color:inherit}
+.dv-ppf-ok{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;color:var(--text-2);outline:none}
+.dv-ppf-ok .i{flex:none;margin-top:2px;color:var(--ok)}
+.dv-ppf-ok b{font-weight:600;color:var(--text)}
 .dv-addr{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:var(--r-l);font-size:13px;line-height:1.45;color:var(--text-2)}
 .dv-addr b{font-weight:600;color:var(--text)}
 .dv-addr .i{margin-top:1px;color:var(--text)}
@@ -78,28 +90,31 @@
 .dv-s2[data-s="0"] .dv-plate-txt::after{content:"";width:2px;height:32px;margin-left:3px;background:#15171A;animation:dv-blink .8s steps(1) infinite}
 .dv-plate-state{display:flex;align-items:center;gap:7px;min-height:20px;font-size:13px;font-weight:500;color:var(--text-2)}
 .dv-plate-state.is-ok{color:var(--ok)}
-.dv-idcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
-.dv-car-line{position:absolute;left:0;top:0;color:rgba(0,0,0,.7);opacity:0;transition:opacity .35s ease .75s}
-.dv-car-paint{position:relative;clip-path:inset(-10% 0 -10% 0);transition:clip-path 1s var(--ease)}
-.dv-id-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dv-idcard{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
+/* silhouette au trait, sans teinte : un rendu à l'écran n'est jamais fidèle à la peinture réelle */
+.dv-car-line{color:rgba(0,0,0,.74)}
+/* petit téléphone (360 × 640, 375 × 667) : la silhouette s'efface pour que l'année, la génération et le code teinte restent sous les yeux */
+@media (max-height:680px){#app[data-size="n"] .dv-s2 .dv-studio{display:none}}
+.dv-id-main{display:flex;flex-direction:column}
 .dv-id-name{font:400 25px/1.2 var(--f-display)}
-.dv-id-name span{color:var(--text-3)}
-.dv-id-sub{flex:none;padding-bottom:5px;font-size:12.500px;line-height:1.35;color:var(--text-2);text-align:right}
-.dv-paint{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface-2)}
-.dv-paint-txt{flex:1;min-width:0}
-.dv-paint-k{font-size:12px;color:var(--text-2)}
-.dv-paint-v{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
-.dv-paint-v .mono{padding:3px 6px;border-radius:6px;background:var(--surface-3);font-size:12.500px;font-weight:500}
-/* Séquence : 0 saisie · 1 recherche · 2 fiche + trait · 3 mise en teinte (sans attribut = état final) */
+/* fiche : année exacte et génération mises en avant (ce qui manque aux outils gratuits), la valeur au-dessus de son libellé */
+.dv-specs{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
+.dv-spec{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:1px;min-width:0;padding:7px 11px 8px;border-radius:var(--r-s);background:var(--surface-3)}
+.dv-spec dt{font-size:11.500px;line-height:1.25;color:var(--text-2);white-space:nowrap}
+.dv-spec dd{font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-spec--key{background:var(--raised);box-shadow:inset 0 0 0 1.500px var(--text)}
+.dv-paint{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
+.dv-paint-pill{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:30px;padding:4px 13px 4px 10px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;font-weight:600;line-height:1.25}
+.dv-paint-pill .mono{font-size:13px;font-weight:600}
+.dv-paint-note{display:flex;align-items:center;gap:7px;padding-left:10px;font-size:12.500px;line-height:1.35;color:var(--text-2)}
+.dv-paint-note .i{color:var(--text)}
+/* Séquence : 0 saisie · 1 recherche · 2 fiche + trait · 3 année, génération et code teinte (sans attribut = état final) */
 .dv-s2[data-s="0"] .dv-idcard,.dv-s2[data-s="1"] .dv-idcard{opacity:0;transform:translateY(12px);transition:none}
-.dv-s2[data-s="0"] .dv-car-line,.dv-s2[data-s="1"] .dv-car-line,.dv-s2[data-s="2"] .dv-car-line{opacity:1;transition:none}
-.dv-s2[data-s="2"] .dv-car-line{stroke-dasharray:1;animation:draw .55s var(--ease) both}
-.dv-s2[data-s="0"] .dv-car-paint,.dv-s2[data-s="1"] .dv-car-paint,.dv-s2[data-s="2"] .dv-car-paint{clip-path:inset(-10% 100% -10% 0);transition:none}
-.dv-s2 .dv-car-refl,.dv-s2 .dv-studio-tag{transition:opacity .5s ease .75s}
-.dv-s2[data-s="0"] .dv-car-refl,.dv-s2[data-s="1"] .dv-car-refl,.dv-s2[data-s="2"] .dv-car-refl,.dv-s2[data-s="0"] .dv-studio-tag,.dv-s2[data-s="1"] .dv-studio-tag,.dv-s2[data-s="2"] .dv-studio-tag{opacity:0;transition:none}
-.dv-s2[data-s="3"] .dv-spraybar{animation:dv-sweep 1s var(--ease) both}
-.dv-s2 .dv-paint{transition:opacity .5s ease .5s}
-.dv-s2[data-s="0"] .dv-paint,.dv-s2[data-s="1"] .dv-paint,.dv-s2[data-s="2"] .dv-paint{opacity:.25;transition:none}
+.dv-s2[data-s="2"] .dv-car-line{stroke-dasharray:1;animation:draw .7s var(--ease) both}
+.dv-s2 .dv-specs,.dv-s2 .dv-paint{transition:opacity .45s ease}
+.dv-s2 .dv-paint{transition-delay:.3s}
+.dv-s2[data-s="0"] .dv-specs,.dv-s2[data-s="1"] .dv-specs,.dv-s2[data-s="2"] .dv-specs,.dv-s2[data-s="0"] .dv-paint,.dv-s2[data-s="1"] .dv-paint,.dv-s2[data-s="2"] .dv-paint{opacity:.25;transition:none}
+.dv-s2[data-s="3"] .dv-spec--key{animation:dv-bump .5s var(--ease) .1s}
 
 /* ---------- 3 · zones de dégâts ---------- */
 .dv-zones{display:flex;flex-direction:column;gap:12px;padding:12px}
@@ -137,6 +152,13 @@
 .dv-pick .i{display:none;width:15px;height:15px;stroke-width:2.200}
 .dv-pick.on,.dv-day.on,.dv-slot.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
 .dv-pick.on .i{display:block}
+
+/* petit téléphone (360 × 640, 375 × 667) : schéma resserré, les deux rangées « Type de dégât » restent au-dessus du bouton */
+@media (max-height:680px){
+  #app[data-size="n"] .dv-s3 .m-body{gap:12px}
+  #app[data-size="n"] .dv-s3 .dv-zones{gap:10px;padding:10px}
+  #app[data-size="n"] .dv-s3 .dv-zmap{padding-top:13px;padding-bottom:13px}
+}
 
 /* ---------- 4 · photos guidées ---------- */
 .dv-cam{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);aspect-ratio:350/236;background:#0A0B0D;box-shadow:var(--shadow)}
@@ -186,54 +208,52 @@
 .dv-phstate{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text-2);font-size:13px;font-weight:500}
 .dv-phstate.is-ok{background:var(--raised);color:var(--ok);font-weight:600} /* pièce claire posée : le vert reste lisible sur l'ambiance grise */
 
-/* ---------- 5 · estimation et projection ---------- */
-.dv-scan{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-xl)}
-.dv-scan-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dv-scan-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:600}
-.dv-scan .dv-studio{aspect-ratio:326/136}
-.dv-dmg,.dv-box,.dv-badge{transition:opacity .35s ease}
-.dv-box{fill:rgba(255,255,255,.3);stroke:var(--text);stroke-width:1.800}
-.dv-badge{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 11.500px/1 var(--f-mono);box-shadow:0 0 0 2px var(--on-accent)}
-.dv-badge--1{left:40%;top:39%}
-.dv-badge--2{left:1.500%;top:57%}
-.dv-box--2,.dv-badge--2{transition-delay:.16s}
-.dv-spark{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;color:var(--text);opacity:0;transform:scale(.4);transition:opacity .3s ease,transform .4s var(--ease)}
-.dv-spark--1{left:35.200%;top:54%}
-.dv-spark--2{left:8%;top:68%}
-.dv-scanline{position:absolute;z-index:3;top:0;bottom:0;left:0;width:2px;opacity:0;background:var(--text);pointer-events:none}
-.dv-scanline::before{content:"";position:absolute;top:0;bottom:0;right:2px;width:70px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75))}
-.dv-proj{display:none;gap:7px;height:26px;padding:0 11px 0 6px;font-size:12px}
-.dv-scan[data-view="apres"] .dv-dmg,.dv-scan[data-view="apres"] .dv-box,.dv-scan[data-view="apres"] .dv-badge{opacity:0}
-.dv-scan[data-view="apres"] .dv-spark{opacity:1;transform:none}
-.dv-scan[data-view="apres"] .dv-spark--2{transition-delay:.12s}
-.dv-scan[data-view="apres"] .dv-proj{display:inline-flex;animation:pop .4s var(--ease) both}
-.dv-scan[data-view="apres"] .dv-spraybar{animation:dv-gloss .9s var(--ease) both}
-/* masqués sans fondu à l'entrée de l'analyse : aucun repère avant le résultat ; le fondu d'apparition reste */
-.dv-s5[data-s="scan"] .dv-box,.dv-s5[data-s="scan"] .dv-badge{opacity:0;transition:none}
-.dv-s5[data-s="scan"] .dv-scanline{animation:dv-scanx 1.250s cubic-bezier(.4,0,.2,1) .12s both}
-.dv-s5[data-s="scan"] .seg{opacity:.4;pointer-events:none}
-
+/* ---------- 5 · estimation : la fourchette, le résumé des zones, l'alternative atelier ---------- */
 /* verre fumé (.glass--dark) : ombre allégée, le panneau est posé sur un décor clair */
 .dv-price,.dv-etabox{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -22px rgba(28,32,44,.6),0 4px 12px -6px rgba(28,32,44,.22)}
 .dv-price{position:relative;overflow:hidden;border-radius:var(--r-xl)}
-.dv-price-in{display:flex;flex-direction:column;gap:10px;padding:16px;transition:opacity .4s ease,filter .4s ease}
-.dv-price-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dv-price-in{display:flex;flex-direction:column;gap:8px;padding:15px 16px 16px;transition:opacity .4s ease,filter .4s ease}
 .dv-range{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font:500 36px/1.15 var(--f-ui);letter-spacing:-.02em}
 .dv-range i{font-style:normal;font-weight:400;color:var(--text-3)}
 .dv-range small{font:500 13px/1 var(--f-ui);letter-spacing:0;color:var(--text-2)}
-.dv-eta{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
-.dv-eta p{display:flex;flex-direction:column;min-width:0}
-.dv-eta b{font-size:15px;font-weight:600}
-.dv-eta span{font-size:12.500px;color:var(--text-2)}
-.dv-firm{display:flex;align-items:center;gap:8px;font-size:12.500px;line-height:1.3;color:var(--text-2)}
+.dv-firm{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-firm .i{flex:none;margin-top:1px;color:var(--text)}
+.dv-firm b{font-weight:600;color:var(--text)}
 .dv-price-wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500}
 .dv-s5[data-s="scan"] .dv-price-in{opacity:.14;filter:blur(5px)}
 .dv-s5[data-s="scan"] .dv-price-wait{display:flex}
-.dv-ops{display:flex;flex-direction:column;padding:4px 14px;transition:opacity .4s ease}
-.dv-ops li{padding:10px 0}
-.dv-ops li+li{border-top:1px solid var(--line)}
-.dv-hrs{flex:none;font-size:13px;font-weight:500;color:var(--text-2)}
-.dv-s5[data-s="scan"] .dv-ops{opacity:.45}
+
+/* résumé : le schéma de l'écran 3 en petit, les éléments numérotés, la teinte (jugée à l'atelier, jamais à l'écran) */
+.dv-sum{display:flex;flex-direction:column;gap:10px;padding:12px 14px 13px}
+.dv-sum-title{font-size:14px;font-weight:600;line-height:1.3}
+.dv-sum-top{display:flex;align-items:center;gap:12px}
+.dv-mini{position:relative;overflow:hidden;flex:none;width:44%;padding:9px 8px;border-radius:var(--r-s);background:var(--surface-3)}
+.dv-mini-in{position:relative}
+.dv-mz{fill:var(--raised);stroke:var(--surface-3);stroke-width:3;transition:fill .35s ease}
+.dv-mz.on{fill:var(--text)}
+.dv-mini .dv-outline{stroke-width:3}
+.dv-mini-n{position:absolute;z-index:1;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-mono);box-shadow:0 0 0 2px var(--surface-3);transition:opacity .3s ease,transform .35s var(--ease)}
+.dv-mini-n--1{left:23%;top:83%}
+.dv-mini-n--2{left:6.500%;top:50%}
+.dv-sum-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.dv-sum-list li{display:flex;align-items:flex-start;gap:8px;transition:opacity .35s ease}
+.dv-sum-list .dv-num{width:20px;height:20px;font-size:11px}
+.dv-sum-list p,.dv-sum-paint p{flex:1;min-width:0;display:flex;flex-direction:column}
+.dv-sum-list p b,.dv-sum-paint p b{font-size:14px;font-weight:600;line-height:1.3}
+.dv-sum-list p span,.dv-sum-paint p>span{font-size:12.500px;line-height:1.35;color:var(--text-2)}
+.dv-sum-paint{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dv-sum-paint>.i{flex:none;color:var(--text)}
+.dv-sum-paint .mono{font-size:13px}
+.dv-sum .dv-refnote{margin-top:0;padding:0}
+/* analyse : le schéma est balayé, puis les zones, leurs numéros et la liste apparaissent */
+.dv-scanline{position:absolute;z-index:3;top:0;bottom:0;left:0;width:2px;opacity:0;background:var(--text);pointer-events:none}
+.dv-scanline::before{content:"";position:absolute;top:0;bottom:0;right:2px;width:70px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75))}
+.dv-mini-n--2,.dv-sum-list li+li{transition-delay:.12s}
+.dv-s5[data-s="scan"] .dv-scanline{animation:dv-scanx 1.250s cubic-bezier(.4,0,.2,1) .12s both}
+.dv-s5[data-s="scan"] .dv-mz.on{fill:var(--raised);transition:none}
+.dv-s5[data-s="scan"] .dv-mini-n{opacity:0;transform:scale(.5);transition:none}
+.dv-s5[data-s="scan"] .dv-sum-list li{opacity:.25;transition:none}
+
 .dv-detail{padding:0}
 .dv-detail summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;font-size:14px;font-weight:600;list-style:none;cursor:pointer}
 .dv-detail summary::-webkit-details-marker{display:none}
@@ -248,12 +268,11 @@
 .dv-lines .dv-lines-tot dd{font-weight:600}
 .dv-lines-note{padding:6px 14px 14px;font-size:12.500px;line-height:1.4;color:var(--text-3)}
 
-/* ---------- 6 · créneau, temps avant livraison, options ---------- */
+/* ---------- 6 · créneau de dépôt, date de restitution, empreinte, options ---------- */
 .dv-when{display:flex;flex-direction:column;gap:8px}
-.dv-mode{display:flex}
-.dv-mode button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 8px}
 .dv-place{align-items:flex-start;gap:8px;padding:2px 2px 2px 4px;font-size:13px;line-height:1.4;color:var(--text-2)}
 .dv-place .i{width:16px;height:16px;margin-top:1px;color:var(--text)}
+.dv-place p{min-width:0}
 .dv-place b,.dv-place span{display:block}
 .dv-place b{font-weight:600;color:var(--text)}
 .dv-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -264,20 +283,16 @@
 .dv-slot{height:40px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;font-weight:500;text-align:center;white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
 .dv-slot.full{border:1px dashed var(--line-2);background:transparent;box-shadow:none;color:var(--text-3);text-decoration:line-through;cursor:default}
 .dv-slot.full:active{transform:none}
-.dv-etabox{display:flex;flex-direction:column;gap:7px;padding:13px 16px;border-radius:var(--r-xl)}
-.dv-etabox-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dv-cd{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-.dv-cd b{font:500 32px/1.1 var(--f-ui);letter-spacing:-.01em}
-.dv-cd span{margin-right:8px;font-size:13px;color:var(--text-2)}
-.dv-ready{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
-.dv-ready .i{color:var(--text)}
-.dv-ready b{display:inline-block;font-weight:600;color:var(--text);white-space:nowrap}
-.dv-ready b.bump{animation:dv-bump .45s var(--ease)}
-.dv-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:2px}
-.dv-track li{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:10.500px;line-height:1.2;color:var(--text-2);white-space:nowrap}
-.dv-track i{height:4px;margin-bottom:4px;border-radius:2px;background:var(--text)}
-.dv-track b{font:500 10px/1.2 var(--f-mono);color:var(--text)}
-.dv-eta-note{font-size:12px;line-height:1.35;color:var(--text-2)}
+.dv-etabox{display:flex;flex-direction:column;gap:6px;padding:13px 16px 14px;border-radius:var(--r-xl)}
+/* la date en grand, l'heure « à partir de » à côté : une seule promesse, déjà prudente */
+.dv-out{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;row-gap:2px}
+.dv-out b{display:inline-block;font:500 26px/1.15 var(--f-ui);letter-spacing:-.01em;white-space:nowrap}
+.dv-out b.bump{animation:dv-bump .45s var(--ease)}
+.dv-out span{font-size:15px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.dv-ready{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-ready .i{margin-top:1px;color:var(--text)}
+.dv-ready b{font-weight:600;color:var(--text);white-space:nowrap}
+.dv-pay{margin-top:-4px}
 .dv-optsbox{display:flex;flex-direction:column;gap:8px}
 .dv-opts{display:flex;flex-direction:column;padding:2px 14px}
 .dv-opts li{padding:10px 0}
@@ -299,6 +314,7 @@
 .dv-ticket-n{font-size:19px;font-weight:600;line-height:1.1}
 .dv-ticket-car{display:flex;flex-direction:column;gap:6px}
 .dv-ticket-car .car{display:block}
+.dv-ticket-line{color:rgba(0,0,0,.72)} /* silhouette au trait : la teinte se juge sur plaquette, pas sur une image */
 .dv-ticket-car p{font-size:11.500px;line-height:1.2;color:var(--text-2);text-align:center;white-space:nowrap}
 .dv-ticket-rows{display:flex;flex-direction:column}
 .dv-ticket-rows div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13.500px}
