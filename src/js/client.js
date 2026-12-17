@@ -71,7 +71,8 @@
     e.stopPropagation();
     e.preventDefault();
     closeSheets(host);
-    if (host === s2 && lbFrom) { lbFrom.focus(); lbFrom = null; } /* la photo refermée rend le focus à sa vignette */
+    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste */
+    if (host === s2 && lbFrom) { lbFrom.focus({ preventScroll: true }); lbFrom = null; }
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); });
 
@@ -100,7 +101,15 @@
     b.hidden = true;
     bubble('ec-chat-b ec-chat-me', b.innerHTML);
     var wait = bubble('ec-chat-b', '<span class="ec-typing"><i></i><i></i><i></i></span>');
-    MO.later(function () { wait.innerHTML = a; chat.scrollTop = chat.scrollHeight; }, 900);
+    MO.later(function () {
+      wait.innerHTML = a;
+      /* la réponse se lit depuis son début : avec sa question si les deux tiennent, sinon depuis sa première ligne
+         (téléphone en paysage : le bas du fil couperait le haut de la réponse) */
+      var cr = chat.getBoundingClientRect(), q = wait.previousElementSibling;
+      var from = q && wait.getBoundingClientRect().bottom - q.getBoundingClientRect().top <= cr.height - 8 ? q : wait;
+      var d = (from.getBoundingClientRect().top - cr.top) / scaleOf(chat);
+      chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, chat.scrollTop + d - 4);
+    }, 900);
   });
   MO.onEnter(P, 1, function () {
     chat.innerHTML = CHAT0;
@@ -110,7 +119,7 @@
   /* =========================================================================
      2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
      ========================================================================= */
-  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null;
+  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null, lbKbd = false;
   on(s2, 'click', function (e) {
     if (e.target.closest('[data-ec-docs]')) {
       MO.go('client-1');
@@ -127,12 +136,16 @@
       lb.classList.add('on');
       /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
       lbFrom = t;
-      $('.ec-lb-x', lb).focus();
+      lbKbd = e.detail === 0; /* ouverte au clavier (Entrée, Espace) */
+      $('.ec-lb-x', lb).focus({ preventScroll: true });
       return;
     }
     if (e.target.closest('#ec-lb')) {
       lb.classList.remove('on');
-      if (lbFrom) lbFrom.focus();
+      /* au clavier, le focus revient à la vignette sans faire défiler la liste ; après un appui au doigt
+         ou à la souris, il est simplement rendu : la liste ne bouge pas */
+      if (lbFrom && (lbKbd || e.detail === 0)) lbFrom.focus({ preventScroll: true });
+      else unfocus($('.ec-lb-x', lb));
       lbFrom = null;
     }
   });
@@ -364,7 +377,9 @@
         ? 'Livraison chez vous, à Neuilly-sur-Seine. Le jockey vous prévient 20' + NB + 'minutes avant.'
         : 'Modena Courbevoie, 17 rue Pierre Curie. Vos clés vous attendent.';
       paid.classList.add('on');
-      $('[data-go="next"]', paid).focus(); /* le focus passe sur « Continuer », au-dessus du voile */
+      paid.scrollTop = 0;
+      /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
+      $('[data-go="next"]', paid).focus({ preventScroll: true });
       payBtn.classList.remove('is-busy');
       payL.textContent = p.label;
       st5.busy = false;

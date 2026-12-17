@@ -229,7 +229,8 @@
 .ec-slide-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--cta-fill,var(--cta));color:var(--on-cta);transform:translateX(var(--x));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -4px rgba(0,0,0,.55);pointer-events:none}
 .ec-slide:not(.is-drag) .ec-slide-knob{transition:transform .35s var(--ease)}
 .ec-slide:not(.is-drag) .ec-slide-fill{transition:width .35s var(--ease)}
-.ec-slide:not(.is-drag):not(.is-done) .ec-slide-knob .i{animation:ec-nudge 1.600s ease-in-out infinite}
+/* invite du curseur : quatre allers-retours à l'entrée de l'écran, puis plus rien ne bouge au repos */
+.ec-slide:not(.is-drag):not(.is-done) .ec-slide-knob .i{animation:ec-nudge 1.600s ease-in-out 4}
 @keyframes ec-nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
 .ec-slide.is-drag{cursor:grabbing}
 .ec-slide.is-done{border-color:transparent;background:var(--ok);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 24px -14px rgba(21,127,82,.7);cursor:default}
@@ -291,7 +292,10 @@
 .ec-paid>:last-child,.ec-lb-meta{margin-bottom:auto}
 /* le bouton fermer reste au-dessus de la photo */
 .ec-lb-x{z-index:1}
-@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}}
+/* la photo agrandie rétrécit de nouveau, avec un plancher : sa légende et son auteur restent à l'écran, le voile ne défile pas */
+@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}#ec-lb-photo{flex:0 1 auto;min-height:96px}}
+/* très bas (téléphone en paysage, barre d'adresse affichée) : « Paiement reçu » tient sans défiler, du titre au bouton « Continuer » */
+@media (max-height:379px){.ec-paid{gap:6px;padding:10px 20px}.ec-check{display:none}.ec-paid-amount{font-size:30px}}
 
 /* =============================================================================
    6 · Remise des clés
@@ -304,10 +308,11 @@
 .ec-ba-before{background:linear-gradient(180deg,#B7B9BB 0%,#A2A5A8 60%,#73767A 60.200%,#8C8F93 100%)}
 .ec-ba-before svg{filter:saturate(.8) brightness(.92)}
 .ec-ba-after{clip-path:inset(0 0 0 var(--ec-p));background-position:50% 72%}
-.ec-glint{fill:#fff;transform-box:fill-box;transform-origin:center;animation:ec-glint 2.400s ease-in-out infinite}
+/* éclats du vernis : deux scintillements et demi, puis ils restent allumés (aucun saut à la fin, rien ne bouge au repos) */
+.ec-glint{fill:#fff;transform-box:fill-box;transform-origin:center;animation:ec-glint 1.200s ease-in-out 5 alternate both}
 .ec-glint--s{animation-delay:.9s}
 .ec-glint--t{animation-delay:1.500s}
-@keyframes ec-glint{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}
+@keyframes ec-glint{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
 .ec-ba .shot-tag{z-index:2}
 .ec-ba-tag-r{left:auto;right:8px}
 /* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait la photo) */
