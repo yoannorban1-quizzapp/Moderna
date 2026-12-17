@@ -21,7 +21,9 @@
     .replace(/« /g, '«' + NB)
     .replace(/(\d) (h|min|s|ml|L|€|%)(?![A-Za-zÀ-ÿ])/g, '$1' + NB + '$2')
     .replace(/(\d\u00A0h) (\d)/g, '$1' + NB + '$2')
-    .replace(/(\d) (sur) (\d)/g, '$1' + NB + '$2' + NB + '$3');
+    .replace(/(\d) (sur) (\d)/g, '$1' + NB + '$2' + NB + '$3')
+    // « 3 phases », « 17 lavages » : le nombre reste avec son nom (pas avec « à », « et », « de », « par »…)
+    .replace(/(\d) (?!(?:à|au|aux|de|des|du|en|et|ou|par|pour)(?:[\s\u00A0]|$))(?=[a-zà-ÿ])/g, '$1' + NB);
   const t = (s) => esc(fr(s));
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
   const scr = (n) => $('.screen[data-product="atelier"][data-step="' + n + '"]');
