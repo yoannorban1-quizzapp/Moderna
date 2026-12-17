@@ -108,13 +108,23 @@
     clearTimers();
   }
 
+  /* l'élément qui avait le focus vient d'être masqué (écran quitté, passage accueil / lecteur) :
+     le focus passe au bouton suivant ou à la voiture, au lieu de retomber sur la page */
+  function refocus(was) {
+    if (!was || was === document.body || (was.isConnected && was.getClientRects().length)) return;
+    const f = $(cur.view === 'home' ? '.hero-car' : '.dock-btn--next');
+    if (f) f.focus({ preventScroll: true });
+  }
+
   function show(product, step) {
+    const was = document.activeElement;
     leave();
     closeSheet();
     if (product === 'home') {
       cur = { view: 'home', product: null, step: 0 };
       app.dataset.view = 'home';
       setHash('accueil');
+      refocus(was);
       return;
     }
     const list = screens(product);
@@ -144,6 +154,7 @@
     }));
     $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
     run('enter', el);
+    refocus(was);
   }
 
   function go(target) {
@@ -182,15 +193,24 @@
     text('#sheet-goulot', d.goulot || '');
     text('#sheet-effet', d.effet || '');
     $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.go.indexOf(cur.product + '-') === 0));
-    $('#dots').innerHTML = list.map((s, k) =>
-      '<li' + (k + 1 === cur.step ? ' class="on"' : '') + '><button data-go="' + cur.product + '-' + (k + 1) +
-      '" title="' + esc(s.dataset.title || '') + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"></button></li>'
-    ).join('');
+    // les points ne sont refaits qu'au changement de produit : le point activé au clavier garde le focus
+    const dl = $('#dots');
+    if (dl.dataset.p !== cur.product) {
+      dl.innerHTML = list.map((s, k) =>
+        '<li><button data-go="' + cur.product + '-' + (k + 1) +
+        '" title="' + esc(s.dataset.title || '') + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"></button></li>'
+      ).join('');
+      dl.dataset.p = cur.product;
+    }
+    $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
     text('#dock-product', P.name);
     text('#dock-count', cur.step + '/' + n);
     text('#dock-title', d.title || '');
     const last = cur.step === n;
     text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');
+    // le nom annoncé reprend le libellé affiché et dit où mène le bouton
+    $('.dock-btn--next').setAttribute('aria-label', last ? (idx === ORDER.length - 1 ? "Terminer et revenir à l'accueil" : 'Produit suivant : ' + PRODUCTS[ORDER[idx + 1]].name) : 'Écran suivant');
+    $('.dock-btn[data-go="prev"]').setAttribute('aria-label', cur.step === 1 ? (idx === 0 ? "Retour à l'accueil" : 'Produit précédent : ' + PRODUCTS[ORDER[idx - 1]].name) : 'Écran précédent');
   }
 
   /* ---------- mise à l'échelle de l'appareil ----------
@@ -352,6 +372,13 @@
       } catch (e) { /* plein écran refusé par le cadre */ }
     });
   });
+  // le bouton dit ce qu'il fera : entrer dans le plein écran ou en sortir
+  const syncFs = () => {
+    const on = !!document.fullscreenElement, l = on ? 'Quitter le plein écran' : 'Plein écran';
+    $$('#fs, .js-fs').forEach((b) => { b.setAttribute('aria-label', l); b.title = l; b.querySelector('use').setAttribute('href', on ? '#i-shrink' : '#i-expand'); });
+  };
+  document.addEventListener('fullscreenchange', syncFs);
+  syncFs();
 
   /* ---------- la lumière glisse derrière le verre quand on incline l'appareil ---------- */
   (function () {
