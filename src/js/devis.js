@@ -19,6 +19,8 @@
   const icon = (name, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="#i-' + name + '"/></svg>';
   const screen = (n) => $('.screen[data-product="devis"][data-step="' + n + '"]');
   const press = (el, on, attr) => { el.classList.toggle('on', on); el.setAttribute(attr || 'aria-pressed', String(on)); };
+  // bouton radio : un seul arrêt de tabulation par groupe, sur le choix en cours ; les flèches font le reste (core.js)
+  const radio = (el, on) => { press(el, on, 'aria-checked'); el.tabIndex = on ? 0 : -1; };
 
   /* Suite de minuteries d'une séquence, annulable d'un bloc (rejouer, quitter, clic pendant la séquence) */
   function sequence() {
@@ -43,7 +45,7 @@
   if (s1) {
     const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
     const slots = $$('.dv-ppf-slot', s1);
-    const pick = (b) => slots.forEach((x) => press(x, x === b, 'aria-checked'));
+    const pick = (b) => slots.forEach((x) => radio(x, x === b));
     // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
     const reveal = () => {
       const body = $('.m-body', s1), cta = $('.m-cta', s1);
@@ -337,12 +339,12 @@
       if (full.indexOf(S.slot) >= 0) S.slot = [0, 1, 2, 3].filter((i) => full.indexOf(i) < 0)[0] || 0;
       P = plan();
       share(P);
-      days.forEach((b) => press(b, b.dataset.d === S.day, 'aria-checked'));
+      days.forEach((b) => radio(b, b.dataset.d === S.day));
       slots.forEach((b, i) => {
         const taken = full.indexOf(i) >= 0;
         b.classList.toggle('full', taken);
         b.disabled = taken;
-        press(b, i === S.slot, 'aria-checked');
+        radio(b, i === S.slot);
       });
       out.textContent = cap(WDL[P.outAt.getDay()]) + ' ' + dayNum(P.outAt) + ' ' + MON[P.outAt.getMonth()];
       switches.forEach((sw) => press(sw, !!S.opts[sw.dataset.opt], 'aria-checked'));

@@ -61,6 +61,8 @@
 .dv-mode-chev{transition:transform .25s var(--ease)}
 .dv-mode[aria-expanded="true"] .dv-mode-chev{transform:rotate(180deg)}
 .dv-mode-go{flex:none;color:var(--text)}
+/* carte fumée (thème ink) : l'anneau de focus se dessine sur le fond clair de la page, il reste noir */
+.dv-card--photo>.dv-mode:focus-visible{outline-color:#000}
 .dv-card,.dv-mode{transition:transform .3s var(--spring)}
 .dv-card:has(>.dv-mode:active){transform:scale(.985)}
 /* encart du rendez-vous PPF : trois moments, une demande ; la réponse vient de l'atelier */
@@ -150,6 +152,13 @@
 .dv-pick .i{display:none;width:15px;height:15px;stroke-width:2.200}
 .dv-pick.on,.dv-day.on,.dv-slot.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
 .dv-pick.on .i{display:block}
+
+/* petit téléphone (360 × 640, 375 × 667) : schéma resserré, les deux rangées « Type de dégât » restent au-dessus du bouton */
+@media (max-height:680px){
+  #app[data-size="n"] .dv-s3 .m-body{gap:12px}
+  #app[data-size="n"] .dv-s3 .dv-zones{gap:10px;padding:10px}
+  #app[data-size="n"] .dv-s3 .dv-zmap{padding-top:13px;padding-bottom:13px}
+}
 
 /* ---------- 4 · photos guidées ---------- */
 .dv-cam{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);aspect-ratio:350/236;background:#0A0B0D;box-shadow:var(--shadow)}
