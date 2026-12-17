@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Captures d'écran de la maquette pour relecture.
-   node tools/shots.cjs <home|devis|cockpit|client|all> [--mobile] [--w=1440 --h=900] [--scale=2] [--delay=1800] [--steps=1,2] [--out=dossier] [--file=chemin]
+   node tools/shots.cjs <home|devis|cockpit|atelier|client|all> [--mobile] [--w=1440 --h=900] [--scale=2] [--delay=1800] [--steps=1,2] [--out=dossier] [--file=chemin]
    Les erreurs JavaScript de la page sont listées à la fin. */
 const { chromium } = require('playwright');
 const path = require('path');

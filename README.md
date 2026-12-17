@@ -1,31 +1,61 @@
 # Modena OS · maquette cliquable
 
-Maquette de démonstration d'un système de pilotage pour Modena, centre d'esthétique automobile.
-Trois produits, sept écrans chacun, reliés par un seul dossier client.
+Maquette de démonstration d'un système de pilotage pour Modena, centre d'esthétique et de carrosserie automobile.
+Quatre produits, sept écrans chacun, reliés par un seul dossier client. Revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
 
 **C'est une proposition, pas un produit en service : toutes les données sont fictives** (client, véhicule, chiffres, équipe, garages).
 Le logo, les polices et deux photos reprennent la charte du site public de Modena pour que la maquette se lise dans son univers.
 
 | # | Produit | Pour qui | Ce qu'il montre |
 |---|---------|----------|-----------------|
-| 01 | Devis Express | client, sur mobile | le site passe en prêt-devis : plaque, photos, teinte réelle, estimation, créneau |
-| 02 | Cockpit | direction, sur grand écran | flux atelier, goulots, ventes, planning, ouvertures de comptes, marge |
-| 03 | Espace Client | client, sur mobile | suivi en direct, temps avant livraison, accord sur supplément, paiement, restitution |
+| 01 | Devis Express | client, sur mobile | le site passe en prêt-devis : modèle, année et code teinte retrouvés par la plaque, zones du dégât, photos guidées, fourchette, options et créneau, dossier transmis |
+| 02 | Cockpit | direction, sur ordinateur | le point du jour par garage, l'atelier en direct, les goulots, les devis à relancer, la charge par poste, les ouvertures de comptes, une rentabilité approchée par prestation |
+| 03 | Atelier | équipe, sur tablette | l'atelier vu par l'équipe, sans aucun chiffre financier (détail ci-dessous) |
+| 04 | Espace Client | client, sur mobile | suivi en direct avec photos d'étape, teinte validée à l'atelier, supplément, restitution et paiement, remise des clés, avis |
+
+L'Atelier, écran par écran :
+
+1. L'écran de l'entrée : vos états, chaque voiture et son attente, pour que l'équipe ait l'information quand le dirigeant n'est pas là.
+2. Une plaque, et la voiture est reconnue : le véhicule et sa réservation sont retrouvés, l'arrivée est horodatée.
+3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
+4. Les étapes de la fiche, une à une : vos fiches d'étapes, cochées au fil du travail.
+5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de référence de la fiche.
+6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
+7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir les essais à l'atelier.
+
+## Revu après le rendez-vous
+
+La maquette a été reprise après un rendez-vous avec le dirigeant de Modena :
+
+- **Teinte** : elle se valide à l'atelier, sous la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif.
+- **Pas de jockey** : le client dépose et reprend lui-même sa voiture.
+- **Deux durées** : la durée d'atelier reste interne ; le client voit une date de restitution prudente.
+- **Rotation des cabines** : aucune cabine n'a de peintre attitré. Sur la tablette du poste, chacun s'identifie par un code personnel (proposition à valider).
+- **Point du jour, par garage** : demandes, clients venus, panier moyen, canal, prestations faites et encaissées. Le suivi mensuel reste celui des cabinets ; une vue à cinq garages est une projection.
+- **Accès par rôle** : la direction voit tout ; le responsable du garage voit les arrivées, l'attente, les véhicules en cours et les tâches, sans les finances ; l'équipe voit l'atelier, l'agenda et les réservations.
+- **Produit Atelier** : il reprend les états et les fiches d'étapes de l'outil déjà en place, et ajoute l'arrivée par la plaque, l'attente mesurée, les produits confirmés d'un geste et la photo d'étape envoyée au client.
+
+Chaque écran dit où en est son hypothèse. La section de l'écran porte :
+
+- `data-verdict` : `confirmee` (le dirigeant l'a dit ou montré), `revue` (réécrite après le rendez-vous) ou `a-valider` (proposition ou point ouvert). Le lecteur affiche la pastille « Confirmée en rendez-vous », « Revue après le rendez-vous » ou « À valider avec vous » à côté de « Hypothèse de goulot », dans les notes comme dans la fiche du dock ;
+- `data-verdict-note` : ce que le rendez-vous a appris, en une phrase de 160 caractères au plus, affichée en petit sous l'hypothèse.
+
+Sans `data-verdict`, rien ne s'affiche.
 
 ## Ouvrir la maquette
 
 Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne hors ligne, sans serveur.
 
-- Un clic sur la voiture de l'accueil lance la démonstration
+- Un clic sur la voiture de l'accueil lance la démonstration ; un clic sur une carte ouvre son produit
 - Flèches gauche / droite : écran précédent / suivant
-- Touches 1, 2, 3 : aller à un produit
+- Touches 1 à 4 : aller à un produit (1 Devis Express, 2 Cockpit, 3 Atelier, 4 Espace Client)
 - Échap : retour à l'accueil
 - Le lecteur s'adapte à la taille de la fenêtre, pas à l'appareil :
-  - sous 600 px de large (téléphone) : l'écran seul, sur tout l'affichage ;
-  - sous 900 px de large ou 700 px de haut (tablette en portrait, pliable déplié, fenêtre basse) : l'écran sans cadre, à taille réelle quand la hauteur le permet, et les notes à côté ;
-  - au-delà (ordinateur, tablette en paysage) : l'appareil dans son cadre et les notes autour, si le cadre tient sans être réduit de plus de 20 % (à 1440 px de large, dès 800 px de haut pour le téléphone et 850 px pour le Cockpit) ; sinon l'écran sans cadre : le téléphone réduit de 15 % au plus, le Cockpit à pleine largeur, qui défile et dont le bas se fond tant qu'il reste à lire
-- Sur un portable en fenêtre (1440 × 790, 1366 × 768…), le Cockpit s'affiche donc sans cadre ; le bouton plein écran, en haut à droite, rend les cadres à partir de 1440 × 900
-- Le Cockpit se lit mieux en tenant la tablette ou le pliable en paysage
+  - sous 600 px de large (téléphone) : le téléphone occupe l'affichage (480 px de large au plus) ; le Cockpit et l'Atelier sont réduits à la largeur (×0,38 et ×0,34 à 390 px) et invitent à tourner l'écran. Les notes s'ouvrent dans une fiche, depuis la barre du bas ;
+  - sous 900 px de large ou 700 px de haut (tablette en portrait, pliable déplié, fenêtre basse) : l'écran sans cadre. Le téléphone est à taille réelle quand la hauteur le permet, sinon réduit de 15 % au plus, notes à côté. Le Cockpit et l'Atelier sont ramenés à la largeur de la fenêtre (Cockpit ×0,73 à 768 × 1024 et ×0,78 à 820 × 1180, Atelier ×0,66 et ×0,70) et défilent s'ils dépassent ; leurs notes sont dessous, ou dans la fiche de la barre du bas sous 620 px de haut ;
+  - au-delà (ordinateur, tablette en paysage) : l'appareil dans son cadre et les notes autour, si le cadre tient sans être réduit de plus de 20 % (dès 794 px de haut pour le téléphone, 861 px pour le Cockpit et 887 px pour l'Atelier) ; sinon l'écran sans cadre : le téléphone réduit de 15 % au plus, le Cockpit et l'Atelier à la largeur disponible (taille réelle au plus), qui défilent s'ils dépassent la hauteur, le bas fondu tant qu'il reste à lire
+- Sur un portable en fenêtre (1440 × 790, 1366 × 768…), le Cockpit et l'Atelier s'affichent donc sans cadre ; le bouton plein écran, en haut à droite, rend les cadres à partir de 1440 × 900
+- Le Cockpit et l'Atelier se lisent mieux en tenant la tablette ou le pliable en paysage
 - Sur téléphone ou pliable : le bouton en haut à droite de l'accueil passe en plein écran, et le geste « retour » revient à l'écran précédent sans quitter la maquette
 
 ## Parti pris graphique
@@ -39,12 +69,14 @@ La charte Modena reste entière : noir et blanc, Gulzar pour les titres, Outfit 
 Les sources sont dans `src/`. Après une modification :
 
 ```bash
-node build.cjs             # réassemble index.html
-node tools/shots.cjs all   # captures d'écran de contrôle dans .work/shots (Playwright requis)
+node build.cjs                           # réassemble index.html (--out=chemin pour écrire ailleurs)
+node tools/shots.cjs all                 # captures de contrôle de l'accueil et des 28 écrans, dans .work/shots (Playwright requis)
+node tools/shots.cjs atelier --w=1366 --h=768   # un seul produit (home, devis, cockpit, atelier, client), à une taille donnée
+node tools/shots.cjs home --mobile       # sur téléphone (390 × 760 par défaut) ; --file=… et --out=… pour un autre fichier ou dossier
 ```
 
 - `src/css/base.css` : couleurs, matière verre, typographie et composants communs. Le mode d'emploi du verre et la liste des jetons sont en tête de fichier ; les couleurs se changent dans les blocs `[data-skin]`.
 - `tools/ambiance.cjs` : refabrique les fonds d'ambiance (`src/img/amb-*.jpg`) à partir de la photo du tunnel de lumière.
-- `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit.
-- `src/js/core.js` : navigation et utilitaires partagés.
+- `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit (devis, cockpit, atelier, client).
+- `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`).
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.

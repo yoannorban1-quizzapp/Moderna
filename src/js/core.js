@@ -14,6 +14,13 @@
      data-count="1965" [data-decimals="2"] [data-prefix] [data-suffix=" €"]   compteur animé à l'entrée
      data-countdown="114480"   compte à rebours vivant (secondes restantes à l'entrée) ;
                                enfants optionnels [data-cd="d|h|m|s"], sinon texte « 1 j 07 h 48 min 12 s »
+
+   Attributs de la section d'un écran, lus par le lecteur (notes et fiche du dock)
+     data-title, data-goulot, data-effet        titre, hypothèse de goulot, « Ce que ça change »
+     data-verdict="confirmee|revue|a-valider"   statut de l'hypothèse après le rendez-vous : pastille
+                                                « Confirmée en rendez-vous », « Revue après le rendez-vous », « À valider avec vous »
+     data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
+     data-clock="9:42"                          heure affichée par le téléphone sur cet écran
 */
 (function () {
   'use strict';
@@ -275,9 +282,10 @@
      Trois tailles de lecteur, posées sur #app[data-size] :
        n  téléphone (moins de 600 px de large) : la maquette occupe tout l'écran
        m  tablette, pliable déplié ou fenêtre basse : écran et notes côte à côte
-       w  grand écran : appareil encadré, notes autour
+       w  grand écran : appareil encadré, notes autour du téléphone, en bandeau sous le Cockpit et l'Atelier
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
-     sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
+     sans cadre (.is-fluid) ; le Cockpit perd sa barre latérale et la tablette de l'Atelier son cadre,
+     pour prendre la largeur (.is-compact). */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
   const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
