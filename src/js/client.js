@@ -20,6 +20,8 @@
   var scrollTo = function (el, top) {
     try { el.scrollTo({ top: top, behavior: reduced() ? 'auto' : 'smooth' }); } catch (e) { el.scrollTop = top; }
   };
+  /* Après un geste au doigt ou à la souris, le curseur rend le focus : les flèches, Échap et 1/2/3 reviennent au lecteur. */
+  var unfocus = function (el) { if (document.activeElement === el) el.blur(); };
 
   /* Un seul bouton actif dans un groupe (segments, radios). */
   function pick(group, btn) {
@@ -60,12 +62,16 @@
       el.click();
       return;
     }
-    if (e.key !== 'Escape') return;
     var host = scr(cur.step);
+    /* voile plein écran (photo agrandie, paiement reçu) : il n'a qu'un bouton, le Tab y reste */
+    var veil = e.key === 'Tab' && host && $('.ec-lb.on, .ec-paid.on', host);
+    if (veil) { e.preventDefault(); $('button', veil).focus(); return; }
+    if (e.key !== 'Escape') return;
     if (!host || !$('.ec-sheet.on, .ec-lb.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
     closeSheets(host);
+    if (host === s2 && lbFrom) { lbFrom.focus(); lbFrom = null; } /* la photo refermée rend le focus à sa vignette */
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); });
 
@@ -104,7 +110,7 @@
   /* =========================================================================
      2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
      ========================================================================= */
-  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo');
+  var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null;
   on(s2, 'click', function (e) {
     if (e.target.closest('[data-ec-docs]')) {
       MO.go('client-1');
@@ -119,12 +125,20 @@
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
+      /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
+      lbFrom = t;
+      $('.ec-lb-x', lb).focus();
       return;
     }
-    if (e.target.closest('#ec-lb')) lb.classList.remove('on');
+    if (e.target.closest('#ec-lb')) {
+      lb.classList.remove('on');
+      if (lbFrom) lbFrom.focus();
+      lbFrom = null;
+    }
   });
   MO.onEnter(P, 2, function (el) {
     lb.classList.remove('on');
+    lbFrom = null;
     var body = $('.m-body', el), now = $('.is-now', el);
     if (!body || !now) return;
     MO.later(function () {
@@ -244,6 +258,7 @@
     setX(drag.x);
   });
   on(slide, 'pointerup', function () {
+    unfocus(slide);
     if (!drag) return;
     var d = drag;
     drag = null;
@@ -252,6 +267,7 @@
     if (!d.moved || d.x > slideMax() * 0.6) accept(); else setX(0);
   });
   on(slide, 'pointercancel', function () {
+    unfocus(slide);
     if (!drag) return;
     drag = null;
     slide.classList.remove('is-drag');
@@ -343,6 +359,7 @@
         ? 'Livraison chez vous, à Neuilly-sur-Seine. Le jockey vous prévient 20' + NB + 'minutes avant.'
         : 'Modena Courbevoie, 17 rue Pierre Curie. Vos clés vous attendent.';
       paid.classList.add('on');
+      $('[data-go="next"]', paid).focus(); /* le focus passe sur « Continuer », au-dessus du voile */
       payBtn.classList.remove('is-busy');
       payL.textContent = p.label;
       st5.busy = false;
@@ -377,8 +394,8 @@
     try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
   });
   on(ba, 'pointermove', function (e) { if (baDrag) baFrom(e); });
-  on(ba, 'pointerup', function () { baDrag = false; });
-  on(ba, 'pointercancel', function () { baDrag = false; });
+  on(ba, 'pointerup', function () { baDrag = false; unfocus(baHandle); });
+  on(ba, 'pointercancel', function () { baDrag = false; unfocus(baHandle); });
   on(baHandle, 'keydown', function (e) {
     var d = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
     if (e.key === 'Home') { e.preventDefault(); baStop(); setP(4); }
