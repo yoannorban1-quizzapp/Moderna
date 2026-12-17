@@ -23,7 +23,13 @@
     .replace(/(\d\u00A0h) (\d)/g, '$1' + NB + '$2')
     .replace(/(\d) (sur) (\d)/g, '$1' + NB + '$2' + NB + '$3')
     // « 3 phases », « 17 lavages » : le nombre reste avec son nom (pas avec « à », « et », « de », « par »…)
-    .replace(/(\d) (?!(?:à|au|aux|de|des|du|en|et|ou|par|pour)(?:[\s\u00A0]|$))(?=[a-zà-ÿ])/g, '$1' + NB);
+    .replace(/(\d) (?!(?:à|au|aux|de|des|du|en|et|ou|par|pour)(?:[\s\u00A0]|$))(?=[a-zà-ÿ])/g, '$1' + NB)
+    // « mar. 22 », « M. Mercier », « Yanis T. » ne se coupent pas ; une ligne ne commence jamais par « · »
+    .replace(/\b(lun|mar|mer|jeu|ven|sam|dim)\. (?=\d)/g, '$1.' + NB)
+    .replace(/(^|[\s(«\u00A0])(M\.|Mme) (?=[A-ZÉ])/g, '$1$2' + NB)
+    .replace(/\b([A-ZÉ][a-zéèëï]+) ([A-Z]\.)/g, '$1' + NB + '$2')
+    .replace(/\b(Cooper|Carrera|Classe|Continental|Taycan) (S|G|GT|GTS)\b/g, '$1' + NB + '$2')
+    .replace(/ ·/g, NB + '·');
   const t = (s) => esc(fr(s));
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
   const scr = (n) => $('.screen[data-product="atelier"][data-step="' + n + '"]');
@@ -154,12 +160,12 @@
 
   /* fam : est (esthétique) ou car (carrosserie-peinture) ; k : [étapes faites, total, numéro de l'étape en cours] */
   const CARS = [
-    { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
+    { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
       cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', 'attendue vers 8 h 45, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
-    { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe G', pl: 'GJ-318-WP', pr: 'Déchromage',
+    { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0, 9],
       cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
@@ -169,7 +175,7 @@
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
       arr: [['Arrivée', '8 h 05, déposée avant le travail'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
       now: 'Première étape : décontamination', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
-    { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
+    { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
@@ -179,12 +185,12 @@
       cl: 'Client : M. Lefèvre', sale: "devis établi après examen à l'atelier, accepté", atelier: '16 h de main-d\'œuvre', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'mardi 15 déc., examinée le matin même'], ['Faites', 'réception, démontage']],
       now: 'En cours : tôlerie, avec Lucas M.', next: 'Ensuite : préparation' },
-    { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
+    { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
       w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 8, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
       now: 'En cours : dépose des monogrammes et des capteurs, avec Thomas R.', next: 'Ensuite : découpe des films' },
-    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental GT', pl: 'GE-829-HM', pr: 'Lavage intégral',
+    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental\u00A0GT', pl: 'GE-829-HM', pr: 'Lavage intégral',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '4 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
@@ -382,7 +388,7 @@
     ph.setAttribute('aria-label', 'Photo ' + p[0].toLowerCase() + ', prise à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
     ph.innerHTML = '<span class="shot" style="--paint:#24453A;background-image:linear-gradient(' + p[2] + ',transparent 26%,rgba(255,255,255,.55) 42%,rgba(255,255,255,.1) 47%,transparent 62%),linear-gradient(172deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.22) 72%,rgba(0,0,0,.42) 100%)">' +
       (p[3] ? '<svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg>' : '') + '</span>' +
-      '<span class="shot-tag">' + ico('camera') + esc(p[0]) + ' · ' + hm(MINI_ARR) + '</span>';
+      '<span class="shot-tag">' + ico('camera') + esc(p[0]) + NB + '· ' + hm(MINI_ARR) + '</span>';
     $('#at-ph-n', el).textContent = (k + 1) + ' sur 4';
   }
   function play2(el) {
@@ -465,7 +471,7 @@
     const lock = $('.at-lock', el);
     lock.classList.add('is-ok');
     $('#at-lock-t', el).textContent = 'Code reconnu';
-    $('#at-lock-s', el).textContent = 'Yanis T. · tablette du poste lavage';
+    $('#at-lock-s', el).textContent = fr('Yanis T. · tablette du poste lavage');
     $$('#at-pad .at-key', el).forEach((k) => { k.disabled = true; });
     $('#at-hi-when', el).textContent = hm(now());
     $('#at-hello-off', el).hidden = true;
@@ -684,8 +690,8 @@
     $('#at-track', el).innerHTML =
       /* la Mini, au poste lavage */
       '<section class="at-panel at-tc at-in" style="--i:0" aria-label="Mini Cooper S, poste lavage">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + 'Poste lavage · Yanis T.</span>' + stChip('enc', 'Étape 2 sur 12') + '</div>' +
-        '<div class="at-tc-m">' + plate('GF-736-NP') + '<b>Mini Cooper S</b></div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + t('Poste lavage · Yanis T.') + '</span>' + stChip('enc', 'Étape 2 sur 12') + '</div>' +
+        '<div class="at-tc-m">' + plate('GF-736-NP') + '<b>' + t('Mini Cooper S') + '</b></div>' +
         '<p class="at-tc-p">' + t('Lavage essentiel · jantes et passages de roue depuis 9 h 36') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn">12' + NB + 'min</b>' + t(' · arrivée 8 h 52, démarrage 9 h 04')) +
@@ -698,8 +704,8 @@
       '<section class="at-panel at-tc at-in" id="at-bentley" style="--i:1" aria-label="Bentley Continental GT, poste lavage">' + bentley5(false) + '</section>' +
       /* la Taycan, au poste films */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + 'Poste films · Thomas R.</span>' + stChip('enc', 'Étape 3 sur 8') + '</div>' +
-        '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>Porsche Taycan GTS</b></div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Thomas R.') + '</span>' + stChip('enc', 'Étape 3 sur 8') + '</div>' +
+        '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b>8' + NB + 'min</b>' + t(' · arrivée 8 h 00, démarrage 8 h 08')) +
@@ -710,7 +716,7 @@
       '</section>' +
       /* le Range Rover, sur place sans démarrage */
       '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Range Rover Sport, sur place, pas commencé">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + 'Parking · prévu au poste films</span>' + stChip('sur', 'Pas commencé') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking · prévu au poste films') + '</span>' + stChip('sur', 'Pas commencé') + '</div>' +
         '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Range Rover Sport</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -725,7 +731,7 @@
     const row = (a, b) => '<div class="at-tc-r"><dt>' + t(a) + '</dt><dd>' + b + '</dd></div>';
     const head = '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + 'Poste lavage</span>' +
       (closed ? stChip('ter', 'Terminé') : stChip('enc', '11 étapes sur 12')) + '</div>' +
-      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>Bentley Continental GT</b></div>' +
+      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Bentley Continental GT') + '</b></div>' +
       '<p class="at-tc-p">' + t('Lavage intégral · réservé en ligne · prête à 12 h') + '</p>';
     if (closed) {
       return head + '<dl class="at-tc-rows">' +
