@@ -528,6 +528,8 @@ svg{display:block}
   #app[data-size="n"] .player[data-kind="desk"] .rotate-hint,#app[data-size="m"] .player[data-kind="desk"] .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
 }
 @keyframes hint{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+/* sans mouvement : la bulle apparaît puis disparaît d'un coup, sans fondu (#app l'emporte sur la règle * !important) */
+@media (prefers-reduced-motion:reduce){#app .rotate-hint{animation-duration:7s!important;animation-timing-function:step-end!important}}
 
 /* Sans flou d'arrière-plan disponible : le verre flottant devient presque opaque, pour rester lisible */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
