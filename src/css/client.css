@@ -310,6 +310,11 @@
 @keyframes ec-glint{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}
 .ec-ba .shot-tag{z-index:2}
 .ec-ba-tag-r{left:auto;right:8px}
+/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait la photo) */
+.ec-ba-win{position:absolute;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}
+.ec-ba-win-l{left:0;right:calc(100% - var(--ec-p))}
+.ec-ba-win-r{left:var(--ec-p);right:0}
+.ec-ba-win .shot-tag{white-space:nowrap}
 .ec-ba-handle{position:absolute;top:0;bottom:0;left:var(--ec-p);z-index:3;width:44px;margin-left:-22px;display:grid;place-items:center;cursor:ew-resize;touch-action:none}
 .ec-ba-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
 .ec-ba-knob{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFFFFF,#ECEDF1);color:#0B0C0E;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(12,14,20,.08),0 8px 18px -6px rgba(0,0,0,.6)}
