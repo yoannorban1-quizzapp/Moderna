@@ -696,7 +696,7 @@
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn">12' + NB + 'min</b>' + t(' · arrivée 8 h 52, démarrage 9 h 04')) +
           row('Étape 1, pré-lavage', '<b class="is-over">' + t('32 min réelles') + '</b>' + t(' pour 30 min de fiche')) +
-          row('Deux durées', t('atelier 2 h, fin vers 11 h 06 · annoncée au client : prête à 18 h')) +
+          row('Deux durées', t('atelier 2 h, fin vers 11 h 06 · annoncée : 18 h')) +
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30) + '</div>' +
       '</section>' +
