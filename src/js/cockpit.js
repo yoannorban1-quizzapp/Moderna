@@ -239,7 +239,7 @@
     const root = screen(1), main = $('.d-main', root), count = $('#ck-dec-count'), lead = $('#ck-lead');
     const DONE = {
       slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Sofiane A. et Julien P. sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux livraisons de vendredi sont tenues.'],
-      shift: ['G63 décalée', 'Peinture samedi matin. M. Ruiz reçoit sa nouvelle date de livraison.', 'G63 décalée à samedi. M. Ruiz est prévenu par SMS.'],
+      shift: ['Clients prévenus', 'G63 et MC20 livrées un jour plus tard. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', "G63 et MC20 décalées d'un jour. M. Ruiz et M. Darmon sont prévenus par SMS."],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
       nudge: ['Relance partie', 'SMS envoyé à M. Delacroix. La suite du dossier est dans Ventes.', 'Relance envoyée à M. Delacroix.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
@@ -365,6 +365,10 @@
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
     let flow = FLOWS[0], filter = 'all', open = null;
+    /* La légende de l'en-tête compte tout l'atelier, comme le sur-titre « 31 véhicules » et la tuile de cockpit-1 ;
+       le filtre « À surveiller » compte l'onglet affiché. */
+    const all = { ok: 0, warn: 0, bad: 0 };
+    FLOWS.forEach((f) => f.cars.forEach((c) => { all[c[7]]++; }));
 
     function card(c, k) {
       return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
@@ -382,9 +386,9 @@
       const blocked = flow.cars.filter((c) => c[9]).length;
       tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" data-flow="' + f.id + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
       legend.innerHTML = '<span class="ck-hs">Temps avant livraison</span>' +
-        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + n.ok + " à l'heure</span>" +
-        '<span class="chip chip--warn">' + ico('clock') + n.warn + ' à risque</span>' +
-        '<span class="chip chip--bad">' + ico('alert') + n.bad + ' en retard</span>';
+        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
+        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
+        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
         '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
       board.classList.toggle('ck-board--wide', flow.stages.length < 8);
@@ -436,7 +440,7 @@
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
             '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + Math.min(100, fg[1] / fg[0] * 100).toFixed(1) + '%"></i></div>' +
             '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
-            (fg[2] < 0 ? state('bad', 'En perte · ' + fg[2] + ' %') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
+            (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
           ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
@@ -524,6 +528,7 @@
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
       count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
+      $('#ck-sim-v').nextElementSibling.textContent = 'véhicule' + (veh > 1 ? 's' : '') + ' par mois';
       count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
@@ -616,12 +621,13 @@
       }
       const b = e.target.closest('[data-nudge]');
       if (!b) return;
-      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot';
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], hot = q[8] === 'hot', last = q[6] >= 3;
       row.classList.add('is-sent');
       b.innerHTML = ico('check') + (hot ? 'Appel planifié' : 'Envoyée');
       if (!hot) { const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on'); }
       $('.ck-seq span', row).textContent = hot ? fr('Sarah D., 9 h 30') : fr("envoyée à l'instant");
-      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+      MO.toast(ico(hot ? 'phone' : 'send') + '<span>' + t(hot ? 'Appel confié à Sarah D. pour ' + q[1] + ', à 9 h 30.'
+        : last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
     });
     render();
     MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
@@ -825,10 +831,11 @@
     }
     function render() {
       const d = SETS[key], max = d.steps[0][1], tmax = Math.max.apply(null, d.steps.map((s) => s[2]));
+      const bump = extra && extra.key === key;   // invitation envoyée : une ouverture de plus
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
       $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
-        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(k[1]) + '</b>' +
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1]) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
         '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
@@ -871,8 +878,6 @@
         const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
         extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
         render();
-        const kpi = $('[data-kpi="1"]', root);
-        if (kpi) kpi.textContent = String(parseInt(SETS[key].kpis[1][1], 10) + 1);
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
         const x = $('[data-close]', $('#ck-modal-6'));
@@ -910,7 +915,7 @@
       ['Audi RS6 Avant', 'MP-26-1229', 2380, 10, 11, 60, 'prêt à livrer'],
       ['Maserati MC20', 'MP-26-1238', 7950, 12.5, 36.5, 64, 'prévisionnelle'],
     ];
-    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage Intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
+    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
     /* [payeur, type, encours, dont plus de 45 jours] */
     const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
     const CASH = [142, 128, 119, 134, 151, 147, 163, 178];
