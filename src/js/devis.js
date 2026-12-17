@@ -38,17 +38,48 @@
   };
   S.mode = 'depot';
 
-  /* ---------- 1 · page service ---------- */
+  /* ---------- 1 · le site : prix en ligne, rendez-vous PPF, estimation sur photos ---------- */
   const s1 = screen(1);
   if (s1) {
+    const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
+    const slots = $$('.dv-ppf-slot', s1);
+    const pick = (b) => slots.forEach((x) => press(x, x === b, 'aria-checked'));
+    // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
+    const reveal = () => {
+      const body = $('.m-body', s1), cta = $('.m-cta', s1);
+      const bottom = Math.min(body.getBoundingClientRect().bottom, cta ? cta.getBoundingClientRect().top : Infinity);
+      const over = box.getBoundingClientRect().bottom + 30 - bottom;
+      if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    const open = (on) => {
+      ppf.setAttribute('aria-expanded', String(on));
+      box.hidden = !on;
+      if (on) MO.later(reveal, 40);
+    };
+    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); };
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
-    $('#dv-callback', s1).addEventListener('click', () => MO.toast(
-      icon('check', 'i--s') + '<span class="dv-toast">Demande enregistrée.<br>Un conseiller vous rappelle sous 24' + NB + 'h.</span>', 3400));
+    // prix en ligne : la réservation que l'atelier utilise déjà prend le relais
+    $('#dv-book', s1).addEventListener('click', () => MO.toast(
+      icon('calendar', 'i--s') + '<span class="dv-toast">Réservation en ligne' + NB + ': formule, gabarit de votre voiture et créneau.</span>', 3000));
+    // PPF : l'encart s'ouvre sous la carte, la demande part sans quitter la page
+    ppf.addEventListener('click', () => open(box.hidden));
+    $('#dv-ppf-slots', s1).addEventListener('click', (e) => {
+      const b = e.target.closest('.dv-ppf-slot');
+      if (b) pick(b);
+    });
+    $('#dv-ppf-go', s1).addEventListener('click', () => {
+      const b = slots.find((x) => x.classList.contains('on')) || slots[0];
+      $('#dv-ppf-when', s1).textContent = b.dataset.when;
+      ask.hidden = true;
+      ok.hidden = false;
+      ok.focus();
+    });
+    MO.onEnter('devis', 1, reset);
   }
 
-  /* ---------- 2 · plaque → véhicule dans sa teinte réelle ---------- */
+  /* ---------- 2 · plaque → véhicule reconnu : modèle, année exacte, génération, code teinte constructeur ---------- */
   const s2 = screen(2);
   if (s2) {
     const box = $('.dv-s2', s2), txt = $('#dv-plate-txt', s2), st = $('#dv-plate-state', s2);

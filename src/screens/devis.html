@@ -1,7 +1,7 @@
 <!-- data-clock : heure du téléphone encadré, de 8:07 à 8:10 ; la demande part à 8 h 10, l'heure de référence
      des comptes à rebours des écrans 6 et 7 (devis.js), et le Cockpit de 8 h 12 l'a reçue « il y a 2 min » -->
-<!-- ===================== DEVIS EXPRESS · 1/7 · Prestation : la page « Carrosserie et peinture » du site, rendue prête-devis ===================== -->
-<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Le site passe en prêt-devis" data-goulot="Sur le site aujourd'hui&nbsp;: un formulaire, un rappel sous 24&nbsp;h, puis un devis après examen à l'atelier ou sur photos." data-effet="Le site chiffre 24&nbsp;h/24. Chaque demande arrive complète, sans mobiliser un conseiller.">
+<!-- ===================== DEVIS EXPRESS · 1/7 · Le site : trois modes de vente ; l'estimation sur photos pour ce qui ne se chiffre pas sans voir ===================== -->
+<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous rappelez plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de rappeler.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
     <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
@@ -35,54 +35,76 @@
     </header>
 
     <div class="m-body">
-      <div class="dv-hero photo-carrosserie rise" role="img" aria-label="Un peintre applique la teinte au pistolet, en cabine">
-        <p class="shot-tag dv-hero-cap"><svg class="i i--s"><use href="#i-spray"/></svg>Peinture en cabine, à la teinte d'origine</p>
-      </div>
+      <div class="dv-hero photo-carrosserie rise" role="img" aria-label="Un peintre applique la teinte au pistolet, en cabine"></div>
 
       <div class="dv-headline rise" style="--i:1">
-        <p class="dv-kicker">Carrosserie et peinture automobile à Courbevoie</p>
-        <h1 class="dv-h1">Votre devis en <span class="nowrap">3 minutes</span></h1>
-        <p class="m-lead">Rayure de parking, choc en ville, impact de gravillon ou vernis qui s'écaille&nbsp;: une plaque, quelques photos, et nous chiffrons.</p>
+        <p class="dv-kicker">Esthétique et carrosserie automobile à Courbevoie</p>
+        <h1 class="dv-h1">Votre prix, selon la prestation</h1>
       </div>
 
-      <ol class="dv-how rise" style="--i:2" aria-label="Les étapes du devis en ligne">
-        <li><b><svg class="i" aria-hidden="true"><use href="#i-car"/></svg></b>Véhicule</li>
-        <li><b><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></b>Photos</li>
-        <li><b><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></b>Devis</li>
-        <li><b><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></b>Créneau</li>
-      </ol>
-
-      <ul class="glass dv-trust rise" style="--i:3">
-        <li><svg class="i"><use href="#i-clock"/></svg><span>Devis ferme sous 2&nbsp;h ouvrées</span></li>
-        <li><svg class="i"><use href="#i-spray"/></svg><span>Teinte d'origine garantie au code constructeur</span></li>
-        <li><svg class="i"><use href="#i-sparkle"/></svg><span>Véhicule nettoyé à la restitution</span></li>
+      <!-- les trois modes de vente, réglés par le dirigeant pour chaque prestation de son catalogue :
+           le prix en ligne renvoie à sa réservation actuelle, le PPF se vend en face à face,
+           l'estimation sur photos (la suite de la démonstration) chiffre ce qui ne se chiffre pas sans voir -->
+      <ul class="dv-modes" aria-label="Trois façons d'obtenir votre prix">
+        <li class="glass dv-card rise" style="--i:2">
+          <button class="dv-mode" type="button" id="dv-book">
+            <span class="ico"><svg class="i"><use href="#i-calendar"/></svg></span>
+            <span class="dv-mode-main">
+              <span class="dv-mode-top"><span class="dv-mode-k">Prix en ligne</span><span class="dv-mode-act">Réserver<svg class="i i--s" aria-hidden="true"><use href="#i-chev-r"/></svg></span></span>
+              <b class="dv-mode-t">Lavage, céramique</b>
+              <span class="dv-mode-s">Prix fixe ou «&nbsp;à partir de&nbsp;», selon le gabarit.</span>
+            </span>
+          </button>
+        </li>
+        <li class="glass dv-card rise" style="--i:3">
+          <button class="dv-mode" type="button" id="dv-ppf" aria-expanded="false" aria-controls="dv-ppf-box">
+            <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
+            <span class="dv-mode-main">
+              <span class="dv-mode-top"><span class="dv-mode-k">Sur rendez-vous</span><span class="dv-mode-act">Venir voir<svg class="i i--s dv-mode-chev" aria-hidden="true"><use href="#i-chev-d"/></svg></span></span>
+              <b class="dv-mode-t">Films de protection (PPF)</b>
+              <span class="dv-mode-s">Face avant ou intégral&nbsp;: venez voir et toucher les films.</span>
+            </span>
+          </button>
+          <!-- l'encart de rendez-vous s'ouvre dans la page : on ne sort pas du parcours -->
+          <div class="dv-ppf" id="dv-ppf-box" hidden>
+            <div class="dv-ppf-ask" id="dv-ppf-ask">
+              <p class="dv-ppf-t">Un moment pour venir voir les films</p>
+              <div class="dv-ppf-slots" id="dv-ppf-slots" role="radiogroup" aria-label="Rendez-vous pour voir les films">
+                <button class="dv-ppf-slot on" type="button" role="radio" aria-checked="true" data-when="mercredi 16 déc. à 18&nbsp;h&nbsp;00"><span>mer. 16 déc.</span><b>18&nbsp;h&nbsp;00</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" data-when="jeudi 17 déc. à 12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" data-when="samedi 19 déc. à 10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
+              </div>
+              <button class="btn btn--primary btn--sm btn--block" type="button" id="dv-ppf-go">Demander ce rendez-vous</button>
+            </div>
+            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à 18&nbsp;h&nbsp;00</b>. Nous vous confirmons le rendez-vous par SMS.</span></p>
+          </div>
+        </li>
+        <li class="glass--dark dv-card dv-card--photo rise" data-skin="ink" style="--i:4">
+          <button class="dv-mode" type="button" data-go="next">
+            <span class="ico"><svg class="i"><use href="#i-camera"/></svg></span>
+            <span class="dv-mode-main">
+              <span class="dv-mode-top"><span class="dv-mode-k">Estimation sur photos</span><svg class="i i--s dv-mode-go" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
+              <b class="dv-mode-t">Carrosserie, déchromage, jantes</b>
+              <span class="dv-mode-s">Une plaque, 4 photos&nbsp;: une fourchette en 3&nbsp;minutes, 24&nbsp;h/24.</span>
+            </span>
+          </button>
+        </li>
       </ul>
-
-      <div class="dv-method">
-        <p class="eyebrow">Notre méthode</p>
-        <ol>
-          <li>Peinture en cabine, à la teinte d'origine</li>
-          <li>Raccords fondus sur les éléments voisins</li>
-          <li>Polissage de finition</li>
-          <li>Nettoyage du véhicule avant restitution</li>
-        </ol>
-      </div>
 
       <div class="glass dv-addr">
         <svg class="i"><use href="#i-pin"/></svg>
-        <p><b>Modena Courbevoie</b><br>17 rue Pierre Curie, 92400 Courbevoie, aux portes de La Défense.<br>Du lundi au samedi, de 9&nbsp;h à 19&nbsp;h · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</p>
+        <p><b>Modena Courbevoie</b><br>17&nbsp;rue Pierre&nbsp;Curie, 92400 Courbevoie, aux portes de La Défense.<br>Du lundi au samedi, de 9&nbsp;h à 19&nbsp;h · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</p>
       </div>
     </div>
 
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next">Obtenir mon devis <svg class="i"><use href="#i-arrow-r"/></svg></button>
-      <button class="btn btn--quiet btn--sm btn--block" type="button" id="dv-callback"><svg class="i i--s"><use href="#i-phone"/></svg>Être rappelé sous 24&nbsp;h</button>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next">Obtenir mon estimation <svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- ===================== 2/7 · Véhicule : la plaque suffit, la voiture s'affiche dans sa teinte réelle ===================== -->
-<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture s'affiche dans sa teinte" data-goulot="Au téléphone, le véhicule se décrit à l'oral&nbsp;: modèle, finition et teinte restent à vérifier à l'atelier." data-effet="La plaque suffit. Modèle exact et code teinte en deux secondes.">
+<!-- ===================== 2/7 · Véhicule : la plaque suffit, modèle, année exacte et code teinte retrouvés ===================== -->
+<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture est reconnue" data-goulot="Le véhicule se saisit à la main&nbsp;; l'année exacte manque parfois." data-effet="La plaque suffit&nbsp;: modèle, année exacte et code teinte constructeur en deux secondes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: l'outil gratuit que vous utilisez ne donne pas l'année exacte, et la teinte se vérifie à l'atelier, pas à l'écran.">
   <div class="m dv-s2">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
