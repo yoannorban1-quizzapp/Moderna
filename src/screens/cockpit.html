@@ -343,52 +343,64 @@
   </div>
 </section>
 
-<!-- ===================== COCKPIT · 7/7 · Marge et trésorerie ===================== -->
-<section class="screen" data-product="cockpit" data-step="7" data-title="La marge par dossier, la trésorerie devant soi" data-goulot="La marge par dossier se lit trop tard. Les encours des comptes pros se relancent à la main." data-effet="Marge par dossier en temps réel, encours relancés automatiquement.">
+<!-- ===================== COCKPIT · 7/7 · Rentabilité approchée ===================== -->
+<section class="screen" data-product="cockpit" data-step="7" data-title="La rentabilité approchée, par prestation" data-goulot="La rentabilité d'une prestation se lit trop tard, une fois par mois, sans le temps passé ni les produits consommés." data-effet="Une estimation au jour, prestation par prestation&nbsp;: le prix, le temps des tablettes et les produits des fiches d'étapes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos cabinets vous suivent déjà chaque mois&nbsp;; ici, une estimation au jour, prestation par prestation.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Marge et trésorerie · décembre 2026, à date</p>
-          <h1 class="d-title">La marge par dossier, la trésorerie devant soi</h1>
+          <p class="eyebrow">Rentabilité · Courbevoie · mardi 15 décembre</p>
+          <h1 class="d-title">La rentabilité approchée, par prestation</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Mis à jour à chaque pointage d'heures</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Estimation · le suivi mensuel reste celui de vos cabinets</span>
         </div>
       </header>
 
-      <div class="ck-kpis ck-kpis--4">
-        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Marge brute<svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><b class="ck-kpi-v"><span data-count="58">58</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+2&nbsp;points sur novembre</span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Taux horaire effectif<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span data-count="91">91</span>&nbsp;€</b><span class="ck-kpi-s">pour 95&nbsp;€ affichés à l'heure</span></article>
-        <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Productivité de l'atelier<svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><b class="ck-kpi-v"><span data-count="87">87</span>&nbsp;%</b><span class="ck-kpi-s">heures facturées sur heures de présence</span></article>
+      <div class="ck-kpis ck-kpis--4" data-only="direction">
+        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Encaissé aujourd'hui<svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b class="ck-kpi-v"><span data-ck-count="3180">3&nbsp;180</span>&nbsp;€</b><span class="ck-kpi-s">1 paiement en ligne, à 7&nbsp;h&nbsp;40</span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Encaissé hier<svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><b class="ck-kpi-v"><span data-ck-count="12474">12&nbsp;474</span>&nbsp;€</b><span class="ck-kpi-s">9 prestations encaissées sur 11 faites</span></article>
+        <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Fiches d'étapes remplies<svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg></span><b class="ck-kpi-v">1 sur 7</b><span class="ck-kpi-s">le Lavage essentiel, produits compris</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pros<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
       </div>
 
-      <div class="ck-fin">
+      <div class="ck-fin" data-only="direction">
+        <section class="ck-card" aria-labelledby="ck-rt-t">
+          <div class="ck-card-h"><h2 class="ck-h" id="ck-rt-t">Rentabilité approchée, par prestation</h2><span class="ck-hs">30 derniers jours · prix moyen TTC</span></div>
+          <div class="ck-rt-w">
+            <table class="ck-rt" id="ck-rt">
+              <thead><tr><th scope="col">Prestation</th><th scope="col">Prix moyen</th><th scope="col">Temps réel / référence</th><th scope="col">Produits</th><th scope="col">Marge approchée</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="ck-rt-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Marge approchée&nbsp;: prix HT, moins le temps réel à 30&nbsp;€ de l'heure chargée (hypothèse, à remplacer par la vôtre), moins les produits de la fiche d'étapes. Sans produits saisis, c'est un plafond.</span></p>
+        </section>
         <div class="ck-col">
-          <section class="ck-card" style="flex:1.360" aria-label="Marge par dossier">
-            <div class="ck-card-h"><h2 class="ck-h">Marge par dossier</h2><span class="ck-hs">Heures passées, comparées aux heures vendues</span></div>
-            <div class="ck-mg-h"><span>Dossier</span><span>Facturé HT</span><span>Heures passées / vendues</span><span>Marge</span></div>
-            <div class="ck-mg-list" id="ck-margins"></div>
-          </section>
-          <section class="ck-card" style="flex:1" aria-label="Chiffre d'affaires par activité">
-            <div class="ck-card-h"><h2 class="ck-h">Chiffre d'affaires par activité</h2><span class="ck-hs">131&nbsp;400&nbsp;€ en décembre, à date</span></div>
-            <div class="ck-act" id="ck-acts"></div>
-          </section>
-        </div>
-        <div class="ck-col">
-          <section class="ck-card" aria-label="Trésorerie prévisionnelle">
-            <div class="ck-card-h"><h2 class="ck-h">Trésorerie prévisionnelle</h2><span class="ck-hs">8 semaines à venir</span></div>
-            <div class="ck-cash-top"><b>142&nbsp;000&nbsp;€</b><span>en banque ce matin, puis les flux connus</span></div>
-            <div id="ck-cash"></div>
-          </section>
-          <section class="ck-card" style="flex:1" aria-label="Encours des comptes pros">
-            <div class="ck-card-h"><h2 class="ck-h">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
+          <section class="ck-card" style="flex:1.150" aria-labelledby="ck-pay-t">
+            <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
             <div class="ck-pay" id="ck-pay"></div>
+          </section>
+          <section class="ck-card ck-bank" style="flex:1" aria-labelledby="ck-bank-t">
+            <div class="ck-card-h"><h2 class="ck-h" id="ck-bank-t">Solde bancaire et trésorerie</h2><span class="chip">Pas encore connecté</span></div>
+            <div class="ck-bank-b">
+              <svg class="ck-bank-g" viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true"><path class="ck-bank-gl" d="M0 24H360M0 48H360M0 72H360"/><path class="ck-bank-ln" d="M4 50L54 60L104 68L154 52L204 38L254 42L304 30L356 20"/></svg>
+              <p><b>Si vous connectez votre banque</b><span>le solde du matin, puis les flux connus, huit semaines devant vous.</span></p>
+            </div>
           </section>
         </div>
       </div>
+
+      <section class="ck-lockp" data-only="garage" aria-labelledby="ck-lockp-t">
+        <span class="ck-lockp-i"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <h2 class="ck-lockp-t" id="ck-lockp-t">Réservé à la direction</h2>
+        <p>La rentabilité, les encaissements et les encours des comptes pros sont réservés à la direction.</p>
+        <p>Vous gardez les arrivées, l'attente sur place, les véhicules en cours, le planning et les tâches.</p>
+        <div class="ck-lockp-a">
+          <button type="button" class="btn ck-btn btn--primary" data-go="cockpit-2"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Voir l'atelier</button>
+          <button type="button" class="btn ck-btn btn--ghost" data-ck-role-to="direction"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Démonstration&nbsp;: vue direction</button>
+        </div>
+      </section>
     </main>
   </div>
 </section>

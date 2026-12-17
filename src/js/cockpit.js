@@ -79,7 +79,6 @@
     }
     const hide = () => tip.classList.remove('on');
     root.addEventListener('pointermove', (e) => {
-      if (e.target.closest('.ck-hit')) return;
       const el = e.target.closest('[data-tv]');
       if (!el) { hide(); return; }
       const p = fromClient(e.clientX, e.clientY);
@@ -150,66 +149,6 @@
     const o = overlays.find((x) => x.step === cur.step && x.isOpen());
     if (o) { e.stopPropagation(); e.preventDefault(); o.close(); }
   }, true);
-
-  /* ---------- Courbe (une série, un axe) ---------- */
-  function lineChart(host, o) {
-    const W = o.w, H = o.h, L = o.left || 40, R = 16, T = 14, B = 22;
-    const iw = W - L - R, ih = H - T - B, n = o.pts.length;
-    const X = (i) => L + iw * i / (n - 1), Y = (v) => T + ih * (1 - (v - o.min) / (o.max - o.min));
-    const f = (v) => v.toFixed(1);
-    let s = '<svg class="ck-chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(o.label) + '">';
-    o.ticks.forEach((v) => {
-      s += '<line class="ck-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
-        '<text x="' + (L - 8) + '" y="' + f(Y(v) + 3.5) + '" text-anchor="end">' + esc(o.tick(v)) + '</text>';
-    });
-    o.xs.forEach((x, i) => {
-      if (x) s += '<text x="' + f(X(i)) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '">' + esc(x) + '</text>';
-    });
-    const d = o.pts.map((v, i) => (i ? 'L' : 'M') + f(X(i)) + ' ' + f(Y(v))).join('');
-    s += '<path class="ck-area" d="' + d + 'L' + f(X(n - 1)) + ' ' + f(T + ih) + 'L' + f(X(0)) + ' ' + f(T + ih) + 'Z"/>';
-    if (o.ref) {
-      s += '<line class="ck-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(o.ref[0])) + '" y2="' + f(Y(o.ref[0])) + '"/>' +
-        '<text class="ck-ref-t" x="' + (W - R) + '" y="' + f(Y(o.ref[0]) + 15) + '" text-anchor="end">' + esc(o.ref[1]) + '</text>';
-    }
-    s += '<path class="ck-ln" pathLength="1" d="' + d + '"/>';
-    if (o.mark) {
-      s += '<circle class="ck-mk" cx="' + f(X(o.mark[0])) + '" cy="' + f(Y(o.pts[o.mark[0]])) + '" r="4"/>' +
-        '<text class="ck-mk-t" x="' + f(X(o.mark[0])) + '" y="' + f(Y(o.ref ? o.ref[0] : o.pts[o.mark[0]]) + 15) + '" text-anchor="middle">' + esc(o.mark[1]) + '</text>';
-    }
-    s += '<circle class="ck-end" cx="' + f(X(n - 1)) + '" cy="' + f(Y(o.pts[n - 1])) + '" r="4.5"/>' +
-      '<text class="ck-end-t" x="' + f(X(n - 1) + 4) + '" y="' + f(Y(o.pts[n - 1]) - 11) + '" text-anchor="end">' + esc(o.end) + '</text>' +
-      '<line class="ck-cross" y1="' + T + '" y2="' + (T + ih) + '"/><circle class="ck-hov" r="4.5"/>' +
-      '<rect class="ck-hit" x="' + L + '" y="' + T + '" width="' + iw + '" height="' + ih + '" tabindex="0" role="slider" aria-label="' + esc(o.label) +
-      '" aria-valuemin="0" aria-valuemax="' + (n - 1) + '" aria-valuenow="' + (n - 1) + '" aria-valuetext="' + esc(o.tip(n - 1).join(', ')) + '"/></svg>' +
-      '<table class="ck-sr"><caption>' + esc(o.label) + '</caption><tbody>' +
-      o.pts.map((v, i) => '<tr><th scope="row">' + esc(o.tip(i)[1]) + '</th><td>' + esc(o.tip(i)[0]) + '</td></tr>').join('') + '</tbody></table>';
-    host.innerHTML = s;
-    const svg = $('svg', host), hit = $('.ck-hit', host), cross = $('.ck-cross', host), hov = $('.ck-hov', host);
-    let cur = n - 1;
-    function at(i) {
-      cur = Math.max(0, Math.min(n - 1, i));
-      cross.setAttribute('x1', f(X(cur))); cross.setAttribute('x2', f(X(cur)));
-      hov.setAttribute('cx', f(X(cur))); hov.setAttribute('cy', f(Y(o.pts[cur])));
-      svg.classList.add('is-hover');
-      const tp = o.tip(cur);
-      hit.setAttribute('aria-valuenow', cur); hit.setAttribute('aria-valuetext', tp.join(', '));
-      const r = svg.getBoundingClientRect(), k = r.width / W;
-      const p = o.tips.fromClient(r.left + X(cur) * k, r.top + Y(o.pts[cur]) * k);
-      o.tips.show(tp[0], tp[1], p[0], p[1]);
-    }
-    const off = () => { svg.classList.remove('is-hover'); o.tips.hide(); };
-    hit.addEventListener('pointermove', (e) => {
-      const r = svg.getBoundingClientRect();
-      at(Math.round(((e.clientX - r.left) / r.width * W - L) / iw * (n - 1)));
-    });
-    hit.addEventListener('pointerleave', off);
-    hit.addEventListener('blur', off);
-    hit.addEventListener('focus', () => at(cur));
-    hit.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); at(cur - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); at(cur + 1); }
-    });
-  }
 
   /* ---------- Histogramme (colonnes fines, ligne d'objectif en tirets) ---------- */
   function colChart(host, o) {
@@ -1195,43 +1134,42 @@
   });
 
   /* =====================================================================
-     7 · Marge et trésorerie
+     7 · Rentabilité approchée, par prestation (réservée à la direction)
      ===================================================================== */
-  safe('marge', () => {
+  safe('rentabilité', () => {
     const root = screen(7);
-    /* [dossier, n°, facturé HT, heures passées, heures vendues, marge %, précision] */
-    const MARGES = [
-      ['Ferrari Roma', 'MP-26-1231', 6840, 28.5, 31, 62, 'en cours'],
-      ['Mercedes-AMG GT', 'MP-26-1227', 4260, 31, 19.5, -6, 'reprise peinture'],
-      ['Mercedes-AMG G63', 'MP-26-1235', 5120, 14, 24, 57, 'prévisionnelle'],
-      ['Audi RS6 Avant', 'MP-26-1229', 2380, 10, 11, 60, 'prêt à livrer'],
-      ['Maserati MC20', 'MP-26-1238', 7950, 12.5, 36.5, 64, 'prévisionnelle'],
+    /* Une estimation au jour, à côté du suivi mensuel que les cabinets du dirigeant lui fournissent.
+       [prestation, prix moyen TTC, temps réel (min, tablettes), référence (min), produits € (fiche d'étapes ; null : pas encore saisis)]
+       Temps réels et références repris de « Goulots » (cockpit-3) ; seule la fiche du Lavage essentiel est remplie, produits compris.
+       Les pourcentages cités en réunion (80, 20, 60 %) restent à faire préciser : aucune marge affichée ne les reprend. */
+    const RT = [
+      ['Lavage essentiel', 115, 134, 120, 6.4],
+      ['Lavage intégral', 240, 250, 240, null],
+      ['Céramique intégrale', 1690, 680, 600, null],
+      ['PPF face avant', 1920, 450, 420, null],
+      ['Déchromage', 980, 310, 270, null],
+      ["Éclairage d'ambiance", 890, 390, 360, null],
+      ["Peinture d'un élément", 620, 290, 270, null],
     ];
-    const ACTS = [['PPF & Covering', 29, 38100], ['Carrosserie & Peinture', 24, 31500], ['Céramique intégrale', 17, 22300], ['Polissage & Lustrage', 12, 15800], ['Lavage intégral', 8, 10500], ['Rénovation des jantes', 6, 7900], ['Pare-brise & Vitres teintées', 4, 5300]];
+    const RATE = 30;   // € de l'heure chargée : hypothèse affichée, à remplacer par celle du dirigeant
+    const hm = (m) => Math.floor(m / 60) + N + 'h' + N + String(m % 60).padStart(2, '0');
+    const eur = (v) => fmt(v, 2) + N + '€';
+    $('#ck-rt tbody').innerHTML = RT.map((r) => {
+      const full = r[4] !== null, ht = Math.round(r[1] / 1.2 * 100) / 100, work = r[2] * RATE / 60, left = ht - work - (r[4] || 0);
+      const pct = Math.round(left / ht * 100);
+      const tv = (full ? pct + ' % · ' + eur(left) : '≤' + N + pct + ' % · au plus ' + eur(left)) + ' par prestation';
+      const tl = eur(ht) + ' HT − ' + eur(work) + ' de temps' + (full ? ' − ' + eur(r[4]) + ' de produits' : ', produits non saisis');
+      return '<tr' + (full ? ' class="is-full"' : '') + '><th scope="row"><b>' + esc(r[0]) + '</b><small>' + t(full ? 'fiche de 12 étapes' : 'durée du catalogue') + '</small></th>' +
+        '<td><b>' + t(fmt(r[1]) + ' €') + '</b></td>' +
+        '<td><span class="ck-rt-tm"><b>' + hm(r[2]) + '</b> / ' + hm(r[3]) + '</span>' +
+        '<span class="ck-hours is-over" aria-hidden="true"><i style="--v:' + (r[3] / r[2] * 100).toFixed(1) + '%"></i></span></td>' +
+        '<td>' + (full ? '<b>' + eur(r[4]) + '</b>' : '<span class="ck-rt-todo">' + ico('pen') + 'à compléter</span>') + '</td>' +
+        '<td><span class="ck-rt-m' + (full ? '' : ' is-cap') + '" tabindex="0" data-tv="' + esc(fr(tv)) + '" data-tl="' + esc(fr(tl)) + '">' +
+        '<b>' + (full ? '' : '≤' + N) + pct + N + '%</b><small>' + (full ? 'produits compris' : 'hors produits') + '</small></span></td></tr>';
+    }).join('');
+
     /* [payeur, type, encours, dont plus de 45 jours] */
     const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
-    const CASH = [142, 128, 119, 134, 151, 147, 163, 178];
-    const CW = ['15 décembre', '22 décembre', '29 décembre', '5 janvier', '12 janvier', '19 janvier', '26 janvier', '2 février'];
-    const HMAX = 40;
-
-    $('#ck-margins').innerHTML = MARGES.map((m, i) => {
-      const loss = m[5] < 0, over = m[3] > m[4];
-      return '<div class="ck-mg ck-in' + (loss ? ' is-loss' : '') + '" style="--i:' + i + '"><div class="ck-mg-n"><b>' + esc(m[0]) + '</b><span>' + m[1] + '</span></div>' +
-        '<span class="ck-mg-a">' + fmt(m[2]) + N + '€</span>' +
-        '<div class="ck-mg-hh" tabindex="0" data-tv="' + dec(m[3]) + ' h passées" data-tl="' + esc(fr(dec(m[4]) + ' h vendues' + (over ? ' · ' + dec(m[3] - m[4]) + ' h non vendues' : ''))) + '">' +
-        '<span><b>' + dec(m[3]) + N + 'h</b> / ' + dec(m[4]) + N + 'h</span>' +
-        '<div class="ck-hours' + (over ? ' is-over' : '') + '" style="width:' + (Math.max(m[3], m[4]) / HMAX * 100).toFixed(1) + '%"><i style="--v:' + (Math.min(m[3], m[4]) / Math.max(m[3], m[4]) * 100).toFixed(1) + '%"></i></div></div>' +
-        '<div class="ck-mg-m">' + (loss ? state('bad', 'En perte') : '') + '<b>' + (loss ? '−' + Math.abs(m[5]) : m[5]) + N + '%</b>' + (loss ? '' : '<span>' + t(m[6]) + '</span>') + '</div></div>';
-    }).join('');
-    $('#ck-acts').innerHTML = ACTS.map((a, i) =>
-      '<div class="ck-act-r"><span>' + esc(a[0]) + '</span><div class="ck-hbar' + (i === 0 ? ' is-on' : '') + '" tabindex="0" data-tv="' + a[1] + ' %" data-tl="' + esc(fr(a[0] + ' · ' + fmt(a[2]) + ' €')) + '">' +
-      '<i style="--k:' + (a[1] / ACTS[0][1]).toFixed(3) + ';--i:' + i + '"></i><b>' + a[1] + N + '%</b><span>' + fmt(a[2]) + N + '€</span></div></div>').join('');
-    lineChart($('#ck-cash'), {
-      w: 392, h: 150, left: 44, pts: CASH, min: 90, max: 180, ticks: [90, 120, 150, 180], tick: (v) => v + ' k€', tips: TIPS[7],
-      xs: ['15 déc.', '', '29 déc.', '', '12 janv.', '', '26 janv.', ''], label: 'Trésorerie prévisionnelle sur 8 semaines, en milliers d\'euros',
-      ref: [110, fr('Seuil de sécurité : 110 k€')], mark: [2, fr('Point bas : 119 k€')], end: fr('178 k€'),
-      tip: (i) => [fr(fmt(CASH[i] * 1000) + ' €'), 'Semaine du ' + CW[i]],
-    });
     function payers() {
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
         '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b>' +
@@ -1242,6 +1180,14 @@
       names(root);
     }
     root.addEventListener('click', (e) => {
+      /* Vue garage : « Démonstration : vue direction » rend les chiffres, et le focus passe au titre de l'écran */
+      if (e.target.closest('[data-ck-role-to]')) {
+        setRole('direction');
+        const h = $('.d-title', root);
+        h.tabIndex = -1;
+        h.focus({ preventScroll: true });
+        return;
+      }
       const b = e.target.closest('[data-dun]');
       if (!b) return;
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];

@@ -133,32 +133,18 @@
 /* Valeur juste sous le repère de moyenne : l'étiquette passe à droite du trait au lieu d'être barrée par lui. */
 .ck-hbar>b.ck-jump{margin-left:calc((100% - var(--room,64px))*var(--d,0))}
 .screen.is-active .ck-hbar>i{animation:ck-grow .7s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
-/* Courbes et histogrammes (SVG tracés à la main) */
+/* Histogrammes (SVG tracés à la main) */
 .ck-chart{display:block;width:100%;height:auto;overflow:visible}
 .ck-chart text{font-family:var(--f-ui);font-size:10.500px;fill:var(--text-2)}
 .ck-chart .ck-gl{stroke:var(--line);stroke-width:1}
-.ck-chart .ck-area{fill:var(--ck-ink);opacity:.1}
-.ck-chart .ck-ln{fill:none;stroke:var(--ck-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ck-chart .ck-ref{stroke:var(--text-2);stroke-width:1.500;stroke-dasharray:4 4}
 .ck-chart .ck-ref-t{fill:var(--text-2);font-size:11px}
-.ck-chart .ck-end{fill:var(--ck-ink);stroke:var(--ck-mask);stroke-width:2}
-.ck-chart .ck-end-t{fill:var(--text);font-size:12px;font-weight:600}
-.ck-chart .ck-mk{fill:var(--ck-mask);stroke:var(--ck-ink);stroke-width:2}
-.ck-chart .ck-mk-t{fill:var(--text-2);font-size:11px}
-.ck-chart .ck-cross{stroke:var(--line-2);stroke-width:1;opacity:0}
-.ck-chart .ck-hov{fill:var(--text);stroke:var(--ck-mask);stroke-width:2;opacity:0}
-.ck-chart.is-hover .ck-cross,.ck-chart.is-hover .ck-hov{opacity:1}
-.ck-chart .ck-hit{fill:transparent;cursor:crosshair;outline-offset:-2px}
 .ck-chart .ck-colr{fill:var(--ck-ink-2);pointer-events:none;transform-box:fill-box;transform-origin:bottom}
 .ck-chart .ck-colr.is-on{fill:var(--ck-ink)}
 .ck-chart .ck-colhit{fill:transparent;outline-offset:-1px}
 .ck-chart .ck-colhit:hover+.ck-colr,.ck-chart .ck-colhit:focus+.ck-colr{fill:var(--text)}
 @keyframes ck-up{from{transform:scaleY(0)}}
 .screen.is-active .ck-chart .ck-colr{animation:ck-up .6s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
-.screen.is-active .ck-chart .ck-ln{stroke-dasharray:1;animation:draw 1.100s var(--ease) both}
-@keyframes ck-fade-in{from{opacity:0}}
-.screen.is-active .ck-chart .ck-area{animation:ck-fade-in .8s ease .5s backwards}
-.screen.is-active .ck-chart .ck-end,.screen.is-active .ck-chart .ck-end-t,.screen.is-active .ck-chart .ck-mk,.screen.is-active .ck-chart .ck-mk-t{animation:fade .4s ease 1s both}
 /* Voile, tiroir, fenêtre */
 .ck-veil{position:absolute;inset:0;z-index:20;background:var(--ck-veil);animation:fade .2s ease both}
 .ck-drawer{position:absolute;top:8px;right:8px;bottom:8px;z-index:21;width:372px;display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--ck-float);animation:ck-slide .28s var(--ease) both}
@@ -623,29 +609,37 @@
 .ck-modal-ok p{font-size:13px;line-height:1.45;color:var(--text-2)}
 .ck-modal-ok p b{font-weight:600;color:var(--text)}
 
-/* ---------- 7 · Marge ---------- */
+/* ---------- 7 · Rentabilité ---------- */
 .ck-fin{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px}
-.ck-mg-h,.ck-mg{display:grid;grid-template-columns:minmax(0,1fr) 70px 176px 100px;column-gap:12px;align-items:center}
-.ck-mg-h{flex:none;padding-bottom:5px;font-size:11px;color:var(--text-3);white-space:nowrap}
-.ck-mg-h span:nth-child(2),.ck-mg-h span:last-child{text-align:right}
-.ck-mg-list{flex:1;display:flex;flex-direction:column;min-height:0}
-.ck-mg{flex:1;min-height:0;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
-.ck-mg-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
-.ck-mg-n span{font-size:11.500px;color:var(--text-2)}
-.ck-mg-a{text-align:right;font-variant-numeric:tabular-nums}
-.ck-mg-hh{display:flex;flex-direction:column;gap:5px;font-size:11.500px;font-variant-numeric:tabular-nums;color:var(--text-2)}
-.ck-mg-hh b{font-weight:600;color:var(--text)}
-.ck-mg-m{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
-.ck-mg-m b{font-size:13.500px;font-weight:600}
-.ck-mg-m>span:not(.ck-st){font-size:11px;color:var(--text-3)}
-.ck-mg.is-loss{margin:0 -8px;padding:0 8px;border-radius:var(--r-s);border-top-color:transparent;background:color-mix(in srgb,var(--bad) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 50%,transparent)}
-.ck-mg.is-loss+.ck-mg{border-top-color:transparent}
-.ck-mg.is-loss .ck-mg-m b{color:var(--bad)}
-.ck-act{display:flex;flex-direction:column;gap:6px}
-.ck-act-r{display:grid;grid-template-columns:186px minmax(0,1fr);column-gap:10px;align-items:center;font-size:12.500px;color:var(--text-2);white-space:nowrap}
-.ck-act-r:first-child{color:var(--text);font-weight:500}
-.ck-act-r .ck-hbar{--room:104px}
-.ck-act-r .ck-hbar>i{height:11px}
+/* Rentabilité approchée : une ligne par prestation. Seule la fiche du Lavage essentiel est remplie, produits compris :
+   sa marge est la seule approchée, les autres sont des plafonds (hors produits). */
+.ck-rt-w{flex:1;min-height:0;display:flex;flex-direction:column}
+.ck-rt{width:100%;height:100%;border-collapse:collapse;font-size:12.500px;font-variant-numeric:tabular-nums}
+.ck-rt th,.ck-rt td{padding:0 0 0 12px;text-align:right;white-space:nowrap;vertical-align:middle}
+.ck-rt th:first-child{padding-left:0;text-align:left}
+.ck-rt thead th{padding-bottom:6px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-3);vertical-align:bottom}
+.ck-rt tbody tr{border-top:1px solid var(--line)}
+.ck-rt tbody th{font-weight:400}
+.ck-rt tbody th b{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.ck-rt tbody th small{display:block;font-size:11.500px;line-height:1.35;color:var(--text-2)}
+.ck-rt td{color:var(--text-2)}
+.ck-rt td b{font-weight:600;color:var(--text)}
+.ck-rt-tm{display:block;margin-bottom:5px}
+.ck-rt td .ck-hours{display:block;height:5px}
+.ck-rt-todo{display:inline-flex;align-items:center;gap:4px;font-size:11.500px;color:var(--text-3)}
+.ck-rt-todo .i{width:12px;height:12px;stroke-width:2}
+.ck-rt-m{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;border-radius:4px;outline-offset:3px}
+.ck-rt-m b{font-size:13.500px}
+.ck-rt-m small{font-size:11px;color:var(--text-3)}
+.ck-rt-m.is-cap b{font-weight:500;color:var(--text-2)}
+/* La ligne complète (fiche et produits) ressort sur un aplat discret */
+.ck-rt tr.is-full{border-top-color:transparent;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.ck-rt tr.is-full+tr{border-top-color:transparent}
+.ck-rt tr.is-full>*:first-child{padding-left:9px;border-radius:var(--r-s) 0 0 var(--r-s)}
+.ck-rt tr.is-full>*:last-child{padding-right:9px;border-radius:0 var(--r-s) var(--r-s) 0}
+.ck-rt-note{flex:none;display:flex;align-items:flex-start;gap:6px;margin-top:10px;font-size:11.500px;line-height:1.4;color:var(--text-2)}
+.ck-rt-note .i{width:13px;height:13px;flex:none;margin-top:2px}
+/* Encours des comptes pros */
 .ck-pay{display:flex;flex-direction:column;flex:1;min-height:0}
 .ck-pay-r{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 122px 96px;column-gap:12px;align-items:center;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
 .ck-pay-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
@@ -658,6 +652,19 @@
 .ck-stack i.late{background:var(--bad)}
 .ck-pay-r .btn{width:100%}
 .ck-pay-r.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
-.ck-cash-top{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;white-space:nowrap}
-.ck-cash-top b{font:500 24px/1.15 var(--f-ui);letter-spacing:-.02em}
-.ck-cash-top span{font-size:12px;color:var(--text-2)}
+/* Banque : pas encore connectée. Une courbe fantôme, en gris, dit ce qui viendra. */
+.ck-bank-b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 14px;border-radius:var(--r-m);border:1px dashed var(--line-2)}
+.ck-bank-g{display:block;flex:none;width:100%;height:64px}
+.ck-bank-gl{fill:none;stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.ck-bank-ln{fill:none;stroke:var(--text-3);stroke-width:2;stroke-dasharray:6 6;stroke-linecap:round;stroke-linejoin:round;opacity:.55;vector-effect:non-scaling-stroke}
+.ck-bank-b p{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.4;color:var(--text-2)}
+.ck-bank-b p b{font-size:13px;font-weight:600;color:var(--text)}
+/* Vue garage : le panneau « Réservé à la direction » prend la place des chiffres */
+.ck-lockp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;border-radius:var(--r-l);border:1px dashed var(--line-2);text-align:center}
+.ck-lockp-i{width:54px;height:54px;display:grid;place-items:center;margin-bottom:4px;border-radius:50%;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);color:var(--text-2)}
+.ck-lockp-i .i{width:22px;height:22px}
+.ck-lockp-t{font:400 24px/1.25 var(--f-display)}
+.ck-lockp p{max-width:470px;font-size:13.500px;line-height:1.5;color:var(--text-2);text-wrap:balance}
+.ck-lockp-a{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+/* En compact, le bas de l'écran passe sous les notes : le message remonte pour que ses boutons restent à portée sans défiler */
+.player.is-compact .ck-lockp{justify-content:flex-start;padding-top:64px}
