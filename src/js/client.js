@@ -1,5 +1,7 @@
-/* Modena OS · Espace Client (produit 03) : interactions locales des 7 écrans.
-   Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue). */
+/* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
+   Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue).
+   Rien n'est lu dans MO.state : le dossier de Camille suit le parcours de référence
+   (dépôt jeudi 17 déc. à 9 h 00, essais de teinte lundi 21, restitution mardi 22 à partir de 17 h 30). */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -77,14 +79,14 @@
   MO.onLeave(P, '*', function (el) { closeSheets(el); });
 
   /* =========================================================================
-     1 · Accueil : questions rapides à la conseillère
+     1 · Accueil : questions rapides à Sarah D., responsable du garage
      ========================================================================= */
   var chat = $('#ec-chat'), quick = $('#ec-chat-quick');
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
-    report: 'Oui. Vous changez de créneau dans l\'onglet Livraison, jusqu\'à la veille au soir.',
+    visite: 'Avec plaisir, et c\'est le bon moment : vos essais de teinte sont prêts. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie, ouverts de 9 h à 19 h.',
     paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    visite: 'Avec plaisir. L\'atelier est ouvert du lundi au samedi, de 9 h à 19 h, au 17 rue Pierre Curie à Courbevoie.'
+    report: 'Oui, jusqu\'à la veille au soir, dans l\'onglet Restitution. Votre 911 vous attend à l\'atelier à partir de mardi, 17 h 30.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -150,7 +152,7 @@
     }
   });
   /* venu de « Photos de réception » (Dossier) : le Suivi reste en haut, sur la Réception */
-  var s2Top = false, recRow = $('.ec-doc-go[data-go="client-2"]');
+  var s2Top = false, recRow = $('#ec-sheet-docs .ec-doc-go[data-go="client-2"]');
   on(recRow, 'click', function () { s2Top = true; });
   on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   MO.onEnter(P, 2, function (el) {

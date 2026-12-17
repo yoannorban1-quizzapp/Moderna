@@ -1,13 +1,17 @@
 <!-- =====================================================================
-     ESPACE CLIENT (produit 03) · 7 écrans mobiles · lundi 21 déc. 2026, 9 h 42
-     Ce qui se passe après la réservation : suivi, accord, paiement, restitution.
+     ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026, 9 h 42
+     Ce qui se passe après le dépôt : suivi en photos, essais de teinte vus à
+     l'atelier, supplément, restitution et paiement, remise des clés, avis.
+     Le client ne voit qu'une date de restitution prudente, jamais les horaires internes.
      ===================================================================== -->
 
-<!-- 1 · Accueil du dossier -->
-<section class="screen" data-product="client" data-step="1" data-clock="9:42" data-title="«&nbsp;Où en est ma voiture&#8239;?&nbsp;» La réponse avant l'appel" data-goulot="«&nbsp;Où en est ma voiture&nbsp;?&nbsp;»&nbsp;: chaque appel interrompt l'atelier. Volume à mesurer." data-effet="Après la réservation en ligne, le client a la réponse avant de poser la question. Le téléphone sonne moins.">
+<!-- 1 · Accueil du dossier : l'atelier invite Camille à venir voir ses essais de teinte -->
+<section class="screen" data-product="client" data-step="1" data-clock="9:42" data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion." data-title="«&nbsp;Où en est ma voiture&#8239;?&nbsp;» La réponse avant l'appel" data-goulot="«&nbsp;Où en est ma voiture&nbsp;?&nbsp;»&nbsp;: chacun de ces appels interrompt quelqu'un, souvent vous-même. Volume à mesurer." data-effet="Le client a la réponse avant de poser la question, et l'atelier l'invite quand sa venue compte. Le téléphone sonne moins.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="ec-pay" viewBox="0 0 24 24"><rect x="4.500" y="2.500" width="10" height="19" rx="2.500"/><path d="M8 18.500h3M17.500 8.500a5 5 0 0 1 0 7M20 6a8.500 8.500 0 0 1 0 12"/></symbol>
   <symbol id="ec-drag" viewBox="0 0 24 24"><path d="M9.500 7 5 12l4.500 5M14.500 7 19 12l-4.500 5"/></symbol>
+  <!-- plaquette d'essai, en pictogramme (trait) -->
+  <symbol id="ec-plaq" viewBox="0 0 24 24"><path d="M8.600 5.200 5 6.300a1.500 1.500 0 0 0-1 1.850l3.300 11.600"/><rect x="9" y="2.500" width="11" height="17" rx="1.800"/><circle cx="14.500" cy="6" r="1"/><path d="M9 14h11"/></symbol>
 </svg>
 <div class="m ec-home">
   <header class="m-top">
@@ -16,21 +20,35 @@
       <p class="ec-hello display">Bonjour Camille</p>
       <p class="ec-sub">Lundi 21 décembre · dossier MP-26-1248</p>
     </div>
-    <button class="ec-bell" data-go="client-4" aria-label="1 notification : un supplément à valider"><svg class="i"><use href="#i-bell"/></svg><i></i></button>
+    <button class="ec-bell" data-ec-open="ec-sheet-notifs" aria-label="Notifications, 2 nouvelles"><svg class="i"><use href="#i-bell"/></svg><i></i></button>
   </header>
 
   <div class="m-body">
-    <article class="ec-hero ec-smoke rise" data-skin="ink">
+    <button class="ec-notif rise" data-go="client-3">
+      <span class="ec-notif-head">
+        <span class="avatar ec-av-dark">SA</span>
+        <span class="ec-notif-from">Sofiane&nbsp;A., peintre</span>
+        <span class="ec-notif-time">9&nbsp;h&nbsp;41</span>
+        <svg class="i"><use href="#i-chev-r"/></svg>
+      </span>
+      <span class="ec-notif-t">Vos essais de teinte sont prêts.</span>
+      <span class="ec-notif-b">Venez les voir à la lumière avant l'application&nbsp;: choisissez votre créneau.</span>
+    </button>
+
+    <article class="ec-hero ec-smoke rise" style="--i:1" data-skin="ink">
       <header class="ec-hero-head">
-        <span class="chip chip--ok"><i class="live"></i>En cabine de peinture</span>
-        <span class="ec-hero-step">Étape 5 sur 8</span>
+        <span class="chip chip--ok"><i class="live"></i>Peinture · essais de teinte prêts</span>
+        <button class="ec-link" data-go="next">Suivi<svg class="i"><use href="#i-arrow-r"/></svg></button>
       </header>
       <div class="ec-car ec-hero-car">
         <svg class="car" viewBox="0 0 400 128" role="img" aria-label="Porsche 911 Carrera S, teinte Craie"><use href="#car-paint"/></svg>
       </div>
-      <ol class="ec-prog" aria-label="Progression : étape 5 sur 8, peinture en cours">
-        <li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li><li></li>
-      </ol>
+      <div class="ec-prog-row">
+        <ol class="ec-prog" aria-label="Progression&nbsp;: étape 5 sur 8, peinture, essais de teinte prêts">
+          <li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li><li></li>
+        </ol>
+        <span class="ec-hero-step" aria-hidden="true">Étape 5 sur 8</span>
+      </div>
       <div class="ec-hero-id">
         <div class="row-main">
           <p class="ec-hero-model">Porsche 911 Carrera S</p>
@@ -39,43 +57,49 @@
         <span class="plate plate--s"><span>GH-482-KD</span></span>
       </div>
       <div class="ec-cd">
-        <p class="ec-k">Temps avant livraison</p>
-        <p class="ec-cd-v" data-countdown="114480" aria-label="Temps avant livraison">
-          <span><b data-cd="d">1</b><i>j</i></span><span><b data-cd="h">07</b><i>h</i></span><span><b data-cd="m">48</b><i>min</i></span><span class="ec-cd-s"><b data-cd="s">00</b><i>s</i></span>
-        </p>
-        <div class="ec-cd-foot">
-          <span><svg class="i i--s"><use href="#i-calendar"/></svg>mardi 22 déc. à 17&nbsp;h&nbsp;30</span>
-          <button class="ec-link" data-go="next">Suivre en direct<svg class="i"><use href="#i-arrow-r"/></svg></button>
-        </div>
+        <p class="ec-cd-top"><span class="ec-k">Restitution prévue</span><span class="ec-cd-in" data-countdown="114480">dans <b data-cd="d">1</b>&nbsp;j <b data-cd="h">07</b>&nbsp;h</span></p>
+        <p class="ec-cd-date">mardi 22 déc., à partir de 17&nbsp;h&nbsp;30</p>
       </div>
     </article>
 
     <button class="ec-alert rise" style="--i:2" data-go="client-4">
       <span class="ico"><svg class="i"><use href="#i-pen"/></svg></span>
       <span class="row-main">
-        <span class="row-title">1 action requise</span>
-        <span class="row-sub">Valider un supplément de 186&nbsp;€ avant midi</span>
+        <span class="row-title">Un supplément à valider</span>
+        <span class="row-sub">Support de pare-chocs arrière · 186&nbsp;€</span>
       </span>
       <svg class="i"><use href="#i-chev-r"/></svg>
     </button>
 
-    <nav class="ec-quick rise" style="--i:3" aria-label="Accès rapides">
-      <button data-go="client-2"><span class="ico"><svg class="i"><use href="#i-layers"/></svg></span>Suivi<small>8 étapes</small></button>
-      <button data-go="client-3"><span class="ico"><svg class="i"><use href="#i-spray"/></svg></span>Teinte<small>rendu réel</small></button>
-      <button data-ec-open="ec-sheet-docs"><span class="ico"><svg class="i"><use href="#i-file"/></svg></span>Documents<small>6 pièces</small></button>
-      <button data-ec-open="ec-sheet-sarah"><span class="avatar ec-av-sarah">SD</span>Sarah<small>conseillère</small></button>
-    </nav>
+    <button class="ec-sarah rise" style="--i:3" data-ec-open="ec-sheet-sarah">
+      <span class="avatar ec-av-sarah">SD</span>
+      <span class="row-main">
+        <span class="row-title">Une question&nbsp;? Écrivez à Sarah&nbsp;D.</span>
+        <span class="row-sub">Responsable du garage · en ligne</span>
+      </span>
+      <span class="ec-sarah-go"><svg class="i"><use href="#i-msg"/></svg></span>
+    </button>
   </div>
 
   <nav class="tabbar" aria-label="Espace Client">
     <button class="on" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Accueil</button>
     <button data-go="client-2"><svg class="i"><use href="#i-layers"/></svg>Suivi</button>
     <button data-go="client-3"><svg class="i"><use href="#i-spray"/></svg>Teinte</button>
-    <button data-go="client-5"><svg class="i"><use href="#i-key"/></svg>Livraison</button>
+    <button data-go="client-5"><svg class="i"><use href="#i-key"/></svg>Restitution</button>
     <button data-ec-open="ec-sheet-docs"><svg class="i"><use href="#i-file"/></svg>Dossier</button>
   </nav>
 
   <div class="ec-scrim" data-ec-close></div>
+
+  <div class="ec-sheet" id="ec-sheet-notifs" role="dialog" aria-label="Notifications">
+    <i class="ec-sheet-grip"></i>
+    <div class="ec-sheet-head"><h2 class="ec-h">Notifications</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <ul class="ec-docs ec-notifs">
+      <li class="row ec-doc-go is-new" data-go="client-3" role="button" tabindex="0"><span class="avatar ec-av-dark">SA</span><div class="row-main"><p class="row-title">Vos essais de teinte sont prêts</p><p class="row-sub">Sofiane&nbsp;A., peintre · 9&nbsp;h&nbsp;41</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
+      <li class="row ec-doc-go is-new" data-go="client-4" role="button" tabindex="0"><span class="avatar ec-av-dark">KB</span><div class="row-main"><p class="row-title">Un supplément à valider</p><p class="row-sub">Karim&nbsp;B., chef d'atelier · 9&nbsp;h&nbsp;31</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
+      <li class="row ec-doc-go" data-go="client-2" role="button" tabindex="0"><span class="avatar">MK</span><div class="row-main"><p class="row-title">Préparation terminée, photo ajoutée</p><p class="row-sub">Mehdi&nbsp;K., préparateur · 8&nbsp;h&nbsp;50</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
+    </ul>
+  </div>
 
   <div class="ec-sheet" id="ec-sheet-docs" role="dialog" aria-label="Documents du dossier">
     <i class="ec-sheet-grip"></i>
@@ -84,33 +108,53 @@
       <li class="row"><span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title">Devis signé</p><p class="row-sub">15 déc. · 1&#8239;965,00&nbsp;€ TTC</p></div><span class="chip chip--ok">Signé</span></li>
       <li class="row ec-doc-go" data-go="client-2" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-image"/></svg></span><div class="row-main"><p class="row-title">Photos de réception</p><p class="row-sub">17 déc. · 14 photos horodatées</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
       <li class="row ec-doc-go" data-go="client-4" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-pen"/></svg></span><div class="row-main"><p class="row-title">Supplément</p><p class="row-sub">Support de pare-chocs · 186,00&nbsp;€ TTC</p></div><span class="chip chip--warn">À valider</span></li>
+      <li class="row ec-doc-go" data-go="client-3" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#ec-plaq"/></svg></span><div class="row-main"><p class="row-title">Validation de la teinte</p><p class="row-sub">À signer à l'atelier, devant les plaquettes</p></div><span class="chip">À venir</span></li>
       <li class="row ec-doc-go" data-ec-toast="Dossier assureur prêt&nbsp;: devis détaillé et 14 photos" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><div class="row-main"><p class="row-title">Dossier pour mon assureur</p><p class="row-sub">Devis détaillé et photos prêts à transmettre</p></div><svg class="i dim"><use href="#i-send"/></svg></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-euro"/></svg></span><div class="row-main"><p class="row-title">Facture</p><p class="row-sub">Disponible dès le paiement</p></div><span class="chip">À venir</span></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title">PV de restitution</p><p class="row-sub">À signer à la remise des clés</p></div><span class="chip">À venir</span></li>
     </ul>
   </div>
 
-  <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-label="Sarah, votre conseillère">
+  <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-label="Sarah&nbsp;D., responsable du garage">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head">
-      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah D., votre conseillère</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · répond en 4&nbsp;min en moyenne</p></div></div>
+      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · répond en 4&nbsp;min en moyenne</p></div></div>
       <button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="ec-chat" id="ec-chat" aria-live="polite">
-      <p class="ec-chat-b">Bonjour Camille. Votre 911 vient d'entrer en cabine. Une question&#8239;?</p>
+      <p class="ec-chat-b">Bonjour Camille. Votre 911 est en cabine de peinture, et vos essais de teinte sont prêts. Une question&#8239;?</p>
     </div>
     <div class="ec-chat-quick" id="ec-chat-quick">
-      <button class="chip" data-q="report">Puis-je décaler la livraison&#8239;?</button>
-      <button class="chip" data-q="paiement">Quand vais-je payer&#8239;?</button>
       <button class="chip" data-q="visite">Puis-je passer voir la voiture&#8239;?</button>
+      <button class="chip" data-q="paiement">Quand vais-je payer&#8239;?</button>
+      <button class="chip" data-q="report">Puis-je décaler la restitution&#8239;?</button>
     </div>
     <button class="btn btn--sm ec-call" data-ec-toast="Appel vers Modena Courbevoie&nbsp;: 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00"><svg class="i i--s"><use href="#i-phone"/></svg>Appeler l'atelier · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</button>
   </div>
 </div>
 </section>
 
-<!-- 2 · Suivi en direct -->
-<section class="screen" data-product="client" data-step="2" data-clock="9:42" data-title="Chaque étape, avec la photo du compagnon" data-goulot="Sans preuve du travail en cours, le client doute, appelle, se déplace." data-effet="Photos horodatées à chaque étape, signées par celui qui a fait le travail.">
+<!-- 2 · Suivi : une photo à chaque étape, une seule date promise -->
+<section class="screen" data-product="client" data-step="2" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: au client, une date prudente&nbsp;; les horaires internes restent à l'atelier." data-title="Chaque étape en photo, une seule date promise" data-goulot="Sans nouvelles, le client doute et appelle. Et si on lui montre les horaires de l'atelier, le moindre décalage devient une promesse manquée." data-effet="Une photo à chaque étape, signée par celui qui l'a faite, et une seule date&nbsp;: la restitution, prudente. Les horaires internes restent à l'atelier.">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- photo d'étape de 9 h 41 (la même que l'Atelier envoie) : papier de masquage et apprêt -->
+  <pattern id="ec-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.200"/></pattern>
+  <linearGradient id="ec-primer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBBA"/><stop offset=".550" stop-color="#9A9D9C"/><stop offset="1" stop-color="#7F8281"/></linearGradient>
+  <symbol id="ec-masked" viewBox="0 0 400 128">
+    <g transform="matrix(-1 0 0 1 400 0)">
+      <use href="#car-paint" width="400" height="128" style="--paint:#CFCCC2"/>
+      <g clip-path="url(#car-clip-body)">
+        <rect x="0" y="0" width="250" height="128" fill="url(#ec-paper)"/>
+        <rect x="250" y="0" width="150" height="128" fill="url(#ec-primer)"/>
+        <rect x="246" y="0" width="7" height="128" fill="#E2D3A0"/>
+        <path d="M250 64C300 62 340 64 392 72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.200"/>
+      </g>
+      <path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#ec-paper)" stroke="#E2D3A0" stroke-width="2"/>
+      <circle cx="93" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
+      <circle cx="299" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
+    </g>
+  </symbol>
+</svg>
 <div class="m ec-suivi">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -118,13 +162,10 @@
     <span class="plate plate--s"><span>GH-482-KD</span></span>
   </header>
   <div class="ec-eta ec-smoke" data-skin="ink">
+    <span class="ec-eta-ico"><svg class="i"><use href="#i-key"/></svg></span>
     <div class="row-main">
-      <p class="ec-k">Temps avant livraison</p>
-      <p class="ec-eta-v" data-countdown="114480"><span data-cd="d">1</span><i>j</i><span data-cd="h">07</span><i>h</i><span data-cd="m">48</span><i>min</i><span data-cd="s">00</span><i>s</i></p>
-    </div>
-    <div class="ec-eta-date">
-      <p class="ec-k">Livraison</p>
-      <p>mar. 22 · 17&nbsp;h&nbsp;30</p>
+      <p class="ec-k">Restitution prévue</p>
+      <p class="ec-eta-v">mardi 22 déc., à partir de 17&nbsp;h&nbsp;30</p>
     </div>
   </div>
 
@@ -134,69 +175,70 @@
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Réception <span class="ec-tl-time">jeu. 17 · 9&nbsp;h&nbsp;12</span></p>
-          <p class="ec-tl-sub">Sarah D. · Enlèvement par jockey à 9&nbsp;h&nbsp;00, état des lieux</p>
+          <p class="ec-tl-sub">Sarah&nbsp;D. · Déposée par vous à 9&nbsp;h&nbsp;00, état des lieux fait ensemble</p>
         </div>
-        <button class="ec-thumb shot" data-ec-photo data-shot="shot" data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah D. · jeudi 17 déc., 9 h 12" aria-label="Agrandir la photo de réception"><svg class="fx" aria-hidden="true"><use href="#fx-dent"/></svg><svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg></button>
+        <button class="ec-thumb shot" data-ec-photo data-shot="shot" data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah&nbsp;D. · jeudi 17 déc., 9 h 12" aria-label="Agrandir la photo de réception"><svg class="fx" aria-hidden="true"><use href="#fx-dent"/></svg><svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:1">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Démontage <span class="ec-tl-time">jeu. 17 · 11&nbsp;h&nbsp;05</span></p>
-          <p class="ec-tl-sub">Thomas R. · Pare-chocs et feu arrière déposés</p>
+          <p class="ec-tl-sub">Thomas&nbsp;R. · Pare-chocs et feu arrière déposés</p>
         </div>
-        <button class="ec-thumb shot ec-shot-support" data-ec-photo data-shot="shot ec-shot-support" data-cap="Pare-chocs arrière déposé, support apparent" data-by="Thomas R. · jeudi 17 déc., 11 h 05" aria-label="Agrandir la photo du démontage"></button>
+        <button class="ec-thumb shot ec-shot-support" data-ec-photo data-shot="shot ec-shot-support" data-cap="Pare-chocs arrière déposé, support apparent" data-by="Thomas&nbsp;R. · jeudi 17 déc., 11 h 05" aria-label="Agrandir la photo du démontage"></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:2">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Tôlerie <span class="ec-tl-time">ven. 18 · 16&nbsp;h&nbsp;20</span></p>
-          <p class="ec-tl-sub">Thomas R. · Aile redressée, tôle saine</p>
+          <p class="ec-tl-sub">Thomas&nbsp;R. · Aile redressée, tôle saine</p>
         </div>
-        <button class="ec-thumb shot ec-shot-metal" data-ec-photo data-shot="shot ec-shot-metal" data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas R. · vendredi 18 déc., 16 h 20" aria-label="Agrandir la photo de la tôlerie"></button>
+        <button class="ec-thumb shot ec-shot-metal" data-ec-photo data-shot="shot ec-shot-metal" data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas&nbsp;R. · vendredi 18 déc., 16 h 20" aria-label="Agrandir la photo de la tôlerie"></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:3">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
-          <p class="ec-tl-title">Préparation <span class="ec-tl-time">lun. 21 · 9&nbsp;h&nbsp;30</span></p>
-          <p class="ec-tl-sub">Mehdi K. · Apprêt et essais de teinte samedi, teinte validée par vous, masquage ce matin</p>
+          <p class="ec-tl-title">Préparation <span class="ec-tl-time">lun. 21 · 8&nbsp;h&nbsp;50</span></p>
+          <p class="ec-tl-sub">Mehdi&nbsp;K. · Apprêt samedi, masquage ce matin</p>
         </div>
-        <button class="ec-thumb shot shot--primer ec-shot-masked" data-ec-photo data-shot="shot shot--primer ec-shot-masked" data-cap="Apprêt poncé, masquage posé avant cabine" data-by="Mehdi K. · lundi 21 déc., 9 h 30" aria-label="Agrandir la photo de la préparation"><i class="ec-tape" aria-hidden="true"></i></button>
+        <button class="ec-thumb shot shot--primer ec-shot-masked" data-ec-photo data-shot="shot shot--primer ec-shot-masked" data-cap="Apprêt poncé, masquage posé avant la cabine" data-by="Mehdi&nbsp;K. · lundi 21 déc., 8 h 50" aria-label="Agrandir la photo de la préparation"><i class="ec-tape" aria-hidden="true"></i></button>
       </li>
       <li class="ec-tl-item is-now rise" style="--i:4">
         <span class="ec-tl-dot"><i class="live"></i></span>
         <div class="ec-now">
           <div class="ec-now-head">
             <p class="ec-tl-title">Peinture</p>
-            <span class="chip chip--ok">En cours depuis 9&nbsp;h&nbsp;42</span>
+            <span class="chip chip--ok">Essais de teinte prêts</span>
           </div>
-          <button class="ec-nowphoto photo-carrosserie" data-ec-photo data-shot="photo-carrosserie" data-cap="Application de la base, cabine 1" data-by="Sofiane A. · lundi 21 déc., 9 h 42" aria-label="Agrandir la photo de la cabine">
-            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1 · 9&nbsp;h&nbsp;42</span>
+          <button class="ec-nowphoto ec-masked photo-cabine" data-ec-photo data-shot="ec-masked photo-cabine" data-cap="Votre 911 masquée en cabine 1, prête pour la base" data-by="Sofiane&nbsp;A. · lundi 21 déc., 9 h 41" aria-label="Agrandir la photo d'étape, en cabine 1">
+            <svg class="ec-masked-car" viewBox="0 0 400 128" aria-hidden="true"><use href="#ec-masked"/></svg>
+            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1 · 9&nbsp;h&nbsp;41</span>
           </button>
           <div class="row">
             <span class="avatar">SA</span>
-            <div class="row-main"><p class="row-title">Sofiane A., peintre</p><p class="row-sub">Base Craie M9A, première couche</p></div>
+            <div class="row-main"><p class="row-title">Sofiane&nbsp;A., peintre</p><p class="row-sub">Essais de teinte prêts, à voir à l'atelier</p></div>
           </div>
-          <div class="ec-now-meter">
-            <div class="meter" style="--v:6%"><i></i></div>
-            <p class="row-sub">Fin de l'étape dans <b data-countdown="10080"><span data-cd="h">02</span>&nbsp;h <span data-cd="m">48</span>&nbsp;min</b>, vers 12&nbsp;h&nbsp;30</p>
-          </div>
-          <button class="btn btn--sm btn--block" data-go="next">Revoir la teinte validée<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
+          <p class="ec-now-note"><svg class="i i--s"><use href="#i-info"/></svg>La base attend votre choix de teinte, à l'atelier.</p>
+          <button class="btn btn--sm btn--block" data-go="next">Voir les essais à l'atelier<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
         </div>
       </li>
       <li class="ec-tl-item is-todo">
         <span class="ec-tl-dot"></span>
-        <div class="ec-tl-main"><p class="ec-tl-title">Remontage <span class="ec-tl-time">prévu mar. 22 · 9&nbsp;h&nbsp;00</span></p></div>
+        <div class="ec-tl-main"><p class="ec-tl-title">Remontage</p></div>
       </li>
       <li class="ec-tl-item is-todo">
         <span class="ec-tl-dot"></span>
         <div class="ec-tl-main">
-          <p class="ec-tl-title">Finition et contrôle <span class="ec-tl-time">prévu mar. 22 · 14&nbsp;h&nbsp;00</span></p>
-          <p class="ec-tl-sub">Polissage de finition, contrôle qualité, nettoyage du véhicule avant restitution</p>
+          <p class="ec-tl-title">Finition et contrôle</p>
+          <p class="ec-tl-sub">Polissage, contrôle qualité en 12 points signé par Karim&nbsp;B., nettoyage avant restitution</p>
         </div>
       </li>
       <li class="ec-tl-item is-todo">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-key"/></svg></span>
-        <div class="ec-tl-main"><p class="ec-tl-title">Restitution <span class="ec-tl-time">mar. 22 · 17&nbsp;h&nbsp;30</span></p></div>
+        <div class="ec-tl-main">
+          <p class="ec-tl-title">Restitution <span class="ec-tl-time">mar. 22 · à partir de 17&nbsp;h&nbsp;30</span></p>
+          <p class="ec-tl-sub">À l'atelier, avec Sarah&nbsp;D. et Karim&nbsp;B.</p>
+        </div>
       </li>
     </ol>
   </div>
@@ -205,7 +247,7 @@
     <button data-go="client-1"><svg class="i"><use href="#i-home"/></svg>Accueil</button>
     <button class="on" aria-current="page"><svg class="i"><use href="#i-layers"/></svg>Suivi</button>
     <button data-go="client-3"><svg class="i"><use href="#i-spray"/></svg>Teinte</button>
-    <button data-go="client-5"><svg class="i"><use href="#i-key"/></svg>Livraison</button>
+    <button data-go="client-5"><svg class="i"><use href="#i-key"/></svg>Restitution</button>
     <button data-ec-docs><svg class="i"><use href="#i-file"/></svg>Dossier</button>
   </nav>
 

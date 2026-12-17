@@ -1,5 +1,5 @@
 /* =============================================================================
-   ESPACE CLIENT (produit 03) · préfixe ec-
+   ESPACE CLIENT (produit 04) · préfixe ec-
    Skin "paper", charte noir et blanc. Seules couleurs vives : états et peinture.
    La voiture est retournée (avant à droite) : le dommage est sur l'aile arrière droite.
    Matière verre (voir base.css) : cartes en verre posé, panneaux sombres en verre fumé
@@ -47,44 +47,60 @@
 .ec-sub{font-size:12.500px;line-height:1.3;color:var(--text-2)}
 .ec-bell{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
 .ec-bell>i{position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
-.ec-home .m-body{gap:12px}
+.ec-home .m-body{gap:10px}
+.ec-av-sarah,.ec-av-dark{background:var(--text);color:var(--bg)}
 
-.ec-hero{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-xl)}
+/* message reçu de l'atelier à 9 h 41 : il mène au choix du créneau */
+.ec-notif{position:relative;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;padding:10px 14px 12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--raised);color:var(--text);text-align:left;box-shadow:var(--rim),0 16px 30px -18px rgba(12,14,20,.5),0 2px 8px -4px rgba(12,14,20,.18);transition:transform .3s var(--spring)}
+.ec-notif:active{transform:scale(.985)}
+.ec-notif-head{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.ec-notif-head>.i{width:16px;height:16px;margin:0 -3px 0 -4px;color:var(--text-2)}
+.ec-notif-head .avatar{width:24px;height:24px;font-size:9.500px}
+.ec-notif-from{flex:1;min-width:0;font-size:12.500px;font-weight:600;line-height:1.3}
+.ec-notif-time{font-size:12px;line-height:1.3;color:var(--text-2);white-space:nowrap}
+.ec-notif-t{font-size:15px;font-weight:600;line-height:1.3}
+.ec-notif-b{font-size:13.500px;line-height:1.42;color:var(--text-2);text-wrap:pretty}
+
+.ec-hero{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:13px 16px 14px;border-radius:var(--r-xl)}
 .ec-hero-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ec-hero-step{font-size:12px;color:var(--text-2);white-space:nowrap}
-.ec-hero-car{flex:1 0 auto;display:flex;align-items:center;padding:4px 2px 0}
-.ec-prog{display:flex;gap:4px}
+.ec-hero-head .chip{min-width:0}
+/* sur le verre fumé, le vert d'état passe sous 4,5:1 : fond assombri, vert éclairci */
+.ec-hero-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)),rgba(12,14,16,.25);color:#7CE8B4}
+.ec-hero-car{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
+.ec-hero-car .car{width:auto;max-width:100%;height:76px}
+.ec-prog-row{display:flex;align-items:center;gap:10px}
+.ec-prog{flex:1;display:flex;gap:4px}
 .ec-prog li{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
 .ec-prog li.done{background:var(--text)}
 .ec-prog li.now{background:linear-gradient(90deg,var(--ok) 0 40%,var(--line-2) 40%)}
+.ec-hero-step{font-size:12px;line-height:1.3;color:var(--text-2);white-space:nowrap}
 .ec-hero-id{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ec-hero-model{font-size:16px;font-weight:600;line-height:1.3}
 .ec-hero-sub{font-size:12.500px;line-height:1.35;color:var(--text-2)}
-.ec-cd{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
-.ec-cd-v{display:flex;align-items:baseline;gap:12px;font:500 42px/1.08 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
-.ec-cd-v span{display:inline-flex;align-items:baseline;gap:3px}
-.ec-cd-v b{display:inline-block;min-width:1.24em;font-weight:500;text-align:right}
-.ec-cd-v span:first-child b{min-width:0}
-.ec-cd-v i{font-size:15px;font-weight:500;letter-spacing:0;color:var(--text-2)}
-.ec-cd-s b{color:var(--text-2)}
-.ec-cd-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-2)}
-.ec-cd-foot>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* restitution : une date prudente, un compte à rebours à l'heure près */
+.ec-cd{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line)}
+.ec-cd-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ec-cd-in{font-size:12.500px;line-height:1.3;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ec-cd-in b{font-weight:600;color:var(--text)}
+.ec-cd-date{font-size:16px;font-weight:600;line-height:1.35}
 
 .ec-alert{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-l);border:1px solid var(--edge);background:linear-gradient(var(--warn-soft),var(--warn-soft)),var(--surface);color:var(--text);box-shadow:var(--rim),var(--shadow-s);transition:transform .3s var(--spring)}
 .ec-alert:active{transform:scale(.985)}
 .ec-alert .ico{background:var(--raised);color:var(--warn)}
 .ec-alert .row-title,.ec-alert .row-sub{display:block}
-.ec-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ec-quick button{display:grid;justify-items:center;gap:5px;padding:12px 2px 10px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:13px;font-weight:500;line-height:1.2;text-align:center;transition:transform .3s var(--spring)}
-.ec-quick button:active{transform:scale(.95)}
-.ec-quick small{font-size:11px;font-weight:400;color:var(--text-3)}
-.ec-quick .avatar{width:36px;height:36px}
-.ec-av-sarah{background:var(--text);color:var(--bg)}
+.ec-sarah{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);color:var(--text);text-align:left;box-shadow:var(--rim),var(--shadow-s);transition:transform .3s var(--spring)}
+.ec-sarah:active{transform:scale(.985)}
+.ec-sarah .avatar{width:36px;height:36px}
+.ec-sarah .row-title,.ec-sarah .row-sub{display:block}
+.ec-sarah-go{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-3)}
 
 .ec-docs{display:flex;flex-direction:column}
 .ec-docs .row{padding:11px 0;border-top:1px solid var(--line)}
 .ec-docs .row:first-child{border-top:0}
 .ec-doc-go{cursor:pointer}
+/* notifications non lues : un point, comme sur la cloche */
+.ec-notifs .is-new .row-title{font-weight:600}
+.ec-notifs .is-new .row-title::after{content:"";display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:var(--warn);vertical-align:1px}
 .ec-live-inline{display:inline-block;margin-right:8px;vertical-align:1px}
 .ec-chat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:250px;overflow-y:auto;scrollbar-width:none}
 .ec-chat::-webkit-scrollbar{display:none}
@@ -94,13 +110,12 @@
 .ec-chat-quick .chip{height:34px;padding:0 13px;font-size:13px;color:var(--text);background:var(--raised);border-color:var(--edge);box-shadow:var(--shadow-s)}
 
 /* =============================================================================
-   2 · Suivi en direct
+   2 · Suivi : une photo à chaque étape, une seule date promise
    ============================================================================= */
-.ec-eta{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 20px 10px;padding:10px 16px;border-radius:20px}
-.ec-eta-v{display:flex;align-items:baseline;font:600 18px/1.3 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ec-eta-v i{margin:0 7px 0 2px;font-size:12px;font-weight:500;color:var(--text-2)}
-.ec-eta-date{text-align:right}
-.ec-eta-date p:last-child{font-size:14px;font-weight:600;line-height:1.65;white-space:nowrap}
+.ec-eta{flex:none;display:flex;align-items:center;gap:12px;margin:0 20px 10px;padding:10px 14px;border-radius:20px}
+.ec-eta-ico{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-3)}
+.ec-eta-ico .i{width:18px;height:18px}
+.ec-eta-v{font:600 15px/1.35 var(--f-ui)}
 
 .ec-suivi .m-body{padding-top:6px}
 .ec-tl{position:relative;display:flex;flex-direction:column;gap:14px}
@@ -124,8 +139,8 @@
 .ec-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow)}
 .ec-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ec-nowphoto{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:var(--r-m);overflow:hidden;background-position:50% 22%;cursor:zoom-in}
-.ec-now-meter{display:flex;flex-direction:column;gap:6px}
-.ec-now-meter b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.ec-now-note{display:flex;align-items:flex-start;gap:7px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
+.ec-now-note .i{flex:none;margin-top:1px;color:var(--text)}
 
 /* Rendus "photo" propres à l'Espace Client */
 .ec-shot-support{background:linear-gradient(158deg,#4B4E53 0%,#2A2C30 46%,#141517 100%)}
@@ -135,13 +150,17 @@
 .ec-mark{fill:none;stroke:#fff;stroke-width:1.600;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .ec-shot-metal{background:linear-gradient(104deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.55) 43%,rgba(255,255,255,0) 60%),repeating-linear-gradient(8deg,rgba(255,255,255,.1) 0 1px,rgba(0,0,0,.07) 1px 3px),linear-gradient(172deg,#BCC0C5,#8F949A 60%,#6E7379)}
 .ec-tape{position:absolute;right:-12%;top:-20%;z-index:1;width:58%;height:150%;transform:rotate(13deg);border-left:5px solid #ECEAE3;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(244,244,242,.9) 30%,rgba(226,227,226,.92))}
+/* photo d'étape de 9 h 41 : la 911 masquée en cabine 1 (la même que celle que l'Atelier envoie), aucune teinte montrée */
+.ec-masked{background-color:#C9D2D8;background-position:50% 60%}
+.ec-masked::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 50%,rgba(20,24,28,.22)),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.3),transparent 60%);pointer-events:none}
+.ec-masked-car{position:absolute;left:12%;bottom:9%;z-index:1;width:76%;height:auto;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+.ec-nowphoto .shot-tag{z-index:2}
 
 .ec-lb{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px 20px;background:rgba(8,8,10,.66);color:var(--text);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .ec-lb.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 .ec-lb-x{position:absolute;right:16px;top:14px}
 .ec-lb-photo{position:relative;width:100%;border-radius:var(--r-l);overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-.ec-lb-photo.photo-carrosserie{aspect-ratio:3/2}
-.ec-lb-meta{display:flex;flex-direction:column;gap:4px}
+.ec-lb-photo.photo-carrosserie,.ec-lb-photo.ec-masked{aspect-ratio:3/2}
 
 /* =============================================================================
    3 · Teinte réelle projetée
