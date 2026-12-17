@@ -1,0 +1,385 @@
+<!-- =============================================================================
+     ATELIER · produit 03, côté équipe, sur tablette (plan de travail 1144 × 784, habillage ink).
+     Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie. L'heure de départ de chaque
+     écran est dans data-at-time ; l'horloge de la barre la fait avancer (atelier.js, MO.every).
+     La barre, les listes de véhicules, d'étapes et de produits sont rendues par atelier.js.
+     Aucun chiffre financier côté équipe, sauf le prix public d'une réservation (écran 2).
+     ============================================================================= -->
+
+<!-- ===================== ATELIER · 1/7 · L'écran de l'entrée : chaque voiture, son état ===================== -->
+<section class="screen" data-product="atelier" data-step="1" data-at-time="8:30" data-title="L'écran de l'entrée&nbsp;: chaque voiture, son état" data-goulot="Quand le dirigeant n'est pas là, l'équipe n'a pas l'information&nbsp;: quelle voiture arrive, laquelle attend, laquelle part." data-effet="Vos états, sur le grand écran de l'entrée, avec l'attente de chaque voiture. Aucun chiffre financier." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous prévoyez déjà un grand écran à l'entrée, pour que l'équipe ait l'information quand vous n'êtes pas là.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="entree"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Écran de l'entrée · lundi 21 décembre · <span id="at-board-n">10</span> véhicules</p>
+          <h1 class="at-title">Aujourd'hui à l'atelier</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>États repris de votre outil</span>
+          <div class="at-seg" id="at-fam" role="radiogroup" aria-label="Prestations affichées">
+            <button type="button" role="radio" aria-checked="true" data-fam="all">Toutes</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fam="est">Esthétique</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fam="car">Carrosserie</button>
+          </div>
+        </div>
+      </div>
+      <div class="at-board" id="at-board" aria-label="Véhicules par état"></div>
+    </main>
+    <div class="at-veil" id="at-veil-1" hidden></div>
+    <aside class="at-drawer" id="at-drawer-1" role="dialog" aria-modal="true" aria-labelledby="at-dr-t" hidden></aside>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 2/7 · Une plaque, et la voiture est reconnue ===================== -->
+<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et sa réservation. L'arrivée est horodatée&nbsp;: l'attente avant démarrage se compte." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: le véhicule et la plaque se saisissent à la main, et l'année exacte manque parfois.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="accueil"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Accueil · arrivée d'un véhicule</p>
+          <h1 class="at-title">Une plaque, et la voiture est reconnue</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Coordonnées et réservation reprises, rien à ressaisir</span>
+        </div>
+      </div>
+
+      <div class="at-arr">
+        <section class="at-panel at-arr-l" aria-label="Identification par la plaque">
+          <div class="at-plate-row">
+            <div class="at-platein" id="at-platein">
+              <span class="at-platein-eu" aria-hidden="true">F</span>
+              <span class="at-platein-v" id="at-pl-v" aria-live="polite" aria-atomic="true"></span><i class="at-caret" aria-hidden="true"></i>
+              <span class="at-platein-ph" id="at-pl-ph">Plaque</span>
+            </div>
+            <button type="button" class="btn at-btn at-btn--ghost" id="at-pl-replay"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Rejouer</button>
+          </div>
+          <p class="at-pl-state" id="at-pl-state" aria-live="polite">La plaque se tape à l'arrivée de la voiture.</p>
+
+          <div class="at-veh" id="at-veh">
+            <div class="at-veh-h">
+              <span class="at-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <div><b>Mini Cooper&nbsp;S</b><span>Véhicule reconnu par la plaque</span></div>
+            </div>
+            <dl class="at-dl">
+              <div><dt>Année exacte</dt><dd>2022 · mise en circulation le 14&nbsp;mars&nbsp;2022</dd></div>
+              <div><dt>Gabarit</dt><dd>Citadine</dd></div>
+              <div><dt>Version</dt><dd>3&nbsp;portes · essence · boîte automatique</dd></div>
+            </dl>
+          </div>
+
+          <div class="at-resa" id="at-resa">
+            <div class="at-resa-h">
+              <span class="eyebrow">Sa réservation en ligne</span>
+              <span class="at-resa-who">M.&nbsp;Hugo Mercier · créneau de 8&nbsp;h&nbsp;45</span>
+            </div>
+            <div class="at-resa-g">
+              <div><span>Prestation</span><b>Lavage essentiel</b></div>
+              <div><span>Prix public</span><b>89&nbsp;€ TTC</b></div>
+              <div><span>Durée atelier</span><b>2&nbsp;h</b></div>
+              <div><span>Annoncée au client</span><b>Prête à 18&nbsp;h</b></div>
+            </div>
+          </div>
+          <p class="at-why"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>L'année exacte et le gabarit viennent de la plaque&nbsp;: plus besoin de les chercher, y compris pour un devis PPF.</span></p>
+        </section>
+
+        <section class="at-panel at-arr-r" aria-label="Réception du véhicule">
+          <div class="at-panel-h"><h2 class="at-h2">Photos de réception</h2><span class="at-count" id="at-ph-n">0 sur 4</span></div>
+          <div class="at-photos" id="at-photos"></div>
+          <p class="at-edl" id="at-edl"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>État des lieux&nbsp;: rayure légère sur le pare-chocs arrière, déjà présente, notée avec le client.</span></p>
+          <ol class="at-flow" id="at-flow" aria-label="État de la Mini">
+            <li class="is-on" data-flow="att"><b>Attendue</b><span>vers 8&nbsp;h&nbsp;45</span></li>
+            <li data-flow="sur"><b>Sur place · pas commencée</b><span id="at-flow-sur">à l'enregistrement</span></li>
+            <li data-flow="enc"><b>En cours</b><span>au démarrage</span></li>
+          </ol>
+          <button type="button" class="btn btn--primary at-btn at-btn--lg" id="at-arrive" disabled><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Enregistrer l'arrivée</button>
+        </section>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 3/7 · Le code du compagnon, pas la cabine ===================== -->
+<section class="screen" data-product="atelier" data-step="3" data-at-time="8:58" data-title="Le code du compagnon, pas la cabine" data-goulot="Tablette partagée, compagnons qui tournent&nbsp;: sans identification, on ne sait ni qui a fait quoi, ni en combien de temps." data-effet="Chacun tape son code sur la tablette du poste. Ses étapes le suivent, quel que soit le poste." data-verdict="a-valider" data-verdict-note="Proposé en rendez-vous&nbsp;; vous tenez à la rotation. Le code suit la personne, sans classement&nbsp;: à valider avec vous.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="lavage"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Poste lavage · tablette partagée</p>
+          <h1 class="at-title">Chacun son code, quel que soit le poste</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>On tourne d'un poste à l'autre, le code suit la personne</span>
+        </div>
+      </div>
+
+      <div class="at-login">
+        <section class="at-panel at-lock" aria-label="Code personnel">
+          <div class="at-lock-h">
+            <span class="at-lock-ic"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <div><b id="at-lock-t">Tapez votre code</b><span id="at-lock-s">Quatre chiffres, personnels</span></div>
+          </div>
+          <div class="at-dots" id="at-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="at-sr" id="at-code-live" aria-live="polite"></p>
+          <div class="at-pad" id="at-pad" role="group" aria-label="Pavé du code, quatre chiffres">
+            <button type="button" class="at-key" data-k="1">1</button>
+            <button type="button" class="at-key" data-k="2">2</button>
+            <button type="button" class="at-key" data-k="3">3</button>
+            <button type="button" class="at-key" data-k="4">4</button>
+            <button type="button" class="at-key" data-k="5">5</button>
+            <button type="button" class="at-key" data-k="6">6</button>
+            <button type="button" class="at-key" data-k="7">7</button>
+            <button type="button" class="at-key" data-k="8">8</button>
+            <button type="button" class="at-key" data-k="9">9</button>
+            <button type="button" class="at-key at-key--fn" data-k="clear">Effacer</button>
+            <button type="button" class="at-key" data-k="0">0</button>
+            <button type="button" class="at-key at-key--fn" data-k="back" aria-label="Effacer le dernier chiffre"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m12.500 9.500 5 5M17.500 9.500l-5 5"/></svg></button>
+          </div>
+          <p class="at-pad-hint">Au doigt, même avec des gants, ou au clavier.</p>
+        </section>
+
+        <section class="at-panel at-hello" id="at-hello">
+          <div class="at-hello-off" id="at-hello-off">
+            <span class="at-hello-ic"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
+            <p class="at-hello-big">La tablette reconnaît la personne, pas le poste.</p>
+            <p class="at-hello-p">Planning du jour, repris de votre outil&nbsp;: au poste lavage aujourd'hui, Yanis&nbsp;T.</p>
+          </div>
+          <div class="at-hello-on" id="at-hello-on" hidden>
+            <div class="at-hi-h">
+              <span class="at-av at-av--l" aria-hidden="true">YT</span>
+              <div>
+                <p class="eyebrow" id="at-hi-when">Code reconnu · 8&nbsp;h&nbsp;58</p>
+                <h2 class="at-hi" tabindex="-1" id="at-hi">Bonjour Yanis</h2>
+                <p class="at-hi-s">Yanis&nbsp;T. · préparateur esthétique</p>
+              </div>
+            </div>
+            <div class="at-rot" aria-label="Rotation des postes">
+              <span class="at-rot-i is-on"><small>Aujourd'hui</small><b>Poste lavage</b></span>
+              <svg class="i at-rot-a" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+              <span class="at-rot-i"><small>Vendredi</small><b>Poste films</b></span>
+              <span class="at-rot-n">Ses étapes le suivent d'un poste à l'autre.</span>
+            </div>
+            <h3 class="at-h3">Ses tâches du jour</h3>
+            <ol class="at-tasks">
+              <li><span class="at-task-t">9&nbsp;h&nbsp;05</span><div><b>Mini Cooper&nbsp;S · Lavage essentiel</b><span>Arrivée à 8&nbsp;h&nbsp;52 · fiche de 12&nbsp;étapes · 2&nbsp;h</span></div><span class="at-st at-st--sur">À démarrer</span></li>
+              <li><span class="at-task-t">Ce matin</span><div><b>Bentley Continental GT · Lavage intégral</b><span>11&nbsp;étapes faites sur 12 samedi, la dernière reste ouverte</span></div><span class="at-st at-st--enc">À clôturer</span></li>
+              <li><span class="at-task-t">16&nbsp;h</span><div><b>Porsche Taycan · lavage de finition</b><span>Après la pose du film de protection · 30&nbsp;min</span></div><span class="at-st at-st--att">Plus tard</span></li>
+            </ol>
+            <div class="at-note">
+              <svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+              <p><b>Avec code&nbsp;:</b> les temps se lisent aussi par personne, pour la direction seulement. <b>Sans code&nbsp;:</b> par prestation et par poste. Aucun classement entre compagnons.</p>
+            </div>
+            <button type="button" class="btn at-btn at-btn--ghost at-logout" id="at-logout"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Changer de compagnon</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 4/7 · Les étapes de la fiche, une à une ===================== -->
+<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Sans la fiche sous les yeux, chacun refait l'ordre des étapes de mémoire&nbsp;; les oublis se voient à la livraison." data-effet="Vos fiches d'étapes, reprises de votre outil&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches d'étapes existent déjà dans votre outil&nbsp;; celle du Lavage essentiel est remplie.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="yanis"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Poste lavage · Mini Cooper&nbsp;S · GF-736-NP</p>
+          <h1 class="at-title">Lavage essentiel · 12&nbsp;étapes · 2&nbsp;h</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Fiche reprise de votre outil</span>
+        </div>
+      </div>
+
+      <div class="at-sheet">
+        <section class="at-panel at-steps-p" aria-label="Les 12 étapes de la fiche">
+          <div class="at-steps-h" aria-hidden="true"><span>Étape</span><span>Durée</span><span>Produit</span></div>
+          <ol class="at-steps" id="at-steps"></ol>
+        </section>
+
+        <section class="at-panel at-now" id="at-now" aria-label="Étape en cours">
+          <div class="at-now-h">
+            <span class="at-st at-st--sur" id="at-now-st">À démarrer</span>
+            <span class="at-now-n" id="at-now-n">Étape 1 sur 12</span>
+          </div>
+          <div class="at-now-t">
+            <span class="at-picto at-picto--l" id="at-now-ic" aria-hidden="true"></span>
+            <div>
+              <h2 class="at-now-name" id="at-now-name">Pré-lavage en 3&nbsp;phases</h2>
+              <p class="at-now-prod" id="at-now-prod">Mousse active pH neutre</p>
+            </div>
+          </div>
+          <div class="at-chrono">
+            <b class="at-chrono-v" id="at-chrono" role="timer" aria-label="Temps passé sur l'étape">00:00</b>
+            <span class="at-chrono-r" id="at-chrono-r">fiche&nbsp;: 30&nbsp;min</span>
+          </div>
+          <div class="at-chrono-bar" aria-hidden="true"><i id="at-chrono-bar"></i></div>
+          <button type="button" class="btn btn--primary at-btn at-btn--lg" id="at-go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Démarrer l'étape</span></button>
+          <div class="at-prog-l">
+            <div class="at-prog-h"><b id="at-prog-t">0 étape sur 12</b><span id="at-prog-s">2&nbsp;h prévues à l'atelier</span></div>
+            <div class="at-segs" id="at-segs" aria-hidden="true"></div>
+          </div>
+          <div class="at-next" id="at-next"></div>
+          <dl class="at-now-f">
+            <div><dt>Attente avant démarrage</dt><dd id="at-now-wait">arrivée à 8&nbsp;h&nbsp;52, attend depuis 12&nbsp;min</dd></div>
+            <div><dt>Annoncée au client</dt><dd>prête à 18&nbsp;h</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 5/7 · L'attente et la durée réelle, sans rien saisir ===================== -->
+<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien saisir" data-goulot="Combien de temps une voiture attend avant d'être démarrée, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="Chaque démarrage et chaque fin d'étape sont horodatés&nbsp;: l'attente et la durée réelle se lisent seules, face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="yanis"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Espace esthétique · suivi des postes</p>
+          <h1 class="at-title">L'attente et la durée réelle, sans rien saisir</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Horodaté à chaque démarrage et fin d'étape</span>
+        </div>
+      </div>
+
+      <div class="at-track">
+        <div class="at-track-l" id="at-track"></div>
+        <aside class="at-track-r">
+          <section class="at-panel at-ref" aria-label="Lavage essentiel, durée réelle">
+            <p class="eyebrow">Lavage essentiel · 30 jours</p>
+            <p class="at-ref-v"><b>2&nbsp;h&nbsp;14</b><span>réelles en moyenne</span></p>
+            <div class="at-ref-bar" aria-hidden="true"><i class="at-ref-real"></i><i class="at-ref-mark"></i></div>
+            <p class="at-ref-s"><span>Référence de la fiche&nbsp;: <b>2&nbsp;h</b></span><span>Annoncée au client&nbsp;: <b>le soir</b></span></p>
+          </section>
+          <section class="at-panel at-ref" aria-label="Attente avant démarrage">
+            <p class="eyebrow">Attente avant démarrage</p>
+            <ul class="at-ref-list">
+              <li><span>Porsche Taycan GTS</span><b>8&nbsp;min</b></li>
+              <li><span>Mini Cooper&nbsp;S</span><b>12&nbsp;min</b></li>
+              <li class="is-warn"><span>Range Rover Sport</span><b data-at-wait="485">1&nbsp;h&nbsp;31</b><small>toujours pas démarré</small></li>
+            </ul>
+          </section>
+          <p class="at-ref-foot"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Les mêmes mesures remontent au Cockpit, par prestation et par poste.</span></p>
+        </aside>
+      </div>
+    </main>
+    <div class="at-veil" id="at-veil-5" hidden></div>
+    <div class="at-modal" id="at-modal-5" role="dialog" aria-modal="true" aria-labelledby="at-m5-t" hidden></div>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 6/7 · Les produits de chaque étape, confirmés d'un geste ===================== -->
+<section class="screen" data-product="atelier" data-step="6" data-at-time="9:38" data-title="Les produits de chaque étape, confirmés d'un geste" data-goulot="Saisir chaque consommation prend trop de temps&nbsp;: une seule fiche est remplie, et le coût réel d'une prestation reste inconnu." data-effet="Les quantités de la fiche sont proposées&nbsp;: on confirme d'un geste, on ajuste si besoin. Le stock suit tout seul." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: saisir chaque consommation prend trop de temps, et vous connaissez les quantités. Vous les dictez une fois, l'équipe confirme.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="yanis"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Poste lavage · Mini Cooper&nbsp;S · produits de la fiche</p>
+          <h1 class="at-title">Pré-rempli par la fiche, confirmé d'un geste</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Aucun euro sur la tablette · coût calculé côté direction</span>
+        </div>
+      </div>
+
+      <div class="at-prod">
+        <section class="at-panel at-prod-l" aria-label="Produits de la fiche Lavage essentiel">
+          <div class="at-pnow" id="at-pnow"></div>
+          <div class="at-plist-h" aria-hidden="true"><span>Étapes suivantes</span><span>Produit</span><span>Quantité</span></div>
+          <ol class="at-plist" id="at-plist"></ol>
+        </section>
+
+        <aside class="at-prod-r">
+          <section class="at-panel at-stock" id="at-stock" aria-label="Stock">
+            <div class="at-panel-h"><h2 class="at-h2">Stock</h2><span class="at-stock-st" id="at-stock-st">à la confirmation</span></div>
+            <p class="at-stock-n">Mousse active pH neutre</p>
+            <p class="at-stock-v"><b id="at-stock-a">4,20&nbsp;L</b><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg><b id="at-stock-b">4,08&nbsp;L</b></p>
+            <div class="at-gauge" aria-hidden="true"><i class="at-gauge-v" id="at-gauge"></i><i class="at-gauge-th"></i></div>
+            <p class="at-stock-s"><span><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Commande à 2&nbsp;L</span><span id="at-stock-left">environ 17&nbsp;lavages avant la commande</span></p>
+            <p class="at-stock-app" id="at-stock-app"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>Envoyé à votre application de stock</span></p>
+          </section>
+
+          <section class="at-panel at-dict" id="at-dict" aria-label="Dicter les quantités">
+            <div class="at-panel-h"><h2 class="at-h2">Dicter les quantités de la fiche</h2><span class="at-lockchip"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Direction</span></div>
+            <p class="at-dict-p">Vous connaissez les quantités&nbsp;: vous les dictez une fois, l'équipe les confirme ensuite d'un geste.</p>
+            <ol class="at-dict-log" id="at-dict-log" aria-live="polite"></ol>
+            <button type="button" class="btn at-btn at-btn--ghost" id="at-dict-go"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/></svg><span>Dicter un exemple</span></button>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================== ATELIER · 7/7 · La photo d'étape part au client ===================== -->
+<section class="screen" data-product="atelier" data-step="7" data-at-time="9:41" data-title="La photo d'étape part au client" data-goulot="Sans nouvelles, le client appelle, et c'est le dirigeant qui répond." data-effet="À la fin d'une étape, une photo et un mot partent au client. Pour la teinte, une invitation à venir voir les essais à la lumière, pas une photo." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="cabine"></header>
+    <main class="at-main">
+      <div class="at-head">
+        <div class="at-head-t">
+          <p class="eyebrow">Cabine 1 · Porsche 911 Carrera&nbsp;S · GH-482-KD · dossier MP-26-1248</p>
+          <h1 class="at-title">Étape 5 sur 8 · Peinture</h1>
+        </div>
+        <div class="at-head-r">
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-spray"/></svg>Craie · code M9A, retrouvé par la plaque</span>
+        </div>
+      </div>
+
+      <div class="at-cab">
+        <section class="at-panel at-subs" aria-label="Sous-étapes de la peinture">
+          <ol class="at-sub" id="at-sub">
+            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Contrôle de la teinte, code M9A</b><span>Formule retrouvée par la plaque · 8&nbsp;h&nbsp;53</span></div><span class="at-st at-st--ter">Faite</span></li>
+            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Deux essais sur plaquettes</b><span>De 8&nbsp;h&nbsp;55 à 9&nbsp;h&nbsp;38 · formule d'origine, puis ajustée à la voiture</span></div><span class="at-st at-st--ter">Faits</span></li>
+            <li class="is-wait"><span class="at-sub-m" aria-hidden="true"></span><div><b>Validation par la cliente, à l'atelier</b><span id="at-sub-val">Les essais se jugent à la lumière, sur place</span></div><span class="at-st at-st--sur">En attente</span></li>
+            <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Base</b><span>Cet après-midi, après la validation</span></div></li>
+            <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Vernis</b><span>À la suite de la base</span></div></li>
+            <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Cuisson</b><span>En cabine, en fin de journée</span></div></li>
+          </ol>
+          <div class="at-plaq">
+            <p class="eyebrow">Plaquettes d'essai, prêtes en cabine 1</p>
+            <ul>
+              <li><b>A</b><span>Craie M9A · formule d'origine</span></li>
+              <li><b>B</b><span>Craie M9A · ajustée à la voiture</span></li>
+            </ul>
+            <p class="at-plaq-n">À montrer sous la lampe lumière du jour, puis dehors.</p>
+          </div>
+        </section>
+
+        <section class="at-panel at-send" aria-label="Photo d'étape et message à la cliente">
+          <div class="at-photo" id="at-photo">
+            <div class="at-photo-empty" id="at-photo-empty">
+              <span class="at-photo-ic"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span>
+              <p>La voiture masquée, en cabine 1</p>
+              <button type="button" class="btn btn--primary at-btn" id="at-shoot"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Photo d'étape</button>
+            </div>
+          </div>
+          <p class="at-photo-n"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Pas de photo de la teinte&nbsp;: la teinte se juge à la lumière, sur place.</span></p>
+
+          <div class="at-msg" id="at-msg">
+            <div class="at-msg-h"><b>À Camille Laurent</b><span>dans son Espace Client</span></div>
+            <div class="at-msg-b">
+              <span class="at-msg-th" id="at-msg-th" aria-hidden="true"></span>
+              <p>«&nbsp;Vos essais de teinte sont prêts. Venez les voir à la lumière avant l'application&nbsp;: choisissez votre créneau.&nbsp;»</p>
+            </div>
+            <span class="at-msg-sig">Sofiane&nbsp;A., peintre · Modena Courbevoie</span>
+          </div>
+
+          <div class="at-send-f">
+            <button type="button" class="btn btn--primary at-btn at-btn--lg" id="at-send" disabled><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>Envoyer</span></button>
+            <button type="button" class="btn at-btn at-btn--lg at-see" id="at-see" hidden><span>Voir ce que reçoit Camille</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</section>
