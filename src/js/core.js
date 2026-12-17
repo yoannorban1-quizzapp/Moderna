@@ -197,6 +197,20 @@
   }
 
   /* ---------- habillage du lecteur ---------- */
+  /* statut de l'hypothèse après le rendez-vous : data-verdict sur la section de l'écran, data-verdict-note pour ce qui a été vu ou entendu */
+  const VERDICTS = { confirmee: 'Confirmée en rendez-vous', revue: 'Revue après le rendez-vous', 'a-valider': 'À valider avec vous' };
+  function verdict(d, where) {
+    const v = Object.prototype.hasOwnProperty.call(VERDICTS, d.verdict) ? d.verdict : '';
+    const pill = $('#' + where + '-verdict'), note = $('#' + where + '-verdict-note');
+    pill.hidden = !v;
+    pill.dataset.v = v;
+    pill.textContent = v ? VERDICTS[v] : '';
+    note.hidden = !(v && d.verdictNote);
+    note.dataset.v = v;
+    note.textContent = v ? (d.verdictNote || '') : '';
+    $('#' + where + '-goulot-row').hidden = !(d.goulot || v);
+  }
+
   function paint(el) {
     const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
     const d = el.dataset;
@@ -207,13 +221,20 @@
     text('#note-title', d.title || '');
     text('#note-goulot', d.goulot || '');
     text('#note-effet', d.effet || '');
-    $('#note-goulot-row').style.display = d.goulot ? '' : 'none';
     $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
     text('#sheet-product', label);
     text('#sheet-title', d.title || '');
     text('#sheet-goulot', d.goulot || '');
     text('#sheet-effet', d.effet || '');
-    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.go.indexOf(cur.product + '-') === 0));
+    verdict(d, 'note');
+    verdict(d, 'sheet');
+    $('#notes').scrollTop = 0;
+    // onglets du produit affiché, dans la barre, le dock et la fiche
+    $$('.tab, .sheet-tabs .btn').forEach((t) => {
+      const on = t.dataset.go.indexOf(cur.product + '-') === 0;
+      t.classList.toggle('on', on);
+      if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+    });
     // les points ne sont refaits qu'au changement de produit : le point activé au clavier garde le focus
     const dl = $('#dots');
     if (dl.dataset.p !== cur.product) {
@@ -243,7 +264,7 @@
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
      sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
-  const TABLET = { w: 1180, h: 820 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 18 px
+  const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
@@ -325,14 +346,18 @@
     // Cockpit compact : le bas se fond tant qu'il reste de quoi défiler
     if (player.classList.contains('is-compact')) cut(viewport); else viewport.classList.remove('is-cut-top', 'is-cut-bot');
     cut($('#home')); // accueil sur une fenêtre basse : même indice
+    cut($('#notes')); // notes d'un téléphone tenu en paysage, quand elles dépassent
+    if (!sheet.hidden) cut($('#sheet-body'));
   }
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || n.id === 'home' || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
+  const CUT = ['home', 'notes', 'sheet-body'];
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
   function toggleSheet() {
     sheet.hidden = !sheet.hidden;
     $('#dock-label').setAttribute('aria-expanded', String(!sheet.hidden));
+    if (!sheet.hidden) { $('#sheet-body').scrollTop = 0; cut($('#sheet-body')); }
   }
 
   /* ---------- message éphémère ---------- */
