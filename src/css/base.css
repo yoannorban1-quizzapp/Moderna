@@ -207,7 +207,7 @@ svg{display:block}
 .plate--s::before{width:10px;font-size:6px;padding-bottom:2px}
 .plate--s>span{padding:0 6px}
 
-/* ---------- Voiture (teinte réelle) : <svg class="car" style="--paint:#C9C6BD" viewBox="0 0 400 128"><use href="#car-paint"/></svg> ---------- */
+/* ---------- Voiture (aperçu indicatif de la teinte, couleur dans --paint) : <svg class="car" style="--paint:#C9C6BD" viewBox="0 0 400 128"><use href="#car-paint"/></svg> ---------- */
 .car{width:100%;height:auto;overflow:visible}
 
 /* ---------- Vignettes "photo" (tôle peinte en gros plan) ---------- */

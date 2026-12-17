@@ -27,11 +27,11 @@ L'Atelier, écran par écran :
 
 La maquette a été reprise après un rendez-vous avec le dirigeant de Modena :
 
-- **Teinte** : elle se valide à l'atelier, sous la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif.
+- **Teinte** : elle se valide à l'atelier, à la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif.
 - **Pas de jockey** : le client dépose et reprend lui-même sa voiture.
 - **Deux durées** : la durée d'atelier reste interne ; le client voit une date de restitution prudente.
 - **Rotation des cabines** : aucune cabine n'a de peintre attitré. Sur la tablette du poste, chacun s'identifie par un code personnel (proposition à valider).
-- **Point du jour, par garage** : demandes, clients venus, panier moyen, canal, prestations faites et encaissées. Le suivi mensuel reste celui des cabinets ; une vue à cinq garages est une projection.
+- **Point du jour, par garage** : demandes, clients venus, panier moyen, canal, prestations faites et encaissées. Le suivi mensuel reste celui que ses cabinets lui fournissent déjà ; une vue à cinq garages est une projection.
 - **Accès par rôle** : la direction voit tout ; le responsable du garage voit les arrivées, l'attente, les véhicules en cours et les tâches, sans les finances ; l'équipe voit l'atelier, l'agenda et les réservations.
 - **Produit Atelier** : il reprend les états et les fiches d'étapes de l'outil déjà en place, et ajoute l'arrivée par la plaque, l'attente mesurée, les produits confirmés d'un geste et la photo d'étape envoyée au client.
 
