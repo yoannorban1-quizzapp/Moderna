@@ -26,7 +26,8 @@
       <nav class="tabs" aria-label="Produits">
         <button class="tab" data-go="devis-1"><span class="tab-n">01</span>Devis Express</button>
         <button class="tab" data-go="cockpit-1"><span class="tab-n">02</span>Cockpit</button>
-        <button class="tab" data-go="client-1"><span class="tab-n">03</span>Espace Client</button>
+        <button class="tab" data-go="atelier-1"><span class="tab-n">03</span>Atelier</button>
+        <button class="tab" data-go="client-1"><span class="tab-n">04</span>Espace Client</button>
       </nav>
       <div class="bar-right">
         <span class="demo-flag">Maquette<span class="flag-long"> · proposition pour Modena</span> · données fictives</span>
@@ -67,6 +68,13 @@
           </div>
         </div>
 
+        <div class="device device--tablet" data-kind="desk" data-product="atelier" data-skin="ink">
+          <div class="artboard">
+            <i class="amb" aria-hidden="true"></i>
+<!--__SCREENS:atelier__-->
+          </div>
+        </div>
+
         <div class="device device--phone" data-kind="phone" data-product="client">
           <div class="phone-screen" data-skin="paper">
             <i class="amb" aria-hidden="true"></i>
@@ -78,7 +86,7 @@
           </div>
         </div>
 
-        <p class="rotate-hint"><svg class="i i--s"><use href="#i-refresh"/></svg>Tournez l'écran pour voir le Cockpit en grand</p>
+        <p class="rotate-hint"><svg class="i i--s"><use href="#i-refresh"/></svg><span id="rotate-txt">Tournez l'écran pour voir le Cockpit en grand</span></p>
       </div>
 
       <aside class="note note-b" id="note-b">
@@ -95,7 +103,8 @@
       <div class="sheet-tabs">
         <button class="btn btn--sm" data-go="devis-1">01 Devis</button>
         <button class="btn btn--sm" data-go="cockpit-1">02 Cockpit</button>
-        <button class="btn btn--sm" data-go="client-1">03 Client</button>
+        <button class="btn btn--sm" data-go="atelier-1">03 Atelier</button>
+        <button class="btn btn--sm" data-go="client-1">04 Client</button>
       </div>
     </div>
 
@@ -104,7 +113,8 @@
       <nav class="tabs dock-tabs" aria-label="Produits">
         <button class="tab" data-go="devis-1"><span class="tab-n">01</span>Devis</button>
         <button class="tab" data-go="cockpit-1"><span class="tab-n">02</span>Cockpit</button>
-        <button class="tab" data-go="client-1"><span class="tab-n">03</span>Client</button>
+        <button class="tab" data-go="atelier-1"><span class="tab-n">03</span>Atelier</button>
+        <button class="tab" data-go="client-1"><span class="tab-n">04</span>Client</button>
       </nav>
       <button class="dock-btn" data-go="prev" aria-label="Écran précédent"><svg class="i"><use href="#i-arrow-l"/></svg></button>
       <ol class="dots" id="dots"></ol>

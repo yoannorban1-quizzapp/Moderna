@@ -35,7 +35,7 @@ const fs = require('fs');
   const steps = opt.steps ? String(opt.steps).split(',') : [1, 2, 3, 4, 5, 6, 7];
   let targets;
   if (what === 'home') targets = ['accueil'];
-  else if (what === 'all') targets = ['accueil', ...['devis', 'cockpit', 'client'].flatMap((p) => steps.map((s) => `${p}-${s}`))];
+  else if (what === 'all') targets = ['accueil', ...['devis', 'cockpit', 'atelier', 'client'].flatMap((p) => steps.map((s) => `${p}-${s}`))];
   else targets = steps.map((s) => `${what}-${s}`);
 
   for (const t of targets) {

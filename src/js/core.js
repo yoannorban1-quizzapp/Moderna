@@ -24,6 +24,7 @@
   const PRODUCTS = {
     devis: { name: 'Devis Express', side: 'côté client', kind: 'phone' },
     cockpit: { name: 'Cockpit', side: 'côté direction', kind: 'desk' },
+    atelier: { name: 'Atelier', side: 'côté équipe', kind: 'desk' }, // tablette : même mise en page que le Cockpit, cadre .device--tablet
     client: { name: 'Espace Client', side: 'côté client', kind: 'phone' },
   };
   const ORDER = Object.keys(PRODUCTS);
@@ -225,6 +226,7 @@
     $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
     text('#dock-product', P.name);
     text('#dock-count', cur.step + '/' + n);
+    text('#rotate-txt', "Tournez l'écran pour voir " + (cur.product === 'atelier' ? "l'Atelier" : 'le ' + P.name) + ' en grand');
     text('#dock-title', d.title || '');
     const last = cur.step === n;
     text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');
@@ -241,6 +243,7 @@
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
      sans cadre (.is-fluid) et le Cockpit perd sa barre latérale pour prendre la largeur (.is-compact). */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
+  const TABLET = { w: 1180, h: 820 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 18 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
@@ -256,6 +259,7 @@
     const dev = $('.device.is-on');
     if (!dev) return;
     const phone = dev.dataset.kind === 'phone';
+    const tab = dev.classList.contains('device--tablet'), BIG = tab ? TABLET : DESK, SMALL = tab ? TABLET_COMPACT : DESK_COMPACT;
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
     // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
     player.classList.toggle('is-fluid', phone && size !== 'w');
@@ -276,13 +280,13 @@
       return;
     }
     if (size === 'w') {
-      const s = Math.min(W / DESK.w, H / DESK.h, 1.3);
+      const s = Math.min(W / BIG.w, H / BIG.h, 1.3);
       if (W && H && s >= 0.8) { dev.style.transform = 'scale(' + s.toFixed(4) + ')'; return; }
       player.classList.toggle('is-compact', true);
     }
     W = viewport.clientWidth; H = viewport.clientHeight;
     if (!W || !H) return;
-    const sw = Math.min(1, (W - 2) / DESK_COMPACT.w), sh = (H - 2) / DESK_COMPACT.h;
+    const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
     // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
@@ -372,7 +376,7 @@
     if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
     const activate = e.key === 'Enter' || e.key === ' ';
     if (activate && el && el.matches && el.matches('[data-go]:not(button):not(a)')) { e.preventDefault(); go(el.dataset.go); return; }
-    // curseur focalisé : il garde ses touches de déplacement ; Échap, 1, 2 et 3 restent au lecteur
+    // curseur focalisé : il garde ses touches de déplacement ; Échap et les chiffres restent au lecteur
     if (el && el.closest && el.closest('[role="slider"]') && /^(Arrow|Page|Home$|End$)/.test(e.key)) return;
     // groupe de choix atteint au clavier : les flèches déplacent la sélection au lieu de changer d'écran
     const grp = !viaPointer && /^Arrow/.test(e.key) && el && el.closest && el.closest('[role="radiogroup"],[role="tablist"]');
@@ -395,10 +399,9 @@
         if (!sheet.hidden) { const back = sheet.contains(document.activeElement); closeSheet(); if (back) $('#dock-label').focus(); break; }
         go('home'); break;
       case 'Home': go('home'); break;
-      case '1': go('devis-1'); break;
-      case '2': go('cockpit-1'); break;
-      case '3': go('client-1'); break;
       default:
+        // 1, 2, 3, 4 : premier écran de chaque produit, dans l'ordre des onglets
+        if (/^[1-9]$/.test(e.key) && ORDER[+e.key - 1]) go(ORDER[+e.key - 1] + '-1');
     }
   });
 
@@ -446,7 +449,7 @@
     const h = read();
     fit();
     typo($('#home'));
-    if (/^(devis|cockpit|client)-\d+$/.test(h)) go(h); else show('home');
+    if (/^(devis|cockpit|atelier|client)-\d+$/.test(h)) go(h); else show('home');
     const sync = () => {
       const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
       const next = read();

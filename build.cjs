@@ -7,7 +7,7 @@ const root = __dirname;
 const src = path.join(root, 'src');
 const read = (p) => { try { return fs.readFileSync(path.join(src, p), 'utf8'); } catch { return ''; } };
 
-const PRODUCTS = ['devis', 'cockpit', 'client'];
+const PRODUCTS = ['devis', 'cockpit', 'atelier', 'client'];
 // Polices de la charte Modena (Gulzar pour les titres, Outfit pour le texte) + une mono pour plaques et codes
 const FONTS = [
   ['Gulzar', 'normal', '400', 'gulzar.woff2'],
