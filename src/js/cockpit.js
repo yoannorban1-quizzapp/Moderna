@@ -640,14 +640,16 @@
     const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
     /* Ligne : [poste, rôle, charge avant, charge après, 6 cellules, véhicule en trop le jeudi | 'soir']
-       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail. */
+       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos. '|' sépare le détail.
+       Une voiture n'occupe qu'un poste par demi-journée (le marbre compte avec le carrossier qui y travaille) ;
+       la 911 suit l'Espace Client : démontage jeudi matin, tôlerie vendredi (Thomas R.), apprêt samedi matin (Mehdi K.). */
     const ROWS = [
       ['Cabine 1', 'Peinture · Sofiane A.', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture · Julien P.', '109 %', '100 %', ['A110 S/F-Type R', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
-      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=F8 Tributo', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['=F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', 'BMW M3/*911 Carrera S', '=*911 Carrera S|tôlerie', '*911 Carrera S/-Repos']],
-      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['=AMG GT|remontage', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=Urus|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/F8 Tributo', 'BMW M3/-Repos']],
+      ['Cabine 2', 'Peinture · Julien P.', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=F8 Tributo', '=-Libre', '=-Libre']],
+      ['Thomas R.', 'Carrossier', '96 %', '96 %', ['G63|tôlerie/F-Type R|remontage', '=G63|tôlerie', 'G63|tôlerie/Huracán EVO', '*911 Carrera S|démontage/BMW M3', '=*911 Carrera S|tôlerie', 'Urus|remontage/-Repos']],
+      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
+      ['Mehdi K.', 'Préparateur', '92 %', '92 %', ['Roma/Bentayga', '911 Turbo S/Model S', '~MC20|accord client/RS Q8', 'G63/MC20', 'Range Rover/BMW M3', '*911 Carrera S|apprêt/-Repos']],
       ['Sofiane A.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', '=Cabine 1|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=Cabine 2|2 passages', '=-Repos'], 'soir'],
     ];
