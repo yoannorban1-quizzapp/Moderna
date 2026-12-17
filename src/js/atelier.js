@@ -736,7 +736,7 @@
     return head + '<dl class="at-tc-rows">' +
         row('Reste ouverte', t('étape 12, parfum d\'habitacle')) +
         row('Dernière étape validée', t('samedi à 12 h 48, par Yanis T.')) +
-        row('Durée réelle', t('3 h 38 pour 4 h de fiche, sur 11 étapes')) +
+        row('Durée réelle', t('3 h 38 pour 4 h de fiche')) +
       '</dl>' +
       '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Encore « en cours » depuis samedi : la dernière étape n\'a jamais été validée.') + '</span></p>' +
       '<div class="at-tc-foot"><span class="at-tc-hint">' + t('Fin forcée possible, avec un motif') + '</span>' +
@@ -903,7 +903,10 @@
         s6.q = Math.max(0, Math.min(400, s6.q + +q.dataset.q));
         pnow6(el); stock6(el);
         const again = $('[data-q="' + q.dataset.q + '"]', el);
+        /* le bouton redessiné garde le focus ; arrivé à la borne, le focus passe au bouton inverse */
+        const other = $('[data-q="' + -q.dataset.q + '"]', el);
         if (again && !again.disabled) again.focus({ preventScroll: true });
+        else if (other) other.focus({ preventScroll: true });
         return;
       }
       if (e.target.closest('#at-conf') && !s6.ok) {
