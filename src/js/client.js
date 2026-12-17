@@ -82,7 +82,7 @@
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
     report: 'Oui. Vous changez de créneau dans l\'onglet Livraison, jusqu\'à la veille au soir.',
-    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis.',
+    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
     visite: 'Avec plaisir. L\'atelier est ouvert du lundi au samedi, de 9 h à 19 h, au 17 rue Pierre Curie à Courbevoie.'
   };
   function bubble(cls, html) {
