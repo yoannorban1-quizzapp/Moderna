@@ -298,7 +298,7 @@
         '<div class="ck-pdj-v"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
         '<div class="ck-pdj-v"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
         '<div class="ck-pdj-v"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="11">11</b><span>9 encaissées</span></div>' +
+        '<div class="ck-pdj-v"><b data-pdj-n="11">11</b><span>dont 5 en esthétique</span><span>9 encaissées</span></div>' +
         '<ul class="ck-canal" aria-label="' + esc(CANAL.map((c) => c[0] + ' ' + c[1]).join(', ')) + '">' + CANAL.map((c, i) =>
           '<li><span>' + esc(c[0]) + '</span><i style="--k:' + (c[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + c[1] + '</b></li>').join('') + '</ul>' +
         '<span class="ck-pdj-k ck-pdj-k--t">' + t("Aujourd'hui") + '</span>' +
