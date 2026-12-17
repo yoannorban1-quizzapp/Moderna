@@ -10,8 +10,9 @@
    ============================================================================= */
 .screen[data-product="devis"] .m-body>*{flex:none}
 .steps i.dv-half{background:linear-gradient(90deg,var(--text) 50%,var(--line-2) 50%)}
-.dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
-.dv-stepn b{font-weight:500;color:var(--text)}
+/* compteur d'étape en noir : l'ambiance assombrit le haut de l'écran, un gris y passerait sous 4,5:1 ; le libellé se distingue par le gras */
+.dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);white-space:nowrap}
+.dv-stepn b{font-weight:600;color:var(--text)}
 .dv-head{display:flex;flex-direction:column;gap:4px}
 .dv-flip{transform:scaleX(-1)}
 .dv-ov{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;pointer-events:none}
@@ -108,6 +109,8 @@
 .dv-z:hover{fill:var(--surface)}
 .dv-z.on{fill:var(--text)}
 .dv-z:focus-visible{stroke:var(--text);stroke-width:2}
+/* zone déjà noire : contour clair en tirets pour garder le focus clavier visible */
+.dv-z.on:focus-visible{stroke:var(--on-accent);stroke-width:3;stroke-dasharray:4 3}
 .dv-zhit{fill:none;pointer-events:all;cursor:pointer}
 .dv-z,.dv-zhit{-webkit-tap-highlight-color:transparent}
 .dv-glass{fill:var(--line-2);stroke:var(--surface-3);stroke-width:3;pointer-events:none}
@@ -180,7 +183,7 @@
 .dv-thumb-l{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
 .dv-thumb.sel .dv-thumb-l{color:var(--text)}
 .dv-phstate{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text-2);font-size:13px;font-weight:500}
-.dv-phstate.is-ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.dv-phstate.is-ok{background:var(--raised);color:var(--ok);font-weight:600} /* pièce claire posée : le vert reste lisible sur l'ambiance grise */
 
 /* ---------- 5 · estimation et projection ---------- */
 .dv-scan{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-xl)}
