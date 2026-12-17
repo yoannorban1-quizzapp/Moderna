@@ -132,6 +132,7 @@
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
     paint(el);
     fit();
+    viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -273,8 +274,12 @@
     n.classList.toggle('is-cut-top', n.scrollTop > 2);
     n.classList.toggle('is-cut-bot', rest > 2);
   }
-  function cutAll() { $$('.screen.is-active .m-body').forEach(cut); }
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n && n.classList && n.classList.contains('m-body')) cut(n); }, true);
+  function cutAll() {
+    $$('.screen.is-active .m-body').forEach(cut);
+    // Cockpit compact : le bas se fond tant qu'il reste de quoi défiler
+    if (player.classList.contains('is-compact')) cut(viewport); else viewport.classList.remove('is-cut-top', 'is-cut-bot');
+  }
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran (petits écrans) ---------- */
   function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }

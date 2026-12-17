@@ -447,6 +447,8 @@ svg{display:block}
 
 /* ---------- Cockpit compact : sans barre latérale, à la largeur disponible, défilement vertical si besoin ---------- */
 .player.is-compact .viewport{display:flex;overflow:auto;overscroll-behavior:contain}
+/* la suite s'annonce : le bas se fond tant qu'il reste de quoi défiler (classe posée par core.js) */
+.player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
