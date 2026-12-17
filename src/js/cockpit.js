@@ -271,7 +271,7 @@
     if (b) setRole(b.dataset.ckRolePick);
   });
   /* Montant réservé à la direction : la valeur, ou un cadenas dans la vue garage */
-  const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Réservé à la direction') + '</span>';
+  const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Vue direction') + '</span>';
 
   /* =====================================================================
      Barre latérale (injectée dans chaque écran), choix de la vue et prénom du dirigeant
@@ -311,21 +311,74 @@
   MO.onEnter('cockpit', '*', applyRole);
 
   /* =====================================================================
-     1 · Aujourd'hui
+     1 · Aujourd'hui : le point du jour, par garage, puis trois décisions
      ===================================================================== */
   safe('aujourd\'hui', () => {
-    const root = screen(1), main = $('.d-main', root), count = $('#ck-dec-count'), lead = $('#ck-lead');
+    const root = screen(1), main = $('.d-main', root), decCount = $('#ck-dec-count'), lead = $('#ck-lead');
+    const pdj = $('#ck-pdj'), pdjSub = $('#ck-pdj-s'), pdjChip = $('#ck-pdj-chip');
+    /* Hier, lundi 14, à Courbevoie : d'où viennent les 14 demandes */
+    const CANAL = [['Téléphone', 5], ['Site web', 3], ['WhatsApp', 3], ['Mail', 1], ['Recommandation', 1], ['Comptes pros', 1]];
+    /* Projection : Courbevoie (réel) et quatre sites fictifs, pour montrer la comparaison.
+       [garage, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
+    const SITES = [
+      ['Courbevoie', 14, 4, 9, 1386, 11, 9, 'Téléphone'],
+      ['Site 2', 11, 3, 7, 1120, 9, 8, 'Site web'],
+      ['Site 3', 9, 2, 6, 980, 7, 7, 'WhatsApp'],
+      ['Site 4', 16, 6, 10, 1510, 12, 10, 'Téléphone'],
+      ['Site 5', 6, 1, 4, 860, 5, 4, 'Recommandation'],
+    ];
+    let site = 'one';
+    function renderPdj() {
+      const all = site === 'all';
+      pdjChip.hidden = !all;
+      pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Sites 2 à 5 : chiffres fictifs' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
+      $$('#ck-sites [role="radio"]', root).forEach((b) => {
+        const on = b.dataset.site === site;
+        b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+      });
+      if (all) {
+        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par garage. Sites 2 à 5 : projection fictive.</caption><thead><tr>' +
+          '<th scope="col">Garage</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
+          '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
+          SITES.map((g, i) => '<tr class="' + (i ? 'is-fake' : 'is-real') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
+            '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
+          '</tbody></table>';
+        return;
+      }
+      const max = CANAL[0][1];
+      pdj.innerHTML = '<div class="ck-pdj-g">' +
+        '<span></span><span class="ck-pdj-l">Demandes</span><span class="ck-pdj-l">Clients venus</span><span class="ck-pdj-l">Panier moyen</span><span class="ck-pdj-l">Prestations faites</span>' +
+        '<span class="ck-pdj-l">' + t("Canal des 14 demandes d'hier") + '</span>' +
+        '<span class="ck-pdj-k">Hier</span>' +
+        '<div class="ck-pdj-v"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
+        '<div class="ck-pdj-v"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
+        '<div class="ck-pdj-v"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
+        '<div class="ck-pdj-v"><b data-pdj-n="11">11</b><span>9 encaissées</span></div>' +
+        '<ul class="ck-canal" aria-label="' + esc(CANAL.map((c) => c[0] + ' ' + c[1]).join(', ')) + '">' + CANAL.map((c, i) =>
+          '<li><span>' + esc(c[0]) + '</span><i style="--k:' + (c[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + c[1] + '</b></li>').join('') + '</ul>' +
+        '<span class="ck-pdj-k ck-pdj-k--t">' + t("Aujourd'hui") + '</span>' +
+        '<span class="ck-pdj-t">3 depuis minuit</span><span class="ck-pdj-t">7 attendus</span>' +
+        '<span class="ck-pdj-t">' + fin(t('3 180 €, 1 paiement')) + '</span><span class="ck-pdj-t">4 restitutions prévues</span>' +
+        '</div>';
+      $$('[data-pdj-n]', pdj).forEach((n) => count(n, parseFloat(n.dataset.pdjN), {}));
+    }
+    root.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-site]');
+      if (s && s.dataset.site !== site) { site = s.dataset.site; renderPdj(); }
+    });
+
     const DONE = {
-      slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Sofiane A. et Julien P. sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux livraisons de vendredi sont tenues.'],
-      shift: ['Clients prévenus', 'G63 et MC20 livrées un jour plus tard. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', "G63 et MC20 décalées d'un jour. M. Ruiz et M. Darmon sont prévenus par SMS."],
+      slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Les peintres de jeudi sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux restitutions de vendredi sont tenues.'],
+      shift: ['Clients prévenus', 'G63 et MC20 rendues un jour plus tard. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', "G63 et MC20 décalées d'un jour. M. Ruiz et M. Darmon sont prévenus par SMS."],
+      invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
-      nudge: ['Relance partie', 'SMS envoyé à M. Delacroix. La suite du dossier est dans Ventes.', 'Relance envoyée à M. Delacroix.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
+      relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
     function refresh() {
       const left = $$('.ck-dec-row:not(.is-done)', root).length;
-      count.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
-      count.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
+      decCount.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
+      decCount.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
       $$('.ck-nav-n--hot', root).forEach((n) => { n.textContent = left; n.style.visibility = left ? '' : 'hidden'; });
     }
     root.addEventListener('click', (e) => {
@@ -339,10 +392,17 @@
         row.classList.add('is-done');
         refresh();
         MO.toast(ico('check-circle') + '<span>' + t(d[2]) + '</span>');
+        const u = $('[data-undo]', row);
+        if (u && document.activeElement === b) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
         return;
       }
       const u = e.target.closest('[data-undo]');
-      if (u) { u.closest('.ck-dec-row').classList.remove('is-done'); refresh(); }
+      if (u) {
+        const row = u.closest('.ck-dec-row');
+        row.classList.remove('is-done'); refresh();
+        const first = $('.ck-dec-act .btn:not([hidden])', row);
+        if (first && getComputedStyle(first).display !== 'none') first.focus({ preventScroll: true });
+      }
     });
 
     function countdowns() {
@@ -362,6 +422,8 @@
       $$('.ck-dec-row', root).forEach((r) => r.classList.remove('is-done'));
       refresh();
       dropNotif();
+      site = 'one';
+      renderPdj();
       lead.classList.add('is-wait'); lead.classList.remove('is-in');
       MO.later(() => {
         lead.classList.remove('is-wait'); lead.classList.add('is-in');
@@ -375,6 +437,7 @@
       countdowns();
     });
     MO.onLeave('cockpit', 1, dropNotif);
+    renderPdj();
   });
 
   /* =====================================================================
