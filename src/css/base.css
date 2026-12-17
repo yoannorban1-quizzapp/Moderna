@@ -594,8 +594,9 @@ svg{display:block}
 @media (max-height:619px){
   /* trop bas pour garder les notes sous le Cockpit et l'Atelier : elles passent dans la fiche, ouverte depuis la barre du bas */
   #app[data-size="m"] .player[data-kind="desk"] .notes{display:none}
-  /* le libellé prend la place des points : le titre de l'écran tient sur deux lignes au plus, sans être coupé */
-  #app[data-size="m"] .player[data-kind="desk"] .dock-tabs .tab-n{display:none}
+  /* onglets sans numéro pour les quatre produits, d'un produit à l'autre le dock ne bouge pas ;
+     le libellé prend la place des points : le titre de l'écran tient sur deux lignes au plus, sans être coupé */
+  #app[data-size="m"] .dock-tabs .tab-n{display:none}
   #app[data-size="m"] .player[data-kind="desk"] .dock-label{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;max-width:340px;min-height:44px;padding:2px 6px;text-align:left}
   #app[data-size="m"] .player[data-kind="desk"] .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
   #app[data-size="m"] .player[data-kind="desk"] .dots{display:none}
