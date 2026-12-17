@@ -30,11 +30,12 @@
   const t = (s) => esc(fr(s));
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
-  /* Compteur animé, calqué sur MO.count (même courbe, même durée) mais avec le format ci-dessus. */
+  /* Compteur animé, calqué sur MO.count (même courbe, même durée) mais avec le format ci-dessus.
+     o.each(v) : appelé à chaque image avec la valeur affichée (arrondie), pour qu'un libellé suive le nombre. */
   function count(el, to, o) {
     o = o || {};
     const from = o.from || 0, dur = o.dur || 900, d = o.decimals || 0, pre = o.prefix || '', suf = o.suffix || '';
-    const set = (v) => { el.textContent = pre + fmt(v, d) + suf; };
+    const set = (v) => { el.textContent = pre + fmt(v, d) + suf; if (o.each) o.each(+v.toFixed(d)); };
     if (dur < 20 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { set(to); return; }
     const t0 = performance.now();
     (function tick(now) {
@@ -43,8 +44,14 @@
       if (k < 1) requestAnimationFrame(tick);
     })(t0);
   }
+  /* Nom accessible d'une marque de graphique : ce que montre l'infobulle, valeurs simulées comprises.
+     Posé à l'entrée et après chaque recalcul, pas seulement au focus : la lecture continue d'un
+     lecteur d'écran ne doit jamais tomber sur une valeur périmée. */
+  const name = (el) => { el.setAttribute('role', 'img'); el.setAttribute('aria-label', el.dataset.tv + (el.dataset.tl ? ', ' + el.dataset.tl : '')); };
+  const names = (root) => $$('[data-tv]', root).forEach(name);
   MO.onEnter('cockpit', '*', (el) => {
     $$('[data-ck-count]', el).forEach((n) => count(n, parseFloat(n.dataset.ckCount), { decimals: +(n.dataset.decimals || 0) }));
+    names(el);
   });
 
   /* ---------- États : toujours une icône et un libellé ---------- */
@@ -82,8 +89,7 @@
     root.addEventListener('focusin', (e) => {
       const el = e.target.closest && e.target.closest('[data-tv]');
       if (!el) return;
-      /* Le lecteur d'écran lit ce que montre l'infobulle, valeurs simulées comprises */
-      if (el === e.target) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', el.dataset.tv + (el.dataset.tl ? ', ' + el.dataset.tl : '')); }
+      if (el === e.target) name(el);
       const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
       show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
     });
@@ -95,6 +101,7 @@
 
   /* ---------- Voiles, tiroirs, fenêtres : Échap ferme le panneau avant de quitter l'écran ---------- */
   const overlays = [];
+  const here = (step) => MO.current.product === 'cockpit' && MO.current.step === step;
   function overlay(step, veil, panel) {
     let opener = null;
     const o = {
@@ -106,25 +113,33 @@
         veil.hidden = false; panel.hidden = false;
         const x = $('[data-close]', panel);
         if (x) x.focus({ preventScroll: true });
+        /* Cockpit compact défilé : le haut du panneau (et son bouton Fermer) revient dans la partie visible */
+        const vp = document.getElementById('viewport');
+        if (vp && vp.closest('.player.is-compact')) {
+          const d = panel.getBoundingClientRect().top - vp.getBoundingClientRect().top;
+          if (d < 0) vp.scrollBy({ top: d - 8 });
+        }
       },
-      close: () => {
+      close: (quiet) => {
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
-        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        if (quiet !== true && opener && opener.isConnected) opener.focus({ preventScroll: true });
         opener = null;
       },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
-    /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
-    panel.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab') return;
-      const f = $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.offsetParent);
-      if (!f.length) return;
-      const a = f[0], z = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
-      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    /* Tab boucle dans le panneau ouvert, d'où que parte le focus (un clic sur un texte du panneau le pose
+       sur le document) : il ne passe jamais sous le voile. */
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
+      const f = $$('button,input,textarea,select,a[href],[tabindex="0"]', panel).filter((n) => !n.disabled && n.offsetParent);
+      if (!f.length) { e.preventDefault(); return; }
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : (i === -1 || i === f.length - 1)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
     });
+    /* En quittant l'écran (par « Voir le planning », par exemple), le panneau se referme sans rendre le focus. */
+    MO.onLeave('cockpit', step, () => o.close(true));
     overlays.push(o);
     return o;
   }
@@ -265,6 +280,7 @@
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
+        dropNotif();   // un seul message en haut de l'écran : le retour de la décision remplace la notification
         if (act === 'account') { MO.state.ckAccounts = 'pros'; MO.go('cockpit-6'); return; }
         const d = DONE[act];
         $('.ck-dec-done', row).innerHTML = state('ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
@@ -299,7 +315,7 @@
         lead.classList.remove('is-wait'); lead.classList.add('is-in');
         notif = document.createElement('button');
         notif.type = 'button'; notif.className = 'ck-notif'; notif.dataset.go = 'cockpit-4';
-        notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web<span>' + t('il y a 2 min') + '</span></b><small>' + t('Porsche 911 Carrera S · 1 850 – 2 150 €') + '</small>';
+        notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web</b><span>' + t('Porsche 911 Carrera S · 1 850 – 2 150 €') + '</span><time>' + t('il y a 2 min') + '</time>';
         main.appendChild(notif);
         MO.later(() => { if (notif) notif.classList.add('out'); }, 5200);
         MO.later(dropNotif, 5600);
@@ -538,8 +554,9 @@
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+' });
-      $('#ck-sim-v').nextElementSibling.textContent = 'véhicule' + (veh > 1 ? 's' : '') + ' par mois';
+      /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules » */
+      const lbl = $('#ck-sim-v').nextElementSibling;
+      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: '+', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; } });
       count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€' });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
@@ -551,6 +568,7 @@
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
       });
+      names(root);
     }
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
@@ -870,6 +888,7 @@
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
         rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un garage' : 'Inviter un client pro';
+      names(root);
     }
     function invite(from) {
       const v = SETS[key].inv;
@@ -961,6 +980,7 @@
         '<div class="ck-pay-v" tabindex="0" data-tv="' + esc(fr(fmt(p[2]) + ' €')) + '" data-tl="' + esc(fr(p[1] + ' · ' + fmt(p[2] - p[3]) + ' € dans les délais' + (p[3] ? ', ' + fmt(p[3]) + ' € en retard' : ''))) + '"><b>' + fmt(p[2]) + N + '€</b>' +
         '<div class="ck-stack" style="width:' + (p[2] / PAY[0][2] * 100).toFixed(1) + '%"><i style="--f:' + (p[2] - p[3]) + '"></i>' + (p[3] ? '<i class="late" style="--f:' + p[3] + '"></i>' : '') + '</div></div>' +
         (p[3] ? '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' : state('ok', 'À jour')) + '</div>').join('');
+      names(root);
     }
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-dun]');
