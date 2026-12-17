@@ -419,6 +419,14 @@
   function sizeCanvas() {
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
+    /* redimensionner vide le canevas : un tracé commencé est recopié à la nouvelle taille (rotation, fenêtre) */
+    var old = null;
+    if (ink && cv.width && cv.height) {
+      old = document.createElement('canvas');
+      old.width = cv.width;
+      old.height = cv.height;
+      old.getContext('2d').drawImage(cv, 0, 0);
+    }
     var k = Math.min(4, (window.devicePixelRatio || 1) * Math.max(1, scaleOf(cv)));
     cv.width = Math.round(w * k);
     cv.height = Math.round(h * k);
@@ -426,6 +434,7 @@
     cvH = h;
     ctx = cv.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
+    if (old) ctx.drawImage(old, 0, 0, w, h);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
@@ -522,7 +531,7 @@
   });
   on(cv, 'pointerup', function () { last = null; });
   on(cv, 'pointercancel', function () { last = null; });
-  on($('#ec-sign-clear'), 'click', resetSign);
+  on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
   on(pvCta, 'click', function () {
     if (signed || sigBusy) return;
     if (ink) { finalize(); return; }
