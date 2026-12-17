@@ -729,10 +729,11 @@
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules » */
-      const lbl = $('#ck-sim-v').nextElementSibling;
-      count($('#ck-sim-v'), veh, { from: last.v, dur: dur, prefix: veh ? '+' : '', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; } });
-      count($('#ck-sim-ca'), ca, { from: last.ca, dur: dur, prefix: ca ? '+' : '', suffix: N + '€' });
+      /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules ».
+         Le « + » reste tant que le nombre affiché n'est pas nul, aussi pendant la descente vers zéro ; jamais « +0 ». */
+      const vEl = $('#ck-sim-v'), lbl = vEl.nextElementSibling, caEl = $('#ck-sim-ca');
+      count(vEl, veh, { from: last.v, dur: dur, prefix: '+', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; if (!v) vEl.textContent = '0'; } });
+      count(caEl, ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€', each: (v) => { if (!v) caEl.textContent = '0' + N + '€'; } });
       last = { d: d, v: veh, ca: ca };
       const chip = $('#ck-sim-dd');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
