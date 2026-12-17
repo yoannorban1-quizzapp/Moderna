@@ -376,7 +376,7 @@
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
-        + ' à ' + hm(t[0], t[1]) + ', 17 rue Pierre Curie.';
+        + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : la suite de la démonstration garde celui de référence
       const tick = () => { cd.textContent = left(P.outAt); };
       tick();
