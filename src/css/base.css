@@ -165,7 +165,8 @@ svg{display:block}
 .chip .i{width:14px;height:14px}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
-.live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:ping 1.8s ease-out infinite}
+/* quatre battements à l'entrée de l'écran, puis le point reste seul : rien ne s'anime au repos */
+.live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:ping 1.8s ease-out 4 forwards}
 
 /* ---------- Surfaces ---------- */
 .card{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-l);padding:16px;box-shadow:var(--rim),var(--shadow-s)}
@@ -356,6 +357,7 @@ svg{display:block}
 .screen{position:absolute;inset:0;display:none}
 /* pas d'animation sur .screen : une animation (même terminée) sur un ancêtre prive ses descendants du flou d'arrière-plan */
 .screen.is-active{display:block}
+.screen:focus{outline:none} /* focus posé sur l'écran au clavier (refocus) : le Tab suivant entre dans l'écran, sans cadre autour */
 
 .device--phone{width:414px;height:804px;margin:-402px 0 0 -207px;padding:12px;border-radius:56px;background:#08090A;box-shadow:0 0 0 1px #34373E,0 50px 90px -30px rgba(0,0,0,.85),inset 0 0 0 1.500px #1D1F23}
 /* l'ambiance claire : posée ici, derrière la barre d'état et tous les écrans du téléphone */
@@ -585,6 +587,10 @@ svg{display:block}
   #app[data-size="m"] .player[data-kind="phone"] .note-b{gap:6px;padding-top:10px}
   #app[data-size="m"] .player[data-kind="phone"] .note-b .note-v{font-size:14.500px}
   #app[data-size="m"] .player[data-kind="phone"] .verdict-note{font-size:12px}
+}
+@media (max-height:369px){
+  /* très bas : le produit et le numéro d'étape, déjà donnés par l'onglet actif et les points du dock, laissent la place au message */
+  #app[data-size="m"] .player[data-kind="phone"] .note-a .eyebrow,#app[data-size="m"] .player[data-kind="phone"] .note-step{display:none}
 }
 
 /* ---------- Taille n : téléphone. La maquette mobile occupe tout l'écran ---------- */

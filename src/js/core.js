@@ -123,10 +123,24 @@
     later(() => { change(); every(change, 4000); }, reste > 0 ? reste : 4000 - (-reste % 4000));
   }
 
-  /* l'élément qui avait le focus vient d'être masqué (écran quitté, passage accueil / lecteur) :
-     le focus passe au bouton suivant ou à la voiture, au lieu de retomber sur la page */
+  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier
+     (déclaré ici : refocus() le lit dès le premier affichage) */
+  let viaPointer = false;
+
+  /* l'élément qui avait le focus au clavier vient d'être masqué (écran quitté, passage accueil / lecteur) :
+     un bouton de l'écran ou de l'accueil donne le focus au nouvel écran, et le Tab suivant y entre ;
+     un élément de l'habillage le donne au bouton suivant, ou à la voiture sur l'accueil.
+     Après un clic ou un appui, rien ne bouge : Espace et Entrée ne font pas sauter un écran */
   function refocus(was) {
     if (!was || was === document.body || (was.isConnected && was.getClientRects().length)) return;
+    if (viaPointer) return;
+    const scr = cur.view === 'player' && was.closest && was.closest('.screen, .home') && $('.screen.is-active');
+    if (scr) {
+      scr.tabIndex = -1;
+      scr.setAttribute('aria-label', scr.dataset.title || '');
+      scr.focus({ preventScroll: true });
+      return;
+    }
     const f = $(cur.view === 'home' ? '.hero-car' : '.dock-btn--next');
     if (f) f.focus({ preventScroll: true });
   }
@@ -164,6 +178,7 @@
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
+    $$('.toast').forEach((o) => o.style.removeProperty('top')); // et un message encore affiché reprend sa place, en haut
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -390,8 +405,7 @@
   });
   document.addEventListener('click', () => { setTimeout(() => { cutAll(); typo($('.screen.is-active')); }, 80); setTimeout(cutAll, 600); });
 
-  /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier */
-  let viaPointer = false;
+  /* dernier geste (viaPointer est déclaré avec refocus) */
   document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
 
