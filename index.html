@@ -1083,7 +1083,7 @@ svg{display:block}
 .player.is-compact .ck-roles-c{position:absolute;top:5px;right:20px;z-index:31;display:flex;align-items:center;gap:7px;font:500 10.500px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
 .player.is-compact .ck-roles-c .seg{padding:2px}
 .player.is-compact .ck-roles-c .seg button{height:24px;padding:0 10px;font:500 11.500px/1 var(--f-ui);letter-spacing:0;text-transform:none}
-/* Ce que la vue garage ne montre pas : montants, marges, banque. data-only règle la visibilité selon la vue. */
+/* Ce que la vue garage ne montre pas : montants, marges, encours. data-only règle la visibilité selon la vue. */
 .screen[data-ck-role="garage"] [data-only="direction"],.screen:not([data-ck-role="garage"]) [data-only="garage"]{display:none!important}
 .ck-fin-m{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;border-radius:999px;border:1px dashed var(--line-2);font:500 11px/1 var(--f-ui);letter-spacing:0;color:var(--text-2);white-space:nowrap;vertical-align:middle}
 .ck-fin-m .i{width:11px;height:11px;stroke-width:2.200}
@@ -1648,26 +1648,19 @@ svg{display:block}
 .ck-rt tr.is-full>*:last-child{padding-right:9px;border-radius:0 var(--r-s) var(--r-s) 0}
 .ck-rt-note{flex:none;display:flex;align-items:flex-start;gap:6px;margin-top:10px;font-size:11.500px;line-height:1.4;color:var(--text-2)}
 .ck-rt-note .i{width:13px;height:13px;flex:none;margin-top:2px}
-/* Encours des comptes pros */
+/* Comptes pros à plus de 45 jours : un bloc par compte, ses factures en retard dessous.
+   Les montants des factures s'alignent sous le total du compte. */
 .ck-pay{display:flex;flex-direction:column;flex:1;min-height:0}
-.ck-pay-r{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 122px 96px;column-gap:12px;align-items:center;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
+.ck-pay-r{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:12px;row-gap:10px;align-content:center;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
 .ck-pay-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
 .ck-pay-n span{font-size:11.500px;color:var(--text-2)}
-.ck-pay-n span.is-late{color:var(--bad)}
-.ck-pay-v{display:flex;flex-direction:column;gap:5px;font-variant-numeric:tabular-nums}
-.ck-pay-v b{font-weight:600;text-align:right}
-.ck-stack{display:flex;gap:2px;height:6px}
-.ck-stack i{flex:var(--f) 1 0;min-width:0;border-radius:2px;background:var(--ck-ink-2)}
-.ck-stack i.late{background:var(--bad)}
+.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums;text-align:right}
+.ck-pay-f{grid-column:1/3;display:flex;flex-direction:column;gap:6px;margin:0;padding:0 0 0 10px;border-left:2px solid color-mix(in srgb,var(--bad) 45%,transparent);list-style:none}
+.ck-pay-f li{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;column-gap:10px;font-size:12px;line-height:1.3;color:var(--text-2);font-variant-numeric:tabular-nums}
+.ck-pay-f li>:nth-child(n+2){text-align:right}
+.ck-pay-f b{font-weight:500;color:var(--text)}
 .ck-pay-r .btn{width:100%}
 .ck-pay-r.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
-/* Banque : pas encore connectée. Une courbe fantôme, en gris, dit ce qui viendra. */
-.ck-bank-b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 14px;border-radius:var(--r-m);border:1px dashed var(--line-2)}
-.ck-bank-g{display:block;flex:none;width:100%;height:64px}
-.ck-bank-gl{fill:none;stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.ck-bank-ln{fill:none;stroke:var(--text-3);stroke-width:2;stroke-dasharray:6 6;stroke-linecap:round;stroke-linejoin:round;opacity:.55;vector-effect:non-scaling-stroke}
-.ck-bank-b p{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.4;color:var(--text-2)}
-.ck-bank-b p b{font-size:13px;font-weight:600;color:var(--text)}
 /* Vue garage : le panneau « Réservé à la direction » prend la place des chiffres */
 .ck-lockp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;border-radius:var(--r-l);border:1px dashed var(--line-2);text-align:center}
 .ck-lockp-i{width:54px;height:54px;display:grid;place-items:center;margin-bottom:4px;border-radius:50%;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);color:var(--text-2)}
@@ -3801,7 +3794,7 @@ svg{display:block}
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Encaissé aujourd'hui<svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b class="ck-kpi-v"><span data-ck-count="3180">3&nbsp;180</span>&nbsp;€</b><span class="ck-kpi-s">1 paiement en ligne, à 7&nbsp;h&nbsp;40</span></article>
         <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Encaissé hier<svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><b class="ck-kpi-v"><span data-ck-count="12474">12&nbsp;474</span>&nbsp;€</b><span class="ck-kpi-s">9 prestations encaissées sur 11 faites</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Fiches d'étapes remplies<svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg></span><b class="ck-kpi-v">1 sur 7</b><span class="ck-kpi-s">le Lavage essentiel, produits compris</span></article>
-        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pros<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
+        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours à plus de 45&nbsp;jours<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="31200">31&nbsp;200</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>3 comptes pros à relancer</span></article>
       </div>
 
       <div class="ck-fin" data-only="direction">
@@ -3815,25 +3808,16 @@ svg{display:block}
           </div>
           <p class="ck-rt-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Marge approchée&nbsp;: prix HT, moins le temps réel à 30&nbsp;€ de l'heure chargée (hypothèse, à remplacer par la vôtre), moins les produits de la fiche d'étapes. Sans produits saisis, c'est un plafond.</span></p>
         </section>
-        <div class="ck-col">
-          <section class="ck-card" style="flex:1.150" aria-labelledby="ck-pay-t">
-            <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
-            <div class="ck-pay" id="ck-pay"></div>
-          </section>
-          <section class="ck-card ck-bank" style="flex:1" aria-labelledby="ck-bank-t">
-            <div class="ck-card-h"><h2 class="ck-h" id="ck-bank-t">Solde bancaire et trésorerie</h2><span class="chip">Pas encore connecté</span></div>
-            <div class="ck-bank-b">
-              <svg class="ck-bank-g" viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true"><path class="ck-bank-gl" d="M0 24H360M0 48H360M0 72H360"/><path class="ck-bank-ln" d="M4 50L54 60L104 68L154 52L204 38L254 42L304 30L356 20"/></svg>
-              <p><b>Si vous connectez votre banque</b><span>le solde du matin, puis les flux connus, huit semaines devant vous.</span></p>
-            </div>
-          </section>
-        </div>
+        <section class="ck-card" aria-labelledby="ck-pay-t">
+          <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Comptes pros à plus de 45&nbsp;jours</h2><span class="ck-hs">depuis la date de facture</span></div>
+          <div class="ck-pay" id="ck-pay"></div>
+        </section>
       </div>
 
       <section class="ck-lockp" data-only="garage" aria-labelledby="ck-lockp-t">
         <span class="ck-lockp-i"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
         <h2 class="ck-lockp-t" id="ck-lockp-t">Réservé à la direction</h2>
-        <p>La rentabilité, les encaissements et les encours des comptes pros sont réservés à la direction.</p>
+        <p>La rentabilité, les encaissements et les comptes pros à relancer sont réservés à la direction.</p>
         <p>Vous gardez les arrivées, l'attente sur place, les véhicules en cours, le planning et les tâches.</p>
         <div class="ck-lockp-a">
           <button type="button" class="btn ck-btn btn--primary" data-go="cockpit-2"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Voir l'atelier</button>
@@ -7048,15 +7032,24 @@ svg{display:block}
         '<b>' + (full ? '' : '≤' + N) + pct + N + '%</b><small>' + (full ? 'produits compris' : 'hors produits') + '</small></span></td></tr>';
     }).join('');
 
-    /* [payeur, type, encours, dont plus de 45 jours] */
-    const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
+    /* Comptes pros à plus de 45 jours, comptés depuis la date de facture (aujourd'hui : mardi 15 décembre).
+       Seules les factures en retard sont montrées : 31 200 € sur 3 comptes, comme la tuile du haut.
+       [payeur, type, factures : [date de facture, jours depuis, montant €]] */
+    const PAY = [
+      ['Groupe Étoile Rive Gauche', 'Concession', [['2 oct.', 74, 8200], ['16 oct.', 60, 6900], ['28 oct.', 48, 4300]]],
+      ['Prestige Rent Étoile', 'Loueur', [['23 oct.', 53, 4800]]],
+      ['Flotte Altéa Conseil', 'Flotte', [['9 oct.', 67, 3400], ['27 oct.', 49, 3600]]],
+    ];
+    const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
+    const bills = (n) => n > 1 ? n + ' factures' : '1 facture';
     function payers() {
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
-        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b>' +
-        (p[3] ? '<span class="is-late">' + fr(fmt(p[3]) + ' € à plus de 45 jours') + '</span>' : '<span>' + t(p[1] + ' · dans les délais') + '</span>') + '</div>' +
-        '<div class="ck-pay-v" tabindex="0" data-tv="' + esc(fr(fmt(p[2]) + ' €')) + '" data-tl="' + esc(fr(p[1] + ' · ' + fmt(p[2] - p[3]) + ' € dans les délais' + (p[3] ? ', ' + fmt(p[3]) + ' € en retard' : ''))) + '"><b>' + fmt(p[2]) + N + '€</b>' +
-        '<div class="ck-stack" style="width:' + (p[2] / PAY[0][2] * 100).toFixed(1) + '%"><i style="--f:' + (p[2] - p[3]) + '"></i>' + (p[3] ? '<i class="late" style="--f:' + p[3] + '"></i>' : '') + '</div></div>' +
-        (p[3] ? '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' : state('ok', 'À jour')) + '</div>').join('');
+        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
+        '<b class="ck-pay-v">' + t(fmt(due(p)) + ' €') + '</b>' +
+        '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' +
+        '<ul class="ck-pay-f" aria-label="' + esc(fr(bills(p[2].length) + ' à plus de 45 jours')) + '">' +
+        p[2].map((f) => '<li><span>' + t('Facture du ' + f[0]) + '</span><span>' + t(f[1] + ' jours') + '</span><b>' + t(fmt(f[2]) + ' €') + '</b></li>').join('') +
+        '</ul></div>').join('');
       names(root);
     }
     root.addEventListener('click', (e) => {
@@ -7073,7 +7066,7 @@ svg{display:block}
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
       r.classList.add('is-sent');
       b.innerHTML = ico('check') + 'Envoyée';
-      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : relevé et lien de paiement joints.') + '</span>');
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
     payers();
     MO.onEnter('cockpit', 7, payers);

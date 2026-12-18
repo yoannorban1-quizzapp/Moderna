@@ -1169,15 +1169,24 @@
         '<b>' + (full ? '' : '≤' + N) + pct + N + '%</b><small>' + (full ? 'produits compris' : 'hors produits') + '</small></span></td></tr>';
     }).join('');
 
-    /* [payeur, type, encours, dont plus de 45 jours] */
-    const PAY = [['Groupe Étoile Rive Gauche', 'Concession', 38600, 19400], ['Prestige Rent Étoile', 'Loueur', 21300, 4800], ['Flotte Altéa Conseil', 'Flotte', 14900, 7000], ['Autres comptes', '6 comptes', 9500, 0]];
+    /* Comptes pros à plus de 45 jours, comptés depuis la date de facture (aujourd'hui : mardi 15 décembre).
+       Seules les factures en retard sont montrées : 31 200 € sur 3 comptes, comme la tuile du haut.
+       [payeur, type, factures : [date de facture, jours depuis, montant €]] */
+    const PAY = [
+      ['Groupe Étoile Rive Gauche', 'Concession', [['2 oct.', 74, 8200], ['16 oct.', 60, 6900], ['28 oct.', 48, 4300]]],
+      ['Prestige Rent Étoile', 'Loueur', [['23 oct.', 53, 4800]]],
+      ['Flotte Altéa Conseil', 'Flotte', [['9 oct.', 67, 3400], ['27 oct.', 49, 3600]]],
+    ];
+    const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
+    const bills = (n) => n > 1 ? n + ' factures' : '1 facture';
     function payers() {
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
-        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b>' +
-        (p[3] ? '<span class="is-late">' + fr(fmt(p[3]) + ' € à plus de 45 jours') + '</span>' : '<span>' + t(p[1] + ' · dans les délais') + '</span>') + '</div>' +
-        '<div class="ck-pay-v" tabindex="0" data-tv="' + esc(fr(fmt(p[2]) + ' €')) + '" data-tl="' + esc(fr(p[1] + ' · ' + fmt(p[2] - p[3]) + ' € dans les délais' + (p[3] ? ', ' + fmt(p[3]) + ' € en retard' : ''))) + '"><b>' + fmt(p[2]) + N + '€</b>' +
-        '<div class="ck-stack" style="width:' + (p[2] / PAY[0][2] * 100).toFixed(1) + '%"><i style="--f:' + (p[2] - p[3]) + '"></i>' + (p[3] ? '<i class="late" style="--f:' + p[3] + '"></i>' : '') + '</div></div>' +
-        (p[3] ? '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' : state('ok', 'À jour')) + '</div>').join('');
+        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
+        '<b class="ck-pay-v">' + t(fmt(due(p)) + ' €') + '</b>' +
+        '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' +
+        '<ul class="ck-pay-f" aria-label="' + esc(fr(bills(p[2].length) + ' à plus de 45 jours')) + '">' +
+        p[2].map((f) => '<li><span>' + t('Facture du ' + f[0]) + '</span><span>' + t(f[1] + ' jours') + '</span><b>' + t(fmt(f[2]) + ' €') + '</b></li>').join('') +
+        '</ul></div>').join('');
       names(root);
     }
     root.addEventListener('click', (e) => {
@@ -1194,7 +1203,7 @@
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
       r.classList.add('is-sent');
       b.innerHTML = ico('check') + 'Envoyée';
-      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : relevé et lien de paiement joints.') + '</span>');
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
     payers();
     MO.onEnter('cockpit', 7, payers);

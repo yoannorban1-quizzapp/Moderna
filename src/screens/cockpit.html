@@ -362,7 +362,7 @@
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Encaissé aujourd'hui<svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b class="ck-kpi-v"><span data-ck-count="3180">3&nbsp;180</span>&nbsp;€</b><span class="ck-kpi-s">1 paiement en ligne, à 7&nbsp;h&nbsp;40</span></article>
         <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Encaissé hier<svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><b class="ck-kpi-v"><span data-ck-count="12474">12&nbsp;474</span>&nbsp;€</b><span class="ck-kpi-s">9 prestations encaissées sur 11 faites</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Fiches d'étapes remplies<svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg></span><b class="ck-kpi-v">1 sur 7</b><span class="ck-kpi-s">le Lavage essentiel, produits compris</span></article>
-        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours des comptes pros<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="84300">84&nbsp;300</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>dont 31&nbsp;200&nbsp;€ à plus de 45&nbsp;jours</span></article>
+        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Encours à plus de 45&nbsp;jours<svg class="i" aria-hidden="true"><use href="#i-building"/></svg></span><b class="ck-kpi-v"><span data-ck-count="31200">31&nbsp;200</span>&nbsp;€</b><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>3 comptes pros à relancer</span></article>
       </div>
 
       <div class="ck-fin" data-only="direction">
@@ -376,25 +376,16 @@
           </div>
           <p class="ck-rt-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Marge approchée&nbsp;: prix HT, moins le temps réel à 30&nbsp;€ de l'heure chargée (hypothèse, à remplacer par la vôtre), moins les produits de la fiche d'étapes. Sans produits saisis, c'est un plafond.</span></p>
         </section>
-        <div class="ck-col">
-          <section class="ck-card" style="flex:1.150" aria-labelledby="ck-pay-t">
-            <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Encours des comptes pros</h2><span class="ck-hs"><span class="ck-st ck-st--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>en rouge&nbsp;: plus de 45&nbsp;jours</span></span></div>
-            <div class="ck-pay" id="ck-pay"></div>
-          </section>
-          <section class="ck-card ck-bank" style="flex:1" aria-labelledby="ck-bank-t">
-            <div class="ck-card-h"><h2 class="ck-h" id="ck-bank-t">Solde bancaire et trésorerie</h2><span class="chip">Pas encore connecté</span></div>
-            <div class="ck-bank-b">
-              <svg class="ck-bank-g" viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true"><path class="ck-bank-gl" d="M0 24H360M0 48H360M0 72H360"/><path class="ck-bank-ln" d="M4 50L54 60L104 68L154 52L204 38L254 42L304 30L356 20"/></svg>
-              <p><b>Si vous connectez votre banque</b><span>le solde du matin, puis les flux connus, huit semaines devant vous.</span></p>
-            </div>
-          </section>
-        </div>
+        <section class="ck-card" aria-labelledby="ck-pay-t">
+          <div class="ck-card-h"><h2 class="ck-h" id="ck-pay-t">Comptes pros à plus de 45&nbsp;jours</h2><span class="ck-hs">depuis la date de facture</span></div>
+          <div class="ck-pay" id="ck-pay"></div>
+        </section>
       </div>
 
       <section class="ck-lockp" data-only="garage" aria-labelledby="ck-lockp-t">
         <span class="ck-lockp-i"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
         <h2 class="ck-lockp-t" id="ck-lockp-t">Réservé à la direction</h2>
-        <p>La rentabilité, les encaissements et les encours des comptes pros sont réservés à la direction.</p>
+        <p>La rentabilité, les encaissements et les comptes pros à relancer sont réservés à la direction.</p>
         <p>Vous gardez les arrivées, l'attente sur place, les véhicules en cours, le planning et les tâches.</p>
         <div class="ck-lockp-a">
           <button type="button" class="btn ck-btn btn--primary" data-go="cockpit-2"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Voir l'atelier</button>
