@@ -28,6 +28,8 @@
 /* Verre fumé : panneau sombre posé dans l'appli claire (porte data-skin="ink" : les jetons y sont ceux de l'encre) */
 .ec-smoke{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),var(--smoke);color:var(--on-smoke);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -22px rgba(12,14,20,.6),0 4px 12px -6px rgba(12,14,20,.3)}
 .ec-smoke .ec-k{color:var(--text-2)}
+/* Libellé de l'avis (client-7), posé sur l'ambiance sans carte : --text-3 y tombe à 3,9:1 */
+.ec-rate .ec-k{color:var(--text-2)}
 /* pastilles d'état posées sur le verre (documents du dossier, PV signé) : la base opaque de l'en-tête (base.css), pour rester au-dessus de 4,5:1 */
 [data-skin="paper"] .ec-docs .chip--ok,[data-skin="paper"] .ec-pv-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
 [data-skin="paper"] .ec-docs .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
