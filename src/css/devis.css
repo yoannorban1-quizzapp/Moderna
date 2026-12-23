@@ -132,7 +132,8 @@
 .dv-mirror{fill:var(--text-3);pointer-events:none}
 .dv-outline{fill:none;stroke:var(--text);stroke-width:1.600;opacity:.5;pointer-events:none}
 .dv-lamp{fill:none;stroke:var(--text-3);stroke-width:2.200;stroke-linecap:round;pointer-events:none}
-.dv-zdir{position:absolute;pointer-events:none;font:500 9px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+/* repères du schéma : assez grands et foncés pour rester lisibles dans le téléphone réduit du lecteur */
+.dv-zdir{position:absolute;pointer-events:none;font:500 10.500px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
 .dv-zdir--t{top:6px;left:50%;transform:translateX(-50%)}
 .dv-zdir--b{bottom:6px;left:50%;transform:translateX(-50%)}
 .dv-zdir--l{left:7px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}
@@ -158,6 +159,9 @@
   #app[data-size="n"] .dv-s3 .m-body{gap:12px}
   #app[data-size="n"] .dv-s3 .dv-zones{gap:10px;padding:10px}
   #app[data-size="n"] .dv-s3 .dv-zmap{padding-top:13px;padding-bottom:13px}
+  /* « Côté gauche » et « Côté droit » se rapprochent du bord pour ne pas toucher les rétroviseurs */
+  #app[data-size="n"] .dv-s3 .dv-zdir--t{top:4px}
+  #app[data-size="n"] .dv-s3 .dv-zdir--b{bottom:4px}
 }
 
 /* ---------- 4 · photos guidées ---------- */
@@ -244,6 +248,8 @@
 .dv-sum-paint{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
 .dv-sum-paint>.i{flex:none;color:var(--text)}
 .dv-sum-paint .mono{font-size:13px}
+/* pastille « Incluse » : la teinte verte posée sur une pièce claire opaque, le texte reste au-dessus de 4,5:1 quel que soit le décor */
+.dv-sum-paint .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
 .dv-sum .dv-refnote{margin-top:0;padding:0}
 /* analyse : le schéma est balayé, puis les zones, leurs numéros et la liste apparaissent */
 .dv-scanline{position:absolute;z-index:3;top:0;bottom:0;left:0;width:2px;opacity:0;background:var(--text);pointer-events:none}
@@ -253,6 +259,8 @@
 .dv-s5[data-s="scan"] .dv-mz.on{fill:var(--raised);transition:none}
 .dv-s5[data-s="scan"] .dv-mini-n{opacity:0;transform:scale(.5);transition:none}
 .dv-s5[data-s="scan"] .dv-sum-list li{opacity:.25;transition:none}
+/* l'alternative atelier : la phrase se coupe à la virgule plutôt que de laisser « ensemble » seul ; l'adresse garde sa ligne */
+.dv-visit span{text-wrap:balance}
 
 .dv-detail{padding:0}
 .dv-detail summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;font-size:14px;font-weight:600;list-style:none;cursor:pointer}
@@ -326,7 +334,7 @@
 .dv-ticket-opts{display:flex;gap:6px;flex-wrap:wrap}
 .dv-ticket-opts .chip{height:22px;padding:0 8px;font-size:11px}
 .dv-ticket-opts .chip .i{width:12px;height:12px}
-/* note de démonstration, discrète, quand le créneau choisi n'est pas celui que suivent le planning et l'Espace Client */
+/* note de démonstration, discrète, quand le créneau choisi n'est pas celui que gardent l'Atelier et l'Espace Client */
 .dv-refnote{display:flex;align-items:flex-start;gap:8px;margin-top:-4px;padding:0 4px;font-size:12px;line-height:1.35;color:var(--text-2)}
 .dv-refnote .i{flex:none;margin-top:-1px}
 .dv-after{display:flex;flex-direction:column;gap:10px}
