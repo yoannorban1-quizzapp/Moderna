@@ -116,18 +116,11 @@
     clearTimers();
   }
 
-  /* la voiture de l'accueil change de teinte toutes les 4 s, comme l'ancienne animation hero-teintes :
-     une transition par changement, au lieu d'un recalcul de style à chaque image, même entre deux teintes */
-  const TEINTES = ['#9E1B22', '#1D3E78', '#1E4A38', '#E3B505', '#C9C6BD'];
-  let teinte = 0, premier = 0; // changements faits, heure du premier
-  function heroTeintes(back) {
+  /* la voiture de l'accueil garde sa teinte d'usine, Craie : aucune teinte ne défile à l'écran
+     (la teinte se juge à l'atelier, à la lumière). Chaque affichage de l'accueil la remet en Craie */
+  function heroCraie() {
     const hp = $('.hero-paint');
-    if (!hp) return;
-    if (back || !premier) { hp.style.removeProperty('--paint'); teinte = 0; premier = performance.now() + 7300; } // chaque retour repart du gris d'usine
-    if (reduced()) return;
-    const change = () => hp.style.setProperty('--paint', TEINTES[teinte++ % TEINTES.length]);
-    const reste = premier - performance.now(); // Échap sur l'accueil : le cycle garde son rythme
-    later(() => { change(); every(change, 4000); }, reste > 0 ? reste : 4000 - (-reste % 4000));
+    if (hp) hp.style.removeProperty('--paint');
   }
 
   /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier
@@ -135,13 +128,13 @@
   let viaPointer = false;
 
   /* l'élément qui avait le focus au clavier vient d'être masqué (écran quitté, passage accueil / lecteur) :
-     un bouton de l'écran ou de l'accueil donne le focus au nouvel écran, et le Tab suivant y entre ;
+     un bouton de l'écran ou de l'accueil (wasIn) donne le focus au nouvel écran, et le Tab suivant y entre ;
      un élément de l'habillage le donne au bouton suivant, ou à la voiture sur l'accueil.
      Après un clic ou un appui, rien ne bouge : Espace et Entrée ne font pas sauter un écran */
-  function refocus(was) {
+  function refocus(was, wasIn) {
     if (!was || was === document.body || (was.isConnected && was.getClientRects().length)) return;
     if (viaPointer) return;
-    const scr = cur.view === 'player' && was.closest && was.closest('.screen, .home') && $('.screen.is-active');
+    const scr = cur.view === 'player' && wasIn && $('.screen.is-active');
     if (scr) {
       scr.tabIndex = -1;
       scr.setAttribute('aria-label', scr.dataset.title || '');
@@ -154,17 +147,18 @@
 
   function show(product, step) {
     const was = document.activeElement;
+    // lu avant leave() : un crochet de départ peut retirer ce bouton du document (notification, tiroir refermé)
+    const wasIn = !!(was && was.closest && was.closest('.screen, .home'));
     leave();
     closeSheet();
     if (product === 'home') {
-      const back = cur.view !== 'home';
       cur = { view: 'home', product: null, step: 0 };
-      heroTeintes(back);
+      heroCraie();
       app.dataset.view = 'home';
       cutAll();
       setTimeout(cutAll, 700);
       setHash('accueil');
-      refocus(was);
+      refocus(was, wasIn);
       return;
     }
     const list = screens(product);
@@ -197,7 +191,7 @@
     }));
     $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
     run('enter', el);
-    refocus(was);
+    refocus(was, wasIn);
   }
 
   function go(target) {
@@ -425,19 +419,25 @@
     if (activate && el && el.matches && el.matches('[data-go]:not(button):not(a)')) { e.preventDefault(); go(el.dataset.go); return; }
     // curseur focalisé : il garde ses touches de déplacement ; Échap et les chiffres restent au lecteur
     if (el && el.closest && el.closest('[role="slider"]') && /^(Arrow|Page|Home$|End$)/.test(e.key)) return;
-    // groupe de choix atteint au clavier : les flèches déplacent la sélection au lieu de changer d'écran
-    const grp = !viaPointer && /^Arrow/.test(e.key) && el && el.closest && el.closest('[role="radiogroup"],[role="tablist"]');
+    // groupe de choix atteint au clavier : les flèches déplacent la sélection au lieu de changer d'écran ;
+    // Début et Fin la portent sur le premier ou le dernier choix, et ne quittent jamais la démonstration
+    const edge = e.key === 'Home' || e.key === 'End';
+    const grp = !viaPointer && (edge || /^Arrow/.test(e.key)) && el && el.closest && el.closest('[role="radiogroup"],[role="tablist"]');
     if (grp) {
       const items = () => $$('[role="radio"],[role="tab"]', grp).filter((n) => !n.disabled && n.getClientRects().length);
-      const it = items(), i = it.indexOf(el.closest('[role="radio"],[role="tab"]'));
-      if (i >= 0) {
-        const j = (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length;
+      const it = items(), now = el.closest('[role="radio"],[role="tab"]'), i = it.indexOf(now);
+      if (i >= 0 || edge) {
+        const j = e.key === 'Home' ? 0 : e.key === 'End' ? it.length - 1 : (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length;
         e.preventDefault();
-        it[j].click();
+        if (!it[j]) return;
+        const on = (n) => n.getAttribute('aria-checked') === 'true' || n.getAttribute('aria-selected') === 'true';
+        if (it[j] !== now || !on(now)) it[j].click(); // Début sur le premier choix, déjà coché : rien à refaire
         (items()[j] || it[j]).focus(); // relu : les onglets de cockpit-2 sont refaits au clic
         return;
       }
     }
+    // fenêtre ouverte : Début ne quitte pas la démonstration
+    if (e.key === 'Home' && el && el.closest && el.closest('[aria-modal="true"]')) return;
     switch (e.key) {
       case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
       case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
