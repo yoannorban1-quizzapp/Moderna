@@ -43,27 +43,57 @@
     rs.forEach(function (r) { r.tabIndex = r === (on1 || rs[0]) ? 0 : -1; });
   }
 
-  /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ---------- */
+  /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ----------
+     Une feuille ouverte est modale : le focus y entre sur « Fermer », Tab y reste, et une fermeture voulue
+     (Échap, « Fermer », voile) le rend à son ouvreur. Quitter l'écran ferme tout sans viser l'ouvreur. */
+  var sheetFrom = null;
   function closeSheets(host) {
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
+  }
+  function dismissSheets(host) {
+    /* le focus revient à l'ouvreur s'il était dans la feuille, ou nulle part (appui sur le voile) ;
+       resté dans le lecteur (dock, fiche de notes), il y reste */
+    var sh = $('.ec-sheet.on', host), a = document.activeElement;
+    var back = sh && (!a || a === document.body || sh.contains(a)) && sheetFrom;
+    closeSheets(host);
+    sheetFrom = null;
+    if (back && back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });
   }
   function openSheet(id) {
     var sh = document.getElementById(id);
     if (!sh) return;
-    var host = sh.closest('.screen');
+    var host = sh.closest('.screen'), from = document.activeElement;
     closeSheets(host);
     sh.classList.add('on');
     var sc = $('.ec-scrim', host);
     if (sc) sc.classList.add('on');
+    /* ouverte depuis un autre écran (Dossier, au Suivi) : son ouvreur est le bouton de cet écran qui l'ouvre */
+    sheetFrom = from && from !== host && host.contains(from) ? from : $('[data-ec-open="' + id + '"]', host);
+    /* la feuille monte encore : le focus la suit sans faire défiler l'écran */
+    $('[data-ec-close]', sh).focus({ preventScroll: true });
+  }
+  /* Tab et Maj+Tab bouclent sur les éléments visibles de la feuille ; un focus resté dehors y entre */
+  function loopTab(e, sh) {
+    var f = $$('button, [tabindex="0"]', sh).filter(function (n) { return !n.disabled && n.getClientRects().length; });
+    if (!f.length) return;
+    var a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (sh.contains(a) && a !== (e.shiftKey ? first : last)) return;
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-ec-open],[data-ec-close],[data-ec-toast]') : null;
     if (!t || !t.closest('.screen[data-product="client"]')) return;
     if (t.hasAttribute('data-ec-open')) openSheet(t.getAttribute('data-ec-open'));
-    else if (t.hasAttribute('data-ec-close')) closeSheets(t.closest('.screen'));
+    else if (t.hasAttribute('data-ec-close')) dismissSheets(t.closest('.screen'));
     if (t.hasAttribute('data-ec-toast')) MO.toast(icon('i-check') + t.getAttribute('data-ec-toast'));
   });
+  /* dernier geste, suivi comme dans le lecteur (core.js) : après un appui au doigt ou à la souris,
+     les flèches restent au présentateur ; Tab rend la main au clavier */
+  var viaPointer = false;
+  document.addEventListener('pointerdown', function () { viaPointer = true; }, true);
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') viaPointer = false;
     var cur = MO.current;
     if (cur.product !== P) return;
     var el = e.target;
@@ -72,19 +102,34 @@
       el.click();
       return;
     }
+    /* note atteinte au clavier : la flèche s'arrête à la première et à la dernière étoile au lieu de reboucler
+       (de 5 à 1, elle baisserait la note) */
+    var star = !viaPointer && /^Arrow/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && el && el.closest && el.closest('#ec-stars [role="radio"]');
+    if (star) {
+      var rs = $$('[role="radio"]', stars), i = rs.indexOf(star), fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+      if (fwd ? i === rs.length - 1 : i === 0) { e.preventDefault(); e.stopPropagation(); return; }
+    }
     var host = scr(cur.step);
+    /* la fiche de notes du lecteur (téléphone) passe au-dessus de l'appareil : ouverte, elle garde Tab et Échap.
+       Un focus resté dans le lecteur (dock, barre) n'est pas tiré vers une feuille de l'écran. */
+    var notes = document.getElementById('sheet'), notesOn = !!(notes && !notes.hidden);
+    var a = document.activeElement, inApp = !notesOn && (!a || a === document.body || (!!host && host.contains(a)));
     /* voile plein écran (photo agrandie, paiement reçu) : il n'a qu'un bouton, le Tab y reste */
-    var veil = e.key === 'Tab' && host && $('.ec-lb.on, .ec-paid.on', host);
+    var veil = e.key === 'Tab' && inApp && host && $('.ec-lb.on, .ec-paid.on', host);
     if (veil) { e.preventDefault(); $('button', veil).focus(); return; }
+    var sh = e.key === 'Tab' && inApp && host && $('.ec-sheet.on', host);
+    if (sh) { loopTab(e, sh); return; }
     if (e.key !== 'Escape') return;
-    if (!host || !$('.ec-sheet.on, .ec-lb.on', host)) return;
+    /* fiche de notes ouverte : le lecteur la ferme d'abord (core.js) ; la feuille de l'écran attend l'Échap suivant */
+    if (!host || notesOn || !$('.ec-sheet.on, .ec-lb.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
-    closeSheets(host);
-    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste */
-    if (host === s2 && lbFrom) { lbFrom.focus({ preventScroll: true }); lbFrom = null; }
+    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
+    var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
+    dismissSheets(host);
+    if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
   }, true);
-  MO.onLeave(P, '*', function (el) { closeSheets(el); });
+  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; });
 
   /* =========================================================================
      1 · Accueil : questions rapides à Sarah D., responsable du garage
@@ -108,7 +153,12 @@
     var b = e.target.closest('button[data-q]');
     var a = b && ANSWERS[b.getAttribute('data-q')];
     if (!a) return;
+    /* au clavier, la question posée disparaît : le focus passe à la question suivante, sinon à la première qui reste,
+       sinon à « Appeler l'atelier ». Il reste dans la feuille au lieu de tomber sur la page. */
+    var qs = $$('button[data-q]', quick).filter(function (n) { return !n.hidden; }), k = qs.indexOf(b);
+    var nx = qs[k + 1] || qs.filter(function (n) { return n !== b; })[0] || $('.ec-call', quick.parentNode);
     b.hidden = true;
+    if (e.detail === 0 && nx) nx.focus({ preventScroll: true });
     bubble('ec-chat-b ec-chat-me', b.innerHTML);
     var wait = bubble('ec-chat-b', '<span class="ec-typing"><i></i><i></i><i></i></span>');
     MO.later(function () {
@@ -177,42 +227,37 @@
   });
 
   /* =========================================================================
-     3 · Essais de teinte : l'heure de la venue, aujourd'hui, ou la validation confiée à Karim B.
+     3 · Essais de teinte : l'heure de la venue, aujourd'hui.
      Aucune teinte ne se choisit à l'écran : le client vient voir les plaquettes à la lumière.
      ========================================================================= */
-  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), deleg = $('#ec-delegate'), visit = $('#ec-visit');
-  var rdv = $('#ec-rdv'), rdvT = $('#ec-rdv-t'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
+  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), visit = $('#ec-visit');
+  var rdv = $('#ec-rdv'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
   var rdvCal = $('#ec-rdv-cal'), rdvRef = $('#ec-rdv-ref'), rdvChip = $('#ec-rdv-chip');
   var rdvCta = $('#ec-rdv-cta'), rdvCtaL = $('#ec-rdv-cta-l'), rdvCtaI = $('#ec-rdv-cta-i'), tBody = $('#ec-t-body');
   var RDV_CHIP0 = rdvChip.innerHTML;
   var hm = function (h, m) { return h + NB + 'h' + NB + m; };
   var KEEP = 'Restitution inchangée' + NB + ': mardi 22' + NB + 'déc., à partir de ' + hm(17, 30) + '.';
-  /* 12 h 30 est le rendez-vous de référence ; avec 18 h 00, la base passe au lendemain matin et la restitution glisse */
+  /* 12 h 30 est le rendez-vous de référence ; une venue à 18 h 00 décale l'atelier et la restitution glisse.
+     La note ne donne que la date de restitution, jamais l'horaire d'une étape de l'atelier. */
   var HOUR = {
-    '1230': { label: hm(12, 30), note: 'La base s\'applique cet après-midi. ' + KEEP },
-    '1315': { label: hm(13, 15), note: 'La base s\'applique cet après-midi. ' + KEEP },
+    '1230': { label: hm(12, 30), note: KEEP },
+    '1315': { label: hm(13, 15), note: KEEP },
     '1800': { label: hm(18, '00'), late: true,
-      note: 'La base passe à demain matin' + NB + ': votre restitution glisse à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
+      note: 'Une venue à 18' + NB + 'h décale la suite de l\'atelier' + NB + ': votre restitution passe à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
   };
-  var st3 = { h: '1230', deleg: false, done: false };
+  var st3 = { h: '1230', done: false };
 
   function apply3() {
     var h = HOUR[st3.h];
     $$('.ec-hour', hours).forEach(function (b) {
-      var is = !st3.deleg && b.getAttribute('data-h') === st3.h;
+      var is = b.getAttribute('data-h') === st3.h;
       b.classList.toggle('on', is);
       b.setAttribute('aria-checked', String(is));
     });
     roving(hours);
-    hours.classList.toggle('is-off', st3.deleg);
-    deleg.classList.toggle('on', st3.deleg);
-    deleg.setAttribute('aria-pressed', String(st3.deleg));
-    var warn = !st3.deleg && h.late;
-    hourNote.classList.toggle('is-warn', !!warn);
-    hourNote.innerHTML = icon(warn ? 'i-alert' : 'i-check-circle') + '<span>' + (st3.deleg ? KEEP : h.note) + '</span>';
-    rdvCtaL.textContent = st3.deleg ? 'Confier la validation à Karim' + NB + 'B.' : 'Confirmer ma venue à ' + h.label;
-    /* pas de rendez-vous quand la validation est confiée : pas d'agenda sur le bouton */
-    rdvCtaI.innerHTML = '<use href="#' + (st3.deleg ? 'i-check' : 'i-calendar') + '"/>';
+    hourNote.classList.toggle('is-warn', !!h.late);
+    hourNote.innerHTML = icon(h.late ? 'i-alert' : 'i-check-circle') + '<span>' + h.note + '</span>';
+    rdvCtaL.textContent = 'Confirmer ma venue à ' + h.label;
   }
   function setCta(done) {
     rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
@@ -230,21 +275,13 @@
     st3.done = true;
     visit.hidden = true;
     rdv.hidden = false;
-    rdvCal.hidden = st3.deleg;
-    if (st3.deleg) {
-      rdvT.textContent = 'Validation confiée à Karim' + NB + 'B.';
-      rdvWhen.textContent = 'Cet après-midi, à la lumière du jour';
-      rdvWhere.textContent = 'Il compare les deux plaquettes à votre 911 et choisit pour vous. Elles vous attendent à la restitution, mardi 22' + NB + 'déc.';
-    } else {
-      rdvT.textContent = 'Rendez-vous confirmé';
-      rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
-      rdvWhere.textContent = h.late
-        ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
-        : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
-    }
-    /* hors référence (autre heure, validation confiée) : la suite de la démonstration garde 12 h 30 */
-    rdvRef.hidden = !st3.deleg && st3.h === '1230';
-    rdvChip.innerHTML = icon('i-check') + (st3.deleg ? 'Confiée à Karim' + NB + 'B.' : 'Confirmé, ' + h.label);
+    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
+    rdvWhere.textContent = h.late
+      ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
+      : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    /* hors référence (13 h 15, 18 h 00) : la suite de la démonstration garde 12 h 30 */
+    rdvRef.hidden = st3.h === '1230';
+    rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h.label;
     setCta(true);
     /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
     MO.later(function () {
@@ -264,16 +301,14 @@
     var b = e.target.closest('.ec-hour');
     if (!b) return;
     st3.h = b.getAttribute('data-h');
-    st3.deleg = false;
     apply3();
   });
-  on(deleg, 'click', function () { st3.deleg = !st3.deleg; apply3(); });
   on(rdvCta, 'click', function () { if (!st3.done) confirm3(); });
   on($('#ec-rdv-edit'), 'click', function (e) {
     edit3();
     /* au clavier, le focus revient sur le choix en cours */
     if (e.detail === 0) {
-      var t = st3.deleg ? deleg : $('.ec-hour.on', hours);
+      var t = $('.ec-hour.on', hours);
       if (t) t.focus({ preventScroll: true });
     }
   });
@@ -281,7 +316,7 @@
     MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h].label + ', Modena Courbevoie');
   });
   MO.onEnter(P, 3, function () {
-    st3 = { h: '1230', deleg: false, done: false };
+    st3 = { h: '1230', done: false };
     rdv.hidden = true;
     visit.hidden = false;
     rdvChip.innerHTML = RDV_CHIP0;
@@ -364,7 +399,7 @@
     if (accepted) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); accept(); }
   });
-  on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim vous appelle avant 10' + NB + 'h' + NB + '30.'); });
+  on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim' + NB + 'B. vous appelle avant 10' + NB + 'h' + NB + '30.'); });
   on(seeit, 'click', function () { MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support pendant votre rendez-vous de 12' + NB + 'h' + NB + '30.'); });
   MO.onEnter(P, 4, function () {
     accepted = false;
@@ -636,7 +671,7 @@
      ========================================================================= */
   var stars = $('#ec-stars'), starsL = $('#ec-stars-l'), review = $('#ec-review'), pub = $('#ec-publish'), recall = $('#ec-recall');
   var REVIEW0 = review.value, PUB0 = pub.innerHTML;
-  var NOTES = ['', 'À revoir', 'Décevant', 'Correct', 'Très bien', 'Parfait'];
+  var NOTES = ['', 'Décevant', 'Moyen', 'Correct', 'Très bien', 'Parfait'];
   var published = false;
 
   function setStars(n) {
@@ -646,6 +681,7 @@
       b.setAttribute('aria-checked', String(k === n));
     });
     starsL.textContent = NOTES[n] || '';
+    roving(stars);
   }
   on(stars, 'click', function (e) {
     var b = e.target.closest('button[data-star]');
@@ -658,7 +694,7 @@
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
     pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Camille.</span>';
-    MO.toast(icon('i-star') + 'Merci. Votre avis est en ligne.');
+    MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
   on($('#ec-code'), 'click', function () {
     try {
