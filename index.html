@@ -1238,6 +1238,7 @@ svg{display:block}
 .ck-dr-wait b{display:block;font-size:12.500px;font-weight:600;color:var(--text)}
 .ck-dr-f{margin-top:auto;display:flex;gap:8px}
 .ck-dr-f .btn{flex:1}
+.ck-dr-f .btn[aria-disabled="true"]{opacity:.45;cursor:default}
 /* Compact : tiroir et fenêtre tiennent dans la partie visible de l'écran qui défile (positions posées par cockpit.js).
    Le corps du tiroir défile à l'intérieur ; son en-tête (avec Fermer) reste en haut et son pied en bas,
    chacun sur un aplat qui masque ce qui passe dessous. */
@@ -1538,6 +1539,8 @@ svg{display:block}
 .ck-q .btn{width:100%}
 .ck-q.is-lead{margin:0 -8px;padding:0 8px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
 .ck-q.is-lead+.ck-q{border-top-color:transparent}
+/* Sur le fond plus clair de la ligne en tête, la pastille « Validé » prend une base opaque, comme .verdict : 6,6:1 au lieu de 3,9 */
+.ck-q.is-lead .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--solid)}
 .ck-q.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-seq-foot{flex:none;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:11.500px;color:var(--text-2);white-space:nowrap}
 .ck-seq-foot b{font-weight:600;color:var(--text)}
@@ -2176,6 +2179,10 @@ svg{display:block}
 .at-motif[aria-checked="true"] i{border-color:var(--text)}
 .at-motif[aria-checked="true"] i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--text)}
 .at-modal-f{display:flex;justify-content:flex-end;gap:10px}
+/* Fenêtre du motif ouverte en compact : le fondu du bas de l'écran ne passe pas sur ses boutons (comme cockpit.css) */
+.player.is-compact .viewport:has(.screen.is-active .at-modal:not([hidden])){-webkit-mask-image:none;mask-image:none}
+/* Téléphone en paysage (480 px de haut au plus) : motifs sur deux colonnes, la fenêtre tient dans la partie visible */
+@media (max-height:480px){.player.is-compact .at-modal{gap:10px;padding:16px 20px}.player.is-compact .at-motifs{grid-template-columns:1fr 1fr}}
 
 /* =============================================================================
    6 · Les produits de chaque étape
@@ -2345,6 +2352,8 @@ svg{display:block}
 /* Verre fumé : panneau sombre posé dans l'appli claire (porte data-skin="ink" : les jetons y sont ceux de l'encre) */
 .ec-smoke{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),var(--smoke);color:var(--on-smoke);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -22px rgba(12,14,20,.6),0 4px 12px -6px rgba(12,14,20,.3)}
 .ec-smoke .ec-k{color:var(--text-2)}
+/* Libellé de l'avis (client-7), posé sur l'ambiance sans carte : --text-3 y tombe à 3,9:1 */
+.ec-rate .ec-k{color:var(--text-2)}
 /* pastilles d'état posées sur le verre (documents du dossier, PV signé) : la base opaque de l'en-tête (base.css), pour rester au-dessus de 4,5:1 */
 [data-skin="paper"] .ec-docs .chip--ok,[data-skin="paper"] .ec-pv-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
 [data-skin="paper"] .ec-docs .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
@@ -2940,7 +2949,7 @@ svg{display:block}
 <!-- data-clock : heure du téléphone encadré, de 8:07 à 8:10 ; la demande part à 8 h 10, l'heure de référence
      des comptes à rebours des écrans 6 et 7 (devis.js), et le Cockpit de 8 h 12 l'a reçue « il y a 2 min » -->
 <!-- ===================== DEVIS EXPRESS · 1/7 · Le site : trois modes de vente ; l'estimation sur photos pour ce qui ne se chiffre pas sans voir ===================== -->
-<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous recontactez le client plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de le recontacter.">
+<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous recontactez le client plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-&#8288;vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de le recontacter.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
     <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
@@ -3252,7 +3261,7 @@ svg{display:block}
 
 <!-- ===================== 5/7 · Devis : la fourchette sur photos, le devis ferme confirmé par Sarah D. ===================== -->
 <!-- pas de rendu « après » ni de teinte à l'écran : un résumé des zones à reprendre et la fourchette ; la teinte se juge à l'atelier -->
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, tout de suite. Sarah&nbsp;D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3422,7 +3431,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 7/7 · Confirmation : le dossier arrive dans le planning et les réservations de l'atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier rejoint votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="À voir ensemble&nbsp;: comment votre outil reçoit le dossier (export, API), sans ressaisie.">
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier rejoint votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les e-&#8288;mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="Comment votre outil reçoit-il le dossier (export, API), sans ressaisie&nbsp;?">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -3491,7 +3500,7 @@ svg{display:block}
           <div class="desk-chrome"><i></i><i></i><i></i><span>Modena OS · Cockpit</span></div>
           <div class="artboard">
 <!-- ===================== COCKPIT · 1/7 · Aujourd'hui : le point du jour, puis trois décisions ===================== -->
-<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-mails, caisse." data-effet="Le point du jour, par garage, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque garage, les demandes, les clients, le panier moyen et le canal.">
+<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Le point du jour, par garage, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque garage, les demandes, les clients, le panier moyen et le canal.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--today">
@@ -3720,7 +3729,7 @@ svg{display:block}
 
       <div class="ck-kpis ck-kpis--4">
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">127&nbsp;600&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 2&nbsp;jours, examen à l'atelier</span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 2&nbsp;jours, photo sur WhatsApp</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis transformés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Relances parties seules<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
@@ -3730,21 +3739,21 @@ svg{display:block}
           <section class="ck-card" aria-label="Du contact au devis accepté">
             <div class="ck-card-h"><h2 class="ck-h">Du contact au devis accepté</h2><span class="ck-hs">Décembre</span></div>
             <div class="ck-fun" style="--room:82px">
-              <div class="ck-fun-r"><span>Demandes</span><div class="ck-hbar" tabindex="0" data-tv="164 demandes" data-tl="Tous canaux : téléphone, site, WhatsApp, e-mail, recommandation, comptes pros"><i style="--k:1;--i:0"></i><b>164</b></div></div>
-              <div class="ck-fun-r"><span>Devis envoyés</span><div class="ck-hbar" tabindex="0" data-tv="151 devis envoyés" data-tl="92 % des demandes"><i style="--k:.921;--i:1"></i><b>151</b><span>92&nbsp;%</span></div></div>
-              <div class="ck-fun-r"><span>Relancés</span><div class="ck-hbar" tabindex="0" data-tv="96 devis relancés" data-tl="64 % des devis envoyés, sans intervention"><i style="--k:.585;--i:2"></i><b>96</b><span>64&nbsp;%</span></div></div>
-              <div class="ck-fun-r is-on"><span>Acceptés</span><div class="ck-hbar is-on" tabindex="0" data-tv="62 devis acceptés" data-tl="41 % des devis envoyés"><i style="--k:.378;--i:3"></i><b>62</b><span>41&nbsp;% des devis envoyés</span></div></div>
+              <div class="ck-fun-r"><span>Demandes</span><div class="ck-hbar" tabindex="0" data-tv="164 demandes" data-tl="Tous canaux&nbsp;: téléphone, site, WhatsApp, e-mail, recommandation, comptes pros"><i style="--k:1;--i:0"></i><b>164</b></div></div>
+              <div class="ck-fun-r"><span>Devis envoyés</span><div class="ck-hbar" tabindex="0" data-tv="151 devis envoyés" data-tl="92&nbsp;% des demandes"><i style="--k:.921;--i:1"></i><b>151</b><span>92&nbsp;%</span></div></div>
+              <div class="ck-fun-r"><span>Relancés</span><div class="ck-hbar" tabindex="0" data-tv="96 devis relancés" data-tl="64&nbsp;% des devis envoyés, sans intervention"><i style="--k:.585;--i:2"></i><b>96</b><span>64&nbsp;%</span></div></div>
+              <div class="ck-fun-r is-on"><span>Acceptés</span><div class="ck-hbar is-on" tabindex="0" data-tv="62 devis acceptés" data-tl="41&nbsp;% des devis envoyés"><i style="--k:.378;--i:3"></i><b>62</b><span>41&nbsp;% des devis envoyés</span></div></div>
             </div>
           </section>
           <section class="ck-card" style="flex:1" aria-label="Transformation par canal">
             <div class="ck-card-h"><h2 class="ck-h">Transformation par canal</h2><span class="ck-hs">Acceptés sur envoyés</span></div>
             <div class="ck-src" style="--k:.5125">
-              <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64 %" data-tl="Comptes pros · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
-              <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58 %" data-tl="Site web · 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44 %" data-tl="Recommandation · 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>E-mail<small>7 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="43 %" data-tl="E-mail · 3 acceptés sur 7"><i style="--k:.5375;--i:3"></i><b>43&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>Téléphone<small>58 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34 %" data-tl="Téléphone · 20 acceptés sur 58"><i style="--k:.425;--i:4"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32 %" data-tl="WhatsApp · 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64&nbsp;%" data-tl="Comptes pros · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
+              <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58&nbsp;%" data-tl="Site web · 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44&nbsp;%" data-tl="Recommandation · 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>E-mail<small>7 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="43&nbsp;%" data-tl="E-mail · 3 acceptés sur 7"><i style="--k:.5375;--i:3"></i><b>43&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Téléphone<small>58 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34&nbsp;%" data-tl="Téléphone · 20 acceptés sur 58"><i style="--k:.425;--i:4"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32&nbsp;%" data-tl="WhatsApp · 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
               <i class="ck-src-ref" aria-hidden="true"><span>Moyenne 41&nbsp;%</span></i>
             </div>
             <p class="ck-fun-note"><b>Le site web transforme à 58&nbsp;%</b> mais ne pèse que 13&nbsp;% des devis. C'est le canal à ouvrir avec Devis Express.</p>
@@ -4151,7 +4160,7 @@ svg{display:block}
         <div class="at-track-l" id="at-track"></div>
         <aside class="at-track-r">
           <section class="at-panel at-ref" aria-label="Lavage essentiel, durée réelle">
-            <p class="eyebrow">Lavage essentiel&nbsp;· 90 jours</p>
+            <p class="eyebrow">Lavage essentiel&nbsp;· 90&nbsp;jours</p>
             <p class="at-ref-v"><b>2&nbsp;h&nbsp;14</b><span>réelles en moyenne</span></p>
             <div class="at-ref-bar" aria-hidden="true"><i class="at-ref-real"></i><i class="at-ref-mark"></i></div>
             <p class="at-ref-s"><span>Référence de la fiche&nbsp;: <b>2&nbsp;h</b></span><span>Annoncée au client&nbsp;: <b>le soir</b></span></p>
@@ -4430,7 +4439,7 @@ svg{display:block}
 </section>
 
 <!-- 2 · Suivi : une photo à chaque étape, une seule date promise -->
-<section class="screen" data-product="client" data-step="2" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: au client, une date prudente&nbsp;; les horaires internes restent à l'atelier." data-title="Chaque étape en photo, une seule date promise" data-goulot="Sans nouvelles, le client doute et appelle. Et si on lui montre les horaires de l'atelier, le moindre décalage devient une promesse manquée." data-effet="Une photo à chaque étape, signée par celui qui l'a faite, et une seule date&nbsp;: la restitution, prudente. Les horaires internes restent à l'atelier.">
+<section class="screen" data-product="client" data-step="2" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: au client, une date prudente&nbsp;; les horaires internes restent à l'atelier." data-title="Chaque étape en photo, une seule date promise" data-goulot="Sans nouvelles, le client doute et appelle. Et si on lui montre les horaires de l'atelier, le moindre décalage devient une promesse manquée." data-effet="Une photo à chaque étape, signée par celui qui l'a faite, et une seule date&nbsp;: la restitution, prudente.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- photo d'étape de 9 h 41 (la même que l'Atelier envoie) : papier de masquage et apprêt -->
   <pattern id="ec-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.200"/></pattern>
@@ -4918,7 +4927,7 @@ svg{display:block}
     <div class="card ec-recall">
       <span class="ico"><svg class="i"><use href="#i-sparkle"/></svg></span>
       <div class="row-main">
-        <p class="row-title">Entretien esthétique dans 12 mois</p>
+        <p class="row-title">Entretien esthétique dans 12&nbsp;mois</p>
         <p class="row-sub">Polissage et contrôle de la teinte, en décembre 2027.</p>
       </div>
       <button class="switch on" id="ec-recall" role="switch" aria-checked="true" aria-label="Me rappeler l'entretien esthétique"></button>
@@ -6303,7 +6312,15 @@ svg{display:block}
     let notif = null;
     dropNotif = () => {
       if (!notif) return;
-      if (notif.contains(document.activeElement)) lead.focus({ preventScroll: true });
+      if (notif.contains(document.activeElement)) {
+        lead.focus({ preventScroll: true });
+        /* lecteur compact : la ligne qui reprend le focus remonte au-dessus du bas fondu */
+        const vp = document.getElementById('viewport');
+        if (vp && vp.closest('.player.is-compact') && lead.matches(':focus-visible')) {
+          const p = lead.getBoundingClientRect(), v = vp.getBoundingClientRect(), d = Math.max(0, p.bottom - v.bottom + 52);
+          if (d) vp.scrollBy({ top: d });
+        }
+      }
       notif.remove(); notif = null;
     };
     /* Un message est déjà affiché (décision, changement de vue) : la notification attend qu'il soit parti */
@@ -6482,7 +6499,11 @@ svg{display:block}
       return [hv, hp, mg];
     }
     /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution) */
+    /* Fin réelle quand la règle de la veille ouvrée ne tient pas : la M3 est peinte samedi matin, puis remontée lundi ;
+       la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
+    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance sur l'annonce"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
     function twoDur(c) {
+      if (READY[c[10]]) return READY[c[10]];
       const last = c[0] === flow.stages.length - 1;
       if (last) return ['Prête', "prête avant l'heure annoncée"];
       if (c[7] === 'bad') return ["Aujourd'hui, vers 16 h 30", "promise hier : en retard sur l'annonce"];
@@ -6532,14 +6553,17 @@ svg{display:block}
       const car = e.target.closest('[data-car]');
       if (car) { sheet(flow.cars[+car.dataset.car], car); return; }
       if (e.target.closest('[data-unblock]') && open) {
+        /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
+        if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
-        e.target.closest('[data-unblock]').setAttribute('disabled', '');
+        e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
-        e.target.closest('[data-tell]').setAttribute('disabled', '');
+        if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
+        e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
@@ -6571,7 +6595,7 @@ svg{display:block}
     }).join('');
 
     const WAITS = [
-      { k: 'Devis', name: 'Devis après examen', why: 'Pas de chiffrage sans examen', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
       { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 1 },
       { k: 'Cabine', name: 'Attente de cabine', why: 'Pleine le jeudi, vide le lundi', before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
@@ -6588,7 +6612,7 @@ svg{display:block}
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
       '<div class="ck-lev-g" title="' + esc('+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois') + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
-    seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + ' j" data-tl="Travail effectif : mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
+    seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
       WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
 
     function sim(animate) {
@@ -6606,14 +6630,14 @@ svg{display:block}
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
         s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
-        s.dataset.tv = dec(after) + ' j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + ' j avant le levier' : '');
+        s.dataset.tv = dec(after) + N + 'j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
       const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
       g.classList.toggle('is-zero', !gain);
       g.style.setProperty('--f', gain);
       g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
-      g.dataset.tv = dec(gain) + ' j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
+      g.dataset.tv = dec(gain) + N + 'j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
@@ -7320,6 +7344,17 @@ svg{display:block}
       const a = f[0], z = f[f.length - 1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    /* Un clic sur un texte du panneau laisse le focus sur la section ou le document : Tab le ramène dans le panneau.
+       Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
+      const a = document.activeElement, scr = panel.closest('.screen');
+      if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
+      const f = focusables();
+      if (!f.length) return;
+      e.preventDefault();
+      (e.shiftKey ? f[f.length - 1] : f[0]).focus();
     });
     overlays.push(o);
     return o;
@@ -8150,7 +8185,8 @@ svg{display:block}
         const c = $('#at-conf', el);
         if (c) { c.tabIndex = -1; }
         const d = $('#at-dict-go', el);
-        if (d) d.focus({ preventScroll: true });
+        /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
+        if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
         MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + ', envoyé à votre application de stock.'), 3600);
         return;
       }
