@@ -143,6 +143,7 @@
         opener = null;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
+      fit: () => { if (!panel.hidden) reveal(panel, 8); },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -159,6 +160,9 @@
        Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
+      /* fiche de notes du lecteur ouverte (téléphone) : elle garde Tab, même focus sur le document (test notesOn de client.js) */
+      const notes = document.getElementById('sheet');
+      if (notes && !notes.hidden) return;
       const a = document.activeElement, scr = panel.closest('.screen');
       if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
       const f = focusables();
@@ -169,6 +173,8 @@
     overlays.push(o);
     return o;
   }
+  /* panneau ouvert, fenêtre redimensionnée (téléphone tourné) : il revient dans la partie visible, comme dans le Cockpit */
+  window.addEventListener('resize', () => requestAnimationFrame(() => overlays.forEach((o) => { if (o.isOpen() && here(o.step)) o.fit(); })));
   /* Échap ferme le panneau ouvert de l'écran courant au lieu de revenir à l'accueil */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
