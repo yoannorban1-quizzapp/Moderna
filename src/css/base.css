@@ -150,6 +150,9 @@ svg{display:block}
 .btn--sm{height:34px;padding:0 14px;font-size:13px}
 .btn--block{width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
+/* geste déjà fait, le bouton garde le focus (aria-disabled) : l'appui est ignoré, donc ni main ni effet d'appui */
+.btn[aria-disabled="true"]{cursor:default}
+.btn[aria-disabled="true"]:active{transform:none}
 
 /* ---------- Pastilles, états ---------- */
 .chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}

@@ -1170,9 +1170,11 @@
       const go = e.target.closest('[data-op-go]');
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
+        if (r.classList.contains('is-sent')) return;
         const relay = go.hasAttribute('data-relay');
         r.classList.add('is-sent');
-        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); });
+        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
@@ -1253,7 +1255,10 @@
       const b = e.target.closest('[data-dun]');
       if (!b) return;
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
+      /* déjà relancé : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
+      if (r.classList.contains('is-sent')) return;
       r.classList.add('is-sent');
+      b.setAttribute('aria-disabled', 'true');
       b.innerHTML = ico('check') + 'Envoyée';
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
