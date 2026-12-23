@@ -1051,8 +1051,9 @@
       const send = $('#at-send', el);
       send.disabled = false;
       send.focus({ preventScroll: true });
-      /* lecteur compact : le bouton qui prend le focus remonte au-dessus du bas fondu */
-      reveal(send, 8);
+      /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu.
+         À la souris ou au doigt, la vue ne bouge pas : la photo reste entière, avec son étiquette horodatée */
+      if (send.matches(':focus-visible')) reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
       if (!s7.shot || s7.sent) return;
