@@ -31,7 +31,7 @@
     };
   }
 
-  /* Créneau de référence : celui que suivent le planning de l'atelier (Cockpit) et l'Espace Client.
+  /* Créneau de référence : celui que gardent l'Atelier et l'Espace Client ; le Cockpit, lui, suit le créneau choisi.
      Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
   const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
   /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
@@ -373,13 +373,13 @@
     MO.onEnter('devis', 7, () => {
       const P = plan(), t = SLOTS[S.slot];
       $('#dv-t-in', s7).textContent = dMed(P.inAt) + ' · ' + hm(t[0], t[1]);
-      $('#dv-t-out', s7).textContent = dMed(P.outAt) + ' · dès ' + hm(17, 30);
+      $('#dv-t-out', s7).textContent = dMed(P.outAt) + ' · à partir de ' + hm(17, 30);
       $('#dv-t-opts', s7).innerHTML = '<span class="chip">' + icon('pin') + 'Modena Courbevoie</span>'
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
         + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
-      $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : la suite de la démonstration garde celui de référence
+      $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : l'Atelier et l'Espace Client gardent celui de référence, le Cockpit suit le choix
       const tick = () => { cd.textContent = left(P.outAt); };
       tick();
       MO.every(tick, 30000);

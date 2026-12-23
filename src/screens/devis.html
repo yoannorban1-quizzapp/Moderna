@@ -1,7 +1,7 @@
 <!-- data-clock : heure du téléphone encadré, de 8:07 à 8:10 ; la demande part à 8 h 10, l'heure de référence
      des comptes à rebours des écrans 6 et 7 (devis.js), et le Cockpit de 8 h 12 l'a reçue « il y a 2 min » -->
 <!-- ===================== DEVIS EXPRESS · 1/7 · Le site : trois modes de vente ; l'estimation sur photos pour ce qui ne se chiffre pas sans voir ===================== -->
-<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous rappelez plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de rappeler.">
+<section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous recontactez le client plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de le recontacter.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
     <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
@@ -70,13 +70,13 @@
             <div class="dv-ppf-ask" id="dv-ppf-ask">
               <p class="dv-ppf-t">Un moment pour venir voir les films</p>
               <div class="dv-ppf-slots" id="dv-ppf-slots" role="radiogroup" aria-label="Rendez-vous pour voir les films">
-                <button class="dv-ppf-slot on" type="button" role="radio" aria-checked="true" data-when="mercredi 16 déc. à 18&nbsp;h&nbsp;00"><span>mer. 16 déc.</span><b>18&nbsp;h&nbsp;00</b></button>
-                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à 12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
-                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à 10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
+                <button class="dv-ppf-slot on" type="button" role="radio" aria-checked="true" data-when="mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00"><span>mer. 16 déc.</span><b>18&nbsp;h&nbsp;00</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à&nbsp;12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à&nbsp;10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
               </div>
               <button class="btn btn--primary btn--sm btn--block" type="button" id="dv-ppf-go">Demander ce rendez-vous</button>
             </div>
-            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à 18&nbsp;h&nbsp;00</b>. Nous vous confirmons le rendez-vous par SMS.</span></p>
+            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS.</span></p>
           </div>
         </li>
         <li class="glass--dark dv-card dv-card--photo rise" data-skin="ink" style="--i:4">
@@ -159,7 +159,7 @@
 </section>
 
 <!-- ===================== 3/7 · Véhicule : zones de dégâts sur le schéma ===================== -->
-<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, à reprendre lors de l'examen à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
+<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, ils sont à revoir à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
   <div class="m dv-s3">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -290,7 +290,7 @@
         </svg>
         <i class="dv-cam-flash"></i>
         <span class="shot-tag dv-cam-cap"><b id="dv-cam-n">2/4</b><span id="dv-cam-l">Zone du choc</span></span>
-        <span class="dv-cam-ok"><svg class="i"><use href="#i-check"/></svg>Netteté OK</span>
+        <span class="dv-cam-ok"><svg class="i"><use href="#i-check"/></svg>Photo nette</span>
         <button class="dv-shutter" type="button" id="dv-shoot" aria-label="Prendre la photo"></button>
         <button class="glass--float dv-cam-redo" type="button" id="dv-redo"><svg class="i i--s"><use href="#i-refresh"/></svg>Reprendre</button>
       </div>
@@ -313,7 +313,7 @@
 
 <!-- ===================== 5/7 · Devis : la fourchette sur photos, le devis ferme confirmé par Sarah D. ===================== -->
 <!-- pas de rendu « après » ni de teinte à l'écran : un résumé des zones à reprendre et la fourchette ; la teinte se juge à l'atelier -->
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; le prix se confirme après examen, et la teinte à l'atelier.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -385,7 +385,7 @@
       <!-- l'alternative humaine : montrer la voiture plutôt que des photos -->
       <div class="row dv-place dv-visit">
         <svg class="i"><use href="#i-building"/></svg>
-        <p><b>Vous préférez montrer la voiture&nbsp;?</b><span>Passez à l'atelier, sans rendez-vous le matin&nbsp;:<br>17&nbsp;rue Pierre&nbsp;Curie, Courbevoie.</span></p>
+        <p><b>Vous préférez montrer la voiture&nbsp;?</b><span>Prenez rendez-vous à l'atelier, nous la regardons ensemble&nbsp;:<br>17&nbsp;rue Pierre&nbsp;Curie, Courbevoie.</span></p>
       </div>
 
       <details class="card dv-detail" id="dv-detail">
@@ -410,7 +410,7 @@
 </section>
 
 <!-- ===================== 6/7 · Créneau de dépôt, date de restitution prudente, empreinte, options ===================== -->
-<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant son prix et une date de restitution prudente. Le créneau s'inscrit au planning de l'atelier." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
+<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant sa fourchette de prix et une date de restitution prudente. Le créneau s'inscrit au planning de l'atelier." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -483,7 +483,7 @@
 </section>
 
 <!-- ===================== 7/7 · Confirmation : le dossier arrive dans le planning et les réservations de l'atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier arrive dans votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="À voir ensemble&nbsp;: comment votre outil reçoit le dossier (export, API), sans ressaisie.">
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier rejoint votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="À voir ensemble&nbsp;: comment votre outil reçoit le dossier (export, API), sans ressaisie.">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -494,7 +494,7 @@
       <div class="dv-done">
         <svg class="dv-tick" viewBox="0 0 64 64" aria-hidden="true"><circle class="dv-tick-bg" cx="32" cy="32" r="30"/><circle class="dv-tick-ring" pathLength="1" cx="32" cy="32" r="29"/><path class="dv-tick-ok" pathLength="1" d="M19.500 33.500 28 42 45.500 23.500"/></svg>
         <div>
-          <p class="eyebrow">Confirmation · merci Camille</p>
+          <p class="eyebrow">Confirmation · merci, Camille</p>
           <h1 class="m-title">Votre dossier est créé</h1>
         </div>
       </div>
@@ -513,17 +513,17 @@
         </div>
         <div class="glass dv-ticket-body">
           <dl class="dv-ticket-rows">
-            <div><dt>Prestation</dt><dd>Carrosserie et peinture</dd></div>
+            <div><dt>Prestation</dt><dd>Carrosserie-peinture</dd></div>
             <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
             <div><dt>Dépôt à l'atelier</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
-            <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · dès 17&nbsp;h&nbsp;30</dd></div>
+            <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
           </dl>
           <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Restitution dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h</b></span></p>
           <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
         </div>
       </article>
       <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
-      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le planning de l'atelier et l'Espace Client gardent le créneau de référence&nbsp;: dépôt le jeudi 17 à 9&nbsp;h&nbsp;00, restitution le mardi 22.</span></p>
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
