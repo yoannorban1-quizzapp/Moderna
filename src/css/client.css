@@ -17,7 +17,7 @@
 .ec-link .i{width:14px;height:14px}
 .ec-sec{display:flex;flex-direction:column;gap:10px}
 .ec-sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;font-size:14px;font-weight:600}
-.ec-car{--paint:#C9C6BD;transition:--paint .7s ease}
+.ec-car{--paint:#C9C6BD}
 .ec-car .car{transform:scaleX(-1)}
 .ec-typing{display:inline-flex;align-items:center;gap:4px;height:20px}
 .ec-typing i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:ec-typing 1s ease-in-out infinite}
@@ -28,6 +28,9 @@
 /* Verre fumé : panneau sombre posé dans l'appli claire (porte data-skin="ink" : les jetons y sont ceux de l'encre) */
 .ec-smoke{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),var(--smoke);color:var(--on-smoke);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -22px rgba(12,14,20,.6),0 4px 12px -6px rgba(12,14,20,.3)}
 .ec-smoke .ec-k{color:var(--text-2)}
+/* pastilles d'état posées sur le verre (documents du dossier, PV signé) : la base opaque de l'en-tête (base.css), pour rester au-dessus de 4,5:1 */
+[data-skin="paper"] .ec-docs .chip--ok,[data-skin="paper"] .ec-pv-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
+[data-skin="paper"] .ec-docs .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
 
 /* ---------- Feuilles (tiroirs bas) ---------- */
 .ec-scrim{position:absolute;inset:0;z-index:20;background:rgba(14,16,22,.32);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
@@ -176,7 +179,7 @@
 .ec-plaq:last-child .ec-plaq-card{transform:rotate(2.500deg)}
 .ec-plaq p{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;color:var(--text-2)}
 .ec-plaq b{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
-.ec-indic{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);font-size:11.500px;font-weight:500;line-height:1.3;color:var(--text-2);text-align:left}
+.ec-indic{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);font-size:11.500px;font-weight:500;line-height:1.3;color:var(--text);text-align:left}
 .ec-indic .i{width:14px;height:14px;flex:none}
 .ec-why{display:flex;flex-direction:column;gap:5px}
 .ec-why-t{font:400 20px/1.3 var(--f-display);text-wrap:balance}
@@ -184,18 +187,10 @@
 .ec-visit{gap:10px}
 .ec-sec-sub{font-size:12.500px;font-weight:400;color:var(--text-2);white-space:nowrap}
 .ec-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ec-hours.is-off .ec-hour{color:var(--text-2);box-shadow:none}
 .ec-hour-note{display:flex;align-items:flex-start;gap:7px;min-height:36px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-hour-note .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--ok)}
 .ec-hour-note.is-warn{color:var(--text)}
 .ec-hour-note.is-warn .i{color:var(--warn)}
-/* option secondaire : la validation confiée au chef d'atelier */
-.ec-delegate{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface-2);color:var(--text);text-align:left;transition:border-color .2s,background .2s}
-.ec-delegate .row-title,.ec-delegate .row-sub{display:block}
-.ec-tick{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.500px solid var(--line-2);color:transparent;transition:background .2s,border-color .2s,color .2s}
-.ec-tick .i{width:14px;height:14px;stroke-width:2.400}
-.ec-delegate.on{border-color:var(--text);background:var(--raised)}
-.ec-delegate.on .ec-tick{border-color:transparent;background:var(--text);color:var(--bg)}
 .ec-rdv{display:flex;flex-direction:column;gap:5px;padding:14px}
 .ec-rdv-head{display:flex;align-items:center;gap:10px;margin-bottom:3px}
 .ec-rdv-when{font-size:16px;font-weight:600;line-height:1.35}
@@ -212,7 +207,7 @@
 .ec-msg .avatar{background:var(--text);color:var(--bg)}
 .ec-bubble{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:var(--r-l) var(--r-l) var(--r-l) 7px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;line-height:1.42}
 .ec-msg-meta{font-size:12.500px;font-weight:600}
-.ec-msg-meta span{font-weight:400;color:var(--text-3)}
+.ec-msg-meta span{font-weight:400;color:var(--text-2)}
 .ec-photo{flex:none;aspect-ratio:350/136;border-radius:var(--r-l);box-shadow:var(--shadow-s)}
 .ec-bill{display:flex;flex-direction:column;gap:12px}
 .ec-bill-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -291,8 +286,9 @@
 .ec-paid>:last-child,.ec-lb-meta{margin-bottom:auto}
 /* le bouton fermer reste au-dessus de la photo */
 .ec-lb-x{z-index:1}
-/* la photo agrandie rétrécit de nouveau, avec un plancher : sa légende et son auteur restent à l'écran, le voile ne défile pas */
-@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px}#ec-lb-photo{flex:0 1 auto;min-height:96px}}
+/* la photo agrandie rétrécit de nouveau, avec un plancher : sa légende et son auteur restent à l'écran, le voile ne défile pas ;
+   le voile s'opacifie : la barre d'onglets, juste derrière la légende, ne transparaît plus */
+@media (max-height:479px){.ec-paid{gap:8px;padding:16px 20px}.ec-check{width:56px;height:56px}.ec-lb{gap:10px;padding:16px 20px;background:rgba(8,8,10,.9)}#ec-lb-photo{flex:0 1 auto;min-height:96px}}
 /* très bas (téléphone en paysage, barre d'adresse affichée) : « Paiement reçu » tient sans défiler, du titre au bouton « Continuer » */
 @media (max-height:379px){.ec-paid{gap:6px;padding:10px 20px}.ec-check{display:none}.ec-paid-amount{font-size:30px}.ec-paid-recap{gap:8px;padding:10px 14px}}
 

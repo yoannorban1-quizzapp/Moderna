@@ -32,7 +32,7 @@
         <svg class="i"><use href="#i-chev-r"/></svg>
       </span>
       <span class="ec-notif-t">Vos essais de teinte sont prêts.</span>
-      <span class="ec-notif-b">Venez les voir à la lumière avant l'application&nbsp;: choisissez votre créneau.</span>
+      <span class="ec-notif-b">Venez les voir à la lumière avant l'application de la base&nbsp;: choisissez votre créneau.</span>
     </button>
 
     <article class="ec-hero ec-smoke rise" style="--i:1" data-skin="ink">
@@ -41,7 +41,7 @@
         <button class="ec-link" data-go="next">Suivi<svg class="i"><use href="#i-arrow-r"/></svg></button>
       </header>
       <div class="ec-car ec-hero-car">
-        <svg class="car" viewBox="0 0 400 128" role="img" aria-label="Porsche 911 Carrera S, teinte Craie"><use href="#car-paint"/></svg>
+        <svg class="car" viewBox="0 0 400 128" role="img" aria-label="Porsche 911 Carrera S"><use href="#car-side"/></svg>
       </div>
       <div class="ec-prog-row">
         <ol class="ec-prog" aria-label="Progression&nbsp;: étape 5 sur 8, peinture, essais de teinte prêts">
@@ -91,7 +91,7 @@
 
   <div class="ec-scrim" data-ec-close></div>
 
-  <div class="ec-sheet" id="ec-sheet-notifs" role="dialog" aria-label="Notifications">
+  <div class="ec-sheet" id="ec-sheet-notifs" role="dialog" aria-modal="true" aria-label="Notifications">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Notifications</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ul class="ec-docs ec-notifs">
@@ -101,7 +101,7 @@
     </ul>
   </div>
 
-  <div class="ec-sheet" id="ec-sheet-docs" role="dialog" aria-label="Documents du dossier">
+  <div class="ec-sheet" id="ec-sheet-docs" role="dialog" aria-modal="true" aria-label="Documents du dossier">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Documents du dossier</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ul class="ec-docs">
@@ -115,7 +115,7 @@
     </ul>
   </div>
 
-  <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-label="Sarah&nbsp;D., responsable du garage">
+  <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-modal="true" aria-label="Sarah&nbsp;D., responsable du garage">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head">
       <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · répond en 4&nbsp;min en moyenne</p></div></div>
@@ -216,9 +216,9 @@
           </button>
           <div class="row">
             <span class="avatar">SA</span>
-            <div class="row-main"><p class="row-title">Sofiane&nbsp;A., peintre</p><p class="row-sub">Essais de teinte prêts, à voir à l'atelier</p></div>
+            <div class="row-main"><p class="row-title">Sofiane&nbsp;A., peintre</p><p class="row-sub">Essais de teinte prêts, à voir sur place</p></div>
           </div>
-          <p class="ec-now-note"><svg class="i i--s"><use href="#i-info"/></svg>La base attend votre choix de teinte, à l'atelier.</p>
+          <p class="ec-now-note"><svg class="i i--s"><use href="#i-info"/></svg>La base attend votre choix de teinte.</p>
           <button class="btn btn--sm btn--block" data-go="next">Voir les essais à l'atelier<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
         </div>
       </li>
@@ -263,7 +263,7 @@
 </section>
 
 <!-- 3 · Essais de teinte : la teinte se juge à l'atelier, à la lumière ; le client prend rendez-vous -->
-<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: une teinte ne se valide pas sur un écran&nbsp;; le client vient la voir à la lumière." data-title="La teinte se valide à l'atelier, sous la lumière" data-goulot="Une teinte jugée sur un écran n'est jamais la vraie&nbsp;: on s'expose à une contestation à la livraison." data-effet="Le client vient voir les essais à la lumière, avec le peintre. Le rendez-vous se prend en un geste et la validation est tracée.">
+<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: une teinte ne se valide pas sur un écran&nbsp;; le client vient la voir à la lumière." data-title="La teinte se valide à l'atelier, sous la lumière" data-goulot="Une teinte jugée sur un écran n'est jamais la vraie&nbsp;: on s'expose à une contestation à la restitution." data-effet="Le client vient voir les essais à la lumière, avec le peintre. Le rendez-vous se prend en un geste et la validation est tracée.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- plaquette d'essai peinte (Craie M9A) : carte, trou de suspension, bas non peint blanc et noir -->
   <linearGradient id="ec-plq-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
@@ -301,7 +301,7 @@
 
     <div class="ec-why">
       <h2 class="ec-why-t">À l'écran, une teinte n'est jamais fidèle</h2>
-      <p>Sofiane&nbsp;A. pose les deux plaquettes contre votre 911, sous la lampe lumière du jour, puis dehors. En dix minutes, vous choisissez ensemble&nbsp;; votre choix est signé au dossier.</p>
+      <p>Sofiane&nbsp;A. pose les deux plaquettes contre votre 911, sous la lampe lumière du jour, puis dehors. En dix minutes, vous choisissez ensemble&nbsp;; votre choix, signé, rejoint le dossier.</p>
     </div>
 
     <div class="ec-sec ec-visit" id="ec-visit">
@@ -312,20 +312,12 @@
         <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1800">18&nbsp;h&nbsp;00</button>
       </div>
       <p class="ec-hour-note" id="ec-hour-note" aria-live="polite"></p>
-      <button class="ec-delegate" id="ec-delegate" aria-pressed="false">
-        <span class="avatar ec-av-dark">KB</span>
-        <span class="row-main">
-          <span class="row-title">Laisser Karim&nbsp;B. valider pour moi</span>
-          <span class="row-sub">À la lumière du jour, cet après-midi. Les plaquettes vous attendent à la restitution.</span>
-        </span>
-        <i class="ec-tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></i>
-      </button>
     </div>
 
     <div class="card ec-rdv" id="ec-rdv" hidden>
       <div class="ec-rdv-head">
         <span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span>
-        <p class="ec-h" id="ec-rdv-t">Rendez-vous confirmé</p>
+        <p class="ec-h">Rendez-vous confirmé</p>
       </div>
       <p class="ec-rdv-when" id="ec-rdv-when"></p>
       <p class="row-sub" id="ec-rdv-where"></p>
@@ -357,13 +349,13 @@
       <span class="avatar">KB</span>
       <div class="ec-bubble">
         <p class="ec-msg-meta">Karim&nbsp;B. <span>Chef d'atelier · aujourd'hui, 9&nbsp;h&nbsp;31</span></p>
-        <p>Bonjour Madame Laurent. En préparant le remontage, nous avons trouvé le support du pare-chocs arrière fissuré. Sans remplacement, le pare-chocs ne s'alignera pas avec l'aile.</p>
+        <p>Bonjour Madame Laurent. Ce matin, au masquage, nous avons trouvé le support du pare-chocs arrière fissuré. Sans remplacement, le pare-chocs ne s'alignera pas avec l'aile.</p>
       </div>
     </div>
 
     <figure class="shot ec-shot-support ec-photo rise" style="--i:1">
       <svg class="fx" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true"><path class="ec-crack-d" d="M50 122 70 98 63 89 87 70 82 60 106 42"/><path class="ec-crack-l" d="M50 121 70 97 63 88 87 69 82 59 106 41"/><ellipse class="ec-mark" cx="78" cy="82" rx="46" ry="50" transform="rotate(34 78 82)"/></svg>
-      <figcaption class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Thomas&nbsp;R. · aujourd'hui, 9&nbsp;h&nbsp;18</figcaption>
+      <figcaption class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Mehdi&nbsp;K. · aujourd'hui, 9&nbsp;h&nbsp;18</figcaption>
     </figure>
 
     <div class="card ec-bill rise" style="--i:2">
@@ -391,7 +383,7 @@
       <span class="ec-slide-knob"><svg class="i"><use href="#i-arrow-r"/></svg></span>
     </div>
     <div class="ec-alt" id="ec-sup-alt">
-      <button class="btn btn--quiet btn--sm" id="ec-callme">Je préfère être appelé</button>
+      <button class="btn btn--quiet btn--sm" id="ec-callme">Je préfère être appelée</button>
       <button class="btn btn--quiet btn--sm" id="ec-seeit">Le voir à 12&nbsp;h&nbsp;30</button>
     </div>
     <div class="ec-done" id="ec-sup-done" hidden>
@@ -562,7 +554,7 @@
   </div>
 
   <div class="ec-scrim" data-ec-close></div>
-  <div class="ec-sheet" id="ec-sheet-qc" role="dialog" aria-label="Contrôle qualité en 12 points">
+  <div class="ec-sheet" id="ec-sheet-qc" role="dialog" aria-modal="true" aria-label="Contrôle qualité en 12 points">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Contrôle qualité en 12 points</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ol class="ec-qc-list">
@@ -585,7 +577,7 @@
 </section>
 
 <!-- 7 · Avis, garantie, parrainage -->
-<section class="screen" data-product="client" data-step="7" data-clock="17:45" data-title="Chaque livraison réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque livraison réussie déclenche un avis et un parrainage.">
+<section class="screen" data-product="client" data-step="7" data-clock="17:45" data-title="Chaque restitution réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque restitution réussie déclenche un avis et un parrainage.">
 <div class="m ec-avis">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
