@@ -296,7 +296,7 @@ svg{display:block}
 .logo-word{width:86px;height:14px;flex:none;color:var(--text)}
 .wm-os{font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--text-3)}
 .demo-flag{padding:7px 13px;border-radius:999px;border:1px solid var(--edge);background:rgba(14,14,16,.55);box-shadow:var(--rim);font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
-/* Ouverture sans texte : la voiture seule, au centre. Elle se dessine, se peint, puis change de teinte. */
+/* Ouverture sans texte : la voiture seule, au centre. Elle se dessine, puis se peint dans sa teinte d'usine. */
 /* la voiture prend la hauteur qui reste une fois les cartes et la méthode posées : l'accueil tient sans défiler.
    (cqh : hauteur de .hero ; sans les unités de conteneur, la première largeur s'applique) */
 .hero{flex:1 1 0;min-height:170px;display:grid;place-items:center;container-type:size}
@@ -304,7 +304,7 @@ svg{display:block}
 .hero-car::before{content:"";position:absolute;left:6%;right:6%;top:52%;height:40%;background:radial-gradient(50% 60% at 50% 50%,rgba(255,255,255,.1),transparent 72%)}
 .hero-car svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hero-line{stroke-dasharray:1;animation:draw 2.200s var(--ease) both,hero-out .9s ease 2.300s both}
-.hero-paint{animation:fade 1.100s ease 2.100s both;transition:--paint 1.200s ease-in-out} /* teintes : heroTeintes() de core.js, une toutes les 4 s */
+.hero-paint{animation:fade 1.100s ease 2.100s both}
 .hero-shine{transform:translateX(-140px) skewX(-24deg);animation:hero-reflet 6.500s ease-in-out 3.400s infinite}
 .hero-car:hover .hero-paint,.hero-car:focus-visible .hero-paint{filter:brightness(1.06)}
 @keyframes hero-reflet{0%{transform:translateX(-140px) skewX(-24deg)}32%,100%{transform:translateX(520px) skewX(-24deg)}}
@@ -408,9 +408,10 @@ svg{display:block}
    et dessous, derrière un filet de la même couleur, ce qui a été vu ou entendu (data-verdict-note) */
 .verdict{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 9px 0 8px;border-radius:999px;background:var(--surface-2);color:var(--text);font:500 11.500px/1 var(--f-ui);white-space:nowrap}
 .verdict::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
-.verdict[data-v="confirmee"]{background:var(--ok-soft);color:var(--ok)}
-.verdict[data-v="revue"]{background:var(--info-soft);color:var(--info)}
-.verdict[data-v="a-valider"]{background:var(--warn-soft);color:var(--warn)}
+/* la teinte de la pastille repose sur un aplat opaque : son contraste ne dépend pas du fond derrière les notes */
+.verdict[data-v="confirmee"]{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--solid);color:var(--ok)}
+.verdict[data-v="revue"]{background:linear-gradient(var(--info-soft),var(--info-soft)) var(--solid);color:var(--info)}
+.verdict[data-v="a-valider"]{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--solid);color:var(--warn)}
 .verdict-note{margin-top:2px;padding-left:10px;border-left:2px solid var(--line-2);font-size:13px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
 .verdict-note[data-v="confirmee"]{border-left-color:rgba(61,214,140,.5)}
 .verdict-note[data-v="revue"]{border-left-color:rgba(108,182,255,.5)}
@@ -481,6 +482,12 @@ svg{display:block}
   .plan{grid-template-columns:minmax(0,1fr);gap:12px}
   .plan-steps{grid-template-columns:minmax(0,1fr);gap:16px}
 }
+/* téléphone, en portrait comme en paysage : l'ambiance est claire en haut de l'écran et la page défile dessus.
+   Les cartes passent en verre fumé, les textes de la méthode en blanc : ils restent lisibles (AA) à toute hauteur */
+@media (max-width:599px),(max-height:479px){
+  .pcard{background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 40%,rgba(255,255,255,.05)),rgba(16,16,18,.72)}
+  .plan-head .eyebrow,.plan-rev,.plan-steps{color:var(--text)}
+}
 /* pliable déplié, tablette : la voiture et les quatre produits, deux par deux, tiennent sur un seul écran */
 @media (min-width:600px) and (max-width:899px){
   .home-in{padding:16px 16px 24px;gap:16px}
@@ -548,6 +555,8 @@ svg{display:block}
 /* ---------- Taille m : tablette, pliable déplié, fenêtre basse. Écran à gauche, notes à droite ---------- */
 .dock-tabs{display:none}
 #app[data-size="m"] .bar{display:none}
+/* notes posées sur l'ambiance, plus claire à cette taille : « / 07 », le produit et « Hypothèse de goulot » passent en --text-2 */
+#app[data-size="m"] #note-of,#app[data-size="m"] #note-product,#app[data-size="m"] .note-a .note-k{color:var(--text-2)}
 /* téléphone : l'écran à gauche, les notes à droite en une colonne qui défile si elle dépasse, le bord fondu pour le dire */
 #app[data-size="m"] .player[data-kind="phone"] .stage{grid-template-columns:max-content minmax(0,420px);grid-template-rows:minmax(0,1fr);justify-content:center;align-items:start;gap:0 22px;padding:12px 12px 4px}
 #app[data-size="m"] .player[data-kind="phone"] .viewport{grid-column:1;grid-row:1;align-self:stretch}
@@ -625,7 +634,11 @@ svg{display:block}
 #app[data-size="n"] .viewport{height:100%}
 #app[data-size="n"] .dock{justify-self:stretch;justify-content:space-between;gap:8px;min-height:52px;margin:6px 8px 8px;padding:5px}
 #app[data-size="n"] .dock-home{display:grid}
-#app[data-size="n"] .dock-label{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;padding:4px 6px}
+/* le titre de l'écran tient sur deux lignes au plus, sans être coupé en plein mot ; la place des deux lignes
+   reste réservée : d'un écran à l'autre, le dock et l'écran au-dessus ne bougent pas */
+#app[data-size="n"] .dock-label{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:1px;min-height:53px;padding:4px 6px}
+#app[data-size="n"] .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+#app[data-size="n"] .sheet{bottom:85px;max-height:calc(100% - 95px)} /* la fiche s'ouvre au-dessus de ce dock plus haut */
 #app[data-size="n"] .dock-btn--next span{display:none}
 #app[data-size="n"] .dock-btn--next{width:40px;padding:0;justify-content:center}
 #app[data-size="n"] .player.is-fluid .device--phone{width:100%;max-width:480px;max-height:920px;border-radius:0 0 26px 26px;box-shadow:none}

@@ -8,26 +8,26 @@ Le logo, les polices et deux photos reprennent la charte du site public de Moden
 
 | # | Produit | Pour qui | Ce qu'il montre |
 |---|---------|----------|-----------------|
-| 01 | Devis Express | client, sur mobile | le site passe en prêt-devis : modèle, année et code teinte retrouvés par la plaque, zones du dégât, photos guidées, fourchette, options et créneau, dossier transmis |
-| 02 | Cockpit | direction, sur ordinateur | le point du jour par garage, l'atelier en direct, les goulots, les devis à relancer, la charge par poste, les ouvertures de comptes, une rentabilité approchée par prestation |
+| 01 | Devis Express | client, sur mobile | Chaque prestation a son mode de vente (prix en ligne, sur rendez-vous pour le PPF, estimation sur photos). La plaque retrouve le modèle, l'année et le code teinte. Puis viennent les zones du dégât, les photos guidées, la fourchette, les options, le créneau de dépôt, et enfin le dossier transmis à l'atelier. |
+| 02 | Cockpit | direction, sur ordinateur | le point du jour par garage, l'atelier en direct, les goulots, les devis à relancer, la charge par poste, les ouvertures de comptes, une rentabilité approchée par prestation et l'encours à plus de 45 jours |
 | 03 | Atelier | équipe, sur tablette | l'atelier vu par l'équipe, sans aucun chiffre financier (détail ci-dessous) |
 | 04 | Espace Client | client, sur mobile | suivi en direct avec photos d'étape, teinte validée à l'atelier, supplément, restitution et paiement, remise des clés, avis |
 
 L'Atelier, écran par écran :
 
-1. L'écran de l'entrée : vos états, chaque voiture et son attente, pour que l'équipe ait l'information quand le dirigeant n'est pas là.
+1. L'écran de l'entrée : vos états, chaque voiture et son attente, pour que l'équipe ait l'information quand vous n'êtes pas là.
 2. Une plaque, et la voiture est reconnue : le véhicule et sa réservation sont retrouvés, l'arrivée est horodatée.
 3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
 4. Les étapes de la fiche, une à une : vos fiches d'étapes, cochées au fil du travail.
-5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de référence de la fiche.
+5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir les essais à l'atelier.
 
-## Revu après le rendez-vous
+## Revue après le rendez-vous
 
 La maquette a été reprise après un rendez-vous avec le dirigeant de Modena :
 
-- **Teinte** : elle se valide à l'atelier, à la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif.
+- **Teinte** : elle se valide à l'atelier, à la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif. Aucune teinte ne défile à l'écran : la voiture de l'accueil garde sa teinte d'usine.
 - **Pas de jockey** : le client dépose et reprend lui-même sa voiture.
 - **Deux durées** : la durée d'atelier reste interne ; le client voit une date de restitution prudente.
 - **Rotation des cabines** : aucune cabine n'a de peintre attitré. Sur la tablette du poste, chacun s'identifie par un code personnel (proposition à valider).
@@ -49,7 +49,7 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
 - Un clic sur la voiture de l'accueil lance la démonstration ; un clic sur une carte ouvre son produit
 - Flèches gauche / droite : écran précédent / suivant
 - Touches 1 à 4 : aller à un produit (1 Devis Express, 2 Cockpit, 3 Atelier, 4 Espace Client)
-- Échap : retour à l'accueil
+- Échap ou Début : retour à l'accueil. Dans un groupe de choix ou d'onglets atteint au clavier, les flèches, Début et Fin déplacent la sélection ; dans une fenêtre ouverte, Échap la referme et Début ne quitte pas l'écran
 - Le lecteur s'adapte à la taille de la fenêtre, pas à l'appareil :
   - sous 600 px de large (téléphone) : le téléphone occupe l'affichage (480 px de large au plus) ; le Cockpit et l'Atelier sont réduits à la largeur (×0,38 et ×0,34 à 390 px) et invitent à tourner l'écran. Les notes s'ouvrent dans une fiche, depuis la barre du bas ;
   - sous 900 px de large ou 700 px de haut (tablette en portrait, pliable déplié, fenêtre basse) : l'écran sans cadre. Le téléphone est à taille réelle quand la hauteur le permet, sinon réduit de 15 % au plus, notes à côté. Le Cockpit et l'Atelier sont ramenés à la largeur de la fenêtre (Cockpit ×0,73 à 768 × 1024 et ×0,78 à 820 × 1180, Atelier ×0,66 et ×0,70) et défilent s'ils dépassent ; leurs notes sont dessous, ou dans la fiche de la barre du bas sous 620 px de haut ;
