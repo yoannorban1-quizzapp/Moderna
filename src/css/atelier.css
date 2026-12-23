@@ -573,6 +573,9 @@
 /* geste fait (arrivée enregistrée, photo envoyée) : un état vert, pas un bouton grisé */
 .screen[data-product="atelier"] .btn.is-sent{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);box-shadow:none;opacity:1}
 .screen[data-product="atelier"] .btn.is-sent .i{color:var(--ok)}
+/* l'arrivée enregistrée garde le focus (aria-disabled, pas disabled) : ni main, ni effet d'appui */
+.screen[data-product="atelier"] .btn.is-sent[aria-disabled="true"]{cursor:default}
+.screen[data-product="atelier"] .btn.is-sent[aria-disabled="true"]:active{transform:none}
 .at-see{background:var(--surface-2)}
 
 /* =============================================================================

@@ -98,10 +98,24 @@
     MO.toast(t(b.dataset.atNav + ' : écran repris de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
   });
 
+  /* ---------- lecteur compact : la vue défile ----------
+     reveal amène node en entier dans la partie visible, entre top px sous le haut de la vue et le bas fondu (44 px) ;
+     s'il n'y tient pas, son haut passe avant : il s'aligne à top px. Sans effet hors du mode compact. */
+  const compactVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-compact') ? vp : null; };
+  function reveal(node, top) {
+    const vp = compactVp();
+    if (!vp) return;
+    const p = node.getBoundingClientRect(), v = vp.getBoundingClientRect();
+    let d = Math.max(0, p.bottom - v.bottom + 52);
+    if (p.top - d < v.top + top) d = p.top - v.top - top;
+    if (d) vp.scrollBy({ top: d });
+  }
+
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
   function overlay(step, veil, panel, first) {
-    let opener = null;
+    /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
+    let opener = null, back = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
@@ -112,13 +126,8 @@
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
            bouton d'action compris ; plus haut que la vue (tiroir), il s'aligne en haut, bouton Fermer visible */
-        const vp = document.getElementById('viewport');
-        if (vp && vp.closest('.player.is-compact')) {
-          const p = panel.getBoundingClientRect(), v = vp.getBoundingClientRect();
-          let d = Math.max(0, p.bottom - v.bottom + 52);
-          if (p.top - d < v.top + 8) d = p.top - v.top - 8;
-          if (d) vp.scrollBy({ top: d });
-        }
+        const vp = compactVp();
+        if (vp) { back = vp.scrollTop; reveal(panel, 8); }
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
@@ -126,10 +135,14 @@
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
+        /* la vue revient où elle était : l'élément qui reprend le focus est de nouveau visible */
+        const vp = document.getElementById('viewport');
+        if (vp && back !== null) vp.scrollTop = back;
+        back = null;
         if (opener && opener.isConnected) opener.focus({ preventScroll: true });
         opener = null;
       },
-      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; },
+      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -424,6 +437,7 @@
     $('#at-flow-sur', el).textContent = "à l'enregistrement";
     const go = $('#at-arrive', el);
     go.disabled = true;
+    go.removeAttribute('aria-disabled');
     go.classList.remove('is-sent');
     go.innerHTML = ico('check') + "Enregistrer l'arrivée";
   }
@@ -479,12 +493,12 @@
       if (b.classList.contains('is-sent')) return;
       $$('#at-flow li', el).forEach((li) => li.classList.toggle('is-on', li.dataset.flow === 'sur'));
       $('#at-flow-sur', el).textContent = 'depuis ' + hm(MINI_ARR);
+      /* le bouton garde le focus, là où l'on vient d'appuyer : aria-disabled plutôt que disabled,
+         le second appui est ignoré (is-sent) */
       b.classList.add('is-sent');
-      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
       b.innerHTML = ico('check') + t('Arrivée enregistrée · ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
       MO.toast(t('Mini Cooper S : « Sur place, pas commencé » depuis ' + hm(MINI_ARR).replace(/\u00A0/g, ' ') + '. L\'attente avant démarrage se compte.'), 3400);
-      const r = $('#at-pl-replay', el);
-      if (r) r.focus({ preventScroll: true });
     });
     MO.onEnter(P, 2, () => play2(el));
     MO.onLeave(P, 2, stop2);
@@ -838,7 +852,11 @@
         card.setAttribute('aria-label', 'Bentley Continental GT, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
-        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + motif.charAt(0).toLowerCase() + motif.slice(1) + '.'), 3600);
+        /* lecteur compact : la carte terminée, qui a le focus, se lit en entier ; son haut reste sous le message,
+           qui se pose en haut de la partie visible (d'où l'appel avant MO.toast) */
+        reveal(card, 64);
+        /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
+        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
       }
     });
     MO.onEnter(P, 5, () => {
@@ -1033,6 +1051,8 @@
       const send = $('#at-send', el);
       send.disabled = false;
       send.focus({ preventScroll: true });
+      /* lecteur compact : le bouton qui prend le focus remonte au-dessus du bas fondu */
+      reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
       if (!s7.shot || s7.sent) return;
