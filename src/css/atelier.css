@@ -449,6 +449,10 @@
 .at-motif[aria-checked="true"] i{border-color:var(--text)}
 .at-motif[aria-checked="true"] i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--text)}
 .at-modal-f{display:flex;justify-content:flex-end;gap:10px}
+/* Fenêtre du motif ouverte en compact : le fondu du bas de l'écran ne passe pas sur ses boutons (comme cockpit.css) */
+.player.is-compact .viewport:has(.screen.is-active .at-modal:not([hidden])){-webkit-mask-image:none;mask-image:none}
+/* Téléphone en paysage (480 px de haut au plus) : motifs sur deux colonnes, la fenêtre tient dans la partie visible */
+@media (max-height:480px){.player.is-compact .at-modal{gap:10px;padding:16px 20px}.player.is-compact .at-motifs{grid-template-columns:1fr 1fr}}
 
 /* =============================================================================
    6 · Les produits de chaque étape

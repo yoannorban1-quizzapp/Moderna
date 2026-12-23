@@ -155,6 +155,17 @@
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     });
+    /* Un clic sur un texte du panneau laisse le focus sur la section ou le document : Tab le ramène dans le panneau.
+       Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
+      const a = document.activeElement, scr = panel.closest('.screen');
+      if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
+      const f = focusables();
+      if (!f.length) return;
+      e.preventDefault();
+      (e.shiftKey ? f[f.length - 1] : f[0]).focus();
+    });
     overlays.push(o);
     return o;
   }
@@ -984,7 +995,8 @@
         const c = $('#at-conf', el);
         if (c) { c.tabIndex = -1; }
         const d = $('#at-dict-go', el);
-        if (d) d.focus({ preventScroll: true });
+        /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
+        if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
         MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + ', envoyé à votre application de stock.'), 3600);
         return;
       }
