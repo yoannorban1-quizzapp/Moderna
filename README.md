@@ -1,14 +1,14 @@
 # Modena OS · maquette cliquable
 
 Maquette de démonstration d'un système de pilotage pour Modena, centre d'esthétique et de carrosserie automobile.
-Quatre produits, sept écrans chacun, reliés par un seul dossier client. Revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
+Quatre produits, sept écrans chacun, reliés par un seul dossier client. La maquette a été revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
 
 **C'est une proposition, pas un produit en service : toutes les données sont fictives** (client, véhicule, chiffres, équipe, garages).
 Le logo, les polices et deux photos reprennent la charte du site public de Modena pour que la maquette se lise dans son univers.
 
 | # | Produit | Pour qui | Ce qu'il montre |
 |---|---------|----------|-----------------|
-| 01 | Devis Express | client, sur mobile | Chaque prestation a son mode de vente (prix en ligne, sur rendez-vous pour le PPF, estimation sur photos). La plaque retrouve le modèle, l'année et le code teinte. Puis viennent les zones du dégât, les photos guidées, la fourchette, les options, le créneau de dépôt, et enfin le dossier transmis à l'atelier. |
+| 01 | Devis Express | client, sur mobile | chaque prestation a son mode de vente (prix en ligne, sur rendez-vous pour le PPF, estimation sur photos) ; la plaque retrouve le modèle, l'année et le code teinte ; puis les zones du dégât, les photos guidées, la fourchette, les options, le créneau de dépôt et le dossier transmis à l'atelier |
 | 02 | Cockpit | direction, sur ordinateur | le point du jour par garage, l'atelier en direct, les goulots, les devis à relancer, la charge par poste, les ouvertures de comptes, une rentabilité approchée par prestation et l'encours à plus de 45 jours |
 | 03 | Atelier | équipe, sur tablette | l'atelier vu par l'équipe, sans aucun chiffre financier (détail ci-dessous) |
 | 04 | Espace Client | client, sur mobile | suivi en direct avec photos d'étape, teinte validée à l'atelier, supplément, restitution et paiement, remise des clés, avis |

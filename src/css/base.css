@@ -641,6 +641,14 @@ svg{display:block}
 #app[data-size="n"] .sheet{bottom:85px;max-height:calc(100% - 95px)} /* la fiche s'ouvre au-dessus de ce dock plus haut */
 #app[data-size="n"] .dock-btn--next span{display:none}
 #app[data-size="n"] .dock-btn--next{width:40px;padding:0;justify-content:center}
+@media (max-width:359px){
+  /* téléphone étroit (moins de 360 px de large, 320 px au plus juste) : le dock se resserre. Le produit et le numéro d'étape tiennent sur une ligne,
+     le titre, un peu plus petit, sur deux : le dock garde sa hauteur et la fiche s'ouvre toujours au-dessus */
+  #app[data-size="n"] .dock{gap:6px;margin-left:6px;margin-right:6px}
+  #app[data-size="n"] .dock-label{padding:4px}
+  #app[data-size="n"] .dock-l1{white-space:nowrap;letter-spacing:0;gap:6px}
+  #app[data-size="n"] .dock-l2{font-size:11.500px}
+}
 #app[data-size="n"] .player.is-fluid .device--phone{width:100%;max-width:480px;max-height:920px;border-radius:0 0 26px 26px;box-shadow:none}
 
 /* Le Cockpit se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
