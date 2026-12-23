@@ -24,11 +24,12 @@
     .replace(/(\d) (sur) (\d)/g, '$1' + NB + '$2' + NB + '$3')
     // « 3 phases », « 17 lavages » : le nombre reste avec son nom (pas avec « à », « et », « de », « par »…)
     .replace(/(\d) (?!(?:à|au|aux|de|des|du|en|et|ou|par|pour)(?:[\s\u00A0]|$))(?=[a-zà-ÿ])/g, '$1' + NB)
-    // « mar. 22 », « M. Mercier », « Yanis T. » ne se coupent pas ; une ligne ne commence jamais par « · »
+    // « mar. 22 », « cabine 2 », « étape 12 », « M. Mercier », « Yanis T. » ne se coupent pas ; une ligne ne commence jamais par « · »
     .replace(/\b(lun|mar|mer|jeu|ven|sam|dim)\. (?=\d)/g, '$1.' + NB)
+    .replace(/(cabine|[Éé]tape) (?=\d)/g, '$1' + NB)
     .replace(/(^|[\s(«\u00A0])(M\.|Mme) (?=[A-ZÉ])/g, '$1$2' + NB)
     .replace(/\b([A-ZÉ][a-zéèëï]+) ([A-Z]\.)/g, '$1' + NB + '$2')
-    .replace(/\b(Cooper|Carrera|Classe|Continental|Taycan) (S|G|GT|GTS)\b/g, '$1' + NB + '$2')
+    .replace(/\b(Cooper|Carrera|Classe|Continental|Taycan) (S|G|GT|GTS|4S)\b/g, '$1' + NB + '$2')
     .replace(/ ·/g, NB + '·');
   const t = (s) => esc(fr(s));
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -77,8 +78,8 @@
       '<span class="at-site">' + ico('pin') + 'Courbevoie</span></div>' +
       '<nav class="at-nav" aria-label="Ce que voit l\'équipe">' +
         '<span class="on" aria-current="page">' + ico('wrench') + 'Atelier</span>' +
-        '<button type="button" data-at-nav="L\'agenda">' + ico('calendar') + 'Agenda</button>' +
-        '<button type="button" data-at-nav="Les réservations">' + ico('doc-check') + 'Réservations</button>' +
+        '<button type="button" data-at-nav="Agenda">' + ico('calendar') + 'Agenda</button>' +
+        '<button type="button" data-at-nav="Réservations">' + ico('doc-check') + 'Réservations</button>' +
       '</nav>' +
       '<div class="at-ctx"><span class="at-dev">' + ico(b.ic) + esc(b.dev) + '</span>' +
         '<span class="at-who-h" data-at-who>' + whoHtml(b.lock ? null : b.who) + '</span>' +
@@ -93,13 +94,28 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.screen[data-product="atelier"] [data-at-nav]');
     if (!b) return;
-    MO.toast(t(b.dataset.atNav + ' : repris de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
+    /* le nom de l'onglet, puis « écran … » : l'accord ne dépend pas de l'onglet */
+    MO.toast(t(b.dataset.atNav + ' : écran repris de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
   });
+
+  /* ---------- lecteur compact : la vue défile ----------
+     reveal amène node en entier dans la partie visible, entre top px sous le haut de la vue et le bas fondu (44 px) ;
+     s'il n'y tient pas, son haut passe avant : il s'aligne à top px. Sans effet hors du mode compact. */
+  const compactVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-compact') ? vp : null; };
+  function reveal(node, top) {
+    const vp = compactVp();
+    if (!vp) return;
+    const p = node.getBoundingClientRect(), v = vp.getBoundingClientRect();
+    let d = Math.max(0, p.bottom - v.bottom + 52);
+    if (p.top - d < v.top + top) d = p.top - v.top - top;
+    if (d) vp.scrollBy({ top: d });
+  }
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
   function overlay(step, veil, panel, first) {
-    let opener = null;
+    /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
+    let opener = null, back = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
@@ -108,6 +124,10 @@
         opener = from || null;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
+        /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
+           bouton d'action compris ; plus haut que la vue (tiroir), il s'aligne en haut, bouton Fermer visible */
+        const vp = compactVp();
+        if (vp) { back = vp.scrollTop; reveal(panel, 8); }
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
@@ -115,10 +135,14 @@
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
+        /* la vue revient où elle était : l'élément qui reprend le focus est de nouveau visible */
+        const vp = document.getElementById('viewport');
+        if (vp && back !== null) vp.scrollTop = back;
+        back = null;
         if (opener && opener.isConnected) opener.focus({ preventScroll: true });
         opener = null;
       },
-      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; },
+      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -148,7 +172,7 @@
      ===================================================================== */
   const STATES = [
     ['att', "Attendus aujourd'hui", 'calendar', 'Attendu'],
-    ['sur', 'Sur place · pas commencés', 'pin', 'Sur place · pas commencé'],
+    ['sur', 'Sur place, pas commencés', 'pin', 'Sur place, pas commencé'],
     ['enc', 'En cours', 'wrench', 'En cours'],
     ['hors', 'Hors du garage', 'truck', 'Hors du garage'],
     ['ter', 'Terminés', 'check-circle', 'Terminé'],
@@ -158,60 +182,84 @@
   STATES.forEach((s) => { ST[s[0]] = s; });
   const stChip = (st, label) => '<span class="at-st at-st--' + st + '">' + ico(ST[st][2]) + t(label || ST[st][3]) + '</span>';
 
-  /* fam : est (esthétique) ou car (carrosserie-peinture) ; k : [étapes faites, total, numéro de l'étape en cours] */
+  /* fam : est (esthétique) ou car (carrosserie-peinture) ; k : [étapes faites, total, numéro de l'étape en cours].
+     Étapes : la fiche du Lavage essentiel (12), et pour le reste les étapes de vos états : 8 en carrosserie-peinture,
+     6 pour le PPF et la céramique, 5 pour les jantes. Le déchromage n'a pas d'étapes : k sans total.
+     Les voitures du Cockpit gardent ses plaques, ses échéances et ses heures ; le planning de la semaine 51 dit
+     qui a peint quoi : la M3 en cabine 1 samedi matin, l'Urus et la Taycan 4S en cabine 2 vendredi, la F8 et le Range Rover en cabine 1 vendredi. */
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
       cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', 'attendue vers 8 h 45, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
+      arr: [['Arrivée', 'attendue vers 8 h 45, pour un créneau de 9 h 00 réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
-      w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0, 9],
+      w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
       cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'Première étape : dépose des monogrammes', next: 'Au poste films mardi après-midi, après la céramique du Range Rover' },
+      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique du Range Rover Sport' },
     { id: 'rrs', st: 'sur', fam: 'est', mk: 'Range Rover', md: 'Sport', pl: 'GL-472-SX', pr: 'Céramique',
-      w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 10],
+      w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
-      arr: [['Arrivée', '8 h 05, déposée avant le travail'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'Première étape : décontamination', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
+      arr: [['Arrivée', '8 h 05, déposée par la cliente'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
+      now: 'À faire : décontamination, polissage, puis application', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
       now: 'En cours : préparation, masquage, avec Mehdi K.', next: 'Ensuite : peinture, en cabine 1' },
     { id: 'db11', st: 'enc', fam: 'car', mk: 'Aston Martin', md: 'DB11', pl: 'FT-914-QA', pr: 'Carrosserie-peinture',
-      w: 'Tôlerie · Lucas M.', due: 'prête mer. 23, 18 h', k: [2, 8, 3],
-      cl: 'Client : M. Lefèvre', sale: "devis établi après examen à l'atelier, accepté", atelier: '16 h de main-d\'œuvre', annonce: 'mercredi 23 déc. à 18 h',
-      arr: [['Arrivée', 'mardi 15 déc., examinée le matin même'], ['Faites', 'réception, démontage']],
+      w: 'Tôlerie · Lucas M.', due: 'prête mer. 23, 17 h 30', k: [2, 8, 3],
+      cl: 'Client : M. Lefèvre · dossier MP-26-1246', sale: "devis établi après examen à l'atelier, accepté", atelier: '16 h de main-d\'œuvre', annonce: 'mercredi 23 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'lundi 14 déc. à 9 h 00, examinée le lendemain matin'], ['Faites', 'réception, démontage']],
       now: 'En cours : tôlerie, avec Lucas M.', next: 'Ensuite : préparation' },
+    { id: 'm3', st: 'enc', fam: 'car', mk: 'BMW', md: 'M3', pl: 'GA-655-LD', pr: 'Carrosserie-peinture',
+      w: 'Remontage · Karim B.', due: 'prête à 17 h 30', k: [5, 8, 6],
+      cl: 'Client : M. Benali · dossier MP-26-1244', sale: 'devis accepté', atelier: '26 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'lundi 14 déc.'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'samedi 19 déc. au matin, en cabine 1']],
+      now: 'En cours : remontage, avec Karim B.', next: 'Ensuite : finition et contrôle, avant la restitution de 17 h 30' },
+    { id: 'taycan4s', st: 'enc', fam: 'car', mk: 'Porsche', md: 'Taycan\u00A04S', pl: 'GK-207-RM', pr: 'Carrosserie-peinture',
+      w: 'Remontage · vers 14 h', due: 'prête mar. 22, 17 h 30', k: [5, 8, 6],
+      cl: 'Cliente : Mme Aubry · dossier MP-26-1247', sale: 'devis accepté', atelier: '12 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'lundi 14 déc. à 17 h 40'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'vendredi 18 déc. après-midi, en cabine 2']],
+      now: 'À faire : remontage, avec Karim B., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
-      w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 8, 2],
+      w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
-      now: 'En cours : dépose des monogrammes et des capteurs, avec Thomas R.', next: 'Ensuite : découpe des films' },
-    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental\u00A0GT', pl: 'GE-829-HM', pr: 'Lavage intégral',
+      now: 'En cours : décontamination, avec Thomas R.', next: 'Ensuite : découpe des films' },
+    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental\u00A0GT', pl: 'GE-829-HM', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
-      cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '4 h', annonce: "aujourd'hui à 12 h",
+      cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
-      now: 'Reste ouverte : parfum d\'habitacle', next: 'Dernière étape validée samedi à 12 h 48, par Yanis T.' },
+      now: 'Reste ouverte : étape 12, contrôle final', next: 'Étape 11 validée samedi à 11 h 27, par Yanis T.' },
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
-      w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 6],
+      w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
       cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', '7 h 50'], ['Jantes parties', '8 h 10, retour vers 15 h']],
-      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage de livraison avec Yanis T.' },
-    { id: 'r8', st: 'ter', fam: 'car', mk: 'Audi', md: 'R8', pl: 'GF-264-LT', pr: 'Carrosserie-peinture',
-      w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 11 h', k: [7, 8],
-      cl: 'Cliente : Mme Duval', sale: 'Devis Express, accepté en ligne', atelier: '9 h de main-d\'œuvre', annonce: "aujourd'hui à 11 h",
-      arr: [['Arrivée', 'mercredi 16 déc. à 8 h 30'], ['Terminée', 'samedi 19 déc. à 16 h 20, contrôle qualité signé Karim B.']],
-      now: 'Reste : la restitution, à 11 h', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
+      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage avant restitution avec Yanis T.' },
+    { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
+      w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
+      cl: 'Cliente : Mme Vidal · dossier MP-26-1243', sale: 'devis accepté', atelier: '16,5 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'lundi 14 déc.'], ['Terminée', 'samedi 19 déc. à 11 h 50, remontée par Thomas R., contrôle qualité signé Karim B.']],
+      now: 'Reste : la restitution, à partir de 17 h 30', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
+    { id: 'f8', st: 'ter', fam: 'car', mk: 'Ferrari', md: 'F8\u00A0Tributo', pl: 'GB-420-SV', pr: 'Carrosserie-peinture',
+      w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
+      cl: 'Client : M. Santoni · dossier MP-26-1240', sale: 'devis accepté', atelier: '13,5 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'jeudi 10 déc.'], ['Terminée', 'samedi 19 déc. à 10 h 15, contrôle qualité signé Karim B.']],
+      now: 'Reste : la restitution, à partir de 17 h 30', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
+    { id: 'rr', st: 'ter', fam: 'car', mk: 'Range Rover', md: '', pl: 'GC-892-HF', pr: 'Carrosserie-peinture',
+      w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
+      cl: 'Cliente : Mme Castel · dossier MP-26-1242', sale: 'devis accepté', atelier: '27,5 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
+      arr: [['Arrivée', 'vendredi 11 déc.'], ['Terminée', 'samedi 19 déc. à 12 h 30, contrôle qualité signé Karim B.']],
+      now: 'Reste : la restitution, à partir de 17 h 30', next: 'Les clés attendent à l\'accueil, avec Sarah D.' },
     { id: 'c63', st: 'ren', fam: 'est', mk: 'Mercedes-AMG', md: 'C\u00A063', pl: 'GA-731-PE', pr: 'Lavage essentiel',
       w: 'Remise par Sarah D.', i: ['key', 'rendue à 8 h 15'], due: '', k: [12, 12],
       cl: 'Client : M. Blanchard', sale: 'réservation en ligne, prix public', atelier: '2 h, réalisé en 2 h 09', annonce: 'samedi 19 déc. à 18 h',
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 00'], ['Rendue', "aujourd'hui à 8 h 15"]],
       now: 'Les 12 étapes de la fiche sont faites', next: 'Le client est reparti avec sa voiture' },
   ];
-  const carName = (c) => c.mk + ' ' + c.md;
+  const carName = (c) => c.md ? c.mk + ' ' + c.md : c.mk;
 
   /* =====================================================================
      1 · L'écran de l'entrée : chaque voiture, son état
@@ -219,19 +267,25 @@
   let drawer1 = null, fam1 = 'all';
   /* départs du jour, à l'heure annoncée au client */
   const DEPARTS = [
-    ['11 h', 'r8', "terminée · clés à l'accueil"],
-    ['12 h', 'bentley', 'dernière étape encore ouverte', 'warn'],
+    ['12 h', 'bentley', 'étape 12 encore ouverte', 'warn'],
+    ['17 h 30', 'm3', 'remontage en cours'],
+    ['17 h 30', 'urus', "terminée · clés à l'accueil"],
+    ['17 h 30', 'f8', "terminée · clés à l'accueil"],
+    ['17 h 30', 'rr', "terminée · clés à l'accueil"],
     ['18 h', 'm4', 'jantes de retour vers 15 h'],
     ['18 h', 'mini', 'attendue vers 8 h 45'],
   ];
   const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
     const enc = c.st === 'enc';
+    /* terminés et rendus : carte courte, la plaque, le nom et l'heure de restitution (le reste est dans le détail) */
+    const mini = c.st === 'ter' || c.st === 'ren';
     const info = c.st === 'sur'
       ? '<span class="at-card-i">' + ico('clock') + '<span>attend depuis <b data-at-wait="' + c.since + '">' + dur(now() - c.since) + '</b></span></span>'
       : (c.i ? '<span class="at-card-i' + (c.i[2] ? ' at-card-i--' + c.i[2] : '') + '">' + ico(c.i[0]) + '<span>' + t(c.i[1]) + '</span></span>' : '');
+    const due = c.due ? '<span class="at-card-d">' + ico('flag') + '<span>' + t(c.due) + '</span></span>' : '';
     /* en cours : l'étape en cours sur le total, à la place de l'icône de famille */
-    const top = enc ? '<span class="at-card-k">' + t('Étape ' + c.k[2] + ' sur ' + c.k[1]) + '</span>' : ico(c.fam === 'car' ? 'spray' : 'sparkle');
+    const top = enc ? '<span class="at-card-k">' + t('Étape ' + c.k[2] + ' sur ' + c.k[1]) + '</span>' : ico(mini ? ST[c.st][2] : c.fam === 'car' ? 'spray' : 'sparkle');
     let barHtml = '';
     if (enc) {
       barHtml = '<span class="at-card-bar" aria-hidden="true">';
@@ -244,32 +298,35 @@
       .filter(Boolean).join(', ') + '. Ouvrir le détail';
     return '<button type="button" class="at-card at-card--' + c.st + ' at-in" style="--i:' + n + '" data-car="' + c.id + '" data-fam="' + c.fam + '" aria-haspopup="dialog" aria-label="' + esc(label) + '">' +
       '<span class="at-card-top">' + plate(c.pl) + top + '</span>' +
-      '<b class="at-card-m"><span class="at-mk">' + esc(c.mk) + '</span> <span class="at-md">' + esc(c.md) + '</span></b>' +
-      '<span class="at-card-p"><span>' + t(c.pr) + '</span></span>' +
-      '<span class="at-card-w"><span>' + t(c.w) + '</span></span>' +
-      info +
-      (c.due ? '<span class="at-card-d">' + ico('flag') + '<span>' + t(c.due) + '</span></span>' : '') +
+      '<b class="at-card-m"><span class="at-mk">' + esc(c.mk) + '</span>' + (c.md ? ' <span class="at-md">' + esc(c.md) + '</span>' : '') + '</b>' +
+      (mini ? due || info
+        : '<span class="at-card-p"><span>' + t(c.pr) + '</span></span>' +
+          '<span class="at-card-w"><span>' + t(c.w) + '</span></span>' + info + due) +
       barHtml + '</button>';
   }
   function depHtml(n0) {
     return '<section class="at-dep at-in" style="--i:' + n0 + '" aria-labelledby="at-dep-t">' +
-      '<header class="at-dep-hd">' + ico('flag') + '<h2 id="at-dep-t">Départs prévus aujourd\'hui</h2><span class="at-dep-sub">' + t('heure annoncée au client') + '</span><b class="at-col-n" id="at-dep-n">' + DEPARTS.length + '</b></header>' +
+      '<header class="at-dep-hd">' + ico('flag') + '<div><h2 id="at-dep-t">Départs prévus aujourd\'hui</h2><span class="at-dep-sub">' + t('heure annoncée au client') + '</span></div><b class="at-col-n" id="at-dep-n">' + DEPARTS.length + '</b></header>' +
       '<ul class="at-dep-l">' + DEPARTS.map((d) => {
         const c = carById(d[1]);
-        return '<li><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0].replace(/\u00A0/g, ' ') + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
+        return '<li><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0] + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
           '<b class="at-dep-h">' + t(d[0]) + '</b><span class="at-dep-m"><i class="at-dot" aria-hidden="true"></i>' + esc(carName(c)) + '</span>' +
           '<span class="at-dep-s' + (d[3] ? ' at-dep-s--' + d[3] : '') + '">' + t(d[2]) + '</span></button></li>';
       }).join('') + '</ul><p class="at-col-none at-dep-none" hidden>Aucun départ pour ces prestations</p></section>';
   }
+  /* quatre colonnes : les arrivées (attendus, sur place), les voitures en cours sur deux files,
+     hors du garage et terminés, puis les départs du jour et les rendus */
+  const TRACKS = [['att', 'sur'], ['enc'], ['hors', 'ter'], ['dep', 'ren']];
   function board(el) {
     const host = $('#at-board', el);
     let n = 0;
-    host.innerHTML = STATES.map((s) => {
+    const col = (s) => {
       const list = CARS.filter((c) => c.st === s[0]);
       return '<section class="at-col at-col--' + s[0] + '" aria-labelledby="at-col-' + s[0] + '">' +
         '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1]) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
-    }).join('') + depHtml(n);
+    };
+    host.innerHTML = TRACKS.map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.length;
   }
@@ -307,7 +364,10 @@
     const rows = c.arr.map((r) => '<div><dt>' + t(r[0]) + '</dt><dd>' + (r[1] === 'wait'
       ? 'depuis <b data-at-wait="' + c.since + '">' + dur(now() - c.since) + '</b>, sans démarrage'
       : t(r[1])) + '</dd></div>').join('');
-    const done = c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1];
+    /* sans total (déchromage) : l'avancement seul, sans segments */
+    const done = c.k[1] ? 'Étapes : ' + c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1] : 'Avancement : ' + (c.k[0] ? c.k[0] + ' étapes faites' : 'pas commencé');
+    /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul vient de votre outil */
+    const foot = c.pr === 'Lavage essentiel' ? 'État, étapes et durées repris de votre outil.' : 'État repris de votre outil.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
@@ -317,10 +377,10 @@
         '<div><dt>Annoncée au client</dt><dd><b>' + t(c.annonce) + '</b></dd></div></dl>' +
         '<p class="at-dr-note">' + ico('info') + '<span>' + t("L'équipe voit les deux. Le client ne voit que la date annoncée, avec sa marge.") + '</span></p></section>' +
       '<section class="at-dr-s"><p class="eyebrow">Arrivée et attente</p><dl class="at-dr-r">' + rows + '</dl></section>' +
-      '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t('Étapes : ' + done) + '</p>' +
-        '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' +
+      '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t(done) + '</p>' +
+        (c.k[1] ? '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' : '') +
         '<p style="font-size:14.5px;font-weight:500">' + t(c.now) + '</p><p style="font-size:14px;color:var(--text-2)">' + t(c.next) + '</p></section>' +
-      '<p class="at-dr-foot">' + ico('layers') + t('État, étapes et durées repris de votre outil. Aucun chiffre financier côté équipe.') + '</p>';
+      '<p class="at-dr-foot">' + ico('layers') + t(foot + ' Aucun chiffre financier côté équipe.') + '</p>';
   }
   safe('entree', () => {
     const el = scr(1);
@@ -377,6 +437,7 @@
     $('#at-flow-sur', el).textContent = "à l'enregistrement";
     const go = $('#at-arrive', el);
     go.disabled = true;
+    go.removeAttribute('aria-disabled');
     go.classList.remove('is-sent');
     go.innerHTML = ico('check') + "Enregistrer l'arrivée";
   }
@@ -432,12 +493,12 @@
       if (b.classList.contains('is-sent')) return;
       $$('#at-flow li', el).forEach((li) => li.classList.toggle('is-on', li.dataset.flow === 'sur'));
       $('#at-flow-sur', el).textContent = 'depuis ' + hm(MINI_ARR);
+      /* le bouton garde le focus, là où l'on vient d'appuyer : aria-disabled plutôt que disabled,
+         le second appui est ignoré (is-sent) */
       b.classList.add('is-sent');
-      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
       b.innerHTML = ico('check') + t('Arrivée enregistrée · ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
-      MO.toast(t('Mini Cooper S : sur place, pas commencée, depuis ' + hm(MINI_ARR).replace(/\u00A0/g, ' ') + '. L\'attente avant démarrage se compte.'), 3400);
-      const r = $('#at-pl-replay', el);
-      if (r) r.focus({ preventScroll: true });
+      MO.toast(t('Mini Cooper S : « Sur place, pas commencé » depuis ' + hm(MINI_ARR).replace(/\u00A0/g, ' ') + '. L\'attente avant démarrage se compte.'), 3400);
     });
     MO.onEnter(P, 2, () => play2(el));
     MO.onLeave(P, 2, stop2);
@@ -460,7 +521,8 @@
     lock.classList.remove('is-ok', 'is-bad');
     $('#at-lock-t', el).textContent = 'Tapez votre code';
     $('#at-lock-s', el).textContent = 'Quatre chiffres, personnels';
-    $$('#at-pad .at-key', el).forEach((k) => { k.disabled = false; });
+    /* is-press retiré : au retour sur l'écran, les touches de la frappe précédente ne clignotent plus ensemble */
+    $$('#at-pad .at-key', el).forEach((k) => { k.disabled = false; k.classList.remove('is-press'); });
     $('#at-hello-off', el).hidden = false;
     $('#at-hello-on', el).hidden = true;
     setWho(el, null);
@@ -468,6 +530,8 @@
   }
   function login3(el, auto) {
     done3 = true;
+    /* focus dans le pavé (désactivé juste après) : il passe au bonjour, même quand le code s'est tapé seul */
+    const inPad = $('#at-pad', el).contains(document.activeElement);
     const lock = $('.at-lock', el);
     lock.classList.add('is-ok');
     $('#at-lock-t', el).textContent = 'Code reconnu';
@@ -479,7 +543,7 @@
     setWho(el, BARS.yanis.who);
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
-    if (!auto) { const h = $('#at-hi', el); if (h) h.focus({ preventScroll: true }); }
+    if (!auto || inPad) { const h = $('#at-hi', el); if (h) h.focus({ preventScroll: true }); }
   }
   function press3(el, k, auto) {
     if (done3) return;
@@ -502,6 +566,8 @@
       const k = e.target.closest('.at-key');
       if (k && !k.disabled) press3(el, k.dataset.k, false);
     });
+    /* la frappe de démonstration s'arrête dès que quelqu'un prend le pavé, au doigt ou au clavier */
+    pad3.addEventListener('focusin', () => { if (!done3) stop3(); });
     /* au clavier, quand le pavé a le focus : chiffres, retour arrière, Suppr. Les chiffres
        ne changent plus de produit tant que l'on tape un code. */
     document.addEventListener('keydown', (e) => {
@@ -549,19 +615,19 @@
     key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
   };
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
-  /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min */
+  /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
   const SHEET = [
     ['foam', 'Pré-lavage en 3 phases', 30, 'Mousse active pH neutre'],
     ['wheel', 'Jantes et passages de roue', 10, 'Nettoyant jantes'],
     ['buckets', 'Lavage deux seaux', 20, 'Shampoing pH neutre'],
     ['drop', 'Rinçage', 5, 'Eau osmosée'],
     ['dry', 'Séchage', 10, 'Microfibres'],
-    ['vac', 'Aspiration', 15, 'Aucun produit'],
-    ['steer', 'Plastiques intérieurs', 5, ''],
-    ['glass', 'Vitres', 5, ''],
+    ['vac', 'Aspiration', 15, ''],
+    ['steer', 'Plastiques intérieurs', 5, 'Nettoyant plastiques'],
+    ['glass', 'Vitres', 5, 'Nettoyant vitres'],
     ['door', 'Joints et seuils', 5, ''],
-    ['tire', 'Pneus', 5, ''],
-    ['spark', 'Finition carrosserie', 5, ''],
+    ['tire', 'Pneus', 5, 'Rénovateur pneus'],
+    ['spark', 'Finition carrosserie', 5, 'Cire rapide'],
     ['check', 'Contrôle final', 5, ''],
   ];
   const s4 = { cur: 0, run: false, t0: 0, start: 0, doneAt: [] };
@@ -573,7 +639,7 @@
         '<span class="at-step-n">' + (k + 1) + '</span>' + picto(s[0]) +
         '<span class="at-step-name">' + t(s[1]) + '</span>' +
         '<span class="at-step-d">' + t(s[2] + ' min') + '</span>' +
-        '<span class="at-step-pr' + (s[3] && s[3] !== 'Aucun produit' ? '' : ' is-none') + '"><span>' + (s[3] ? t(s[3]) : '<span aria-hidden="true">—</span><span class="at-sr">produit non indiqué sur la fiche</span>') + '</span>' +
+        '<span class="at-step-pr' + (s[3] ? '' : ' is-none') + '"><span>' + (s[3] ? t(s[3]) : 'Sans produit') + '</span>' +
           '<span class="at-step-done">' + ico('check') + '<span data-done-at></span></span></span>' +
       '</li>').join('');
     let segs = '';
@@ -613,7 +679,7 @@
     }
     const n = SHEET[cur + 1];
     nx.innerHTML = '<p class="eyebrow">Ensuite</p>' + (n
-      ? '<div class="at-next-r">' + picto(n[0]) + '<div><b>' + t((cur + 2) + '. ' + n[1]) + '</b><span>' + t(n[2] + ' min' + (n[3] ? ' · ' + n[3].charAt(0).toLowerCase() + n[3].slice(1) : '')) + '</span></div></div>'
+      ? '<div class="at-next-r">' + picto(n[0]) + '<div><b>' + t((cur + 2) + '. ' + n[1]) + '</b><span>' + t(n[2] + ' min · ' + (n[3] ? n[3].charAt(0).toLowerCase() + n[3].slice(1) : 'sans produit')) + '</span></div></div>'
       : '<div class="at-next-r">' + picto('check') + '<div><b>Fin de la fiche</b><span>' + t('La Mini passe à « Terminé ».') + '</span></div></div>');
     const s = SHEET[cur];
     stc.className = 'at-st ' + (s4.run ? 'at-st--enc' : 'at-st--sur');
@@ -621,7 +687,7 @@
     $('#at-now-n', el).textContent = fr('Étape ' + (cur + 1) + ' sur 12');
     $('#at-now-ic', el).innerHTML = '<svg viewBox="0 0 24 24">' + PICTO[s[0]] + '</svg>';
     $('#at-now-name', el).textContent = fr(s[1]);
-    $('#at-now-prod', el).textContent = s[3] ? fr(s[3] === 'Aucun produit' ? 'Aucun produit pour cette étape' : 'Produit : ' + s[3].charAt(0).toLowerCase() + s[3].slice(1)) : 'Produit non indiqué sur la fiche';
+    $('#at-now-prod', el).textContent = s[3] ? fr('Produit : ' + s[3].charAt(0).toLowerCase() + s[3].slice(1)) : 'Sans produit pour cette étape';
     $('#at-chrono-r', el).textContent = fr('fiche : ' + s[2] + ' min');
     go.disabled = false;
     go.innerHTML = s4.run ? ico('check') + '<span>' + esc('Terminer l\'étape ' + (cur + 1)) + '</span>' : ico('play') + '<span>' + esc('Démarrer l\'étape ' + (cur + 1)) + '</span>';
@@ -679,13 +745,15 @@
      5 · L'attente et la durée réelle, sans rien saisir
      ===================================================================== */
   let modal5 = null, motif5 = '';
-  const MOTIFS = ["Le client n'en veut pas", 'Étape sans objet sur ce véhicule', 'Produit manquant', 'Autre motif, à préciser à Karim B.'];
+  const MOTIFS = ['Étape faite, pas validée à temps', "Le client n'en veut pas", 'Étape sans objet sur ce véhicule', 'Autre motif, à préciser à Karim B.'];
   function cmp(label, real, ref, c) {
     const max = Math.max(real, ref);
     return '<div class="at-cmp"><span>' + t(label) + '</span><span class="at-cmp-t"><i style="width:' + (real / max * 100).toFixed(1) + '%' + (c ? ';background:' + c : '') + '"></i></span><b>' + dur(real) + '</b></div>';
   }
   function track5(el) {
-    const ref = (real, refm) => cmp('réel', real, Math.max(real, refm)) + '<div class="at-cmp"><span>fiche</span><span class="at-cmp-t"><i class="is-ref" style="width:' + (refm / Math.max(real, refm) * 100).toFixed(1) + '%"></i></span><b>' + dur(refm) + '</b></div>';
+    /* réel face à la référence : la fiche pour le Lavage essentiel, le catalogue pour le reste */
+    const ref = (real, refm, a, b) => cmp(a, real, Math.max(real, refm)) + '<div class="at-cmp"><span>' + b + '</span><span class="at-cmp-t"><i class="is-ref" style="width:' + (refm / Math.max(real, refm) * 100).toFixed(1) + '%"></i></span><b>' + dur(refm) + '</b></div>';
+    const START_GTS = toMin('8:08');
     const row = (a, b) => '<div class="at-tc-r"><dt>' + t(a) + '</dt><dd>' + b + '</dd></div>';
     $('#at-track', el).innerHTML =
       /* la Mini, au poste lavage */
@@ -698,33 +766,33 @@
           row('Étape 1, pré-lavage', '<b class="is-over">' + t('32 min réelles') + '</b>' + t(' pour 30 min de fiche')) +
           row('Deux durées', t('atelier 2 h, fin vers 11 h 06 · annoncée : 18 h')) +
         '</dl>' +
-        '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30) + '</div>' +
+        '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30, 'réel', 'fiche') + '</div>' +
       '</section>' +
-      /* la Bentley : 11 étapes sur 12, la dernière ouverte depuis samedi */
+      /* la Bentley : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
       '<section class="at-panel at-tc at-in" id="at-bentley" style="--i:1" aria-label="Bentley Continental GT, poste lavage">' + bentley5(false) + '</section>' +
-      /* la Taycan, au poste films */
+      /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Thomas R.') + '</span>' + stChip('enc', 'Étape 3 sur 8') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Thomas R.') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
         '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b>8' + NB + 'min</b>' + t(' · arrivée 8 h 00, démarrage 8 h 08')) +
-          row('Étapes 1 et 2', '<b class="is-under">' + t('1 h 04 réelles') + '</b>' + t(' pour 1 h 10 de fiche')) +
+          row('Depuis le démarrage', '<b data-at-wait="' + START_GTS + '">' + dur(now() - START_GTS) + '</b>' + t(' · catalogue : 7 h')) +
           row('Deux durées', t('atelier 7 h, poste occupé jusqu\'à 15 h environ · annoncée : mar. 22 à 12 h')) +
         '</dl>' +
-        '<div class="at-tc-bars" aria-hidden="true">' + ref(64, 70) + '</div>' +
+        '<div class="at-tc-bars" aria-hidden="true">' + ref(now() - START_GTS, 420, 'écoulé', 'catalogue') + '</div>' +
       '</section>' +
       /* le Range Rover, sur place sans démarrage */
       '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Range Rover Sport, sur place, pas commencé">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking · prévu au poste films') + '</span>' + stChip('sur', 'Pas commencé') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking') + '</span>' + stChip('sur') + '</div>' +
         '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Range Rover Sport</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
-          row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarré')) +
+          row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan jusqu\'à 15 h environ.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan GTS jusqu\'à 15 h environ.') + '</span></p>' +
       '</section>';
   }
   function bentley5(closed) {
@@ -732,29 +800,29 @@
     const head = '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + 'Poste lavage</span>' +
       (closed ? stChip('ter', 'Terminé') : stChip('enc', '11 étapes sur 12')) + '</div>' +
       '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Bentley Continental GT') + '</b></div>' +
-      '<p class="at-tc-p">' + t('Lavage intégral · réservé en ligne · prête à 12 h') + '</p>';
+      '<p class="at-tc-p">' + t('Lavage essentiel · réservé en ligne · prête à 12 h') + '</p>';
     if (closed) {
       return head + '<dl class="at-tc-rows">' +
           row('Fin forcée', '<b>' + t(hm(closed.at).replace(/\u00A0/g, ' ')) + '</b>' + t(' · par Yanis T.')) +
           row('Motif tracé', t(closed.motif)) +
-          row('Durée réelle', t('3 h 26 pour 4 h de fiche, sur 11 étapes')) +
+          row('Durée des 11 étapes', t('2 h 05 pour 1 h 55 de fiche')) +
         '</dl>' +
-        '<p class="at-tc-flag is-ok">' + ico('check-circle') + '<span>' + t('Étape « parfum d\'habitacle » non faite, avec son motif. La voiture passe à « Terminé ».') + '</span></p>';
+        '<p class="at-tc-flag is-ok">' + ico('check-circle') + '<span>' + t('Étape 12, « contrôle final », close avec son motif. La voiture passe à « Terminé ».') + '</span></p>';
     }
     return head + '<dl class="at-tc-rows">' +
-        row('Reste ouverte', t('étape 12, parfum d\'habitacle')) +
-        row('Dernière étape validée', t('samedi à 12 h 48, par Yanis T.')) +
-        row('Durée réelle', t('3 h 26 pour 4 h de fiche')) +
+        row('Reste ouverte', t('étape 12, contrôle final')) +
+        row('Étape 11 validée', t('samedi à 11 h 27, par Yanis T.')) +
+        row('Durée des 11 étapes', t('2 h 05 pour 1 h 55 de fiche')) +
       '</dl>' +
-      '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Encore « en cours » depuis samedi : la dernière étape n\'a jamais été validée.') + '</span></p>' +
+      '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Encore « en cours » depuis samedi : l\'étape 12 n\'a jamais été validée.') + '</span></p>' +
       '<div class="at-tc-foot"><span class="at-tc-hint">' + t('Fin forcée possible, avec un motif') + '</span>' +
       '<button type="button" class="btn at-btn" id="at-force" aria-haspopup="dialog">' + ico('flag') + 'Terminer quand même</button></div>';
   }
   function modal5Html() {
     return '<div class="at-modal-h"><div><h2 class="at-modal-t" id="at-m5-t">Terminer quand même</h2>' +
-      '<p class="at-modal-s">' + t('Bentley Continental GT · Lavage intégral · 11 étapes sur 12') + '</p></div>' +
+      '<p class="at-modal-s">' + t('Bentley Continental GT · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
       '<button type="button" class="at-x" data-close aria-label="Fermer sans terminer">' + ico('x') + '</button></div>' +
-      '<p class="at-modal-p">' + t('L\'étape « ') + '<b>' + t('parfum d\'habitacle') + '</b>' + t(' » n\'est pas faite. Choisissez le motif : il reste tracé dans l\'historique du véhicule.') + '</p>' +
+      '<p class="at-modal-p">' + t('L\'étape 12, « ') + '<b>' + t('contrôle final') + '</b>' + t(' », n\'a pas été validée. Choisissez le motif : il reste tracé dans l\'historique du véhicule.') + '</p>' +
       '<div class="at-motifs" role="radiogroup" aria-labelledby="at-m5-t">' +
         MOTIFS.map((m, k) => '<button type="button" class="at-motif" role="radio" aria-checked="false" tabindex="' + (k ? -1 : 0) + '" data-m="' + k + '"><i aria-hidden="true"></i>' + t(m) + '</button>').join('') +
       '</div>' +
@@ -784,7 +852,11 @@
         card.setAttribute('aria-label', 'Bentley Continental GT, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
-        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + motif.charAt(0).toLowerCase() + motif.slice(1) + '.'), 3600);
+        /* lecteur compact : la carte terminée, qui a le focus, se lit en entier ; son haut reste sous le message,
+           qui se pose en haut de la partie visible (d'où l'appel avant MO.toast) */
+        reveal(card, 64);
+        /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
+        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
       }
     });
     MO.onEnter(P, 5, () => {
@@ -798,45 +870,37 @@
      6 · Les produits de chaque étape, confirmés d'un geste
      ===================================================================== */
   const STOCK0 = 4.20, SEUIL = 2;
-  /* quantités de la fiche, dictées une fois par la direction ; les dernières sont un exemple à dicter */
+  /* quantités de la fiche Lavage essentiel, dictées une fois par la direction : la fiche est complète, produits compris */
   const PRODS = [
     [3, 'Lavage deux seaux', 'Shampoing pH neutre', '40 ml'],
     [4, 'Rinçage', 'Eau osmosée', '20 L'],
     [5, 'Séchage', 'Microfibres', '6'],
-    [6, 'Aspiration', '', 'none'],
-    [7, 'Plastiques intérieurs', '', 'todo'],
-    [8, 'Vitres', '', 'todo'],
-    [9, 'Joints et seuils', '', 'todo'],
-    [10, 'Pneus', '', 'todo'],
-    [11, 'Finition carrosserie', '', 'todo'],
-    [12, 'Contrôle final', '', 'todo'],
+    [6, 'Aspiration', '', ''],
+    [7, 'Plastiques intérieurs', 'Nettoyant plastiques', '30 ml'],
+    [8, 'Vitres', 'Nettoyant vitres', '40 ml'],
+    [9, 'Joints et seuils', '', ''],
+    [10, 'Pneus', 'Rénovateur pneus', '20 ml'],
+    [11, 'Finition carrosserie', 'Cire rapide', '25 ml'],
+    [12, 'Contrôle final', '', ''],
   ];
+  /* exemple de dictée pour une fiche encore vide, celle du Lavage intégral : [phrase dite, étape, produit, quantité] */
   const DICT = [
-    [7, 'Plastiques intérieurs, nettoyant plastiques, trente millilitres.', 'Nettoyant plastiques', '30 ml'],
-    [8, 'Vitres, nettoyant vitres, quarante millilitres.', 'Nettoyant vitres', '40 ml'],
-    [9, 'Joints et seuils, aucun produit.', '', 'none'],
-    [10, 'Pneus, rénovateur pneus, vingt millilitres.', 'Rénovateur pneus', '20 ml'],
-    [11, 'Finition carrosserie, cire rapide, vingt-cinq millilitres.', 'Cire rapide', '25 ml'],
-    [12, 'Contrôle final, aucun produit.', '', 'none'],
+    ['Décontamination, décontaminant ferreux, soixante millilitres.', 'décontamination', 'décontaminant ferreux', '60 ml'],
+    ['Lavage deux seaux, shampoing pH neutre, cinquante millilitres.', 'lavage deux seaux', 'shampoing pH neutre', '50 ml'],
+    ['Cuirs, nettoyant cuir, trente millilitres.', 'cuirs', 'nettoyant cuir', '30 ml'],
+    ['Protection, cire rapide, trente-cinq millilitres.', 'protection', 'cire rapide', '35 ml'],
   ];
   const s6 = { q: 120, ok: false, dict: false };
   let run6 = [];
   function stop6() { run6.forEach((x) => clearTimeout(x)); run6 = []; }
   const litres = (v) => MO.fmt(v, 2) + NB + 'L';
-  function qCell(q, isNew) {
-    if (q === 'todo') return '<span class="at-pr-q is-todo">à dicter</span>';
-    return '<span class="at-pr-q">' + t(q) + (isNew ? '<em>dicté · exemple</em>' : '') + '</span>';
+  function prow(p) {
+    return '<li class="at-pr" data-s="' + p[0] + '"><span class="at-pr-s"><small>' + p[0] + '</small><span>' + t(p[1]) + '</span></span>' +
+      (p[2] ? '<span class="at-pr-p">' + t(p[2]) + '</span>' : '<span class="at-pr-p is-none">Sans produit</span>') +
+      '<span class="at-pr-q">' + t(p[3]) + '</span></li>';
   }
-  function prow(p, isNew) {
-    const step = '<span class="at-pr-s"><small>' + p[0] + '</small><span>' + t(p[1]) + '</span></span>';
-    if (p[3] === 'none') {
-      return '<li class="at-pr' + (isNew ? ' is-new' : '') + '" data-s="' + p[0] + '">' + step +
-        '<span class="at-pr-p is-none">Aucun produit</span><span class="at-pr-q">' + (isNew ? '<em>dicté · exemple</em>' : '') + '</span></li>';
-    }
-    return '<li class="at-pr' + (isNew ? ' is-new' : '') + '" data-s="' + p[0] + '">' + step +
-      '<span class="at-pr-p">' + (p[2] ? t(p[2]) : '<span class="at-pr-dash" aria-label="produit à dicter">—</span>') + '</span>' +
-      qCell(p[3], isNew) + '</li>';
-  }
+  /* à la borne (0 ou 400 ml), le bouton garde le focus et ignore l'appui (aria-disabled) ; une fois la saisie confirmée, il est désactivé */
+  const bound6 = (atBound) => s6.ok ? ' disabled' : atBound ? ' aria-disabled="true"' : '';
   function pnow6(el) {
     $('#at-pnow', el).innerHTML =
       '<div class="at-pl' + (s6.ok ? ' is-ok' : '') + '" id="at-pl1">' +
@@ -845,9 +909,9 @@
         '<div class="at-pl-line">' +
           '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + ', retiré du stock' : 'quantité de la fiche : 120 ml') + '</span></div>' +
           '<div class="at-qty" role="group" aria-label="Quantité de mousse active">' +
-            '<button type="button" data-q="-10" aria-label="Moins 10 millilitres"' + (s6.ok || s6.q <= 0 ? ' disabled' : '') + '>' + ico('minus') + '</button>' +
+            '<button type="button" data-q="-10" aria-label="Moins 10 millilitres"' + bound6(s6.q <= 0) + '>' + ico('minus') + '</button>' +
             '<output id="at-q" aria-live="polite">' + s6.q + NB + 'ml</output>' +
-            '<button type="button" data-q="10" aria-label="Plus 10 millilitres"' + (s6.ok || s6.q >= 400 ? ' disabled' : '') + '>' + ico('plus') + '</button></div>' +
+            '<button type="button" data-q="10" aria-label="Plus 10 millilitres"' + bound6(s6.q >= 400) + '>' + ico('plus') + '</button></div>' +
           '<button type="button" class="btn ' + (s6.ok ? 'at-btn--ghost' : 'btn--primary') + ' at-btn" id="at-conf"' + (s6.ok ? ' disabled' : '') + '>' + ico('check') + (s6.ok ? 'Confirmé' : 'Conforme') + '</button>' +
         '</div></div>' +
       '<div class="at-pl is-wip">' +
@@ -855,7 +919,7 @@
           '<span class="at-pl-wip">' + ico('clock') + t('à confirmer en fin d\'étape') + '</span></div></div>';
   }
   function plist6(el) {
-    $('#at-plist', el).innerHTML = PRODS.map((p) => prow(p, false)).join('');
+    $('#at-plist', el).innerHTML = PRODS.map(prow).join('');
   }
   function stock6(el) {
     const after = STOCK0 - s6.q / 1000;
@@ -884,11 +948,9 @@
     DICT.forEach((d, k) => run6.push(MO.later(() => {
       if (!here(6)) return;
       const li = document.createElement('li');
-      li.textContent = fr('« ' + d[1] + ' »');
+      li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
       log.appendChild(li);
-      while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases ; la fiche, à gauche, garde tout
-      const row = $('#at-plist [data-s="' + d[0] + '"]', el);
-      if (row) row.outerHTML = prow([d[0], PRODS.find((p) => p[0] === d[0])[1], d[2], d[3]], true);
+      while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
@@ -898,9 +960,9 @@
       s6.dict = false;
       const li = document.createElement('li');
       li.className = 'is-sum';
-      li.textContent = fr('Fiche Lavage essentiel complète : 12 étapes sur 12 ont leur quantité. L\'équipe n\'a plus qu\'à confirmer.');
+      li.textContent = fr('Fiche Lavage intégral : ' + DICT.length + ' quantités dictées, à relire avec vous.');
       log.appendChild(li);
-      MO.toast(t('Quantités dictées : la fiche Lavage essentiel est complète. Exemple à relire avec vous.'), 3600);
+      MO.toast(t('Quantités dictées pour la fiche Lavage intégral : exemple à relire avec vous.'), 3600);
     }, 300 + DICT.length * step + 200));
   }
   safe('produits', () => {
@@ -908,13 +970,12 @@
     el.addEventListener('click', (e) => {
       const q = e.target.closest('[data-q]');
       if (q && !s6.ok) {
+        if (q.getAttribute('aria-disabled') === 'true') return;
         s6.q = Math.max(0, Math.min(400, s6.q + +q.dataset.q));
         pnow6(el); stock6(el);
+        /* le bouton redessiné garde le focus, borne comprise */
         const again = $('[data-q="' + q.dataset.q + '"]', el);
-        /* le bouton redessiné garde le focus ; arrivé à la borne, le focus passe au bouton inverse */
-        const other = $('[data-q="' + -q.dataset.q + '"]', el);
-        if (again && !again.disabled) again.focus({ preventScroll: true });
-        else if (other) other.focus({ preventScroll: true });
+        if (again) again.focus({ preventScroll: true });
         return;
       }
       if (e.target.closest('#at-conf') && !s6.ok) {
@@ -927,10 +988,7 @@
         MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + ', envoyé à votre application de stock.'), 3600);
         return;
       }
-      if (e.target.closest('#at-dict-go')) {
-        if (!s6.dict && $$('#at-plist .is-todo', el).length === 0) plist6(el); // « Dicter à nouveau » repart de la fiche
-        dict6(el);
-      }
+      if (e.target.closest('#at-dict-go')) dict6(el);
     });
     MO.onEnter(P, 6, () => {
       stop6();
@@ -993,6 +1051,8 @@
       const send = $('#at-send', el);
       send.disabled = false;
       send.focus({ preventScroll: true });
+      /* lecteur compact : le bouton qui prend le focus remonte au-dessus du bas fondu */
+      reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
       if (!s7.shot || s7.sent) return;
