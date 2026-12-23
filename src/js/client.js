@@ -51,7 +51,10 @@
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
   function dismissSheets(host) {
-    var back = $('.ec-sheet.on', host) && sheetFrom;
+    /* le focus revient à l'ouvreur s'il était dans la feuille, ou nulle part (appui sur le voile) ;
+       resté dans le lecteur (dock, fiche de notes), il y reste */
+    var sh = $('.ec-sheet.on', host), a = document.activeElement;
+    var back = sh && (!a || a === document.body || sh.contains(a)) && sheetFrom;
     closeSheets(host);
     sheetFrom = null;
     if (back && back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });
@@ -107,18 +110,24 @@
       if (fwd ? i === rs.length - 1 : i === 0) { e.preventDefault(); e.stopPropagation(); return; }
     }
     var host = scr(cur.step);
+    /* la fiche de notes du lecteur (téléphone) passe au-dessus de l'appareil : ouverte, elle garde Tab et Échap.
+       Un focus resté dans le lecteur (dock, barre) n'est pas tiré vers une feuille de l'écran. */
+    var notes = document.getElementById('sheet'), notesOn = !!(notes && !notes.hidden);
+    var a = document.activeElement, inApp = !notesOn && (!a || a === document.body || (!!host && host.contains(a)));
     /* voile plein écran (photo agrandie, paiement reçu) : il n'a qu'un bouton, le Tab y reste */
-    var veil = e.key === 'Tab' && host && $('.ec-lb.on, .ec-paid.on', host);
+    var veil = e.key === 'Tab' && inApp && host && $('.ec-lb.on, .ec-paid.on', host);
     if (veil) { e.preventDefault(); $('button', veil).focus(); return; }
-    var sh = e.key === 'Tab' && host && $('.ec-sheet.on', host);
+    var sh = e.key === 'Tab' && inApp && host && $('.ec-sheet.on', host);
     if (sh) { loopTab(e, sh); return; }
     if (e.key !== 'Escape') return;
-    if (!host || !$('.ec-sheet.on, .ec-lb.on', host)) return;
+    /* fiche de notes ouverte : le lecteur la ferme d'abord (core.js) ; la feuille de l'écran attend l'Échap suivant */
+    if (!host || notesOn || !$('.ec-sheet.on, .ec-lb.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
+    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
+    var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
     dismissSheets(host);
-    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste */
-    if (host === s2 && lbFrom) { lbFrom.focus({ preventScroll: true }); lbFrom = null; }
+    if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; });
 
@@ -144,7 +153,12 @@
     var b = e.target.closest('button[data-q]');
     var a = b && ANSWERS[b.getAttribute('data-q')];
     if (!a) return;
+    /* au clavier, la question posée disparaît : le focus passe à la question suivante, sinon à la première qui reste,
+       sinon à « Appeler l'atelier ». Il reste dans la feuille au lieu de tomber sur la page. */
+    var qs = $$('button[data-q]', quick).filter(function (n) { return !n.hidden; }), k = qs.indexOf(b);
+    var nx = qs[k + 1] || qs.filter(function (n) { return n !== b; })[0] || $('.ec-call', quick.parentNode);
     b.hidden = true;
+    if (e.detail === 0 && nx) nx.focus({ preventScroll: true });
     bubble('ec-chat-b ec-chat-me', b.innerHTML);
     var wait = bubble('ec-chat-b', '<span class="ec-typing"><i></i><i></i><i></i></span>');
     MO.later(function () {
