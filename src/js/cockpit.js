@@ -387,7 +387,15 @@
     let notif = null;
     dropNotif = () => {
       if (!notif) return;
-      if (notif.contains(document.activeElement)) lead.focus({ preventScroll: true });
+      if (notif.contains(document.activeElement)) {
+        lead.focus({ preventScroll: true });
+        /* lecteur compact : la ligne qui reprend le focus remonte au-dessus du bas fondu */
+        const vp = document.getElementById('viewport');
+        if (vp && vp.closest('.player.is-compact') && lead.matches(':focus-visible')) {
+          const p = lead.getBoundingClientRect(), v = vp.getBoundingClientRect(), d = Math.max(0, p.bottom - v.bottom + 52);
+          if (d) vp.scrollBy({ top: d });
+        }
+      }
       notif.remove(); notif = null;
     };
     /* Un message est déjà affiché (décision, changement de vue) : la notification attend qu'il soit parti */
@@ -566,7 +574,11 @@
       return [hv, hp, mg];
     }
     /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution) */
+    /* Fin réelle quand la règle de la veille ouvrée ne tient pas : la M3 est peinte samedi matin, puis remontée lundi ;
+       la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
+    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance sur l'annonce"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
     function twoDur(c) {
+      if (READY[c[10]]) return READY[c[10]];
       const last = c[0] === flow.stages.length - 1;
       if (last) return ['Prête', "prête avant l'heure annoncée"];
       if (c[7] === 'bad') return ["Aujourd'hui, vers 16 h 30", "promise hier : en retard sur l'annonce"];
@@ -616,14 +628,17 @@
       const car = e.target.closest('[data-car]');
       if (car) { sheet(flow.cars[+car.dataset.car], car); return; }
       if (e.target.closest('[data-unblock]') && open) {
+        /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
+        if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
-        e.target.closest('[data-unblock]').setAttribute('disabled', '');
+        e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
-        e.target.closest('[data-tell]').setAttribute('disabled', '');
+        if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
+        e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
@@ -655,7 +670,7 @@
     }).join('');
 
     const WAITS = [
-      { k: 'Devis', name: 'Devis après examen', why: 'Pas de chiffrage sans examen', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
       { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 1 },
       { k: 'Cabine', name: 'Attente de cabine', why: 'Pleine le jeudi, vide le lundi', before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
@@ -672,7 +687,7 @@
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
       '<div class="ck-lev-g" title="' + esc('+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois') + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
-    seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + ' j" data-tl="Travail effectif : mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
+    seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
       WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
 
     function sim(animate) {
@@ -690,14 +705,14 @@
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
         s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
-        s.dataset.tv = dec(after) + ' j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + ' j avant le levier' : '');
+        s.dataset.tv = dec(after) + N + 'j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
       const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
       g.classList.toggle('is-zero', !gain);
       g.style.setProperty('--f', gain);
       g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
-      g.dataset.tv = dec(gain) + ' j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
+      g.dataset.tv = dec(gain) + N + 'j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
