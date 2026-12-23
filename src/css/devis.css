@@ -213,10 +213,13 @@
 .dv-phstate.is-ok{background:var(--raised);color:var(--ok);font-weight:600} /* pièce claire posée : le vert reste lisible sur l'ambiance grise */
 
 /* ---------- 5 · estimation : la fourchette, le résumé des zones, l'alternative atelier ---------- */
+/* espacements resserrés (12 px entre les blocs, 6 px dans la fourchette) : la troisième ligne de l'alternative atelier
+   se regagne ici, et « Détail du chiffrage » reste au-dessus du fondu bas, au bureau comme sur le téléphone */
+.dv-s5 .m-body{gap:12px}
 /* verre fumé (.glass--dark) : ombre allégée, le panneau est posé sur un décor clair */
 .dv-price,.dv-etabox{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -22px rgba(28,32,44,.6),0 4px 12px -6px rgba(28,32,44,.22)}
 .dv-price{position:relative;overflow:hidden;border-radius:var(--r-xl)}
-.dv-price-in{display:flex;flex-direction:column;gap:8px;padding:15px 16px 16px;transition:opacity .4s ease,filter .4s ease}
+.dv-price-in{display:flex;flex-direction:column;gap:6px;padding:15px 16px 16px;transition:opacity .4s ease,filter .4s ease}
 .dv-range{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font:500 36px/1.15 var(--f-ui);letter-spacing:-.02em}
 .dv-range i{font-style:normal;font-weight:400;color:var(--text-3)}
 .dv-range small{font:500 13px/1 var(--f-ui);letter-spacing:0;color:var(--text-2)}

@@ -70,13 +70,13 @@
             <div class="dv-ppf-ask" id="dv-ppf-ask">
               <p class="dv-ppf-t">Un moment pour venir voir les films</p>
               <div class="dv-ppf-slots" id="dv-ppf-slots" role="radiogroup" aria-label="Rendez-vous pour voir les films">
-                <button class="dv-ppf-slot on" type="button" role="radio" aria-checked="true" data-when="mercredi 16 déc. à 18&nbsp;h&nbsp;00"><span>mer. 16 déc.</span><b>18&nbsp;h&nbsp;00</b></button>
-                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à 12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
-                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à 10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
+                <button class="dv-ppf-slot on" type="button" role="radio" aria-checked="true" data-when="mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00"><span>mer. 16 déc.</span><b>18&nbsp;h&nbsp;00</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à&nbsp;12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
+                <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à&nbsp;10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
               </div>
               <button class="btn btn--primary btn--sm btn--block" type="button" id="dv-ppf-go">Demander ce rendez-vous</button>
             </div>
-            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à 18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le rendez-vous par SMS.</span></p>
+            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS.</span></p>
           </div>
         </li>
         <li class="glass--dark dv-card dv-card--photo rise" data-skin="ink" style="--i:4">
@@ -159,7 +159,7 @@
 </section>
 
 <!-- ===================== 3/7 · Véhicule : zones de dégâts sur le schéma ===================== -->
-<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, à reprendre lors de l'examen à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
+<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: imprécis, ils sont à revoir à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
   <div class="m dv-s3">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -313,7 +313,7 @@
 
 <!-- ===================== 5/7 · Devis : la fourchette sur photos, le devis ferme confirmé par Sarah D. ===================== -->
 <!-- pas de rendu « après » ni de teinte à l'écran : un résumé des zones à reprendre et la fourchette ; la teinte se juge à l'atelier -->
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après le rappel, puis l'examen à l'atelier." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, tout de suite. Sarah D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -513,7 +513,7 @@
         </div>
         <div class="glass dv-ticket-body">
           <dl class="dv-ticket-rows">
-            <div><dt>Prestation</dt><dd>Carrosserie et peinture</dd></div>
+            <div><dt>Prestation</dt><dd>Carrosserie-peinture</dd></div>
             <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
             <div><dt>Dépôt à l'atelier</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
             <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
@@ -523,7 +523,7 @@
         </div>
       </article>
       <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
-      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace Client gardent le créneau de référence&nbsp;: dépôt le jeudi 17 à 9&nbsp;h&nbsp;00, restitution le mardi 22. Le Cockpit suit votre choix.</span></p>
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
