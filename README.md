@@ -15,10 +15,10 @@ Le logo, les polices et deux photos reprennent la charte du site public de Moden
 
 L'Atelier, écran par écran :
 
-1. L'écran de l'entrée : vos états, chaque voiture et son attente, pour que l'équipe ait l'information quand vous n'êtes pas là.
+1. L'écran de l'entrée : les états de l'outil en place, chaque voiture et son attente, pour que l'équipe ait l'information quand le dirigeant n'est pas là.
 2. Une plaque, et la voiture est reconnue : le véhicule et sa réservation sont retrouvés, l'arrivée est horodatée.
 3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
-4. Les étapes de la fiche, une à une : vos fiches d'étapes, cochées au fil du travail.
+4. Les étapes de la fiche, une à une : les fiches d'étapes de l'outil en place, cochées au fil du travail.
 5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir les essais à l'atelier.
