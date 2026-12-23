@@ -51,10 +51,11 @@
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
   function dismissSheets(host) {
-    /* le focus revient à l'ouvreur s'il était dans la feuille, ou nulle part (appui sur le voile) ;
-       resté dans le lecteur (dock, fiche de notes), il y reste */
-    var sh = $('.ec-sheet.on', host), a = document.activeElement;
-    var back = sh && (!a || a === document.body || sh.contains(a)) && sheetFrom;
+    /* le focus revient à l'ouvreur s'il était dans l'écran de la feuille (feuille, voile, écran lui-même
+       quand le lecteur l'a rendu focalisable) ou nulle part ; resté dans le lecteur (dock, fiche de notes),
+       hors de l'écran, il y reste */
+    var sh = $('.ec-sheet.on', host), a = document.activeElement, scrn = sh && sh.closest('.screen');
+    var back = sh && (!a || a === document.body || (!!scrn && scrn.contains(a))) && sheetFrom;
     closeSheets(host);
     sheetFrom = null;
     if (back && back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });

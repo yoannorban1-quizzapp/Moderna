@@ -649,6 +649,8 @@ svg{display:block}
   #app[data-size="n"] .dock-l1{white-space:nowrap;letter-spacing:0;gap:6px}
   #app[data-size="n"] .dock-l2{font-size:11.500px}
 }
+/* 280 à 294 px (écran externe d'un téléphone pliant) : « ESPACE CLIENT 4/7 » et son chevron tiennent avant le bouton suivant */
+@media (max-width:294px){#app[data-size="n"] .dock-l1{font-size:9px;gap:4px}}
 #app[data-size="n"] .player.is-fluid .device--phone{width:100%;max-width:480px;max-height:920px;border-radius:0 0 26px 26px;box-shadow:none}
 
 /* Le Cockpit se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */

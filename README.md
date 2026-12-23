@@ -25,7 +25,7 @@ L'Atelier, écran par écran :
 
 ## Revue après le rendez-vous
 
-La maquette a été reprise après un rendez-vous avec le dirigeant de Modena :
+Ce que le rendez-vous a changé :
 
 - **Teinte** : elle se valide à l'atelier, à la lumière, sur rendez-vous. La plaque donne le code teinte constructeur ; une image de teinte n'est qu'un aperçu indicatif. Aucune teinte ne défile à l'écran : la voiture de l'accueil garde sa teinte d'usine.
 - **Pas de jockey** : le client dépose et reprend lui-même sa voiture.
