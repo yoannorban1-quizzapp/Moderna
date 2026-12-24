@@ -115,13 +115,13 @@
   const overlays = [];
   function overlay(step, veil, panel, first) {
     /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
-    let opener = null, back = null;
+    let opener = null, back = null, moved = false;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
       open: (html, from) => {
-        opener = from || null;
+        opener = from || null; moved = false;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -135,15 +135,16 @@
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
-        /* la vue revient où elle était : l'élément qui reprend le focus est de nouveau visible */
+        /* la vue revient où elle était. Au clavier (anneau visible) ou après un changement de taille (téléphone tourné), l'élément
+           qui reprend le focus revient en entier dans la partie visible ; à la souris ou au doigt, sans rotation, la vue ne bouge pas */
         const vp = document.getElementById('viewport');
         if (vp && back !== null) vp.scrollTop = back;
         back = null;
-        if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); reveal(opener, 8); }
-        opener = null;
+        if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); if (moved || opener.matches(':focus-visible')) reveal(opener, 8); }
+        opener = null; moved = false;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
-      fit: () => { if (!panel.hidden) reveal(panel, 8); },
+      fit: () => { if (!panel.hidden) { moved = true; reveal(panel, 8); } },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
