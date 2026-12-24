@@ -410,6 +410,23 @@
   /* dernier geste (viaPointer est déclaré avec refocus) */
   document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
+  /* fiche ouverte : elle passe au-dessus de l'appareil et garde Tab et Maj+Tab, qui bouclent sur la fiche puis le dock,
+     d'où que parte le focus. Il ne passe ni sous la fiche ni derrière le voile d'un écran, et les pièges des panneaux
+     (tiroirs, fenêtres) ne le tirent pas dessous. Le texte de la fiche en fait partie quand il défile, pour se lire au clavier */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const sel = 'button:not([disabled]),a[href],[tabindex="0"]', body = $('#sheet-body');
+    const ring = $$(sel, sheet).concat($$(sel, $('.dock'))).filter((n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden');
+    if (body.scrollHeight - body.clientHeight > 2) ring.unshift(body);
+    if (!ring.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const n = ring.length, d = e.shiftKey ? n - 1 : 1, i = ring.indexOf(document.activeElement);
+    for (let k = 0, j = i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + d) % n; k < n; k++, j = (j + d) % n) {
+      ring[j].focus();
+      if (document.activeElement === ring[j]) break; // texte de la fiche non focalisable (navigateur sans défilement au clavier) : élément suivant
+    }
+  }, true);
 
   document.addEventListener('keydown', (e) => {
     const el = e.target;
