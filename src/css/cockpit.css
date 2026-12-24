@@ -621,7 +621,7 @@
 .ck-op-a .ck-av{margin-right:-3px}
 .ck-eta--n .i{color:var(--text-2)}
 .ck-op.is-new{animation:ck-flash 1.600s ease both}
-.ck-op.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
+.ck-op.is-sent .btn,.ck-op.is-relayed .btn[data-relay]{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-modal{position:absolute;left:50%;top:50%;z-index:21;width:456px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--ck-float);transform:translate(-50%,-50%);animation:fade .22s ease both}
 .ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);gap:10px}
 .ck-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.500px;color:var(--text-2)}

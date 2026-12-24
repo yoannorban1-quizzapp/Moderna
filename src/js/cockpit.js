@@ -157,6 +157,9 @@
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    /* fiche de notes du lecteur ouverte (téléphone) : elle se ferme d'abord (core.js) ; le panneau attend l'Échap suivant, comme dans l'Espace Client */
+    const notes = document.getElementById('sheet');
+    if (notes && !notes.hidden) return;
     const cur = MO.current;
     if (cur.product !== 'cockpit') return;
     const o = overlays.find((x) => x.step === cur.step && x.isOpen());
@@ -366,8 +369,9 @@
       if (u) {
         const row = u.closest('.ck-dec-row');
         row.classList.remove('is-done'); refresh();
-        const first = $('.ck-dec-act .btn:not([hidden])', row);
-        if (first && getComputedStyle(first).display !== 'none') first.focus({ preventScroll: true });
+        /* premier bouton visible : dans la vue garage, « Signer » (data-only="direction") est caché et « Transmettre » le remplace */
+        const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+        if (first) first.focus({ preventScroll: true });
       }
     });
 
@@ -502,6 +506,7 @@
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend'), band = $('#ck-states');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
     let flow = FLOWS[0], filter = 'all', open = null;
+    const sent2 = new Set();   // dossiers prévenus ou relancés pendant cette visite : le tiroir rouvert garde l'action faite
     /* La légende de l'en-tête et la bande des états comptent tout le garage ; le filtre compte l'onglet affiché. */
     const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
     FLOWS.forEach((f) => f.cars.forEach((c) => {
@@ -594,6 +599,7 @@
       const note = c[14] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
       const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
       open = c;
+      const done = sent2.has(c[10]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
@@ -613,16 +619,21 @@
             (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues et marge du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
-          ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
+          ? (done ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
         '<div class="ck-dr-f">' + (B
-          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell>' + ico('msg') + 'Prévenir le client</button>' +
+          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (done ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
+          : '<button type="button" class="btn ck-btn" data-tell' + (done ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
             '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-flow]');
-      if (tab) { flow = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0]; filter = 'all'; render(); return; }
+      if (tab) {
+        const next = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0];
+        /* onglet déjà choisi : rien ne change (filtre, cartes, focus) */
+        if (next !== flow) { flow = next; filter = 'all'; render(); }
+        return;
+      }
       const f = e.target.closest('[data-f]');
       if (f) { filter = f.dataset.f; dim(); return; }
       const car = e.target.closest('[data-car]');
@@ -633,17 +644,19 @@
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
         e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
+        sent2.add(open[10]);
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
         if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
         e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
+        sent2.add(open[10]);
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
     render();
-    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; flow = FLOWS[0]; filter = 'all'; render(); });
+    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; sent2.clear(); flow = FLOWS[0]; filter = 'all'; render(); });
   });
 
   /* =====================================================================
@@ -1101,14 +1114,17 @@
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     let key = 'garages', extra = null;
+    /* gestes faits pendant la visite, par ligne (segment|nom) : 'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
+       Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
+    const done6 = new Map();
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
     /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
-    const opBtn = (lbl, more) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + '>' + esc(lbl) + '</button>';
+    const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const blocked = r[4] !== 'n';
-      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+      const blocked = r[4] !== 'n', g = done6.get(key + '|' + r[0]), sent = g === 'sent';
+      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : g === 'relayed' ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"') + opBtn('Transmettre', ' data-only="garage" data-relay') : opBtn(r[7])) +
+        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : g === 'relayed' && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
         '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
     }
     function render() {
@@ -1154,7 +1170,7 @@
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-set]');
-      if (s) { key = s.dataset.set; render(); return; }
+      if (s) { if (s.dataset.set !== key) { key = s.dataset.set; render(); } return; }   // segment déjà choisi : rien à refaire
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
       if (e.target.closest('[data-send]')) {
@@ -1171,10 +1187,20 @@
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
         /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
-        if (r.classList.contains('is-sent')) return;
+        if (r.classList.contains('is-sent') || go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
-        r.classList.add('is-sent');
-        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
+        if (relay) {
+          /* la responsable transmet : seul son bouton passe à « Transmis », la signature reste à faire dans la vue direction */
+          done6.set(key + '|' + d[0], 'relayed');
+          r.classList.add('is-relayed');
+          go.innerHTML = ico('check') + 'Transmis';
+          go.setAttribute('aria-disabled', 'true');
+        } else {
+          /* fait, ou signé par la direction : « Fait » chez Mathieu, « Signé » chez la responsable */
+          done6.set(key + '|' + d[0], 'sent');
+          r.classList.add('is-sent');
+          $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Signé' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
+        }
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
@@ -1182,6 +1208,7 @@
     MO.onEnter('cockpit', 6, () => {
       ov.close();
       extra = null;
+      done6.clear();
       key = MO.state.ckAccounts === 'pros' ? 'pros' : 'garages';
       MO.state.ckAccounts = null;
       render();
