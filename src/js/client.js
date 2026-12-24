@@ -260,18 +260,19 @@
     hourNote.innerHTML = icon(h.late ? 'i-alert' : 'i-check-circle') + '<span>' + h.note + '</span>';
     rdvCtaL.textContent = 'Confirmer ma venue à ' + h.label;
   }
-  function setCta(done) {
+  function setCta(done, wait) {
     rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
     rdvCta.classList.toggle('is-next', done);
     if (done) {
       rdvCtaL.textContent = 'Continuer';
-      /* posé après coup : ni le clic qui confirme ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran */
-      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 500);
+      /* posé après coup : ni le clic qui confirme ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran ;
+         au clavier, pas de double clic à craindre : Entrée puis Entrée avance */
+      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, wait || 500);
     } else {
       rdvCta.removeAttribute('data-go');
     }
   }
-  function confirm3() {
+  function confirm3(wait) {
     var h = HOUR[st3.h];
     st3.done = true;
     visit.hidden = true;
@@ -283,7 +284,7 @@
     /* hors référence (13 h 15, 18 h 00) : la suite de la démonstration garde 12 h 30 */
     rdvRef.hidden = st3.h === '1230';
     rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h.label;
-    setCta(true);
+    setCta(true, wait);
     /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
     MO.later(function () {
       var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
@@ -304,7 +305,7 @@
     st3.h = b.getAttribute('data-h');
     apply3();
   });
-  on(rdvCta, 'click', function () { if (!st3.done) confirm3(); });
+  on(rdvCta, 'click', function (e) { if (!st3.done) confirm3(e.detail === 0 ? 80 : 500); });
   on($('#ec-rdv-edit'), 'click', function (e) {
     edit3();
     /* au clavier, le focus revient sur le choix en cours */
@@ -613,15 +614,16 @@
       if (i >= pts.length) { clearInterval(id); if (done) done(); }
     }, 16);
   }
-  function finalize() {
+  function finalize(t0) {
     if (signed) return;
     signed = true;
     sigBusy = false;
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
     MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
-    /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran */
-    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, 500);
+    /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran.
+       t0 : l'heure du clic au pointeur ; sans tracé, la signature animée a déjà couvert ces 500 ms. Au clavier (t0 nul), 80 ms */
+    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, t0 == null ? 80 : Math.max(80, 500 - (Date.now() - t0)));
   }
   var pt = function (e) {
     var r = cv.getBoundingClientRect();
@@ -651,11 +653,12 @@
   on(cv, 'pointerup', function () { last = null; });
   on(cv, 'pointercancel', function () { last = null; });
   on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
-  on(pvCta, 'click', function () {
+  on(pvCta, 'click', function (e) {
     if (signed || sigBusy) return;
-    if (ink) { finalize(); return; }
+    var t0 = e.detail === 0 ? null : Date.now();
+    if (ink) { finalize(t0); return; }
     sigBusy = true;
-    autoSign(finalize);
+    autoSign(function () { finalize(t0); });
   });
   MO.onEnter(P, 6, function () {
     baStop();
