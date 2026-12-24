@@ -477,6 +477,10 @@ svg{display:block}
 .sheet-body{--ft:0px;--fb:0px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 .sheet-body::-webkit-scrollbar{display:none}
+/* texte de la fiche atteint au clavier : son masque de fondu coupe le contour, la fiche le porte,
+   tracé à l'intérieur de son bord sombre pour rester net sur un écran clair comme sur un sombre */
+.sheet-body:focus-visible{outline:none}
+.sheet:has(> .sheet-body:focus-visible){outline:2px solid var(--accent);outline-offset:-4px}
 .sheet-body.is-cut-top{--ft:16px}
 .sheet-body.is-cut-bot{--fb:26px}
 .sheet .note-title{font-size:20px}
@@ -1665,7 +1669,7 @@ svg{display:block}
 .ck-op-a .ck-av{margin-right:-3px}
 .ck-eta--n .i{color:var(--text-2)}
 .ck-op.is-new{animation:ck-flash 1.600s ease both}
-.ck-op.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
+.ck-op.is-sent .btn,.ck-op.is-relayed .btn[data-relay]{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-modal{position:absolute;left:50%;top:50%;z-index:21;width:456px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-xl);border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--ck-float);transform:translate(-50%,-50%);animation:fade .22s ease both}
 .ck-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);gap:10px}
 .ck-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.500px;color:var(--text-2)}
@@ -5428,6 +5432,23 @@ svg{display:block}
   /* dernier geste (viaPointer est déclaré avec refocus) */
   document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
+  /* fiche ouverte : elle passe au-dessus de l'appareil et garde Tab et Maj+Tab, qui bouclent sur la fiche puis le dock,
+     d'où que parte le focus. Il ne passe ni sous la fiche ni derrière le voile d'un écran, et les pièges des panneaux
+     (tiroirs, fenêtres) ne le tirent pas dessous. Le texte de la fiche en fait partie quand il défile, pour se lire au clavier */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const sel = 'button:not([disabled]),a[href],[tabindex="0"]', body = $('#sheet-body');
+    const ring = $$(sel, sheet).concat($$(sel, $('.dock'))).filter((n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden');
+    if (body.scrollHeight - body.clientHeight > 2) ring.unshift(body);
+    if (!ring.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const n = ring.length, d = e.shiftKey ? n - 1 : 1, i = ring.indexOf(document.activeElement);
+    for (let k = 0, j = i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + d) % n; k < n; k++, j = (j + d) % n) {
+      ring[j].focus();
+      if (document.activeElement === ring[j]) break; // texte de la fiche non focalisable (navigateur sans défilement au clavier) : élément suivant
+    }
+  }, true);
 
   document.addEventListener('keydown', (e) => {
     const el = e.target;
@@ -5609,7 +5630,12 @@ svg{display:block}
       const b = e.target.closest('.dv-ppf-slot');
       if (b) pick(b);
     });
+    /* la demande partie, l'encart raccourcit et la carte « Estimation sur photos » remonte sous le doigt :
+       un second appui rapide (double toucher, double clic) n'ouvre pas l'estimation */
+    let askedAt = 0;
+    s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
     $('#dv-ppf-go', s1).addEventListener('click', () => {
+      askedAt = Date.now();
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
       ask.hidden = true;
@@ -5684,7 +5710,12 @@ svg{display:block}
     list.addEventListener('click', (e) => {
       const b = e.target.closest('[data-rm]');
       const z = b && zones.find((x) => x.dataset.zone === b.dataset.rm);
-      if (z) toggle(z);
+      if (!z) return;
+      const k = $$('[data-rm]', list).indexOf(b);
+      toggle(z);
+      /* la ligne retirée disparaît : au clavier, le focus passe au « Retirer » suivant, sinon au précédent, sinon à la zone du schéma,
+         qui défile au besoin jusqu'à la partie visible (téléphone en paysage, liste sous le schéma) */
+      if (e.detail === 0) { const rm = $$('[data-rm]', list), to = rm[k] || rm[k - 1]; if (to) to.focus({ preventScroll: true }); else z.focus(); }
     });
     $('#dv-types', s3).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-pick');
@@ -5756,12 +5787,18 @@ svg{display:block}
     };
 
     thumbs.forEach((t, k) => t.addEventListener('click', () => { if (playing) finish(); select(k); }));
-    $('#dv-redo', s4).addEventListener('click', () => {
+    $('#dv-redo', s4).addEventListener('click', (e) => {
       if (playing) finish();
       thumbs[cur].classList.remove('done');
       sync();
+      /* « Reprendre » disparaît et le déclencheur revient : au clavier, le focus le suit */
+      if (e.detail === 0) $('#dv-shoot', s4).focus({ preventScroll: true });
     });
-    $('#dv-shoot', s4).addEventListener('click', () => { if (playing) finish(); else shoot(cur); });
+    $('#dv-shoot', s4).addEventListener('click', (e) => {
+      if (playing) finish(); else shoot(cur);
+      /* photo prise, le déclencheur disparaît : au clavier, le focus passe à « Reprendre » */
+      if (e.detail === 0 && cam.classList.contains('is-done')) $('#dv-redo', s4).focus({ preventScroll: true });
+    });
     MO.onEnter('devis', 4, play);
     MO.onLeave('devis', 4, finish);
   }
@@ -6085,6 +6122,9 @@ svg{display:block}
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    /* fiche de notes du lecteur ouverte (téléphone) : elle se ferme d'abord (core.js) ; le panneau attend l'Échap suivant, comme dans l'Espace Client */
+    const notes = document.getElementById('sheet');
+    if (notes && !notes.hidden) return;
     const cur = MO.current;
     if (cur.product !== 'cockpit') return;
     const o = overlays.find((x) => x.step === cur.step && x.isOpen());
@@ -6294,8 +6334,9 @@ svg{display:block}
       if (u) {
         const row = u.closest('.ck-dec-row');
         row.classList.remove('is-done'); refresh();
-        const first = $('.ck-dec-act .btn:not([hidden])', row);
-        if (first && getComputedStyle(first).display !== 'none') first.focus({ preventScroll: true });
+        /* premier bouton visible : dans la vue garage, « Signer » (data-only="direction") est caché et « Transmettre » le remplace */
+        const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+        if (first) first.focus({ preventScroll: true });
       }
     });
 
@@ -6430,6 +6471,7 @@ svg{display:block}
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend'), band = $('#ck-states');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
     let flow = FLOWS[0], filter = 'all', open = null;
+    const sent2 = new Set();   // dossiers prévenus ou relancés pendant cette visite : le tiroir rouvert garde l'action faite
     /* La légende de l'en-tête et la bande des états comptent tout le garage ; le filtre compte l'onglet affiché. */
     const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
     FLOWS.forEach((f) => f.cars.forEach((c) => {
@@ -6522,6 +6564,7 @@ svg{display:block}
       const note = c[14] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
       const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
       open = c;
+      const done = sent2.has(c[10]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
@@ -6541,16 +6584,21 @@ svg{display:block}
             (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues et marge du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
-          ? ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>'
+          ? (done ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
         '<div class="ck-dr-f">' + (B
-          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell>' + ico('msg') + 'Prévenir le client</button>' +
+          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (done ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
+          : '<button type="button" class="btn ck-btn" data-tell' + (done ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
             '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-flow]');
-      if (tab) { flow = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0]; filter = 'all'; render(); return; }
+      if (tab) {
+        const next = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0];
+        /* onglet déjà choisi : rien ne change (filtre, cartes, focus) */
+        if (next !== flow) { flow = next; filter = 'all'; render(); }
+        return;
+      }
       const f = e.target.closest('[data-f]');
       if (f) { filter = f.dataset.f; dim(); return; }
       const car = e.target.closest('[data-car]');
@@ -6561,17 +6609,19 @@ svg{display:block}
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
         e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
+        sent2.add(open[10]);
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
         if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
         e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
+        sent2.add(open[10]);
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
     render();
-    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; flow = FLOWS[0]; filter = 'all'; render(); });
+    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; sent2.clear(); flow = FLOWS[0]; filter = 'all'; render(); });
   });
 
   /* =====================================================================
@@ -7029,14 +7079,18 @@ svg{display:block}
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     let key = 'garages', extra = null;
+    /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
+       'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
+       Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
+    const done6 = new Map();
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
     /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
-    const opBtn = (lbl, more) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + '>' + esc(lbl) + '</button>';
+    const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const blocked = r[4] !== 'n';
-      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+      const blocked = r[4] !== 'n', g = done6.get(key + '|' + (fresh ? '+' : '') + r[0]), sent = g === 'sent';
+      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : g === 'relayed' ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"') + opBtn('Transmettre', ' data-only="garage" data-relay') : opBtn(r[7])) +
+        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : g === 'relayed' && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
         '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
     }
     function render() {
@@ -7082,12 +7136,13 @@ svg{display:block}
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-set]');
-      if (s) { key = s.dataset.set; render(); return; }
+      if (s) { if (s.dataset.set !== key) { key = s.dataset.set; render(); } return; }   // segment déjà choisi : rien à refaire
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
       if (e.target.closest('[data-send]')) {
         const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
         extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
+        done6.delete(key + '|+' + name);   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
         render();
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
@@ -7098,11 +7153,22 @@ svg{display:block}
       const go = e.target.closest('[data-op-go]');
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        const k6 = key + '|' + (extra && extra.key === key && +r.dataset.op === 0 ? '+' : '') + d[0];   // ligne d'invitation : sa propre clé
         /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
-        if (r.classList.contains('is-sent')) return;
+        if (r.classList.contains('is-sent') || go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
-        r.classList.add('is-sent');
-        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
+        if (relay) {
+          /* la responsable transmet : seul son bouton passe à « Transmis », la signature reste à faire dans la vue direction */
+          done6.set(k6, 'relayed');
+          r.classList.add('is-relayed');
+          go.innerHTML = ico('check') + 'Transmis';
+          go.setAttribute('aria-disabled', 'true');
+        } else {
+          /* fait, ou signé par la direction : « Fait » chez Mathieu, « Signé » chez la responsable */
+          done6.set(k6, 'sent');
+          r.classList.add('is-sent');
+          $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Signé' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
+        }
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
@@ -7110,6 +7176,7 @@ svg{display:block}
     MO.onEnter('cockpit', 6, () => {
       ov.close();
       extra = null;
+      done6.clear();
       key = MO.state.ckAccounts === 'pros' ? 'pros' : 'garages';
       MO.state.ckAccounts = null;
       render();
@@ -7313,13 +7380,13 @@ svg{display:block}
   const overlays = [];
   function overlay(step, veil, panel, first) {
     /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
-    let opener = null, back = null;
+    let opener = null, back = null, moved = false;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
       open: (html, from) => {
-        opener = from || null;
+        opener = from || null; moved = false;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -7333,15 +7400,16 @@ svg{display:block}
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
-        /* la vue revient où elle était : l'élément qui reprend le focus est de nouveau visible */
+        /* la vue revient où elle était. Au clavier (anneau visible) ou après un changement de taille (téléphone tourné), l'élément
+           qui reprend le focus revient en entier dans la partie visible ; à la souris ou au doigt, sans rotation, la vue ne bouge pas */
         const vp = document.getElementById('viewport');
         if (vp && back !== null) vp.scrollTop = back;
         back = null;
-        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-        opener = null;
+        if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); if (moved || opener.matches(':focus-visible')) reveal(opener, 8); }
+        opener = null; moved = false;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
-      fit: () => { if (!panel.hidden) reveal(panel, 8); },
+      fit: () => { if (!panel.hidden) { moved = true; reveal(panel, 8); } },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -7376,6 +7444,9 @@ svg{display:block}
   /* Échap ferme le panneau ouvert de l'écran courant au lieu de revenir à l'accueil */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    /* fiche de notes du lecteur ouverte (téléphone) : elle se ferme d'abord (core.js) ; le panneau attend l'Échap suivant, comme dans l'Espace Client */
+    const notes = document.getElementById('sheet');
+    if (notes && !notes.hidden) return;
     const c = MO.current;
     if (c.view !== 'player' || c.product !== P) return;
     const o = overlays.find((x) => x.step === c.step && x.isOpen());
@@ -7758,7 +7829,8 @@ svg{display:block}
     setWho(el, BARS.yanis.who);
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
-    if (!auto || inPad) { const h = $('#at-hi', el); if (h) h.focus({ preventScroll: true }); }
+    /* au clavier, la confirmation revient dans la partie visible du lecteur compact ; au pointeur, la vue ne bouge pas */
+    if (!auto || inPad) { const h = $('#at-hi', el); if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) reveal(h, 8); } }
   }
   function press3(el, k, auto) {
     if (done3) return;
@@ -7799,7 +7871,7 @@ svg{display:block}
     $('#at-logout', el).addEventListener('click', () => {
       lock3(el);
       const first = $('#at-pad [data-k="1"]', el);
-      if (first) first.focus({ preventScroll: true });
+      if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
     });
     MO.onEnter(P, 3, () => {
@@ -8256,6 +8328,7 @@ svg{display:block}
   }
   safe('photo', () => {
     const el = scr(7);
+    let seeAt = 0;
     $('#at-shoot', el).addEventListener('click', () => {
       if (s7.shot) return;
       s7.shot = true;
@@ -8281,10 +8354,12 @@ svg{display:block}
       $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' · la cliente choisit son créneau');
       const see = $('#at-see', el);
       see.hidden = false;
+      seeAt = Date.now();
       see.focus({ preventScroll: true });
       MO.toast(t('Envoyé à Camille Laurent à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' : la photo d\'étape et l\'invitation à voir les essais.'), 3600);
     });
-    $('#at-see', el).addEventListener('click', () => MO.go('client-1'));
+    /* « Voir ce que reçoit Camille » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
+    $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
 
@@ -8565,18 +8640,19 @@ svg{display:block}
     hourNote.innerHTML = icon(h.late ? 'i-alert' : 'i-check-circle') + '<span>' + h.note + '</span>';
     rdvCtaL.textContent = 'Confirmer ma venue à ' + h.label;
   }
-  function setCta(done) {
+  function setCta(done, wait) {
     rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
     rdvCta.classList.toggle('is-next', done);
     if (done) {
       rdvCtaL.textContent = 'Continuer';
-      /* posé après coup : le clic qui confirme ne doit pas déjà changer d'écran */
-      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 80);
+      /* posé après coup : ni le clic qui confirme ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran ;
+         au clavier, pas de double clic à craindre : Entrée puis Entrée avance */
+      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, wait || 500);
     } else {
       rdvCta.removeAttribute('data-go');
     }
   }
-  function confirm3() {
+  function confirm3(wait) {
     var h = HOUR[st3.h];
     st3.done = true;
     visit.hidden = true;
@@ -8588,7 +8664,7 @@ svg{display:block}
     /* hors référence (13 h 15, 18 h 00) : la suite de la démonstration garde 12 h 30 */
     rdvRef.hidden = st3.h === '1230';
     rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h.label;
-    setCta(true);
+    setCta(true, wait);
     /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
     MO.later(function () {
       var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
@@ -8609,7 +8685,7 @@ svg{display:block}
     st3.h = b.getAttribute('data-h');
     apply3();
   });
-  on(rdvCta, 'click', function () { if (!st3.done) confirm3(); });
+  on(rdvCta, 'click', function (e) { if (!st3.done) confirm3(e.detail === 0 ? 80 : 500); });
   on($('#ec-rdv-edit'), 'click', function (e) {
     edit3();
     /* au clavier, le focus revient sur le choix en cours */
@@ -8654,10 +8730,13 @@ svg{display:block}
     setX(slideMax());
     slideL.textContent = 'Supplément accepté';
     MO.later(function () {
+      var had = document.activeElement === slide;
       slide.hidden = true;
       supAlt.hidden = true;
       supDone.hidden = false;
       supSigned.hidden = false;
+      /* accord donné au clavier : le curseur disparaît, le focus passe au message d'accord au lieu de tomber sur la page */
+      if (had) { var msg = $('.ec-done-msg', supDone); msg.tabIndex = -1; msg.focus({ preventScroll: true }); }
       supChip.className = 'chip chip--ok';
       supChip.innerHTML = icon('i-check') + 'Accepté';
       var r = document.createElement('div');
@@ -8753,7 +8832,8 @@ svg{display:block}
   }
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
-    if (!b) return;
+    /* jour déjà choisi : le créneau retenu reste */
+    if (!b || b.getAttribute('data-day') === st5.day) return;
     st5.day = b.getAttribute('data-day');
     st5.slot = $('.ec-slot[data-day="' + st5.day + '"]', slots);
     apply5();
@@ -8914,15 +8994,16 @@ svg{display:block}
       if (i >= pts.length) { clearInterval(id); if (done) done(); }
     }, 16);
   }
-  function finalize() {
+  function finalize(t0) {
     if (signed) return;
     signed = true;
     sigBusy = false;
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
     MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
-    /* posé après coup : le clic en cours ne doit pas déjà changer d'écran */
-    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, 80);
+    /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran.
+       t0 : l'heure du clic au pointeur ; sans tracé, la signature animée a déjà couvert ces 500 ms. Au clavier (t0 nul), 80 ms */
+    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, t0 == null ? 80 : Math.max(80, 500 - (Date.now() - t0)));
   }
   var pt = function (e) {
     var r = cv.getBoundingClientRect();
@@ -8952,11 +9033,12 @@ svg{display:block}
   on(cv, 'pointerup', function () { last = null; });
   on(cv, 'pointercancel', function () { last = null; });
   on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
-  on(pvCta, 'click', function () {
+  on(pvCta, 'click', function (e) {
     if (signed || sigBusy) return;
-    if (ink) { finalize(); return; }
+    var t0 = e.detail === 0 ? null : Date.now();
+    if (ink) { finalize(t0); return; }
     sigBusy = true;
-    autoSign(finalize);
+    autoSign(function () { finalize(t0); });
   });
   MO.onEnter(P, 6, function () {
     baStop();
@@ -8999,6 +9081,7 @@ svg{display:block}
     review.readOnly = true;
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
+    pub.setAttribute('aria-disabled', 'true');   // ni effet d'appui ni main (base.css), le focus reste
     pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Camille.</span>';
     MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
@@ -9020,6 +9103,7 @@ svg{display:block}
     review.value = REVIEW0;
     pub.classList.add('btn--primary');
     pub.classList.remove('is-done');
+    pub.removeAttribute('aria-disabled');
     pub.innerHTML = PUB0;
     recall.classList.add('on');
     recall.setAttribute('aria-checked', 'true');
