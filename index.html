@@ -164,6 +164,9 @@ svg{display:block}
 .btn--sm{height:34px;padding:0 14px;font-size:13px}
 .btn--block{width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
+/* geste déjà fait, le bouton garde le focus (aria-disabled) : l'appui est ignoré, donc ni main ni effet d'appui */
+.btn[aria-disabled="true"]{cursor:default}
+.btn[aria-disabled="true"]:active{transform:none}
 
 /* ---------- Pastilles, états ---------- */
 .chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
@@ -7095,9 +7098,11 @@ svg{display:block}
       const go = e.target.closest('[data-op-go]');
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
+        if (r.classList.contains('is-sent')) return;
         const relay = go.hasAttribute('data-relay');
         r.classList.add('is-sent');
-        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); });
+        $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Transmis' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
@@ -7178,7 +7183,10 @@ svg{display:block}
       const b = e.target.closest('[data-dun]');
       if (!b) return;
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
+      /* déjà relancé : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
+      if (r.classList.contains('is-sent')) return;
       r.classList.add('is-sent');
+      b.setAttribute('aria-disabled', 'true');
       b.innerHTML = ico('check') + 'Envoyée';
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
@@ -7333,6 +7341,7 @@ svg{display:block}
         opener = null;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
+      fit: () => { if (!panel.hidden) reveal(panel, 8); },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -7349,6 +7358,9 @@ svg{display:block}
        Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
+      /* fiche de notes du lecteur ouverte (téléphone) : elle garde Tab, même focus sur le document (test notesOn de client.js) */
+      const notes = document.getElementById('sheet');
+      if (notes && !notes.hidden) return;
       const a = document.activeElement, scr = panel.closest('.screen');
       if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
       const f = focusables();
@@ -7359,6 +7371,8 @@ svg{display:block}
     overlays.push(o);
     return o;
   }
+  /* panneau ouvert, fenêtre redimensionnée (téléphone tourné) : il revient dans la partie visible, comme dans le Cockpit */
+  window.addEventListener('resize', () => requestAnimationFrame(() => overlays.forEach((o) => { if (o.isOpen() && here(o.step)) o.fit(); })));
   /* Échap ferme le panneau ouvert de l'écran courant au lieu de revenir à l'accueil */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
