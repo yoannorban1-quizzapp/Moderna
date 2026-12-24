@@ -1175,7 +1175,7 @@
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
       if (e.target.closest('[data-send]')) {
-        const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
+        const v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
         extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
         done6.delete(key + '|+' + name);   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
         render();
