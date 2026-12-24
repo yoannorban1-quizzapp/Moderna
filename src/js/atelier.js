@@ -139,7 +139,7 @@
         const vp = document.getElementById('viewport');
         if (vp && back !== null) vp.scrollTop = back;
         back = null;
-        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+        if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); reveal(opener, 8); }
         opener = null;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
@@ -178,6 +178,9 @@
   /* Échap ferme le panneau ouvert de l'écran courant au lieu de revenir à l'accueil */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    /* fiche de notes du lecteur ouverte (téléphone) : elle se ferme d'abord (core.js) ; le panneau attend l'Échap suivant, comme dans l'Espace Client */
+    const notes = document.getElementById('sheet');
+    if (notes && !notes.hidden) return;
     const c = MO.current;
     if (c.view !== 'player' || c.product !== P) return;
     const o = overlays.find((x) => x.step === c.step && x.isOpen());
@@ -1058,6 +1061,7 @@
   }
   safe('photo', () => {
     const el = scr(7);
+    let seeAt = 0;
     $('#at-shoot', el).addEventListener('click', () => {
       if (s7.shot) return;
       s7.shot = true;
@@ -1083,10 +1087,12 @@
       $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' · la cliente choisit son créneau');
       const see = $('#at-see', el);
       see.hidden = false;
+      seeAt = Date.now();
       see.focus({ preventScroll: true });
       MO.toast(t('Envoyé à Camille Laurent à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' : la photo d\'étape et l\'invitation à voir les essais.'), 3600);
     });
-    $('#at-see', el).addEventListener('click', () => MO.go('client-1'));
+    /* « Voir ce que reçoit Camille » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
+    $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
 
