@@ -1114,14 +1114,15 @@
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     let key = 'garages', extra = null;
-    /* gestes faits pendant la visite, par ligne (segment|nom) : 'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
+    /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
+       'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
        Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
     const done6 = new Map();
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
     /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
     const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const blocked = r[4] !== 'n', g = done6.get(key + '|' + r[0]), sent = g === 'sent';
+      const blocked = r[4] !== 'n', g = done6.get(key + '|' + (fresh ? '+' : '') + r[0]), sent = g === 'sent';
       return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : g === 'relayed' ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
         (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : g === 'relayed' && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
@@ -1176,7 +1177,7 @@
       if (e.target.closest('[data-send]')) {
         const v = SETS[key].inv, name = ($('#ck-inv-name').value || v.name).trim(), city = ($('#ck-inv-city').value || v.city).trim();
         extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
-        done6.delete(key + '|' + name);   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente
+        done6.delete(key + '|+' + name);   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
         render();
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
@@ -1187,18 +1188,19 @@
       const go = e.target.closest('[data-op-go]');
       if (go) {
         const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
+        const k6 = key + '|' + (extra && extra.key === key && +r.dataset.op === 0 ? '+' : '') + d[0];   // ligne d'invitation : sa propre clé
         /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
         if (r.classList.contains('is-sent') || go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
         if (relay) {
           /* la responsable transmet : seul son bouton passe à « Transmis », la signature reste à faire dans la vue direction */
-          done6.set(key + '|' + d[0], 'relayed');
+          done6.set(k6, 'relayed');
           r.classList.add('is-relayed');
           go.innerHTML = ico('check') + 'Transmis';
           go.setAttribute('aria-disabled', 'true');
         } else {
           /* fait, ou signé par la direction : « Fait » chez Mathieu, « Signé » chez la responsable */
-          done6.set(key + '|' + d[0], 'sent');
+          done6.set(k6, 'sent');
           r.classList.add('is-sent');
           $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Signé' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
         }
