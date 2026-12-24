@@ -463,9 +463,10 @@ svg{display:block}
 .sheet-body{--ft:0px;--fb:0px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 .sheet-body::-webkit-scrollbar{display:none}
-/* texte de la fiche atteint au clavier : son masque de fondu coupe le contour, la fiche le porte */
+/* texte de la fiche atteint au clavier : son masque de fondu coupe le contour, la fiche le porte,
+   tracé à l'intérieur de son bord sombre pour rester net sur un écran clair comme sur un sombre */
 .sheet-body:focus-visible{outline:none}
-.sheet:has(> .sheet-body:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sheet:has(> .sheet-body:focus-visible){outline:2px solid var(--accent);outline-offset:-4px}
 .sheet-body.is-cut-top{--ft:16px}
 .sheet-body.is-cut-bot{--fb:26px}
 .sheet .note-title{font-size:20px}
