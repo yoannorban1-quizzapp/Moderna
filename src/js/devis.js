@@ -71,7 +71,12 @@
       const b = e.target.closest('.dv-ppf-slot');
       if (b) pick(b);
     });
+    /* la demande partie, l'encart raccourcit et la carte « Estimation sur photos » remonte sous le doigt :
+       un second appui rapide (double toucher, double clic) n'ouvre pas l'estimation */
+    let askedAt = 0;
+    s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
     $('#dv-ppf-go', s1).addEventListener('click', () => {
+      askedAt = Date.now();
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
       ask.hidden = true;
@@ -146,7 +151,11 @@
     list.addEventListener('click', (e) => {
       const b = e.target.closest('[data-rm]');
       const z = b && zones.find((x) => x.dataset.zone === b.dataset.rm);
-      if (z) toggle(z);
+      if (!z) return;
+      const k = $$('[data-rm]', list).indexOf(b);
+      toggle(z);
+      /* la ligne retirée disparaît : au clavier, le focus passe au « Retirer » suivant, sinon au précédent, sinon à la zone du schéma */
+      if (e.detail === 0) { const rm = $$('[data-rm]', list); (rm[k] || rm[k - 1] || z).focus({ preventScroll: true }); }
     });
     $('#dv-types', s3).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-pick');
@@ -218,12 +227,18 @@
     };
 
     thumbs.forEach((t, k) => t.addEventListener('click', () => { if (playing) finish(); select(k); }));
-    $('#dv-redo', s4).addEventListener('click', () => {
+    $('#dv-redo', s4).addEventListener('click', (e) => {
       if (playing) finish();
       thumbs[cur].classList.remove('done');
       sync();
+      /* « Reprendre » disparaît et le déclencheur revient : au clavier, le focus le suit */
+      if (e.detail === 0) $('#dv-shoot', s4).focus({ preventScroll: true });
     });
-    $('#dv-shoot', s4).addEventListener('click', () => { if (playing) finish(); else shoot(cur); });
+    $('#dv-shoot', s4).addEventListener('click', (e) => {
+      if (playing) finish(); else shoot(cur);
+      /* photo prise, le déclencheur disparaît : au clavier, le focus passe à « Reprendre » */
+      if (e.detail === 0 && cam.classList.contains('is-done')) $('#dv-redo', s4).focus({ preventScroll: true });
+    });
     MO.onEnter('devis', 4, play);
     MO.onLeave('devis', 4, finish);
   }
