@@ -564,12 +564,18 @@
     setWho(el, BARS.yanis.who);
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
-    /* au clavier, la confirmation revient dans la partie visible du lecteur compact ; au pointeur, la vue ne bouge pas */
-    if (!auto || inPad) { const h = $('#at-hi', el); if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) reveal(h, 8); } }
+    /* au clavier, la confirmation (« Code reconnu », le bonjour et les points) revient dans la partie visible du lecteur compact ;
+       au pointeur, la vue ne bouge pas */
+    if (!auto || inPad) {
+      const h = $('#at-hi', el), lh = $('.at-lock-h', el);
+      if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) { reveal(h, 8); if (lh) reveal(lh, 4); } }
+    }
   }
   function press3(el, k, auto) {
     if (done3) return;
-    if (!auto) stop3();
+    /* un appui de la personne pendant la frappe de démonstration en efface aussi les chiffres : Safari ne donne pas le focus
+       au bouton touché, et le pavé ne reçoit alors pas de focusin */
+    if (!auto) { if (auto3.length) code3 = ''; stop3(); }
     const key = $('#at-pad [data-k="' + k + '"]', el);
     if (key && !reduced()) { key.classList.remove('is-press'); void key.offsetWidth; key.classList.add('is-press'); }
     if (k === 'clear') code3 = '';
@@ -588,8 +594,9 @@
       const k = e.target.closest('.at-key');
       if (k && !k.disabled) press3(el, k.dataset.k, false);
     });
-    /* la frappe de démonstration s'arrête dès que quelqu'un prend le pavé, au doigt ou au clavier */
-    pad3.addEventListener('focusin', () => { if (!done3) stop3(); });
+    /* la frappe de démonstration s'arrête dès que quelqu'un prend le pavé, au doigt ou au clavier ; ses chiffres déjà tapés
+       s'effacent : la personne tape ses quatre chiffres, et le dernier ne part pas en raccourci de produit */
+    pad3.addEventListener('focusin', () => { if (!done3 && auto3.length) { stop3(); code3 = ''; dots3(el); } });
     /* au clavier, quand le pavé a le focus : chiffres, retour arrière, Suppr. Les chiffres
        ne changent plus de produit tant que l'on tape un code. */
     document.addEventListener('keydown', (e) => {
