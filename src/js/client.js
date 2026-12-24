@@ -265,8 +265,8 @@
     rdvCta.classList.toggle('is-next', done);
     if (done) {
       rdvCtaL.textContent = 'Continuer';
-      /* posé après coup : le clic qui confirme ne doit pas déjà changer d'écran */
-      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 80);
+      /* posé après coup : ni le clic qui confirme ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran */
+      MO.later(function () { if (st3.done) rdvCta.setAttribute('data-go', 'next'); }, 500);
     } else {
       rdvCta.removeAttribute('data-go');
     }
@@ -349,10 +349,13 @@
     setX(slideMax());
     slideL.textContent = 'Supplément accepté';
     MO.later(function () {
+      var had = document.activeElement === slide;
       slide.hidden = true;
       supAlt.hidden = true;
       supDone.hidden = false;
       supSigned.hidden = false;
+      /* accord donné au clavier : le curseur disparaît, le focus passe au message d'accord au lieu de tomber sur la page */
+      if (had) { var msg = $('.ec-done-msg', supDone); msg.tabIndex = -1; msg.focus({ preventScroll: true }); }
       supChip.className = 'chip chip--ok';
       supChip.innerHTML = icon('i-check') + 'Accepté';
       var r = document.createElement('div');
@@ -448,7 +451,8 @@
   }
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
-    if (!b) return;
+    /* jour déjà choisi : le créneau retenu reste */
+    if (!b || b.getAttribute('data-day') === st5.day) return;
     st5.day = b.getAttribute('data-day');
     st5.slot = $('.ec-slot[data-day="' + st5.day + '"]', slots);
     apply5();
@@ -616,8 +620,8 @@
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
     MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
-    /* posé après coup : le clic en cours ne doit pas déjà changer d'écran */
-    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, 80);
+    /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran */
+    MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, 500);
   }
   var pt = function (e) {
     var r = cv.getBoundingClientRect();
@@ -694,6 +698,7 @@
     review.readOnly = true;
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
+    pub.setAttribute('aria-disabled', 'true');   // ni effet d'appui ni main (base.css), le focus reste
     pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Camille.</span>';
     MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
@@ -715,6 +720,7 @@
     review.value = REVIEW0;
     pub.classList.add('btn--primary');
     pub.classList.remove('is-done');
+    pub.removeAttribute('aria-disabled');
     pub.innerHTML = PUB0;
     recall.classList.add('on');
     recall.setAttribute('aria-checked', 'true');
