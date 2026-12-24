@@ -564,7 +564,8 @@
     setWho(el, BARS.yanis.who);
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
-    if (!auto || inPad) { const h = $('#at-hi', el); if (h) h.focus({ preventScroll: true }); }
+    /* au clavier, la confirmation revient dans la partie visible du lecteur compact ; au pointeur, la vue ne bouge pas */
+    if (!auto || inPad) { const h = $('#at-hi', el); if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) reveal(h, 8); } }
   }
   function press3(el, k, auto) {
     if (done3) return;
@@ -605,7 +606,7 @@
     $('#at-logout', el).addEventListener('click', () => {
       lock3(el);
       const first = $('#at-pad [data-k="1"]', el);
-      if (first) first.focus({ preventScroll: true });
+      if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
     });
     MO.onEnter(P, 3, () => {
