@@ -154,8 +154,9 @@
       if (!z) return;
       const k = $$('[data-rm]', list).indexOf(b);
       toggle(z);
-      /* la ligne retirée disparaît : au clavier, le focus passe au « Retirer » suivant, sinon au précédent, sinon à la zone du schéma */
-      if (e.detail === 0) { const rm = $$('[data-rm]', list); (rm[k] || rm[k - 1] || z).focus({ preventScroll: true }); }
+      /* la ligne retirée disparaît : au clavier, le focus passe au « Retirer » suivant, sinon au précédent, sinon à la zone du schéma,
+         qui défile au besoin jusqu'à la partie visible (téléphone en paysage, liste sous le schéma) */
+      if (e.detail === 0) { const rm = $$('[data-rm]', list), to = rm[k] || rm[k - 1]; if (to) to.focus({ preventScroll: true }); else z.focus(); }
     });
     $('#dv-types', s3).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-pick');
