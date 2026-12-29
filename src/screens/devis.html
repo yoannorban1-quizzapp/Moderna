@@ -506,8 +506,8 @@
   </div>
 </section>
 
-<!-- ===================== 7/7 · Confirmation : le dossier arrive dans le planning et les réservations de l'atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier rejoint votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les e-&#8288;mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="Comment votre outil reçoit-il le dossier (export, API), sans ressaisie&nbsp;?">
+<!-- ===================== 7/7 · Confirmation : le dossier est complet ; son passage dans l'outil en place reste à brancher, et se dit au conditionnel ===================== -->
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Un dossier complet, à brancher sur votre outil" data-goulot="Entre le portable, WhatsApp et les e-&#8288;mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans le Cockpit&nbsp;: véhicule, photos, fourchette et créneau. Il rejoindrait votre outil sans ressaisie, si celui-ci peut le recevoir&nbsp;: c'est à brancher avec vous." data-verdict="a-valider" data-verdict-note="À voir avec vous&nbsp;: votre outil peut-il recevoir ce dossier tel quel, pour que personne ne le ressaisisse&nbsp;?">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -518,7 +518,8 @@
       <div class="dv-done">
         <svg class="dv-tick" viewBox="0 0 64 64" aria-hidden="true"><circle class="dv-tick-bg" cx="32" cy="32" r="30"/><circle class="dv-tick-ring" pathLength="1" cx="32" cy="32" r="29"/><path class="dv-tick-ok" pathLength="1" d="M19.500 33.500 28 42 45.500 23.500"/></svg>
         <div>
-          <p class="eyebrow">Confirmation · merci, Camille</p>
+          <!-- on s'adresse à la cliente par sa civilité et son nom, ceux qu'elle a donnés à l'écran 6 (devis.js) -->
+          <p class="eyebrow" id="dv-thanks">Merci, Madame Laurent</p>
           <h1 class="m-title">Votre dossier est créé</h1>
         </div>
       </div>
@@ -548,6 +549,8 @@
       </article>
       <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
       <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
+      <!-- affichée par devis.js quand la civilité, le prénom ou le nom saisis ne sont pas ceux du fil rouge -->
+      <p class="dv-refnote" id="dv-ref-who" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le dossier reste au nom de Camille Laurent.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
