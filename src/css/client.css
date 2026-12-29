@@ -348,14 +348,27 @@
 .ec-pv.is-signed .ec-pv-ok{display:inline-flex}
 .ec-sign-box{position:relative;border-radius:var(--r-m);border:1.500px dashed var(--line-2);background:var(--surface-2);box-shadow:inset 0 1px 3px rgba(12,14,20,.06);overflow:hidden}
 .ec-pv.is-signed .ec-sign-box{border-style:solid;border-color:var(--ok)}
-.ec-sign{display:block;width:100%;height:92px;color:var(--text);touch-action:none;cursor:crosshair}
+/* la zone retient le doigt (une signature part dans tous les sens) ; un défilement parti d'ici est reconnu à son geste et rendu à la page (client.js) */
+.ec-sign{display:block;width:100%;height:92px;color:var(--text);touch-action:none;cursor:crosshair;
+  /* au clavier, la zone qui prend le focus arrive en entier, titre du PV au-dessus, bas de la carte hors du fondu */
+  scroll-margin:100px 0 50px}
+.ec-sign:focus-visible{outline:2px solid var(--text);outline-offset:-4px;border-radius:calc(var(--r-m) - 3px)}
 .ec-sign-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--text-3);pointer-events:none;transition:opacity .2s}
 .ec-sign-box.has-ink .ec-sign-hint{opacity:0}
+/* au clavier, on ne trace pas : la zone focalisée dit comment signer */
+.ec-sign-hint--k,.ec-sign:focus-visible~.ec-sign-hint{display:none}
+.ec-sign:focus-visible~.ec-sign-hint--k{display:flex;color:var(--text-2)}
 .ec-sign-name{position:absolute;left:12px;bottom:7px;font-size:11px;color:var(--text-3);pointer-events:none}
-.ec-sign-clear{position:absolute;right:8px;top:8px;display:none;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--edge);background:var(--raised);box-shadow:var(--shadow-s);font-size:12px;font-weight:500}
-.ec-sign-box.has-ink .ec-sign-clear{display:block}
+/* « Effacer », sur la ligne du titre : hors de la zone, il ne couvre pas le tracé et ne s'efface pas d'un trait parti du coin.
+   Sa boîte fait 48 px de haut (40 px réels quand le téléphone est réduit à 85 %) sans grandir la ligne (marges négatives) */
+.ec-sign-clear{display:none;align-items:center;justify-content:center;flex:none;min-width:64px;height:48px;margin:-11px -10px -11px auto;padding:0 10px;font-size:13px;font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.ec-pv.has-ink .ec-sign-clear{display:inline-flex}
 /* PV signé : plus d'effacement */
 .ec-pv.is-signed .ec-sign-clear{display:none}
+/* tant qu'il n'y a pas de vrai tracé, le bouton ne signe rien : il a l'allure d'un bouton inactif, et un appui ramène à la zone */
+#ec-pv-cta[aria-disabled="true"]{opacity:.45}
+.ec-pv.is-call .ec-sign-box{animation:ec-call .7s ease 2}
+@keyframes ec-call{50%{border-color:var(--text);box-shadow:inset 0 1px 3px rgba(12,14,20,.06),0 0 0 3px rgba(0,0,0,.16)}}
 
 /* =============================================================================
    7 · Avis, garantie, parrainage

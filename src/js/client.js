@@ -533,9 +533,20 @@
     else if (d) { e.preventDefault(); baStop(); setP(getP() + d); }
   });
 
+  /* ---------- Signature du PV ----------
+     Le PV ne se signe pas tout seul : « Signer et récupérer mes clés » reste inactif tant que la zone ne porte pas
+     un vrai tracé : SIGN_MIN px de trait sur SIGN_WIDE px de large au moins (px de la maquette). Un trait droit et
+     vertical ne passe donc jamais pour une signature.
+     La zone garde touch-action:none, pour qu'une signature puisse partir dans n'importe quel sens. Un défilement parti
+     de la zone est reconnu à son geste : un doigt qui file droit vers le haut ou le bas (SIGN_FLEE px au moins) et sort
+     du cadre (de SIGN_OUT px). Son début de trait est alors retiré et la page suit le doigt, comme partout ailleurs.
+     Au clavier, où l'on ne trace pas : Entrée ou Espace sur la zone y appose la signature, sous les yeux. */
   var cv = $('#ec-sign'), signBox = $('#ec-sign-box'), pv = $('#ec-pv'), pvCta = $('#ec-pv-cta'), pvCtaL = $('#ec-pv-cta-l');
+  var pvBody = $('.m-body', scr(6));
   var CTA0 = pvCtaL.textContent;
-  var ctx = null, cvW = 0, cvH = 0, ink = false, signed = false, last = null, sigTok = 0, sigBusy = false;
+  var SIGN_MIN = 80, SIGN_WIDE = 40, SIGN_START = 6, SIGN_OUT = 4, SIGN_FLEE = 64;
+  var ctx = null, cvW = 0, cvH = 0, signed = false, sigTok = 0, sigBusy = false;
+  var strokes = [], cur = null;   // traits posés ; trait en cours { id, touch, pts, len, on, scroll, y0, s0, ly, lt, v }
   /* Signature type, en courbes de Bézier dans une boîte 300 × 90 : [départ, segments cubiques] */
   var SIG = [
     { m: [66, 28], c: [[58, 14, 36, 16, 32, 40], [29, 58, 44, 68, 60, 58], [70, 52, 76, 42, 82, 44], [74, 44, 72, 60, 80, 60],
@@ -546,16 +557,45 @@
     { m: [112, 76], c: [[150, 70, 212, 74, 270, 65]] }
   ];
 
+  /* un vrai tracé : assez de trait, et assez large pour ne pas être une marque de passage */
+  function realInk() {
+    var all = cur && cur.on ? strokes.concat([cur]) : strokes, n = 0, x0 = Infinity, x1 = -Infinity;
+    all.forEach(function (s) {
+      n += s.len;
+      s.pts.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; });
+    });
+    return n >= SIGN_MIN && x1 - x0 >= SIGN_WIDE;
+  }
+  /* le bouton suit le tracé : inactif (il ne signe rien) tant qu'il manque un vrai trait */
+  function refreshSign() {
+    var has = strokes.length > 0 || !!(cur && cur.on), ok = signed || realInk();
+    signBox.classList.toggle('has-ink', has);
+    pv.classList.toggle('has-ink', has);
+    if (ok) pvCta.removeAttribute('aria-disabled'); else pvCta.setAttribute('aria-disabled', 'true');
+  }
+  function drawStroke(s, from) {
+    var p = s.pts, i = Math.max(1, from || 1);
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0].x, p[0].y, 1.1, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.beginPath();
+    ctx.moveTo(p[i - 1].x, p[i - 1].y);
+    for (; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+    ctx.stroke();
+  }
+  function redraw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cvW, cvH);
+    strokes.forEach(function (s) { drawStroke(s); });
+  }
   function sizeCanvas() {
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
-    /* redimensionner vide le canevas : un tracé commencé est recopié à la nouvelle taille (rotation, fenêtre) */
-    var old = null;
-    if (ink && cv.width && cv.height) {
-      old = document.createElement('canvas');
-      old.width = cv.width;
-      old.height = cv.height;
-      old.getContext('2d').drawImage(cv, 0, 0);
+    /* redimensionner vide le canevas : les traits posés sont mis à la nouvelle taille, puis redessinés (rotation, fenêtre) */
+    if (cvW && cvH && (w !== cvW || h !== cvH)) {
+      var kx = w / cvW, ky = h / cvH;
+      strokes.forEach(function (s) {
+        s.pts.forEach(function (p) { p.x *= kx; p.y *= ky; });
+        s.len *= (kx + ky) / 2;
+      });
     }
     var k = Math.min(4, (window.devicePixelRatio || 1) * Math.max(1, scaleOf(cv)));
     cv.width = Math.round(w * k);
@@ -564,65 +604,80 @@
     cvH = h;
     ctx = cv.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (old) ctx.drawImage(old, 0, 0, w, h);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
     var col = window.getComputedStyle(cv).color || '#000';
     ctx.strokeStyle = col;
     ctx.fillStyle = col;
+    redraw();
     return true;
   }
   function resetSign() {
     sigTok++;
     sigBusy = false;
-    ink = false;
     signed = false;
-    last = null;
+    strokes = [];
+    cur = null;
     sizeCanvas();
-    signBox.classList.remove('has-ink');
-    pv.classList.remove('is-signed');
+    pv.classList.remove('is-signed', 'is-call');
     pvCta.removeAttribute('data-go');
     pvCtaL.textContent = CTA0;
+    refreshSign();
   }
-  function sigPoints() {
+  /* la signature type, en traits : [[{x, y}, …], …] à la taille du canevas */
+  function sigStrokes() {
     var s = Math.min(cvW / 300, cvH / 90), ox = (cvW - 300 * s) / 2, oy = (cvH - 90 * s) / 2, out = [];
     SIG.forEach(function (st) {
-      var p0 = st.m;
-      out.push([ox + p0[0] * s, oy + p0[1] * s, 1]);
+      var p0 = st.m, pts = [{ x: ox + p0[0] * s, y: oy + p0[1] * s }], len = 0;
       st.c.forEach(function (c) {
         for (var i = 1; i <= 10; i++) {
           var t = i / 10, u = 1 - t;
-          var x = u * u * u * p0[0] + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t * c[4];
-          var y = u * u * u * p0[1] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5];
-          out.push([ox + x * s, oy + y * s, 0]);
+          var x = ox + (u * u * u * p0[0] + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t * c[4]) * s;
+          var y = oy + (u * u * u * p0[1] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5]) * s;
+          var a = pts[pts.length - 1];
+          len += Math.sqrt((x - a.x) * (x - a.x) + (y - a.y) * (y - a.y));
+          pts.push({ x: x, y: y });
         }
         p0 = [c[4], c[5]];
       });
+      out.push({ pts: pts, len: len, on: true });
     });
     return out;
   }
-  function autoSign(done) {
-    if (!sizeCanvas()) { if (done) done(); return; }
-    var tok = ++sigTok, pts = sigPoints(), i = 0;
-    ink = true;
+  /* signature apposée au clavier : elle se trace sous les yeux, dans la zone, puis le bouton devient actif */
+  function autoSign() {
+    if (signed || sigBusy || !sizeCanvas()) return;
+    var tok = ++sigTok, all = sigStrokes(), si = 0, pi = 1;
+    strokes = [];
+    cur = null;
+    redraw();
+    sigBusy = true;
     signBox.classList.add('has-ink');
-    var draw = function (n) {
-      var end = Math.min(pts.length, i + n), j = i;
-      ctx.beginPath();
-      if (j > 0 && !pts[j][2]) ctx.moveTo(pts[j - 1][0], pts[j - 1][1]);
-      for (; j < end; j++) {
-        if (pts[j][2]) ctx.moveTo(pts[j][0], pts[j][1]); else ctx.lineTo(pts[j][0], pts[j][1]);
-      }
-      ctx.stroke();
-      i = end;
-    };
-    if (reduced()) { draw(pts.length); if (done) done(); return; }
+    pv.classList.add('has-ink');
+    var end = function () { strokes = all; sigBusy = false; redraw(); refreshSign(); };
+    if (reduced()) { end(); return; }
     var id = MO.every(function () {
       if (tok !== sigTok) { clearInterval(id); return; }
-      draw(5);
-      if (i >= pts.length) { clearInterval(id); if (done) done(); }
+      for (var n = 0; n < 5 && si < all.length; n++) {
+        var p = all[si].pts;
+        ctx.beginPath();
+        ctx.moveTo(p[pi - 1].x, p[pi - 1].y);
+        ctx.lineTo(p[pi].x, p[pi].y);
+        ctx.stroke();
+        if (++pi >= p.length) { si++; pi = 1; }
+      }
+      if (si >= all.length) { clearInterval(id); end(); }
     }, 16);
+  }
+  /* la zone de signature revient en entier dans la vue (sur un petit écran, elle est sous le pli à l'arrivée) */
+  function showSign() {
+    var b = pvBody.getBoundingClientRect(), r = pv.getBoundingClientRect(), k = scaleOf(pvBody);
+    /* down : ce qu'il faut remonter pour voir le bas de la carte du PV, fondu du bas compris ;
+       room : ce que l'on peut remonter sans cacher son titre */
+    var down = (r.bottom - b.bottom) / k + 34, room = (r.top - b.top) / k - 8;
+    if (down > 0) scrollTo(pvBody, pvBody.scrollTop + Math.min(down, Math.max(0, room)));
+    else if (room < 0) scrollTo(pvBody, pvBody.scrollTop + room);
   }
   function finalize(t0) {
     if (signed) return;
@@ -630,9 +685,10 @@
     sigBusy = false;
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
+    refreshSign();
     MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
     /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran.
-       t0 : l'heure du clic au pointeur ; sans tracé, la signature animée a déjà couvert ces 500 ms. Au clavier (t0 nul), 80 ms */
+       t0 : l'heure du clic au pointeur. Au clavier (t0 nul), pas de double clic à craindre : 80 ms */
     MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, t0 == null ? 80 : Math.max(80, 500 - (Date.now() - t0)));
   }
   var pt = function (e) {
@@ -640,35 +696,101 @@
     return { x: (e.clientX - r.left) * cvW / r.width, y: (e.clientY - r.top) * cvH / r.height };
   };
   on(cv, 'pointerdown', function (e) {
-    if (signed || sigBusy) return;
+    if (signed || sigBusy || cur) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!ctx || cv.clientWidth !== cvW) { if (!sizeCanvas()) return; }
-    e.preventDefault();
-    last = pt(e);
-    ink = true;
-    signBox.classList.add('has-ink');
-    ctx.beginPath();
-    ctx.arc(last.x, last.y, 1.1, 0, Math.PI * 2);
-    ctx.fill();
+    if (e.pointerType === 'mouse') e.preventDefault();   // pas de sélection de texte en traçant à la souris
+    cur = { id: e.pointerId, touch: e.pointerType === 'touch', pts: [pt(e)], len: 0, on: false, scroll: false,
+      y0: e.clientY, s0: pvBody.scrollTop, ly: e.clientY, lt: Date.now(), v: 0 };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
   });
+  /* défilement parti de la zone : la page suit le doigt depuis le début du geste */
+  function follow(e) {
+    var now = Date.now(), dt = now - cur.lt;
+    if (dt > 0) { cur.v = (e.clientY - cur.ly) / dt; cur.ly = e.clientY; cur.lt = now; }
+    pvBody.scrollTop = cur.s0 - (e.clientY - cur.y0) / scaleOf(pvBody);
+  }
   on(cv, 'pointermove', function (e) {
-    if (!last) return;
-    var p = pt(e);
-    ctx.beginPath();
-    ctx.moveTo(last.x, last.y);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-    last = p;
+    if (!cur || e.pointerId !== cur.id) return;
+    if (cur.scroll) { follow(e); return; }
+    var p = pt(e), a = cur.pts[cur.pts.length - 1];
+    var d = Math.sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y));
+    if (!d) return;
+    cur.pts.push(p);
+    cur.len += d;
+    /* au doigt, un geste qui file droit vers le haut ou le bas et sort du cadre est un défilement, pas une signature :
+       son début de trait est retiré, la page défile */
+    if (cur.touch && (p.y < -SIGN_OUT || p.y > cvH + SIGN_OUT)) {
+      var dx = Math.abs(p.x - cur.pts[0].x), dy = Math.abs(p.y - cur.pts[0].y);
+      if (dy >= SIGN_FLEE && dx <= dy * 0.5 && cur.len <= dy * 1.25) {
+        var was = cur.on;
+        cur.scroll = true;
+        cur.on = false;
+        if (was) redraw();
+        refreshSign();
+        follow(e);
+        return;
+      }
+    }
+    /* le trait n'apparaît qu'une fois le geste engagé : un doigt simplement posé ne laisse rien */
+    if (!cur.on) {
+      if (cur.len < SIGN_START) return;
+      cur.on = true;
+      drawStroke(cur);
+    } else {
+      drawStroke(cur, cur.pts.length - 1);
+    }
+    refreshSign();
   });
-  on(cv, 'pointerup', function () { last = null; });
-  on(cv, 'pointercancel', function () { last = null; });
-  on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
+  on(cv, 'pointerup', function (e) {
+    if (!cur || e.pointerId !== cur.id) return;
+    var s = cur;
+    cur = null;
+    if (s.scroll) {
+      /* doigt levé en plein élan : la page continue un peu, comme un défilement ordinaire */
+      var fl = Math.max(-320, Math.min(320, -s.v * 220 / scaleOf(pvBody)));
+      if (Math.abs(fl) > 24 && Date.now() - s.lt < 80) scrollTo(pvBody, pvBody.scrollTop + fl);
+      return;
+    }
+    if (s.on) strokes.push(s);
+    else if (strokes.length) {
+      /* appui bref pendant la signature : un point (sur un i, après une initiale). Sur une zone vierge, un appui ne laisse rien */
+      s = { pts: [s.pts[0]], len: 0, on: true };
+      strokes.push(s);
+      drawStroke(s);
+    }
+    refreshSign();
+  });
+  on(cv, 'pointercancel', function (e) {
+    if (!cur || e.pointerId !== cur.id) return;
+    var was = cur.on;
+    cur = null;
+    /* geste repris par le système : son début de trait est retiré */
+    if (was) redraw();
+    refreshSign();
+  });
+  on(cv, 'keydown', function (e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    if (!strokes.length) autoSign();
+  });
+  on($('#ec-sign-clear'), 'click', function (e) {
+    if (signed) return;
+    resetSign();
+    /* au clavier, le bouton disparaît avec le tracé : le focus revient sur la zone de signature */
+    if (e.detail === 0) cv.focus({ preventScroll: true });
+  });
   on(pvCta, 'click', function (e) {
     if (signed || sigBusy) return;
-    var t0 = e.detail === 0 ? null : Date.now();
-    if (ink) { finalize(t0); return; }
-    sigBusy = true;
-    autoSign(function () { finalize(t0); });
+    showSign();
+    if (realInk()) { finalize(e.detail === 0 ? null : Date.now()); return; }
+    /* pas encore de vrai tracé : le bouton ne signe rien, il ramène à la zone de signature et dit quoi faire */
+    pv.classList.remove('is-call');
+    void pv.offsetWidth;
+    pv.classList.add('is-call');
+    MO.later(function () { pv.classList.remove('is-call'); }, 1400);
+    MO.toast(icon('i-pen') + 'Signez d\'abord dans le cadre.');
+    if (e.detail === 0) cv.focus({ preventScroll: true });
   });
   MO.onEnter(P, 6, function () {
     baStop();

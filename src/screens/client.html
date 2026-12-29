@@ -537,20 +537,21 @@
     <div class="card ec-pv" id="ec-pv">
       <div class="ec-pv-head">
         <p class="ec-h">PV de restitution</p>
+        <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
         <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
       </div>
       <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte choisie sur place.</p>
       <div class="ec-sign-box" id="ec-sign-box">
-        <canvas class="ec-sign" id="ec-sign" role="img" aria-label="Zone de signature"></canvas>
+        <canvas class="ec-sign" id="ec-sign" role="button" tabindex="0" aria-label="Zone de signature. Tracez votre signature au doigt ou à la souris&nbsp;; au clavier, la touche Entrée l'appose."></canvas>
         <p class="ec-sign-hint"><svg class="i i--s"><use href="#i-pen"/></svg>Signez ici, au doigt ou à la souris</p>
+        <p class="ec-sign-hint ec-sign-hint--k"><svg class="i i--s"><use href="#i-pen"/></svg>Entrée pour apposer votre signature</p>
         <span class="ec-sign-name">Camille Laurent</span>
-        <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
       </div>
     </div>
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block" id="ec-pv-cta"><svg class="i"><use href="#i-key"/></svg><span id="ec-pv-cta-l">Signer et récupérer mes clés</span></button>
+    <button class="btn btn--primary btn--lg btn--block" id="ec-pv-cta" aria-disabled="true"><svg class="i"><use href="#i-key"/></svg><span id="ec-pv-cta-l">Signer et récupérer mes clés</span></button>
   </div>
 
   <div class="ec-scrim" data-ec-close></div>
