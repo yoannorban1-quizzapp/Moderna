@@ -187,19 +187,18 @@
 .ec-lb-photo.photo-carrosserie,.ec-lb-photo.ec-masked{aspect-ratio:3/2}
 
 /* =============================================================================
-   3 · Essais de teinte : à voir à l'atelier, à la lumière
+   3 · Teinte : la plaquette se constate à l'atelier, à la lumière
    ============================================================================= */
 .ec-teinte .m-body{gap:14px}
-/* les deux plaquettes, sous la lampe lumière du jour : un aperçu, jamais la teinte elle-même */
+/* la plaquette, sous la lampe lumière du jour : un aperçu, jamais la teinte elle-même */
 .ec-essai{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;margin:0;padding:30px 14px 12px;border-radius:var(--r-l);overflow:hidden;isolation:isolate;background:radial-gradient(64% 74% at 50% -8%,rgba(250,248,240,.3),rgba(250,248,240,0) 70%),radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.08),rgba(255,255,255,0) 60%),var(--smoke)}
 .ec-lamp{position:absolute;left:27%;right:27%;top:11px;height:5px;border-radius:3px;background:#FBFAF5;box-shadow:0 0 14px 3px rgba(251,250,245,.55),0 0 46px 16px rgba(251,250,245,.14)}
-.ec-plaqs{display:flex;justify-content:center;align-items:flex-start;gap:22px;width:100%}
-.ec-plaq{flex:0 1 136px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
-.ec-plaq-card{width:70px;height:93px;overflow:visible;filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}
-.ec-plaq:first-child .ec-plaq-card{transform:rotate(-3deg)}
-.ec-plaq:last-child .ec-plaq-card{transform:rotate(2.500deg)}
-.ec-plaq p{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;color:var(--text-2)}
-.ec-plaq b{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+/* une seule plaquette : celle que le peintre a ajustée à la voiture, à constater sur place (plus de choix A / B) */
+.ec-plaq{display:flex;align-items:center;gap:20px;width:100%;padding:0 10px}
+.ec-plaq-card{flex:none;width:70px;height:93px;overflow:visible;transform:rotate(-3deg);filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}
+.ec-plaq p{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;color:var(--text);text-wrap:pretty}
+.ec-plaq b{font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap}
+.ec-plaq .ec-plaq-by{margin-top:3px;font-size:12px;color:var(--text-2)}
 .ec-indic{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);font-size:11.500px;font-weight:500;line-height:1.3;color:var(--text);text-align:left}
 .ec-indic .i{width:14px;height:14px;flex:none}
 .ec-why{display:flex;flex-direction:column;gap:5px}
@@ -210,13 +209,10 @@
 .ec-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ec-hour-note{display:flex;align-items:flex-start;gap:7px;min-height:36px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-hour-note .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--ok)}
-.ec-hour-note.is-warn{color:var(--text)}
-.ec-hour-note.is-warn .i{color:var(--warn)}
 .ec-rdv{display:flex;flex-direction:column;gap:5px;padding:14px}
 .ec-rdv-head{display:flex;align-items:center;gap:10px;margin-bottom:3px}
 .ec-rdv-when{font-size:16px;font-weight:600;line-height:1.35}
 .ec-rdv-acts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
-.ec-refnote{margin-top:6px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:var(--text-2)}
 /* « Continuer » : la flèche après le mot, comme partout */
 #ec-rdv-cta.is-next .i{order:2}
 

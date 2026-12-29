@@ -1,7 +1,9 @@
 /* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
    Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue).
-   Rien n'est lu dans MO.state : le dossier de Camille suit le parcours de référence
-   (dépôt jeudi 17 déc. à 9 h 00, essais de teinte lundi 21, restitution mardi 22 à partir de 17 h 30). */
+   Le dossier de Camille Laurent suit le parcours de référence (dépôt jeudi 17 déc. à 9 h 00, teinte vue à l'atelier
+   lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
+   Un seul fait passe d'un écran à l'autre, par MO.state.client.rdv : l'heure de venue confirmée sur l'écran 3,
+   que l'écran 4 reprend (« Le voir à 13 h 00 »). */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -138,7 +140,7 @@
   var chat = $('#ec-chat'), quick = $('#ec-chat-quick');
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
-    visite: 'Avec plaisir, et c\'est le bon moment : vos essais de teinte sont prêts. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie, ouverts de 9 h à 19 h.',
+    visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de 9 h à 19 h.',
     paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
     report: 'Oui, jusqu\'à la veille au soir, dans l\'onglet Restitution. Votre 911 vous attend à l\'atelier à partir de mardi, 17 h 30.'
   };
@@ -228,37 +230,30 @@
   });
 
   /* =========================================================================
-     3 · Essais de teinte : l'heure de la venue, aujourd'hui.
-     Aucune teinte ne se choisit à l'écran : le client vient voir les plaquettes à la lumière.
+     3 · Teinte : l'heure de la venue, aujourd'hui.
+     Rien ne se choisit à l'écran : le client vient constater, à la lumière, la plaquette ajustée à sa voiture.
      ========================================================================= */
-  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), visit = $('#ec-visit');
+  var hours = $('#ec-hours'), visit = $('#ec-visit');
   var rdv = $('#ec-rdv'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
-  var rdvCal = $('#ec-rdv-cal'), rdvRef = $('#ec-rdv-ref'), rdvChip = $('#ec-rdv-chip');
+  var rdvCal = $('#ec-rdv-cal'), rdvChip = $('#ec-rdv-chip');
   var rdvCta = $('#ec-rdv-cta'), rdvCtaL = $('#ec-rdv-cta-l'), rdvCtaI = $('#ec-rdv-cta-i'), tBody = $('#ec-t-body');
   var RDV_CHIP0 = rdvChip.innerHTML;
   var hm = function (h, m) { return h + NB + 'h' + NB + m; };
-  var KEEP = 'Restitution inchangée' + NB + ': mardi 22' + NB + 'déc., à partir de ' + hm(17, 30) + '.';
-  /* 12 h 30 est le rendez-vous de référence ; une venue à 18 h 00 décale l'atelier et la restitution glisse.
-     La note ne donne que la date de restitution, jamais l'horaire d'une étape de l'atelier. */
-  var HOUR = {
-    '1230': { label: hm(12, 30), note: KEEP },
-    '1315': { label: hm(13, 15), note: KEEP },
-    '1800': { label: hm(18, '00'), late: true,
-      note: 'Une venue à 18' + NB + 'h décale la suite de l\'atelier' + NB + ': votre restitution passe à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
-  };
+  /* Trois créneaux, tous avant l'entrée en cabine : aucun ne décale la restitution (la note de l'écran le dit une fois
+     pour toutes, sans donner l'horaire d'une étape de l'atelier). */
+  var HOUR = { '1230': hm(12, 30), '1300': hm(13, '00'), '1330': hm(13, 30) };
   var st3 = { h: '1230', done: false };
+  /* l'heure confirmée suit le dossier : l'écran 4 la reprend */
+  var book = MO.state.client = MO.state.client || {};
 
   function apply3() {
-    var h = HOUR[st3.h];
     $$('.ec-hour', hours).forEach(function (b) {
       var is = b.getAttribute('data-h') === st3.h;
       b.classList.toggle('on', is);
       b.setAttribute('aria-checked', String(is));
     });
     roving(hours);
-    hourNote.classList.toggle('is-warn', !!h.late);
-    hourNote.innerHTML = icon(h.late ? 'i-alert' : 'i-check-circle') + '<span>' + h.note + '</span>';
-    rdvCtaL.textContent = 'Confirmer ma venue à ' + h.label;
+    rdvCtaL.textContent = 'Confirmer ma venue à ' + HOUR[st3.h];
   }
   function setCta(done, wait) {
     rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
@@ -275,15 +270,12 @@
   function confirm3(wait) {
     var h = HOUR[st3.h];
     st3.done = true;
+    book.rdv = st3.h;
     visit.hidden = true;
     rdv.hidden = false;
-    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
-    rdvWhere.textContent = h.late
-      ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
-      : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
-    /* hors référence (13 h 15, 18 h 00) : la suite de la démonstration garde 12 h 30 */
-    rdvRef.hidden = st3.h === '1230';
-    rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h.label;
+    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h + ' · avec Sofiane' + NB + 'A.';
+    rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h;
     setCta(true, wait);
     /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
     MO.later(function () {
@@ -293,6 +285,7 @@
   }
   function edit3() {
     st3.done = false;
+    book.rdv = null;
     rdv.hidden = true;
     visit.hidden = false;
     rdvChip.innerHTML = RDV_CHIP0;
@@ -315,10 +308,12 @@
     }
   });
   on(rdvCal, 'click', function () {
-    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h].label + ', Modena Courbevoie');
+    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h] + ', Modena Courbevoie');
   });
   MO.onEnter(P, 3, function () {
+    /* l'écran se rejoue : plus de venue confirmée tant qu'elle n'est pas confirmée de nouveau */
     st3 = { h: '1230', done: false };
+    book.rdv = null;
     rdv.hidden = true;
     visit.hidden = false;
     rdvChip.innerHTML = RDV_CHIP0;
@@ -331,7 +326,7 @@
      ========================================================================= */
   var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme'), seeit = $('#ec-seeit'), supAlt = $('#ec-sup-alt');
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
-  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML;
+  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML, SEEIT0 = seeit.textContent;
   var accepted = false, drag = null;
 
   function slideMax() { return Math.max(0, slide.clientWidth - 56); }
@@ -415,8 +410,14 @@
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); accept(); }
   });
   on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim' + NB + 'B. vous appelle avant 10' + NB + 'h' + NB + '30.'); });
-  on(seeit, 'click', function () { MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support pendant votre rendez-vous de 12' + NB + 'h' + NB + '30.'); });
+  /* la venue confirmée sur l'écran 3 (MO.state.client.rdv) : « Le voir à 13 h 00 » ; sans venue confirmée, « Le voir à l'atelier » */
+  function rdvAt() { return book.rdv && HOUR[book.rdv] ? HOUR[book.rdv] : ''; }
+  on(seeit, 'click', function () {
+    var h = rdvAt();
+    MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support ' + (h ? 'pendant votre rendez-vous de ' + h + '.' : 'lors de votre venue à l\'atelier.'));
+  });
   MO.onEnter(P, 4, function () {
+    seeit.textContent = rdvAt() ? 'Le voir à ' + rdvAt() : SEEIT0;
     accepted = false;
     drag = null;
     slide.hidden = false;
