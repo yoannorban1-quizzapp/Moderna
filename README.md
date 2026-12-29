@@ -4,7 +4,7 @@ Maquette de démonstration d'un système de pilotage pour Modena, centre d'esth�
 Quatre produits, sept écrans chacun, reliés par un seul dossier client. La maquette a été revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
 
 **C'est une proposition, pas un produit en service : toutes les données sont fictives** (client, véhicule, chiffres, équipe, garages).
-Le logo, les polices et deux photos reprennent la charte du site public de Modena pour que la maquette se lise dans son univers.
+Le logo, les polices et quatre photos reprennent la charte du site public de Modena pour que la maquette se lise dans son univers (voir « Crédits »).
 
 | # | Produit | Pour qui | Ce qu'il montre |
 |---|---------|----------|-----------------|
@@ -84,3 +84,8 @@ node tools/regress.cjs cmp               # après : ce qui a bougé, élément p
 - `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit (devis, cockpit, atelier, client).
 - `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`).
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.
+
+## Crédits
+
+- **Photos** (`src/img/`) : tunnel de lumière, carrosserie, polissage et lavage viennent du site public de Modena, passées en noir et blanc. Elles restent la propriété de Modena : montrées ici à Modena, elles demandent son accord avant toute diffusion plus large.
+- **Dessin de la 911** (`#car-side` et `#car-paint` dans `src/icons.svg`) : profil tracé d'après une [photographie de Daniel Lu](https://commons.wikimedia.org/wiki/File:Porsche_992_GT3_Touring_parked_in_San_Jose_dllu.jpg) (Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)), modifié : redressé, simplifié et adapté en Carrera S. Le dessin suit la même licence.

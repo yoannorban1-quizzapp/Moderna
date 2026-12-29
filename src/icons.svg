@@ -62,48 +62,137 @@
 <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.500" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.500" cy="12" r=".9"/></symbol>
 <symbol id="i-handshake" viewBox="0 0 24 24"><path d="M2.500 8.500 7 6l4 2 2-1.500 4 1.500 4.500-1.500v8L18 16l-5 4-6.500-4.500-4-1z"/><path d="M11 8 8.500 11.500l2.500 1.500 2.500-2.500 4.500 4"/></symbol>
 
-<!-- Silhouette au trait d'un coupé sport (profil), viewBox 400×128 -->
+<!-- Porsche 911 (type 992) Carrera S de profil, au trait, avant à gauche : viewBox 400×128, sol à y = 119, roues en (93 ; 90,3)
+     et (299 ; 88,7). Profil tracé d'après une photographie de Daniel Lu (Wikimedia Commons, « Porsche 992 GT3 Touring parked
+     in San Jose », CC BY-SA 4.0), adapté en Carrera S.
+     Chaque tracé porte pathLength="1" (dessin d'un trait par stroke-dasharray:1). Graisses : contour et pneus 1,6 ; détails 1,1 ; jantes 1. -->
 <symbol id="car-side" viewBox="0 0 400 128">
   <g fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">
-    <path pathLength="1" d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/>
-    <path pathLength="1" d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z"/>
-    <path pathLength="1" d="M237 22.500 241 54M152 57C148 72 148 90 152 103M242 56C246 72 244 92 238 103M214 63h11M366 65.500 389 71M24 80c8-4 20-7 30-8"/>
-    <circle pathLength="1" cx="93" cy="93" r="26"/><circle pathLength="1" cx="93" cy="93" r="15.500"/><circle pathLength="1" cx="93" cy="93" r="3"/>
-    <circle pathLength="1" cx="299" cy="93" r="26"/><circle pathLength="1" cx="299" cy="93" r="15.500"/><circle pathLength="1" cx="299" cy="93" r="3"/>
+    <path pathLength="1" d="M24 104.600C10.100 104.600 6.600 93.900 6.600 82.300C6.600 78.400 10.600 75.600 13.400 73.400C23.300 65.800 38.500 58.400 50 53.200C58.500 49.400 76.800 46.800 86 45.900C100.100 44.500 111 43.100 125 40.700C143.100 31.700 161.300 22.900 179.600 14.300C183.300 13.200 186.200 12.100 190 11.400C196.500 10.400 207.900 9.800 214.500 9.800C230.800 9.800 248.100 12.300 264 15.900C283.900 20.400 297.300 23.700 317 29.800C337.400 36.200 355.500 43.500 376.300 49.900C381.200 58.700 386.600 55.400 386.600 70C386.600 97.400 382.900 98.400 361 100.100L332.400 102.300L332.100 87.900A33.200 33.200 0 0 0 265.700 87.900L265.400 104L126.700 104L126.400 91A33.100 33.100 0 0 0 60.200 91L59.900 104.600Z"/>
+    <path pathLength="1" stroke-width="1.100" d="M163.600 37C176.400 28.300 189.500 18.300 205 17.100C218.700 16 229.500 17.300 242.800 19.400L236.700 42.900L242.800 19.400C259.500 22.100 278 26.800 293.100 34.700C294.300 35.200 294.300 36.100 293.100 36.600C286.300 39.100 272.400 40.200 265 40.800C233.900 43.400 210.100 44.400 178.900 44.400C178.900 45.600 177.600 47 175 47L160 46.900C158.200 46.900 157 46.300 157.300 44.600C159.600 41.200 160.600 39.900 163.600 37C163.900 36.800 178.900 29.700 178.900 44.400"/>
+    <path pathLength="1" stroke-width="1.100" d="M180.300 15.400C181 19 175.600 24.200 171 27.200L144.500 44.600C133.700 60.900 136.800 77.200 139.600 96.200L210 94.800C219.200 94.600 226.700 94.400 233.600 87C240.100 80.100 244.200 70.600 244.600 61C244.900 53.400 243.600 49.800 239.800 43.400"/>
+    <path pathLength="1" stroke-width="1.100" d="M221 58.400h17.500"/>
+    <path pathLength="1" stroke-width="1.100" d="M67.800 48.400C62.400 60.300 49.700 64.600 38 68.300C41.100 62.800 47.400 57 52 52.400"/>
+    <path pathLength="1" stroke-width="1.100" d="M373.600 51.600C359.500 52 345.500 52.600 331.400 53C349.600 60.600 360 59 380.600 58.500"/>
+    <circle pathLength="1" cx="93" cy="90.300" r="28.700"/>
+    <circle pathLength="1" cx="299" cy="88.700" r="30.300"/>
+    <path pathLength="1" stroke-width="1" d="M114.200 99.200A23 23 0 0 1 111.300 104.200L96.100 94.200A5 5 0 0 1 89.900 86.400A5 5 0 0 1 96.100 94.200A5 5 0 0 0 97.900 91.100L114.200 99.200A23 23 0 0 1 111.300 104.200A23 23 0 0 1 91 113.200A23 23 0 0 1 85.500 112L90.300 94.500A5 5 0 0 0 93.800 95.200L91 113.200A23 23 0 0 1 85.500 112A23 23 0 0 1 70.600 95.500A23 23 0 0 1 70 89.900L88.200 89A5 5 0 0 0 88.500 92.600L70.600 95.500A23 23 0 0 1 70 89.900A23 23 0 0 1 81.100 70.600A23 23 0 0 1 86.300 68.300L92.700 85.300A5 5 0 0 0 89.500 86.800L81.100 70.600A23 23 0 0 1 86.300 68.300A23 23 0 0 1 108.100 72.900A23 23 0 0 1 111.900 77.100L97.700 88.500A5 5 0 0 0 95.300 85.800L108.100 72.900A23 23 0 0 1 111.900 77.100A23 23 0 0 1 114.200 99.200"/>
+    <path pathLength="1" stroke-width="1" d="M313.500 107.800A24 24 0 0 1 308.300 110.800L299.800 93.900A5.200 5.200 0 0 1 298.200 83.500A5.200 5.200 0 0 1 299.800 93.900A5.200 5.200 0 0 0 303.100 92L313.500 107.800A24 24 0 0 1 308.300 110.800A24 24 0 0 1 285.300 108.400A24 24 0 0 1 280.900 104.400L294.400 91.100A5.200 5.200 0 0 0 297.100 93.600L285.300 108.400A24 24 0 0 1 280.900 104.400A24 24 0 0 1 276 81.700A24 24 0 0 1 278.500 76.300L295.300 85A5.200 5.200 0 0 0 293.800 88.400L276 81.700A24 24 0 0 1 278.500 76.300A24 24 0 0 1 298.500 64.700A24 24 0 0 1 304.500 65.300L301.400 84.100A5.200 5.200 0 0 0 297.600 83.700L298.500 64.700A24 24 0 0 1 304.500 65.300A24 24 0 0 1 321.700 80.800A24 24 0 0 1 322.900 86.700L304.200 89.500A5.200 5.200 0 0 0 303.400 85.900L321.700 80.800A24 24 0 0 1 322.900 86.700A24 24 0 0 1 313.500 107.800"/>
+    <path pathLength="1" stroke-width="2.200" stroke-linecap="butt" d="M105.400 84.300A13.800 13.800 0 0 1 106.400 93.600M287.300 96A13.800 13.800 0 0 1 285.300 86.800"/>
     <path pathLength="1" d="M2 119.500h396" stroke-width="1" opacity=".35"/>
   </g>
 </symbol>
 
-<!-- Même coupé, peint : la teinte vient de la variable CSS --paint (avant du véhicule à gauche).
-     <svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD"><use href="#car-paint"/></svg> -->
-<linearGradient id="car-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity=".14"/><stop offset=".52" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
-<clipPath id="car-clip-body"><path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/></clipPath><clipPath id="car-clip-glass"><path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z"/></clipPath>
-<linearGradient id="car-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A7683"/><stop offset=".45" stop-color="#1C2128"/><stop offset="1" stop-color="#343C46"/></linearGradient>
+<!-- La même 911, peinte : la teinte vient de la variable CSS --paint.
+     <svg class="car" viewBox="0 0 400 128" style="--paint:#C9C6BD"><use href="#car-paint"/></svg>
+     Le contour de caisse est écrit à l'identique dans #car-side, #car-clip-body, la caisse peinte et #hero-body (screens/home.html) :
+     s'il change, il change aux quatre endroits. -->
+<linearGradient id="car-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".035" stop-color="#fff" stop-opacity=".5"/><stop offset=".11" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".42" stop-opacity="0"/><stop offset=".62" stop-opacity=".04"/><stop offset=".85" stop-opacity=".17"/><stop offset=".93" stop-opacity=".2"/><stop offset="1" stop-opacity=".45"/></linearGradient>
+<clipPath id="car-clip-body"><path d="M24 104.600C10.100 104.600 6.600 93.900 6.600 82.300C6.600 78.400 10.600 75.600 13.400 73.400C23.300 65.800 38.500 58.400 50 53.200C58.500 49.400 76.800 46.800 86 45.900C100.100 44.500 111 43.100 125 40.700C143.100 31.700 161.300 22.900 179.600 14.300C183.300 13.200 186.200 12.100 190 11.400C196.500 10.400 207.900 9.800 214.500 9.800C230.800 9.800 248.100 12.300 264 15.900C283.900 20.400 297.300 23.700 317 29.800C337.400 36.200 355.500 43.500 376.300 49.900C381.200 58.700 386.600 55.400 386.600 70C386.600 97.400 382.900 98.400 361 100.100L332.400 102.300L332.100 87.900A33.200 33.200 0 0 0 265.700 87.900L265.400 104L126.700 104L126.400 91A33.100 33.100 0 0 0 60.200 91L59.900 104.600Z"/></clipPath><clipPath id="car-clip-glass"><path d="M152.500 44.300C156.300 41.800 159.800 39.600 163.600 37C176.400 28.300 189.500 18.300 205 17.100C218.700 16 229.500 17.300 242.800 19.400C259.500 22.100 278 26.800 293.100 34.700C294.300 35.200 294.300 36.100 293.100 36.600C286.300 39.100 272.400 40.200 265 40.800C233.900 43.400 210.100 44.400 178.900 44.400H156Z"/></clipPath><clipPath id="car-clip-lens"><path d="M38 68.300C41.100 62.800 47.400 57 52 52.400L56 49L60 46L69 45.200L67.800 48.400C62.400 60.300 49.700 64.600 38 68.300Z"/></clipPath>
+<linearGradient id="car-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#525C68"/><stop offset=".4" stop-color="#171B20"/><stop offset="1" stop-color="#2A3038"/></linearGradient>
+<linearGradient id="car-screen" gradientUnits="userSpaceOnUse" x1="176" y1="14" x2="140" y2="46"><stop offset="0" stop-color="#8793A1"/><stop offset=".5" stop-color="#46505C"/><stop offset="1" stop-color="#20252B"/></linearGradient>
+<linearGradient id="car-rear" gradientUnits="userSpaceOnUse" x1="262" y1="14" x2="324" y2="34"><stop offset="0" stop-color="#6B7683"/><stop offset=".5" stop-color="#3A434D"/><stop offset="1" stop-color="#1D2227"/></linearGradient>
+<radialGradient id="car-lum"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="car-ends" gradientUnits="userSpaceOnUse" x1="6.600" y1="0" x2="386.600" y2="0"><stop offset="0" stop-opacity=".15"/><stop offset=".05" stop-opacity=".06"/><stop offset=".14" stop-opacity="0"/><stop offset=".87" stop-opacity="0"/><stop offset=".95" stop-opacity=".06"/><stop offset="1" stop-opacity=".15"/></linearGradient>
+<linearGradient id="car-sill" gradientUnits="userSpaceOnUse" x1="0" y1="96.500" x2="0" y2="102"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<radialGradient id="car-shadow"><stop offset="0" stop-opacity=".5"/><stop offset=".62" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<radialGradient id="car-tire"><stop offset="0" stop-color="#0B0C0D"/><stop offset=".78" stop-color="#17181A"/><stop offset=".9" stop-color="#2E3136"/><stop offset=".97" stop-color="#25272B"/><stop offset="1" stop-color="#191B1E"/></radialGradient>
+<radialGradient id="car-barrel"><stop offset="0" stop-color="#08090A"/><stop offset=".62" stop-color="#0D0E10"/><stop offset=".88" stop-color="#1F2226"/><stop offset="1" stop-color="#34383D"/></radialGradient>
+<linearGradient id="car-disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A2A7AE"/><stop offset=".5" stop-color="#62676E"/><stop offset="1" stop-color="#83888F"/></linearGradient>
+<linearGradient id="car-lens" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E9EE"/><stop offset=".45" stop-color="#9AA5B1"/><stop offset="1" stop-color="#4A535E"/></linearGradient>
 <symbol id="car-paint" viewBox="0 0 400 128">
-  <ellipse cx="200" cy="121" rx="190" ry="5.500" fill="rgba(0,0,0,.3)"/>
-  <path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z" style="fill:var(--paint,#C9C6BD)"/>
-  <path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z" fill="url(#car-gloss)"/>
-  <g clip-path="url(#car-clip-body)">
-    <rect x="0" y="98.500" width="400" height="6" fill="rgba(0,0,0,.42)"/>
-    <path d="M60 68C120 60.500 240 58.500 372 67" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.100"/>
-    <path d="M60 70C120 62.500 240 60.500 372 69" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="1"/>
-    <path d="M12 93h20M372 96h20" fill="none" stroke="rgba(0,0,0,.34)" stroke-width="1.400" stroke-linecap="round"/>
+  <ellipse cx="196.600" cy="120.300" rx="191" ry="6" fill="url(#car-shadow)"/>
+  <ellipse cx="93" cy="119.400" rx="17" ry="1.800" fill="url(#car-shadow)"/><ellipse cx="299" cy="119.400" rx="18" ry="1.800" fill="url(#car-shadow)"/>
+  <path d="M59.900 104.400L59.900 91A33.400 33.400 0 0 1 126.700 91L126.700 103.800ZM265.400 103.800L265.400 87.900A33.500 33.500 0 0 1 332.400 87.900L332.400 102.100Z" fill="#060708"/>
+  <path d="M24 104.600C10.100 104.600 6.600 93.900 6.600 82.300C6.600 78.400 10.600 75.600 13.400 73.400C23.300 65.800 38.500 58.400 50 53.200C58.500 49.400 76.800 46.800 86 45.900C100.100 44.500 111 43.100 125 40.700C143.100 31.700 161.300 22.900 179.600 14.300C183.300 13.200 186.200 12.100 190 11.400C196.500 10.400 207.900 9.800 214.500 9.800C230.800 9.800 248.100 12.300 264 15.900C283.900 20.400 297.300 23.700 317 29.800C337.400 36.200 355.500 43.500 376.300 49.900C381.200 58.700 386.600 55.400 386.600 70C386.600 97.400 382.900 98.400 361 100.100L332.400 102.300L332.100 87.900A33.200 33.200 0 0 0 265.700 87.900L265.400 104L126.700 104L126.400 91A33.100 33.100 0 0 0 60.200 91L59.900 104.600Z" style="fill:var(--paint,#C9C6BD)" stroke="#000" stroke-opacity=".22" stroke-width=".5"/>
+  <g clip-path="url(#car-clip-body)" fill="none">
+    <rect x="6.600" y="9.800" width="380" height="94.800" fill="url(#car-gloss)"/>
+    <path d="M4 85C30 81 48 71 60 62.500C70 55.500 82 52.800 93 52.800C106 52.800 118 57 127 66C133 72 141 76.500 152 77L236 75.500C248 75 258 68 266 60C275 51.500 287 48.300 299 48.300C312 48.300 324 52 333 61C340 68 350 73 362 75L394 77V112H4Z" fill="#000" fill-opacity=".07"/>
+    <g fill="url(#car-lum)">
+      <ellipse cx="33" cy="65" rx="27" ry="6" transform="rotate(-29 33 65)" fill-opacity=".36"/>
+      <ellipse cx="88" cy="48.500" rx="44" ry="5.500" transform="rotate(-7 88 48.500)" fill-opacity=".5"/>
+      <ellipse cx="322" cy="33.500" rx="66" ry="7" transform="rotate(16.500 322 33.500)" fill-opacity=".4"/>
+      <ellipse cx="198" cy="50.500" rx="76" ry="5" fill-opacity=".3"/>
+      <ellipse cx="302" cy="44.500" rx="42" ry="5.500" transform="rotate(4 302 44.500)" fill-opacity=".46"/>
+    </g>
+    <path d="M125 96.500H267V102H125Z" fill="url(#car-sill)"/>
+    <path d="M262 15.400C276.200 20.400 282.100 21.400 296 25.200C304.900 27.700 314.100 30.700 323 33.500L326 26L262 6Z" fill="url(#car-rear)"/><path d="M323 33.500C330.500 36.100 338 38.500 345.500 41.200L347.200 40L349 30L326 26Z" fill="#131518"/>
+    <path d="M331.500 98.800 345 97.200C347 94 348.400 90.500 349.800 87.400L390 86V105H331.500Z" fill="#272A2F"/>
+    <path d="M349.800 87.400 390 86" stroke="#fff" stroke-opacity=".16" stroke-width=".5"/>
+    <path d="M352.500 90.800H385M350.800 94.300H383" stroke="#000" stroke-opacity=".5" stroke-width=".7"/>
+    <path d="M367 83.400H388" stroke="#B5171D" stroke-width="1.300"/>
+    <path d="M24 104.600C10.100 104.600 6.600 93.900 6.600 82.300C6.600 78.400 10.600 75.600 13.400 73.400C23.300 65.800 38.500 58.400 50 53.200C58.500 49.400 76.800 46.800 86 45.900C100.100 44.500 111 43.100 125 40.700C143.100 31.700 161.300 22.900 179.600 14.300C183.300 13.200 186.200 12.100 190 11.400C196.500 10.400 207.900 9.800 214.500 9.800C230.800 9.800 248.100 12.300 264 15.900C283.900 20.400 297.300 23.700 317 29.800C337.400 36.200 355.500 43.500 376.300 49.900C381.200 58.700 386.600 55.400 386.600 70C386.600 97.400 382.900 98.400 361 100.100" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0 0H400V128H0Z" fill="url(#car-ends)"/>
+    <path d="M144.500 44.600L133 44.100L126 42.400L124.600 41L121 36L176 8L180 14.200L180.300 15.400C181 19 175.600 24.200 171 27.200Z" fill="url(#car-screen)"/>
+    <path d="M125 40.700C143.100 31.700 161.300 22.900 179.600 14.300" stroke="#07080A" stroke-width=".8"/>
+    <path d="M9.800 88.400C14 87.900 20 87.900 25.600 88.900C26.700 89.100 27.100 89.900 26.700 90.900L23.800 96.700C23.300 97.700 22.400 98.200 21.300 98.300L14.300 98.700C12.300 95.900 10.700 92.400 9.800 88.400Z" fill="#101114"/>
+    <path d="M12.200 93.300H24.600M13.700 96.100H23.400" stroke="#fff" stroke-opacity=".09" stroke-width=".6"/>
+    <path d="M11.400 90.300C14.500 89.900 18.500 90 23 90.700" stroke="#fff" stroke-opacity=".5" stroke-width=".7" stroke-linecap="round"/>
+    <path d="M6 102.300H62V106H6ZM125 101.900H267V105H125Z" fill="#272A2F"/>
+    <path d="M128 101.500H264.500" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>
+    <path d="M118 43C100 46 82 48.700 68.500 50.400M63.500 57.800C64.500 61.500 65.800 66 67.200 70.800M331.400 53.200 314.500 56.900M346.900 40.900 356.700 52" stroke="#000" stroke-opacity=".2" stroke-width=".6" stroke-linecap="round"/>
+    <path d="M59.700 90.400A33.600 33.600 0 0 1 126.900 90.400M265.200 87.300A33.700 33.700 0 0 1 332.600 87.300" stroke="#000" stroke-opacity=".22" stroke-width="1.200"/>
+    <g clip-path="url(#car-clip-lens)">
+      <rect x="38" y="45.200" width="31" height="23.100" fill="url(#car-lens)"/>
+      <path d="M44.500 64.300C49.500 60.700 55.500 56.600 62 53.300" stroke="#20262D" stroke-opacity=".5" stroke-width="2.200" stroke-linecap="round"/>
+      <path d="M38 68.300C41.100 62.800 47.400 57 52 52.400L56 51.100L60 50.100L64 49.200L67.800 48.400" stroke="#fff" stroke-opacity=".85" stroke-width="2.400"/>
+      <path d="M67.800 48.400C62.400 60.300 49.700 64.600 38 68.300" stroke="#0A0C0E" stroke-width="2.200"/>
+    </g>
+    <path d="M38 68.300C41.100 62.800 47.400 57 52 52.400L56 49L60 46L69 45.200L67.800 48.400C62.400 60.300 49.700 64.600 38 68.300Z" stroke="#14171A" stroke-width=".45" stroke-linejoin="round"/>
+    <path d="M380 51.400L373.600 51.600C359.500 52 345.500 52.600 331.400 53C349.600 60.600 360 59 380.600 58.500L392 58.200Z" fill="#190B0C"/>
+    <path d="M335 53.700C350 53.300 366 53 392 53.600" stroke="#E5383B" stroke-width="1.200" stroke-linecap="round"/>
+    <path d="M344 56.200C356 56.800 370 56.900 392 56.300" stroke="#8E171B" stroke-width="1.400" stroke-linecap="round"/>
   </g>
-  <path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#car-glass)"/>
-  <g clip-path="url(#car-clip-glass)"><path d="M176 20 196 20 172 58 152 58ZM206 20 213 20 189 58 182 58Z" fill="rgba(255,255,255,.1)"/></g>
-  <path d="M146 50.500c4-2.600 9-2.600 12 .2l-2 4.300h-9.500z" fill="#15171A"/>
+  <rect x="55" y="68.700" width="10.500" height="1.300" rx=".65" fill="#F1F3F5" fill-opacity=".5" stroke="#000" stroke-opacity=".22" stroke-width=".3"/>
+  <g clip-path="url(#car-clip-glass)" fill="none">
+    <rect x="152.500" y="16.700" width="141.500" height="27.700" fill="url(#car-glass)"/>
+    <path d="M186 12 204 12 180 50 162 50ZM214 12 221 12 197 50 190 50Z" fill="#fff" fill-opacity=".07"/>
+    <path d="M242.800 19.400L236.700 42.900" stroke="#050607" stroke-width="2.600"/>
+    <path d="M152.500 44.300C156.300 41.800 159.800 39.600 163.600 37C176.400 28.300 189.500 18.300 205 17.100C218.700 16 229.500 17.300 242.800 19.400C259.500 22.100 278 26.800 293.100 34.700C294.300 35.200 294.300 36.100 293.100 36.600C286.300 39.100 272.400 40.200 265 40.800C233.900 43.400 210.100 44.400 178.900 44.400H156Z" stroke="#06070A" stroke-width="1.600"/>
+  </g>
   <g fill="none" stroke-linecap="round">
-    <path d="M237 22.500 241 54" stroke="rgba(8,9,10,.7)" stroke-width="3.200"/>
-    <path d="M152 57C148 72 148 90 152 103M242 56C246 72 244 92 238 103M214 63h11" stroke="rgba(0,0,0,.28)" stroke-width="1"/>
-    <path d="M24 80c8-4 20-7 30-8" stroke="rgba(255,255,255,.9)" stroke-width="3"/>
-    <path d="M366 65.500 389 71" stroke="#E5383B" stroke-width="2.800"/>
-  </g>
-  <g>
-    <circle cx="93" cy="93" r="31" fill="#121316"/><circle cx="299" cy="93" r="31" fill="#121316"/>
-    <circle cx="93" cy="93" r="26" fill="#0D0E10"/><circle cx="93" cy="93" r="17" fill="#2B2F36" stroke="#C9CCD1" stroke-width="1.500"/>
-    <path d="M93 93V78M93 93l14.300-4.600M93 93l8.800 12.100M93 93l-8.800 12.100M93 93l-14.300-4.600" stroke="#C9CCD1" stroke-width="2.200" stroke-linecap="round"/><circle cx="93" cy="93" r="3.600" fill="#C9CCD1"/>
-    <circle cx="299" cy="93" r="26" fill="#0D0E10"/><circle cx="299" cy="93" r="17" fill="#2B2F36" stroke="#C9CCD1" stroke-width="1.500"/>
-    <path d="M299 93V78M299 93l14.300-4.600M299 93l8.800 12.100M299 93l-8.800 12.100M299 93l-14.300-4.600" stroke="#C9CCD1" stroke-width="2.200" stroke-linecap="round"/><circle cx="299" cy="93" r="3.600" fill="#C9CCD1"/>
+    <path d="M144.500 44.600C133.700 60.900 136.800 77.200 139.600 96.200L210 94.800C219.200 94.600 226.700 94.400 233.600 87C240.100 80.100 244.200 70.600 244.600 61C244.900 53.400 243.600 49.800 239.800 43.400" stroke="#000" stroke-opacity=".3" stroke-width=".7" stroke-linejoin="round"/>
+    <rect x="220.500" y="56.700" width="18" height="3.400" rx="1.700" fill="#000" fill-opacity=".07" stroke="#000" stroke-opacity=".26" stroke-width=".5"/>
+    <path d="M222 59.500H237" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>
+    <path d="M159 46.600 167.300 46.800 166.200 50.800 160.200 50.200Z" fill="#17181B"/>
+    <path d="M157.300 44.600C159.600 41.200 160.600 39.900 163.600 37C163.900 36.800 178.900 29.700 178.900 44.400C178.900 45.600 177.600 47 175 47L160 46.900C158.200 46.900 157 46.300 157.300 44.600Z" style="fill:var(--paint,#C9C6BD)"/>
+    <path d="M157.300 44.600C159.600 41.200 160.600 39.900 163.600 37C163.900 36.800 178.900 29.700 178.900 44.400C178.900 45.600 177.600 47 175 47L160 46.900C158.200 46.900 157 46.300 157.300 44.600Z" fill="url(#car-gloss)"/>
+    <path d="M172.700 35.200C176 35.700 178.900 37.900 178.900 44.400" stroke="#17181B" stroke-width=".55"/>
+    <path d="M157.300 45.200C163 45.600 171 45.500 178.300 44.600C177.800 46.200 176.800 47 175 47L160 46.900C158.200 46.900 157 46.400 157.300 45.200Z" fill="#17181B"/>
+    <circle cx="93" cy="90.300" r="28.700" fill="url(#car-tire)"/>
+    <circle cx="93" cy="90.300" r="23.500" fill="#050506"/>
+    <circle cx="93" cy="90.300" r="23" fill="url(#car-barrel)"/>
+    <circle cx="93" cy="90.300" r="14.800" fill="url(#car-disc)"/>
+    <circle cx="93" cy="90.300" r="14.200" stroke="#fff" stroke-opacity=".14" stroke-width=".5"/>
+    <circle cx="93" cy="90.300" r="7.400" fill="#25282C"/>
+    <path d="M106.400 79.100A17.500 17.500 0 0 1 108.500 98.500L102 95.100A10.200 10.200 0 0 0 100.800 83.700Z" fill="#D21F26" stroke="#D21F26" stroke-width="1.300" stroke-linejoin="round"/>
+    <path d="M107.200 80A17.600 17.600 0 0 1 109.100 97.500" stroke="#fff" stroke-opacity=".32" stroke-width=".6"/>
+    <path d="M89.500 86.800L81.900 72M92.700 85.300L86.900 69.800M95.300 85.800L106.900 74.100M97.700 88.500L110.600 78.100M97.900 91.100L112.800 98.500M96.100 94.200L110 103.300M93.800 95.200L91.300 111.600M90.300 94.500L85.900 110.500M88.500 92.600L72.200 95.300M88.200 89L71.600 89.800" transform="translate(.25 .3)" stroke="#5E6369" stroke-width="1.500"/>
+    <path d="M89.500 86.800L81.900 72M92.700 85.300L86.900 69.800M95.300 85.800L106.900 74.100M97.700 88.500L110.600 78.100M97.900 91.100L112.800 98.500M96.100 94.200L110 103.300M93.800 95.200L91.300 111.600M90.300 94.500L85.900 110.500M88.500 92.600L72.200 95.300M88.200 89L71.600 89.800" stroke="#D3D6DA" stroke-width="1.200"/>
+    <circle cx="93" cy="90.300" r="20.500" stroke="#7E8389" stroke-width=".9"/>
+    <circle cx="93" cy="90.300" r="22" stroke="#CDD0D4" stroke-width="2"/>
+    <path d="M72.200 82.700A22.100 22.100 0 0 1 100.600 69.500" stroke="#fff" stroke-opacity=".8" stroke-width=".7"/>
+    <path d="M113.700 97.800A22 22 0 0 1 85.500 111" stroke="#000" stroke-opacity=".16" stroke-width="2" stroke-linecap="butt"/>
+    <circle cx="93" cy="90.300" r="5.600" fill="#C9CCD1" stroke="#8D9197" stroke-width=".4"/>
+    <g fill="#42464B"><circle cx="93.800" cy="86.400" r=".7"/><circle cx="97" cy="89.900" r=".7"/><circle cx="94.600" cy="94" r=".7"/><circle cx="90" cy="93" r=".7"/><circle cx="89.500" cy="88.300" r=".7"/></g>
+    <circle cx="93" cy="90.300" r="2.500" fill="#17191C" stroke="#E6E8EB" stroke-width=".5"/>
+    <circle cx="299" cy="88.700" r="30.300" fill="url(#car-tire)"/>
+    <circle cx="299" cy="88.700" r="24.500" fill="#050506"/>
+    <circle cx="299" cy="88.700" r="24" fill="url(#car-barrel)"/>
+    <circle cx="299" cy="88.700" r="14.800" fill="url(#car-disc)"/>
+    <circle cx="299" cy="88.700" r="14.200" stroke="#fff" stroke-opacity=".14" stroke-width=".5"/>
+    <circle cx="299" cy="88.700" r="7.400" fill="#25282C"/>
+    <path d="M285.400 99.700A17.500 17.500 0 0 1 282.100 84.200L289.100 86.100A10.200 10.200 0 0 0 291.100 95.100Z" fill="#D21F26" stroke="#D21F26" stroke-width="1.300" stroke-linejoin="round"/>
+    <path d="M284.600 98.800A17.600 17.600 0 0 1 281.700 85.300" stroke="#fff" stroke-opacity=".32" stroke-width=".6"/>
+    <path d="M297.600 83.700L298.500 66.300M301.400 84.100L304.200 66.900M303.400 85.900L320.100 81.300M304.200 89.500L321.300 86.900M303.100 92L312.600 106.500M299.800 93.900L307.600 109.400M297.100 93.600L286.300 107.100M294.400 91.100L282 103.300M293.800 88.400L277.500 82.300M295.300 85L279.900 77" transform="translate(.25 .3)" stroke="#5E6369" stroke-width="1.570"/>
+    <path d="M297.600 83.700L298.500 66.300M301.400 84.100L304.200 66.900M303.400 85.900L320.100 81.300M304.200 89.500L321.300 86.900M303.100 92L312.600 106.500M299.800 93.900L307.600 109.400M297.100 93.600L286.300 107.100M294.400 91.100L282 103.300M293.800 88.400L277.500 82.300M295.300 85L279.900 77" stroke="#D3D6DA" stroke-width="1.250"/>
+    <circle cx="299" cy="88.700" r="21.500" stroke="#7E8389" stroke-width=".9"/>
+    <circle cx="299" cy="88.700" r="23" stroke="#CDD0D4" stroke-width="2"/>
+    <path d="M277.300 80.800A23.100 23.100 0 0 1 306.900 67" stroke="#fff" stroke-opacity=".8" stroke-width=".7"/>
+    <path d="M320.600 96.600A23 23 0 0 1 291.100 110.300" stroke="#000" stroke-opacity=".16" stroke-width="2" stroke-linecap="butt"/>
+    <circle cx="299" cy="88.700" r="5.800" fill="#C9CCD1" stroke="#8D9197" stroke-width=".4"/>
+    <g fill="#42464B"><circle cx="301.800" cy="85.600" r=".7"/><circle cx="302.800" cy="90.400" r=".7"/><circle cx="298.600" cy="92.900" r=".7"/><circle cx="294.900" cy="89.600" r=".7"/><circle cx="296.900" cy="85.100" r=".7"/></g>
+    <circle cx="299" cy="88.700" r="2.600" fill="#17191C" stroke="#E6E8EB" stroke-width=".5"/>
   </g>
 </symbol>
 
