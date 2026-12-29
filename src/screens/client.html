@@ -137,25 +137,6 @@
 
 <!-- 2 · Suivi : une photo à chaque étape, une seule date promise -->
 <section class="screen" data-product="client" data-step="2" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: au client, une date prudente&nbsp;; les horaires internes restent à l'atelier." data-title="Chaque étape en photo, une seule date promise" data-goulot="Sans nouvelles, le client doute et appelle. Et si on lui montre les horaires de l'atelier, le moindre décalage devient une promesse manquée." data-effet="Une photo à chaque étape, signée par celui qui l'a faite, et une seule date&nbsp;: la restitution, prudente.">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- photo d'étape de 9 h 41 (la même que l'Atelier envoie) : papier de masquage et apprêt -->
-  <pattern id="ec-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.200"/></pattern>
-  <linearGradient id="ec-primer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBBA"/><stop offset=".550" stop-color="#9A9D9C"/><stop offset="1" stop-color="#7F8281"/></linearGradient>
-  <symbol id="ec-masked" viewBox="0 0 400 128">
-    <g transform="matrix(-1 0 0 1 400 0)">
-      <use href="#car-paint" width="400" height="128" style="--paint:#CFCCC2"/>
-      <g clip-path="url(#car-clip-body)">
-        <rect x="0" y="0" width="250" height="128" fill="url(#ec-paper)"/>
-        <rect x="250" y="0" width="150" height="128" fill="url(#ec-primer)"/>
-        <rect x="246" y="0" width="7" height="128" fill="#E2D3A0"/>
-        <path d="M250 64C300 62 340 64 392 72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.200"/>
-      </g>
-      <path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#ec-paper)" stroke="#E2D3A0" stroke-width="2"/>
-      <circle cx="93" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
-      <circle cx="299" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
-    </g>
-  </symbol>
-</svg>
 <div class="m ec-suivi">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -178,15 +159,15 @@
           <p class="ec-tl-title">Réception <span class="ec-tl-time">jeu. 17 · 9&nbsp;h&nbsp;12</span></p>
           <p class="ec-tl-sub">Sarah&nbsp;D. · Déposée par vous à 9&nbsp;h&nbsp;00, état des lieux fait ensemble</p>
         </div>
-        <button class="ec-thumb shot" data-ec-photo data-shot="shot" data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah&nbsp;D. · jeudi 17 déc., 9 h 12" aria-label="Agrandir la photo de réception"><svg class="fx" aria-hidden="true"><use href="#fx-dent"/></svg><svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah&nbsp;D. · jeudi 17 déc., 9 h 12" aria-label="Emplacement de la photo de réception : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:1">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Démontage <span class="ec-tl-time">jeu. 17 · 11&nbsp;h&nbsp;05</span></p>
-          <p class="ec-tl-sub">Thomas&nbsp;R. · Pare-chocs et feu arrière déposés</p>
+          <p class="ec-tl-sub">Thomas&nbsp;R. · <span class="nowrap">Pare-chocs</span> et feu arrière déposés</p>
         </div>
-        <button class="ec-thumb shot ec-shot-support" data-ec-photo data-shot="shot ec-shot-support" data-cap="Pare-chocs arrière déposé" data-by="Thomas&nbsp;R. · jeudi 17 déc., 11 h 05" aria-label="Agrandir la photo du démontage"></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Pare-chocs arrière déposé" data-by="Thomas&nbsp;R. · jeudi 17 déc., 11 h 05" aria-label="Emplacement de la photo du démontage : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:2">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
@@ -194,7 +175,7 @@
           <p class="ec-tl-title">Tôlerie <span class="ec-tl-time">ven. 18 · 16&nbsp;h&nbsp;20</span></p>
           <p class="ec-tl-sub">Thomas&nbsp;R. · Aile redressée, tôle saine</p>
         </div>
-        <button class="ec-thumb shot ec-shot-metal" data-ec-photo data-shot="shot ec-shot-metal" data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas&nbsp;R. · vendredi 18 déc., 16 h 20" aria-label="Agrandir la photo de la tôlerie"></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas&nbsp;R. · vendredi 18 déc., 16 h 20" aria-label="Emplacement de la photo de la tôlerie : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:3">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
@@ -202,7 +183,7 @@
           <p class="ec-tl-title">Préparation <span class="ec-tl-time">lun. 21 · 9&nbsp;h&nbsp;25</span></p>
           <p class="ec-tl-sub">Mehdi&nbsp;K. · Apprêt samedi, masquage ce matin</p>
         </div>
-        <button class="ec-thumb shot shot--primer ec-shot-masked" data-ec-photo data-shot="shot shot--primer ec-shot-masked" data-cap="Apprêt poncé, masquage posé avant la cabine" data-by="Mehdi&nbsp;K. · lundi 21 déc., 9 h 25" aria-label="Agrandir la photo de la préparation"><i class="ec-tape" aria-hidden="true"></i></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Apprêt poncé, masquage posé avant la cabine" data-by="Mehdi&nbsp;K. · lundi 21 déc., 9 h 25" aria-label="Emplacement de la photo de la préparation : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-now rise" style="--i:4">
         <span class="ec-tl-dot"><i class="live"></i></span>
@@ -211,9 +192,8 @@
             <p class="ec-tl-title">Peinture</p>
             <span class="chip chip--ok">Prête à entrer en cabine</span>
           </div>
-          <button class="ec-nowphoto ec-masked photo-cabine" data-ec-photo data-shot="ec-masked photo-cabine" data-cap="Votre 911 masquée en cabine 1, prête pour la base" data-by="Sofiane&nbsp;A. · lundi 21 déc., 9 h 41" aria-label="Agrandir la photo d'étape, en cabine 1">
-            <svg class="ec-masked-car" viewBox="0 0 400 128" aria-hidden="true"><use href="#ec-masked"/></svg>
-            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1 · 9&nbsp;h&nbsp;41</span>
+          <button class="ec-nowphoto photo-cabine" data-ec-photo data-shot="photo-cabine" data-cap="Cabine 1, prête pour votre 911" data-by="Photo de l'atelier Modena" aria-label="Agrandir la photo de la cabine 1">
+            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1, prête pour votre 911</span>
           </button>
           <div class="row">
             <span class="avatar">SA</span>
@@ -344,13 +324,17 @@
       <span class="avatar">KB</span>
       <div class="ec-bubble">
         <p class="ec-msg-meta">Karim&nbsp;B. <span>Chef d'atelier · aujourd'hui, 9&nbsp;h&nbsp;31</span></p>
-        <p>Bonjour Madame Laurent. Ce matin, au montage à blanc du pare-chocs, avant peinture, nous avons trouvé une fissure à la patte de fixation de son support. Elle s'ouvre au serrage&nbsp;; pare-chocs déposé, elle ne se voyait pas. Sans remplacement, le pare-chocs ne s'alignera pas avec l'aile.</p>
+        <p>Bonjour Madame Laurent. Ce matin, au montage à blanc du <span class="nowrap">pare-chocs</span>, avant peinture, nous avons trouvé son support fissuré. Sans remplacement, le <span class="nowrap">pare-chocs</span> ne s'alignera pas avec l'aile.</p>
       </div>
     </div>
 
-    <figure class="shot ec-shot-support ec-photo rise" style="--i:1">
-      <svg class="fx" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true"><path class="ec-crack-d" d="M50 122 70 98 63 89 87 70 82 60 106 42"/><path class="ec-crack-l" d="M50 121 70 97 63 88 87 69 82 59 106 41"/><ellipse class="ec-mark" cx="78" cy="82" rx="46" ry="50" transform="rotate(34 78 82)"/></svg>
-      <figcaption class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Mehdi&nbsp;K. · aujourd'hui, 9&nbsp;h&nbsp;18</figcaption>
+    <figure class="ec-ph ec-proof rise" style="--i:1">
+      <span class="ec-ph-ic"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span>
+      <figcaption>
+        <b>Photo de la fissure</b>
+        <span>À la patte de fixation du support&nbsp;: elle s'ouvre au serrage et ne se voyait pas, <span class="nowrap">pare-chocs</span> déposé.</span>
+        <span class="ec-ph-by">Mehdi&nbsp;K. · aujourd'hui, 9&nbsp;h&nbsp;18</span>
+      </figcaption>
     </figure>
 
     <div class="card ec-bill rise" style="--i:2">
@@ -488,40 +472,34 @@
 
   <div class="m-body">
     <div class="ec-ba" id="ec-ba">
+      <!-- schéma de la zone reprise (pas une photo) : la silhouette commune, la zone cerclée, des marques avant, rien après.
+           Les marques restent au milieu de la zone, loin du contour de la caisse. -->
       <div class="ec-ba-layer ec-ba-before ec-car">
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <clipPath id="ec-clip-b"><path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/></clipPath>
-            <radialGradient id="ec-dent" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset=".84" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-          </defs>
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <g clip-path="url(#ec-clip-b)">
-              <ellipse cx="346" cy="74" rx="17" ry="10" fill="url(#ec-dent)" transform="rotate(14 346 74)"/>
-              <g fill="none" stroke-linecap="round">
-                <g stroke="rgba(20,20,22,.55)" stroke-width="1.200"><path d="M300 53C312 56 324 60 334 66"/><path d="M330 62C344 66 362 72 388 82"/><path d="M334 70C350 74 368 80 386 90"/><path d="M340 79C352 82 366 87 380 94"/><path d="M374 92l10 4M372 96.500l11 4M377 88.500l9 3"/></g>
-                <g stroke="rgba(255,255,255,.95)" stroke-width=".7"><path d="M300 52.300C312 55.300 324 59.300 334 65.300"/><path d="M330 61.300C344 65.300 362 71.300 388 81.300"/><path d="M334 69.300C350 73.300 368 79.300 386 89.300"/><path d="M340 78.300C352 81.300 366 86.300 380 93.300"/><path d="M374 91.400l10 4M372 95.900l11 4M377 87.900l9 3"/></g>
-              </g>
-            </g>
+            <ellipse class="ec-zone" cx="348" cy="77" rx="30" ry="21"/>
+            <g class="ec-zone-marks"><circle cx="352" cy="80" r="8"/><path d="M332 70l24 6M334 78l20 6M340 87l18 4"/></g>
           </g>
         </svg>
       </div>
-      <div class="ec-ba-layer ec-ba-after ec-car photo-cabine">
+      <div class="ec-ba-layer ec-ba-after ec-car">
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <path class="ec-glint" d="M344 60l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
-            <path class="ec-glint ec-glint--s" d="M372 80l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
-            <path class="ec-glint ec-glint--t" d="M262 60l1.200 5 5 1.200-5 1.200-1.200 5-1.200-5-5-1.200 5-1.200z"/>
+            <ellipse class="ec-zone ec-zone--ok" cx="348" cy="77" rx="30" ry="21"/>
+            <path class="ec-glint" d="M342 71l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
+            <path class="ec-glint ec-glint--s" d="M358 82l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
           </g>
         </svg>
       </div>
       <span class="ec-ba-win ec-ba-win-l"><span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span></span>
       <span class="ec-ba-win ec-ba-win-r"><span class="shot-tag ec-ba-tag-r">Après · mar. 22</span></span>
-      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
+      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation, sur le schéma de la zone reprise" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
         <span class="ec-ba-knob"><svg class="i"><use href="#ec-drag"/></svg></span>
       </div>
     </div>
+    <p class="ec-ba-cap">Schéma de la zone reprise&nbsp;: aile arrière droite</p>
     <p class="ec-plq-line"><svg class="i i--s"><use href="#ec-plaq"/></svg><span>Votre plaquette, validée lundi avec Sofiane&nbsp;A., est posée près de l'aile&nbsp;: comparez à la lumière.</span></p>
 
     <button class="card ec-qc" data-ec-open="ec-sheet-qc">

@@ -156,37 +156,38 @@
 .ec-tl-sub{margin-top:1px;font-size:12.500px;line-height:1.35;color:var(--text-2);text-wrap:pretty}
 .is-todo .ec-tl-title{font-weight:500;color:var(--text-2)}
 .is-todo .ec-tl-sub{color:var(--text-2)}
-.ec-thumb{display:block;width:62px;flex:none;border-radius:12px;cursor:zoom-in;box-shadow:var(--shadow-s)}
+/* vignette d'étape : un emplacement de photo (voir plus bas), qui s'agrandit */
+.ec-thumb{display:grid;place-items:center;width:62px;aspect-ratio:4/3;flex:none;border-radius:12px;cursor:zoom-in}
+.ec-thumb .i{width:18px;height:18px}
 
 .ec-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow)}
 .ec-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ec-nowphoto{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:var(--r-m);overflow:hidden;background-position:50% 22%;cursor:zoom-in}
-/* écran court (pliable couché, 360 × 640) : la photo d'étape devient un bandeau, pour que la carte de l'étape en cours
+/* écran court (pliable couché, 360 × 640) : la photo de la cabine devient un bandeau, pour que la carte de l'étape en cours
    tienne à l'arrivée, bouton compris, au-dessus du fondu du bas */
 .ec-suivi{container:ec-suivi / size}
 @container ec-suivi (min-aspect-ratio:39/64){.ec-nowphoto{aspect-ratio:auto;height:80px}}
 .ec-now-note{display:flex;align-items:flex-start;gap:7px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-now-note .i{flex:none;margin-top:1px;color:var(--text)}
 
-/* Rendus "photo" propres à l'Espace Client */
-.ec-shot-support{background:linear-gradient(158deg,#4B4E53 0%,#2A2C30 46%,#141517 100%)}
-.ec-shot-support::before{left:0;right:0;top:0;height:100%;transform:none;background:repeating-linear-gradient(118deg,rgba(255,255,255,.06) 0 3px,rgba(255,255,255,0) 3px 22px)}
-.ec-crack-d{fill:none;stroke:rgba(0,0,0,.9);stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ec-crack-l{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ec-mark{fill:none;stroke:#fff;stroke-width:1.600;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.ec-shot-metal{background:linear-gradient(104deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.55) 43%,rgba(255,255,255,0) 60%),repeating-linear-gradient(8deg,rgba(255,255,255,.1) 0 1px,rgba(0,0,0,.07) 1px 3px),linear-gradient(172deg,#BCC0C5,#8F949A 60%,#6E7379)}
-.ec-tape{position:absolute;right:-12%;top:-20%;z-index:1;width:58%;height:150%;transform:rotate(13deg);border-left:5px solid #ECEAE3;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(244,244,242,.9) 30%,rgba(226,227,226,.92))}
-/* photo d'étape de 9 h 41 : la 911 masquée en cabine 1 (la même que celle que l'Atelier envoie), aucune teinte montrée */
-.ec-masked{background-color:#C9D2D8;background-position:50% 60%}
-.ec-masked::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 50%,rgba(20,24,28,.22)),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.3),transparent 60%);pointer-events:none}
-.ec-masked-car{position:absolute;left:12%;bottom:9%;z-index:1;width:76%;height:auto;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+/* ---------- Emplacements de photo ----------
+   Là où l'écran promet une photo précise que la maquette n'a pas (réception, étapes, support fissuré) : un cadre au trait
+   pointillé, un appareil photo, la légende de ce que la photo montrera, et qui la prend, quand. Rien qui joue la photo :
+   ni dégradé, ni hachures, ni dessin. Les vraies photos (.photo-cabine) se légendent pour ce qu'elles montrent. */
+.ec-ph{border:1px dashed var(--line-2);background:rgba(127,127,134,.07);color:var(--text-2)}
+.ec-ph-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.ec-ph-ic .i{width:19px;height:19px}
+.ec-ph-t{font-size:13.500px;line-height:1.3}
+.ec-ph-by{font-size:12px;line-height:1.35}
 .ec-nowphoto .shot-tag{z-index:2}
 
 .ec-lb{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px 20px;background:rgba(8,8,10,.66);color:var(--text);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .ec-lb.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 .ec-lb-x{position:absolute;right:16px;top:14px}
 .ec-lb-photo{position:relative;width:100%;border-radius:var(--r-l);overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-.ec-lb-photo.photo-carrosserie,.ec-lb-photo.ec-masked{aspect-ratio:3/2}
+.ec-lb-photo.photo-cabine{aspect-ratio:3/2;background-position:50% 30%}
+/* emplacement agrandi : le même cadre, en grand, et sa légende dessous */
+.ec-lb-photo.ec-ph{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:none}
 
 /* =============================================================================
    3 · Teinte : la plaquette se constate à l'atelier, à la lumière
@@ -227,7 +228,10 @@
 .ec-bubble{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:var(--r-l) var(--r-l) var(--r-l) 7px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;line-height:1.42}
 .ec-msg-meta{font-size:12.500px;font-weight:600}
 .ec-msg-meta span{font-weight:400;color:var(--text-2)}
-.ec-photo{flex:none;aspect-ratio:350/136;border-radius:var(--r-l);box-shadow:var(--shadow-s)}
+/* sous le geste d'accord : l'emplacement de la photo, avec ce qu'elle montrera et qui l'a prise ; la pièce se voit à l'atelier (bouton du bas) */
+.ec-proof{flex:none;display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;border-radius:var(--r-m)}
+.ec-proof figcaption{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.500px;line-height:1.4;text-wrap:pretty}
+.ec-proof b{font-size:14px;font-weight:600;line-height:1.3;color:var(--text)}
 .ec-bill{display:flex;flex-direction:column;gap:12px}
 .ec-bill-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ec-amount{font:600 24px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -332,17 +336,21 @@
 .ec-ba.is-auto{transition:--ec-p .75s var(--ease)}
 .ec-ba-layer{position:absolute;inset:0}
 .ec-ba-layer svg{width:100%;height:100%}
-.ec-ba-before{background:linear-gradient(180deg,#B7B9BB 0%,#A2A5A8 60%,#73767A 60.200%,#8C8F93 100%)}
-.ec-ba-before svg{filter:saturate(.8) brightness(.92)}
-.ec-ba-after{clip-path:inset(0 0 0 var(--ec-p));background-position:50% 72%}
+/* un schéma, pas une photo : fond uni, la silhouette commune, la zone reprise cerclée */
+.ec-ba-layer{background:#DADCE0}
+.ec-ba-after{clip-path:inset(0 0 0 var(--ec-p))}
+.ec-zone{fill:none;stroke:#1C1D20;stroke-width:1.400;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.ec-zone--ok{stroke:var(--ok)}
+.ec-zone-marks{fill:none;stroke:#1C1D20;stroke-width:1.600;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ec-zone-marks circle{stroke-dasharray:2 2.500;stroke-width:1.200}
+.ec-ba-cap{margin-top:-6px;font-size:12px;line-height:1.3;color:var(--text-2);text-align:center}
 /* éclats du vernis : deux scintillements et demi, puis ils restent allumés (aucun saut à la fin, rien ne bouge au repos) */
 .ec-glint{fill:#fff;transform-box:fill-box;transform-origin:center;animation:ec-glint 1.200s ease-in-out 5 alternate both}
 .ec-glint--s{animation-delay:.9s}
-.ec-glint--t{animation-delay:1.500s}
 @keyframes ec-glint{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
 .ec-ba .shot-tag{z-index:2}
 .ec-ba-tag-r{left:auto;right:8px}
-/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait la photo) */
+/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait le dessin) */
 .ec-ba-win{position:absolute;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}
 .ec-ba-win-l{left:0;right:calc(100% - var(--ec-p))}
 .ec-ba-win-r{left:var(--ec-p);right:0}

@@ -180,7 +180,7 @@
   });
 
   /* =========================================================================
-     2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
+     2 · Suivi : photo ou emplacement de photo agrandi, défilement jusqu'à l'étape en cours
      ========================================================================= */
   var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null, lbKbd = false;
   on(s2, 'click', function (e) {
@@ -191,9 +191,11 @@
     }
     var t = e.target.closest('[data-ec-photo]');
     if (t) {
-      lbPhoto.className = 'ec-lb-photo ' + (t.getAttribute('data-shot') || 'shot');
-      lbPhoto.innerHTML = t.innerHTML;
-      $$('.shot-tag', lbPhoto).forEach(function (n) { n.remove(); });
+      /* une vraie photo (data-shot = sa classe .photo-…) s'agrandit ; sinon c'est un emplacement, et il le dit en grand */
+      var real = t.getAttribute('data-shot');
+      lbPhoto.className = 'ec-lb-photo ' + (real || 'ec-ph');
+      lbPhoto.innerHTML = real ? '' : '<span class="ec-ph-ic">' + icon('i-camera') + '</span><span class="ec-ph-t">Emplacement de la photo</span>';
+      lb.setAttribute('aria-label', real ? 'Photo agrandie' : 'Emplacement de photo agrandi');
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
