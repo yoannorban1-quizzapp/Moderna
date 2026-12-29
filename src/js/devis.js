@@ -285,26 +285,10 @@
   const s5 = screen(5);
   if (s5) {
     const box = $('.dv-s5', s5), detail = $('#dv-detail', s5), zref = $('#dv-zref', s5);
-    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5);
     const ZONES = ['Aile arrière droite', 'Pare-chocs arrière']; // les zones du scénario, celles de l'estimation
-    // Montants avec une espace insécable normale : l'espace fine de Intl (U+202F) est presque invisible en Outfit
-    const euro = (n) => MO.fmt(Math.round(n)).replace(/\u202F/g, NB);
-    let turn = 0;
-    const climb = (el, from, to, dur) => {
-      const mine = turn, t0 = performance.now();
-      (function step(t) {
-        if (mine !== turn) return;
-        const k = Math.min(1, Math.max(0, (t - t0) / dur));
-        el.textContent = euro(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    };
-    const done = () => {
-      turn++;
-      box.removeAttribute('data-s');
-      lo.textContent = euro(1850);
-      hi.textContent = euro(2150);
-    };
+    /* La fourchette est écrite dans la page à sa valeur finale et n'en bouge pas : un prix qui grimpe
+       sous les yeux du client inquiète. L'analyse la voile un instant, puis la découvre telle quelle. */
+    const done = () => box.removeAttribute('data-s');
     MO.onEnter('devis', 5, () => {
       detail.open = false;
       // zones changées à l'écran 3 : l'estimation reste celle des 2 zones du scénario, et le dit
@@ -313,11 +297,7 @@
       done();
       if (reduced()) return;
       box.dataset.s = 'scan';
-      MO.later(() => {
-        box.removeAttribute('data-s');
-        climb(lo, 1200, 1850, 850);
-        climb(hi, 1500, 2150, 850);
-      }, 1500);
+      MO.later(done, 1500);
     });
     MO.onLeave('devis', 5, done);
     detail.addEventListener('toggle', () => {
