@@ -923,7 +923,7 @@
   ];
   /* exemple de dictée pour une fiche encore vide, celle du Lavage intégral : [phrase dite, étape, produit, quantité] */
   const DICT = [
-    ['Décontamination, décontaminant ferreux, soixante millilitres.', 'décontamination', 'décontaminant ferreux', '60 ml'],
+    ['Décontamination, décontaminant ferreux, deux\u00A0cent\u00A0cinquante millilitres.', 'décontamination', 'décontaminant ferreux', '250 ml'],
     ['Lavage deux seaux, shampoing pH neutre, cinquante millilitres.', 'lavage deux seaux', 'shampoing pH neutre', '50 ml'],
     ['Cuirs, nettoyant cuir, trente millilitres.', 'cuirs', 'nettoyant cuir', '30 ml'],
     ['Protection, cire rapide, trente-cinq millilitres.', 'protection', 'cire rapide', '35 ml'],
@@ -989,6 +989,9 @@
       li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
       log.appendChild(li);
       while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
+      /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
+         (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
+      while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight + 1) log.firstElementChild.remove();
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
