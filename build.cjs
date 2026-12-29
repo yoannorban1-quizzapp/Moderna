@@ -44,7 +44,12 @@ if (fs.existsSync(imgDir)) {
 }
 if (photoVars) photoCss = `:root{${photoVars}}\n` + photoCss;
 
-const css = [fontCss, read('css/base.css'), photoCss, ...PRODUCTS.map((p) => read(`css/${p}.css`))].join('\n');
+// Feuilles d'un produit : css/<produit>.css, puis ses compléments css/<produit>.<suite>.css dans l'ordre des noms
+// (cockpit.lecture-0.css, cockpit.lecture-1.css…), pour qu'une mise en page se range à part sans grossir la feuille principale
+const extras = (p) => fs.readdirSync(path.join(src, 'css'))
+  .filter((f) => f.startsWith(p + '.') && f.endsWith('.css') && f !== `${p}.css`)
+  .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+const css = [fontCss, read('css/base.css'), photoCss, ...PRODUCTS.flatMap((p) => [read(`css/${p}.css`), ...extras(p).map((f) => read(`css/${f}`))])].join('\n');
 const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`)), 'MO.boot();'].join('\n;\n');
 
 const parts = {
