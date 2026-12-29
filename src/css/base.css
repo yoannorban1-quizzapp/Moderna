@@ -568,6 +568,8 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="phone"] .stage{grid-template-columns:max-content minmax(0,420px);grid-template-rows:minmax(0,1fr);justify-content:center;align-items:start;gap:0 22px;padding:12px 12px 4px}
 #app[data-size="m"] .player[data-kind="phone"] .viewport{grid-column:1;grid-row:1;align-self:stretch}
 #app[data-size="m"] .player.is-fluid .device--phone{width:390px}
+/* pliable couché, tablette : le téléphone se lit à taille réelle, un peu plus large ; ce qu'il gagne en largeur, il le rend en hauteur */
+@media (min-width:760px){#app[data-size="m"] .player.is-fluid .device--phone{width:440px}}
 #app[data-size="m"] .player[data-kind="phone"] .notes{--ft:0px;--fb:0px;grid-column:2;grid-row:1;align-self:stretch;display:flex;flex-direction:column;gap:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 #app[data-size="m"] .player[data-kind="phone"] .notes::-webkit-scrollbar{display:none}
@@ -695,10 +697,11 @@ svg{display:block}
 #app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
 /* taille m : les notes passent dans la fiche du dock à toutes les hauteurs (en bandeau elles prenaient jusqu'au tiers de la
    hauteur d'un pliable tenu debout) ; le libellé du dock, qui ouvre la fiche, s'affiche donc à toutes les hauteurs. Deux lignes
-   de titre tiennent dans sa hauteur : d'un écran à l'autre le dock, donc la zone, ne bouge pas */
+   de titre tiennent dans sa hauteur : d'un écran à l'autre le dock, donc la zone, ne bouge pas. Il prend toute la place qui reste :
+   « précédent », juste avant lui, garde la sienne quel que soit le titre (deux appuis de suite reculent de deux écrans) */
 #app[data-size="m"] .player.is-read .stage{row-gap:0}
 #app[data-size="m"] .player.is-read .notes{display:none}
-#app[data-size="m"] .player.is-read .dock-label{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;max-width:340px;height:44px;padding:0 6px;text-align:left}
+#app[data-size="m"] .player.is-read .dock-label{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:0;min-width:0;max-width:none;height:44px;padding:0 6px;text-align:left}
 #app[data-size="m"] .player.is-read .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
 #app[data-size="m"] .player.is-read .dots{display:none}
 /* les sept points lui laissent la place, et reviennent à côté de lui dès que le dock loge les deux sans couper un seul des

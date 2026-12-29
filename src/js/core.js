@@ -352,8 +352,10 @@
         player.classList.toggle('is-fluid', true);
         H = viewport.clientHeight;
       }
-      if (size !== 'n' && H) {
-        // un peu réduit plutôt que tronqué : l'écran dessiné pour 716 px de haut tient en entier si on y perd 15 % au plus
+      if (size === 'w' && H) {
+        // fenêtre d'ordinateur trop basse pour le cadre : un peu réduit plutôt que tronqué, l'écran dessiné pour 716 px de haut
+        // tient en entier si on y perd 15 % au plus. Sur téléphone et pliable (n, m), jamais : taille réelle, l'écran est
+        // simplement moins haut, et les feuilles des produits resserrent leur rythme (requêtes de hauteur)
         const z = Math.max(0.85, Math.min(1, H / ARTBOARD_H));
         if (z < 1) dev.style.zoom = z.toFixed(4);
       }
