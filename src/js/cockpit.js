@@ -296,7 +296,7 @@
   MO.onEnter('cockpit', '*', applyRole);
 
   /* =====================================================================
-     1 · Aujourd'hui : le point du jour, par garage, puis trois décisions
+     1 · Aujourd'hui : le point du jour, par site, puis trois décisions
      ===================================================================== */
   safe('aujourd\'hui', () => {
     const root = screen(1), notifHost = $('#ck-notif-host'), decCount = $('#ck-dec-count'), lead = $('#ck-lead'), oldest = lead.parentElement.lastElementChild;
@@ -304,7 +304,7 @@
     /* Hier, lundi 14, à Courbevoie : d'où viennent les 14 demandes */
     const CANAL = [['Téléphone', 5], ['Site web', 3], ['WhatsApp', 3], ['E-mail', 1], ['Recommandation', 1], ['Comptes pros', 1]];
     /* Projection : Courbevoie (réel) et quatre sites fictifs, pour montrer la comparaison.
-       [garage, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
+       [site, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
     const SITES = [
       ['Courbevoie', 14, 4, 9, 1386, 11, 9, 'Téléphone'],
       ['Site 2', 11, 3, 7, 1120, 9, 8, 'Site web'],
@@ -322,8 +322,8 @@
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
-        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par garage. Sites 2 à 5 : projection fictive.</caption><thead><tr>' +
-          '<th scope="col">Garage</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
+        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Sites 2 à 5 : projection fictive.</caption><thead><tr>' +
+          '<th scope="col">Site</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
           '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
           SITES.map((g, i) => '<tr class="' + (i ? 'is-fake' : 'is-real') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
             '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
@@ -864,7 +864,7 @@
       const D = MO.state.devis || {};
       const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
@@ -1160,30 +1160,32 @@
     const root = screen(6), ov = overlay(6, $('#ck-veil-6'), $('#ck-modal-6'));
     const WEEKS = ['31 août', '7 sept.', '14 sept.', '21 sept.', '28 sept.', '5 oct.', '12 oct.', '19 oct.', '26 oct.', '2 nov.', '9 nov.', '16 nov.', '23 nov.', '30 nov.', '7 déc.', '14 déc.'];
     const WX = { 0: 'sept.', 5: 'oct.', 9: 'nov.', 14: 'déc.' };
-    /* Ligne : [nom, lieu ou type, marche, jours sur la marche, état, prochaine action, responsable, bouton, message] */
+    /* Ligne : [nom, lieu ou type, marche, jours sur la marche, état, prochaine action, responsable, bouton, message].
+       Une ligne « Bloqué » nomme la marche et le remède, jamais le dirigeant : le responsable y est un rôle (« Direction »).
+       Son prénom ne figure que là où une décision l'attend : la signature d'un contrat. */
     const SETS = {
       garages: {
         eye: 'Comptes · garages partenaires, lus dans la plateforme de réservation',
-        kpis: [['Garages actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
-        stepsT: 'De la demande au garage actif', stepsS: 'demandes reçues depuis septembre',
+        kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
+        stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
         jam: 3, jamT: 'La marche qui bloque :', jamS: "9 garages ont un compte, mais pas d'agenda en ligne.",
         chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
-          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Paramétrer prestations et créneaux', BOSS, 'Paramétrer', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
-          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Importer la grille tarifaire', BOSS, 'Paramétrer', 'Assistant de paramétrage envoyé à Detail Factory.'],
+          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à paramétrer', 'Direction', 'Paramétrer', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
+          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à importer', 'Direction', 'Paramétrer', 'Assistant de paramétrage envoyé à Detail Factory.'],
           ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
-          ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', BOSS, 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
+          ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', 'Direction', 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
           ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Partager la page de réservation', 'Sarah D.', 'Partager', 'Lien de réservation envoyé à Reflet Auto, prêt à publier.'],
           ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
           ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Qualifier, proposer une démo', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
         ],
-        inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
+        inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage partenaire', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
           incl: ["Assistant de paramétrage de l'agenda, 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
-          ok: "Le garage ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
+          ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
         eye: 'Comptes · clients pros : concessions, loueurs, flottes',
@@ -1191,12 +1193,12 @@
         kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main par ' + BOSS + '.',
+        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
-          ['Atelier Mécanique Passy', 'Garage', 'Portail et tarifs', 19, 'bad', 'Valider la grille tarifaire', BOSS, 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
+          ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille tarifaire à valider', 'Direction', 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant après le rendez-vous', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
           ['LuxDrive Location', 'Loueur', 'Contrat signé', 2, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
@@ -1211,7 +1213,8 @@
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
-    let key = 'garages', extra = null;
+    /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider */
+    let key = 'pros', extra = null;
     /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
        'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
        Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
@@ -1252,7 +1255,7 @@
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
         rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
-      $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un garage' : 'Inviter un client pro';
+      $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
     function invite(from) {
@@ -1310,7 +1313,7 @@
       ov.close();
       extra = null;
       done6.clear();
-      key = MO.state.ckAccounts === 'pros' ? 'pros' : 'garages';
+      key = MO.state.ckAccounts === 'garages' ? 'garages' : 'pros';
       MO.state.ckAccounts = null;
       render();
     });

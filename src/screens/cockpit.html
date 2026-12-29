@@ -1,5 +1,5 @@
 <!-- ===================== COCKPIT · 1/7 · Aujourd'hui : le point du jour, puis trois décisions ===================== -->
-<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Le point du jour, par garage, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque garage, les demandes, les clients, le panier moyen et le canal.">
+<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Le point du jour, par site, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--today">
@@ -22,9 +22,9 @@
           </div>
           <div class="ck-pdj-r">
             <span class="chip ck-chip-proj" id="ck-pdj-chip" hidden><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Projection fictive</span>
-            <div class="seg" id="ck-sites" role="radiogroup" aria-label="Établissement">
+            <div class="seg" id="ck-sites" role="radiogroup" aria-label="Site">
               <button type="button" role="radio" class="on" aria-checked="true" tabindex="0" data-site="one">Courbevoie</button>
-              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 garages</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 sites</button>
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@
             </ul>
           </section>
           <section class="ck-card ck-feed" aria-label="En direct">
-            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site, WhatsApp, e-mail, caisse</span></div>
+            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site web, WhatsApp, e-mail, caisse</span></div>
             <ul>
               <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S · 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
               <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G · déchromage, à chiffrer</small></li>
@@ -121,7 +121,7 @@
         </div>
         <div class="ck-head-r" id="ck-legend" aria-label="Temps avant restitution"></div>
       </header>
-      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le garage"></section>
+      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le site"></section>
       <div class="ck-bar">
         <div class="ck-tabs" id="ck-flows" role="tablist" aria-label="Prestation"></div>
         <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Source&nbsp;: votre outil et les tablettes de l'Atelier</p>
@@ -269,13 +269,13 @@
         </section>
       </div>
       <div class="ck-veil" id="ck-veil-4" hidden></div>
-      <div class="ck-drawer" id="ck-drawer-4" hidden role="dialog" aria-modal="true" aria-label="Dossier reçu par le site"></div>
+      <div class="ck-drawer" id="ck-drawer-4" hidden role="dialog" aria-modal="true" aria-label="Dossier reçu par le site web"></div>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 5/7 · Planning : la charge par poste ===================== -->
-<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, lue dans votre planning, cabines en rotation. Le système propose le créneau qui évite le retard, le garage décide." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
+<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, lue dans votre planning, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main" style="gap:12px">
@@ -306,7 +306,7 @@
 </section>
 
 <!-- ===================== COCKPIT · 6/7 · Comptes : les ouvertures, marche par marche ===================== -->
-<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque ouverture de compte vous mobilise&nbsp;: démo, paramétrage, agenda." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
+<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque compte pro s'ouvre à la main&nbsp;: contrat, grille de tarifs, accès au portail." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -317,18 +317,18 @@
         </div>
         <div class="ck-head-r">
           <div class="seg" id="ck-acc-seg" role="group" aria-label="Type de compte">
-            <button type="button" data-set="garages" class="on">Garages partenaires</button>
-            <button type="button" data-set="pros">Clients pros</button>
+            <button type="button" data-set="pros" class="on">Clients pros</button>
+            <button type="button" data-set="garages">Garages partenaires</button>
           </div>
           <button class="btn ck-btn btn--primary" type="button" id="ck-invite"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Inviter un compte</button>
         </div>
       </header>
       <div class="ck-kpis ck-kpis--4" id="ck-acc-kpis"></div>
       <section class="ck-sites" aria-labelledby="ck-sites-t">
-        <p class="ck-sites-h"><b id="ck-sites-t">Vos établissements</b><small>repris de votre outil</small></p>
+        <p class="ck-sites-h"><b id="ck-sites-t">Vos sites</b><small>repris de votre outil</small></p>
         <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span><b>Modena Courbevoie</b>17 rue Pierre Curie</span></p>
         <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Horaires synchronisés avec Google</span></p>
-        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Acompte ou empreinte bancaire, par établissement</span></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Acompte ou empreinte bancaire, par site</span></p>
       </section>
       <div class="ck-acc">
         <div class="ck-col">
