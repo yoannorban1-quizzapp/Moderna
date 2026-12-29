@@ -188,6 +188,7 @@
 .ec-lb-photo.photo-cabine{aspect-ratio:3/2;background-position:50% 30%}
 /* emplacement agrandi : le même cadre, en grand, et sa légende dessous */
 .ec-lb-photo.ec-ph{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:none}
+#ec-lb-cap{text-wrap:balance}
 
 /* =============================================================================
    3 · Teinte : la plaquette se constate à l'atelier, à la lumière
