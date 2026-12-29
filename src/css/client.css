@@ -382,9 +382,15 @@
 .ec-stars button.on{color:var(--text)}
 .ec-stars button.on .i{fill:currentColor}
 .ec-stars-l{margin-left:8px;font-size:14px;font-weight:600}
-.ec-review{display:block;width:100%;min-height:64px;padding:11px 14px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);color:var(--text);font:400 14px/1.4 var(--f-ui);resize:none}
+/* 16 px : en dessous, un téléphone agrandit la page quand le champ prend le focus */
+.ec-review{display:block;width:100%;min-height:64px;padding:11px 14px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);color:var(--text);font:400 16px/1.4 var(--f-ui);resize:none}
+.ec-review::placeholder{color:var(--text-3);opacity:1}
 .ec-review:focus{outline:2px solid var(--text);outline-offset:1px}
 .ec-review[readonly]{background:var(--surface-2);color:var(--text-2)}
+/* sans note, « Publier » est inactif : il ne publie rien et dit de choisir une note (client.js) */
+#ec-publish[aria-disabled="true"]:not(.is-done){opacity:.45}
+.ec-stars.is-call button{animation:ec-star-call .6s ease backwards;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes ec-star-call{40%{color:var(--text);transform:scale(1.12)}}
 #ec-publish.is-done{background:linear-gradient(var(--ok-soft),var(--ok-soft)),var(--surface);color:var(--ok);border-color:var(--edge);box-shadow:var(--rim),var(--shadow-s);pointer-events:none}
 .ec-cert{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:var(--r-l)}
 .ec-cert-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}

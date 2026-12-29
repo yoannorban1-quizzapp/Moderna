@@ -590,16 +590,16 @@
     <div class="ec-rate">
       <h2 class="m-title">Tout s'est bien passé&#8239;?</h2>
       <div class="ec-stars" id="ec-stars" role="radiogroup" aria-label="Votre note sur 5">
-        <button class="on pop" role="radio" aria-checked="false" data-star="1" aria-label="1 étoile"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:1" role="radio" aria-checked="false" data-star="2" aria-label="2 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:2" role="radio" aria-checked="false" data-star="3" aria-label="3 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:3" role="radio" aria-checked="false" data-star="4" aria-label="4 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:4" role="radio" aria-checked="true" data-star="5" aria-label="5 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <span class="ec-stars-l" id="ec-stars-l">Parfait</span>
+        <button class="pop" role="radio" aria-checked="false" data-star="1" aria-label="1 étoile"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:1" role="radio" aria-checked="false" data-star="2" aria-label="2 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:2" role="radio" aria-checked="false" data-star="3" aria-label="3 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:3" role="radio" aria-checked="false" data-star="4" aria-label="4 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:4" role="radio" aria-checked="false" data-star="5" aria-label="5 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <span class="ec-stars-l" id="ec-stars-l" aria-live="polite"></span>
       </div>
-      <label class="ec-k" for="ec-review">Votre avis, à compléter si vous le souhaitez</label>
-      <textarea class="ec-review" id="ec-review" rows="3">Travail impeccable. J'ai suivi chaque étape depuis mon téléphone, et choisi la teinte sur place avec le peintre.</textarea>
-      <button class="btn btn--primary btn--block" id="ec-publish"><svg class="i"><use href="#i-send"/></svg><span id="ec-publish-l">Publier mon avis</span></button>
+      <label class="ec-k" for="ec-review">Quelques mots, si vous le souhaitez</label>
+      <textarea class="ec-review" id="ec-review" rows="3" placeholder="Ce qui a compté pour vous&nbsp;: l'accueil, le suivi, le résultat…"></textarea>
+      <button class="btn btn--primary btn--block" id="ec-publish" aria-disabled="true"><svg class="i"><use href="#i-send"/></svg><span id="ec-publish-l">Publier mon avis</span></button>
     </div>
 
     <article class="ec-cert ec-smoke" data-skin="ink">

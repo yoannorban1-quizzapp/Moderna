@@ -810,31 +810,47 @@
      7 · Avis, parrainage, rappel
      ========================================================================= */
   var stars = $('#ec-stars'), starsL = $('#ec-stars-l'), review = $('#ec-review'), pub = $('#ec-publish'), recall = $('#ec-recall');
-  var REVIEW0 = review.value, PUB0 = pub.innerHTML;
+  var reviewL = $('label[for="ec-review"]'), PUB0 = pub.innerHTML, HINT0 = review.placeholder, REVIEWL0 = reviewL.textContent;
   var NOTES = ['', 'Décevant', 'Moyen', 'Correct', 'Très bien', 'Parfait'];
-  var published = false;
+  var published = false, note = 0;
 
+  /* l'écran s'ouvre sans note : étoiles vides, champ vide, « Publier » inactif. La mention suit la note choisie. */
   function setStars(n) {
+    note = n;
     $$('button[data-star]', stars).forEach(function (b) {
       var k = +b.getAttribute('data-star');
       b.classList.toggle('on', k <= n);
       b.setAttribute('aria-checked', String(k === n));
     });
     starsL.textContent = NOTES[n] || '';
+    if (n) pub.removeAttribute('aria-disabled'); else pub.setAttribute('aria-disabled', 'true');
     roving(stars);
   }
   on(stars, 'click', function (e) {
     var b = e.target.closest('button[data-star]');
     if (b && !published) setStars(+b.getAttribute('data-star'));
   });
-  on(pub, 'click', function () {
+  on(pub, 'click', function (e) {
     if (published) return;
+    if (!note) {
+      /* pas encore de note : le bouton ne publie rien, il montre les étoiles */
+      stars.classList.remove('is-call');
+      void stars.offsetWidth;
+      stars.classList.add('is-call');
+      MO.later(function () { stars.classList.remove('is-call'); }, 900);
+      MO.toast(icon('i-star') + 'Choisissez d\'abord une note.');
+      if (e.detail === 0) { var s1 = $('[role="radio"][tabindex="0"]', stars); if (s1) s1.focus(); }
+      return;
+    }
     published = true;
     review.readOnly = true;
+    /* avis publié : le champ ne propose plus d'écrire */
+    reviewL.textContent = 'Votre commentaire';
+    review.placeholder = 'Aucun commentaire ajouté.';
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
     pub.setAttribute('aria-disabled', 'true');   // ni effet d'appui ni main (base.css), le focus reste
-    pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Camille.</span>';
+    pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Madame Laurent.</span>';
     MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
   on($('#ec-code'), 'click', function () {
@@ -852,13 +868,15 @@
   MO.onEnter(P, 7, function () {
     published = false;
     review.readOnly = false;
-    review.value = REVIEW0;
+    review.value = '';
+    review.placeholder = HINT0;
+    reviewL.textContent = REVIEWL0;
     pub.classList.add('btn--primary');
     pub.classList.remove('is-done');
-    pub.removeAttribute('aria-disabled');
     pub.innerHTML = PUB0;
     recall.classList.add('on');
     recall.setAttribute('aria-checked', 'true');
-    setStars(5);
+    stars.classList.remove('is-call');
+    setStars(0);
   });
 })();
