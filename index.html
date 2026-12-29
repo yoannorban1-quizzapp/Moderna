@@ -674,9 +674,57 @@ svg{display:block}
 @media (max-width:294px){#app[data-size="n"] .dock-l1{font-size:9px;gap:4px}}
 #app[data-size="n"] .player.is-fluid .device--phone{width:100%;max-width:480px;max-height:920px;border-radius:0 0 26px 26px;box-shadow:none}
 
-/* Le Cockpit se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
+/* ---------- Mode lecture (.player.is-read, toujours avec .is-compact) : le Cockpit et l'Atelier à taille réelle ----------
+   Quand le compact réduirait l'écran sous 0,9 (tailles n et m, jamais w) et que le produit s'y est déclaré prêt
+   (--lecture:1 sur son appareil, dans sa feuille), fit() ne pose ni zoom ni transform. L'appareil prend la largeur
+   de la zone d'affichage (#viewport) et la hauteur de son contenu, au moins celle de la zone ; la planche et l'écran
+   actif coulent. Un seul défilement, vertical, dans #viewport ; jamais de défilement horizontal de la zone.
+   #player[data-read] dit la largeur de la zone : "s" sous 600 px, "m" de 600 à 719 px, "l" à partir de 720 px.
+   #viewport porte --view-w, --view-h (sa boîte intérieure) et --view-x, --view-y (son coin haut gauche dans la
+   fenêtre), en px : de quoi donner une hauteur minimale à un gabarit ou caler un panneau en position:fixed.
+   Les règles .is-compact valent toujours (barre latérale masquée, bas fondu, tiroirs calés) ; celles-ci passent après.
+   Un produit écrit sa mise en page étroite sous .player.is-read, sans toucher à ses règles .is-compact. */
+.player.is-read .viewport{display:block;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.player.is-read .viewport::-webkit-scrollbar{display:none}
+/* #app garde 5 % de défilement caché sur chaque axe (son ambiance déborde, overflow:hidden) : sans effet tant que tout tient
+   dans la fenêtre. Ici un élément coupé à droite de la zone peut recevoir le focus, et le navigateur ferait glisser tout le
+   lecteur pour le montrer, sans retour possible. overflow:clip : la même coupe, sans défilement */
+#app:has(.player.is-read){overflow:clip}
+/* overflow:clip et non hidden : la coupe en largeur reste, mais un enfant en position:sticky tient contre la zone qui défile */
+.player.is-read .device--desk,.player.is-read .device--tablet{width:auto;height:auto;min-height:100%;margin:0;border:0;border-radius:0;box-shadow:none;overflow:clip}
+.player.is-read .device--desk.is-on,.player.is-read .device--tablet.is-on{display:flow-root}
+.player.is-read .device--desk .artboard,.player.is-read .device--tablet .artboard{display:flow-root;width:auto;height:auto;min-height:var(--view-h,100%);border-radius:0;overflow:clip}
+.player.is-read .device--desk .screen,.player.is-read .device--tablet .screen{position:relative;inset:auto}
+.player.is-read .device--desk .screen.is-active,.player.is-read .device--tablet .screen.is-active{display:flow-root;min-height:var(--view-h,100%)}
+/* les deux gabarits communs : la hauteur fixe et la coupe du contenu sont levées (sans quoi rien ne colle dans .d-main) */
+.player.is-read .d{height:auto;min-height:var(--view-h,100%)}
+.player.is-read .d-main{overflow:visible}
+/* l'ambiance reste à la hauteur de la zone, collée derrière la page qui défile : elle déborde de 5 % comme dans le cadre,
+   sans prendre de place dans le flux (ses marges annulent sa hauteur). Sans cela le calque animé aurait la hauteur de la page */
+.player.is-read .device--desk>.amb,.player.is-read .device--tablet .artboard>.amb{position:sticky;inset:auto;top:calc(var(--view-h,0px)*-.05);width:110%;height:calc(var(--view-h,0px)*1.1);margin:calc(var(--view-h,0px)*-.05) -5% calc(var(--view-h,0px)*-1.05)}
+/* le message éphémère est fixé en haut de la zone : il reste visible si la page défile pendant qu'il est affiché */
+.player.is-read .toast{position:fixed;left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);top:calc(var(--view-y,0px) + 12px);max-width:calc(var(--view-w,100%) - 28px)}
+/* taille m : l'appareil n'a plus de bord, c'est la zone qui porte le liseré et l'arrondi (ils ne défilent pas) */
+#app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
+#app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
+/* taille m : les notes passent dans la fiche du dock à toutes les hauteurs (en bandeau elles prenaient jusqu'au tiers de la
+   hauteur d'un pliable tenu debout) ; le libellé du dock, qui ouvre la fiche, s'affiche donc à toutes les hauteurs. Deux lignes
+   de titre tiennent dans sa hauteur : d'un écran à l'autre le dock, donc la zone, ne bouge pas */
+#app[data-size="m"] .player.is-read .stage{row-gap:0}
+#app[data-size="m"] .player.is-read .notes{display:none}
+#app[data-size="m"] .player.is-read .dock-label{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;max-width:340px;height:44px;padding:0 6px;text-align:left}
+#app[data-size="m"] .player.is-read .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+#app[data-size="m"] .player.is-read .dots{display:none}
+/* les sept points lui laissent la place, et reviennent à côté de lui dès que le dock loge les deux sans couper un seul des
+   quatorze titres (deux lignes au plus) : mesuré, à partir de 815 px de fenêtre quand les onglets sont sans numéro (fenêtre de
+   moins de 620 px de haut), de 890 px quand ils les portent */
+@media (min-width:820px) and (max-height:619px),(min-width:896px){
+  #app[data-size="m"] .player.is-read .dots{display:flex}
+}
+
+/* Tant qu'un produit n'est pas en mode lecture, il se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
 @media (orientation:portrait){
-  #app[data-size="n"] .player[data-kind="desk"] .rotate-hint,#app[data-size="m"] .player[data-kind="desk"] .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
+  #app[data-size="n"] .player[data-kind="desk"]:not(.is-read) .rotate-hint,#app[data-size="m"] .player[data-kind="desk"]:not(.is-read) .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
 }
 @keyframes hint{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
 /* sans mouvement : la bulle apparaît puis disparaît d'un coup, sans fondu (#app l'emporte sur la règle * !important) */
@@ -1056,9 +1104,12 @@ svg{display:block}
    toujours accompagnés d'une icône et d'un libellé.
    ============================================================================= */
 /* Appareil Cockpit : l'ambiance claire est atténuée derrière le verre encre et les encres secondaires
-   et d'état sont éclaircies, pour que les petits textes restent lisibles (4,5:1) sur le verre */
+   et d'état sont éclaircies, pour que les petits textes restent lisibles (4,5:1) sur le verre.
+   Le rouge d'alerte a trois emplois. --bad, le rouge de base, aussi vif que le vert : ce qui se voit sans se lire
+   (icônes, barres, liserés). --bad-ink, éclairci : un texte posé sur le verre. --bad-fill : la surface pleine d'une
+   alerte étiquetée (pastille, temps avant restitution, bloc sans créneau), sous un texte blanc (5,2:1). */
 .device--desk>.amb{opacity:.42}
-.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad:#FF9494}
+.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad-ink:#FF9494;--bad-fill:#CE2C31}
 .device--desk .desk-chrome{color:var(--text-2)}
 .screen[data-product="cockpit"]{
   /* Sur le verre, les marques de données restent opaques (franches quel que soit le fond) ;
@@ -1074,6 +1125,7 @@ svg{display:block}
 }
 .screen[data-product="cockpit"] .d-main{position:relative}
 .screen[data-product="cockpit"] .chip{height:22px;padding:0 8px;gap:5px;font-size:11.500px}
+.screen[data-product="cockpit"] .chip--bad{background:var(--bad-fill);color:#fff}
 .screen[data-product="cockpit"] .chip .i{width:13px;height:13px;stroke-width:2}
 .screen[data-product="cockpit"] .seg button{height:26px;padding:0 11px;font-size:12px}
 .screen[data-product="cockpit"] .seg button b{margin-left:4px;font:500 11px/1 var(--f-mono);color:var(--text)}
@@ -1150,16 +1202,19 @@ svg{display:block}
 .ck-st .i{width:13px;height:13px;stroke-width:2}
 .ck-st--ok{color:var(--ok)}
 .ck-st--warn{color:var(--warn)}
-.ck-st--bad{color:var(--bad)}
+.ck-st--bad{color:var(--bad-ink)}
+.ck-st--bad .i{color:var(--bad)}
+/* En attente d'une réponse, ou alerte réglée : ni bon ni mauvais, encre pleine */
+.ck-st--n{color:var(--text)}
 /* Temps avant restitution : à l'heure (discret), à risque, en retard */
 .ck-eta{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 5px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 .ck-eta .i{width:12px;height:12px;stroke-width:2.200}
 .ck-eta--ok .i{color:var(--ok)}
-/* Sur le fond teinté, le libellé est éclairci (lisible) ; l'icône garde la couleur de l'état */
+/* Sur le fond teinté, le libellé est éclairci (lisible) ; l'icône garde la couleur de l'état.
+   En retard : une surface pleine, texte et icône blancs. */
 .ck-eta--warn{background:var(--warn-soft);color:color-mix(in srgb,var(--warn) 40%,var(--text))}
-.ck-eta--bad{background:var(--bad-soft);color:color-mix(in srgb,var(--bad) 50%,var(--text))}
+.ck-eta--bad{background:var(--bad-fill);color:#fff}
 .ck-eta--warn .i{color:var(--warn)}
-.ck-eta--bad .i{color:var(--bad)}
 .ck-eta--l{height:26px;padding:0 11px 0 8px;font-size:13px;gap:6px}
 .ck-eta--l .i{width:15px;height:15px}
 /* Infobulle unique par écran */
@@ -1287,7 +1342,7 @@ svg{display:block}
 .ck-canal li:first-child i{background:var(--ck-ink)}
 .screen.is-active .ck-canal i{animation:ck-grow .7s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
 .ck-canal b{font-weight:600;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
-/* Projection : une ligne par garage ; les sites 2 à 5 sont fictifs (tirets, encre secondaire) */
+/* Projection : une ligne par site, tous chiffres fictifs ; les sites 2 à 5 n'existent pas (tirets, encre secondaire) */
 .ck-proj{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-proj th,.ck-proj td{height:18px;padding:0 10px 0 0;text-align:right;font-weight:400}
 .ck-proj thead th{padding-bottom:3px;font-size:11px;color:var(--text-2)}
@@ -1296,9 +1351,9 @@ svg{display:block}
 .ck-proj tbody th{display:flex;align-items:center;gap:5px;font-weight:600}
 .ck-proj tbody th .i{width:12px;height:12px;color:var(--text-2)}
 .ck-proj tbody tr{border-top:1px solid var(--line)}
-.ck-proj tr.is-real td{color:var(--text);font-weight:600}
-.ck-proj tr.is-fake{border-top-style:dashed;color:var(--text-2)}
-.ck-proj tr.is-fake th{font-weight:500;color:var(--text-2)}
+.ck-proj tr.is-first td{color:var(--text);font-weight:600}
+.ck-proj tr.is-more{border-top-style:dashed;color:var(--text-2)}
+.ck-proj tr.is-more th{font-weight:500;color:var(--text-2)}
 .ck-today{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:14px}
 .ck-dec{flex:1}
 .ck-dec-list{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -1311,6 +1366,8 @@ svg{display:block}
 .ck-slots{display:inline-flex;gap:3px;margin-right:2px}
 .ck-slots i{width:13px;height:13px;border-radius:3px;background:var(--ck-ink)}
 .ck-slots i.x{background:transparent;border:1.500px dashed var(--bad)}
+/* Décision prise : l'alerte est réglée, les deux créneaux manquants redeviennent neutres (la pastille aussi, par cockpit.js) */
+.ck-dec-row.is-done .ck-slots i.x{border-color:var(--line-2)}
 .ck-dec-act{display:flex;flex-direction:column;gap:6px}
 .ck-dec-act .btn{width:100%}
 .ck-dec-done{display:none;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;line-height:1.4;color:var(--text-2)}
@@ -1388,11 +1445,11 @@ svg{display:block}
 .ck-colm-c .meter{flex:1;height:3px}
 .ck-colm-c .meter>i{background:var(--ck-ink-2)}
 .ck-colm--jam{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
-.ck-colm--jam .ck-colm-c{color:var(--bad)}
+.ck-colm--jam .ck-colm-c{color:var(--bad-ink)}
 .ck-colm--jam .ck-colm-c .meter>i{background:var(--bad)}
-.ck-jam{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--bad)}
-.ck-jam .i{width:12px;height:12px;stroke-width:2.200}
-.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--bad);white-space:nowrap}
+.ck-jam{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--bad-ink)}
+.ck-jam .i{width:12px;height:12px;stroke-width:2.200;color:var(--bad)}
+.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--bad-ink);white-space:nowrap}
 .ck-queue::before,.ck-queue::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--bad) 45%,transparent)}
 .ck-none{flex:1;display:grid;place-items:center;font-size:11px;color:var(--text-3)}
 .ck-car{position:relative;flex:none;display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;padding:5px 6px 6px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2);text-align:left;transition:border-color .15s,background .15s,opacity .2s}
@@ -1471,14 +1528,24 @@ svg{display:block}
 .ck-simc .ck-gains{margin-top:auto}
 .ck-sim-l{font-size:12px;color:var(--text-2);margin-bottom:4px}
 .ck-sim-d{display:flex;align-items:flex-end;gap:16px}
-.ck-sim-was{display:flex;align-items:center;gap:8px;padding-bottom:4px;font-size:12px;color:var(--text-3);white-space:nowrap}
+/* Le délai d'avant, barré, et sous lui le gain dit en toutes lettres : « 1,6 jour de moins par véhicule » */
+.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-3);white-space:nowrap}
 .ck-sim-was s{text-decoration-thickness:1px}
 .ck-gains{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .ck-gain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}
 .ck-gain b{font:500 23px/1.15 var(--f-ui);letter-spacing:-.02em}
 .ck-gain b small{font-size:12.500px;font-weight:400;letter-spacing:0;color:var(--text-2)}
 .ck-gain>span{font-size:11.500px;color:var(--text-3)}
-.ck-gain .ck-fin-m{margin:3px 0 2px}
+/* La liste des leviers qui libèrent du temps d'atelier passe à la ligne plutôt que d'être coupée */
+.ck-gain>.ck-gain-w{line-height:1.4;white-space:normal;text-wrap:pretty}
+/* Le plafond : la charge des cabines, lue dans le Planning, avec le lien pour y aller */
+.ck-sim-cap{display:flex;align-items:flex-start;gap:7px;font-size:11.500px;line-height:1.45;color:var(--text-2)}
+.ck-sim-cap>.i{width:14px;height:14px;flex:none;margin-top:1px;color:var(--bad)}
+/* Jeudi réglé : cabines pleines, sans dépassement. Ce n'est plus une alerte. */
+.ck-sim-cap.is-full>.i{color:var(--text-2)}
+.ck-sim-cap b{font-weight:600;color:var(--text)}
+.ck-sim-cap .ck-link{font-size:11.500px;vertical-align:baseline}
+.ck-sim-cap .ck-link .i{width:12px;height:12px}
 .ck-gauge{position:relative;flex:none;height:34px;margin:14px 0 10px}
 .ck-gauge-tr{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--surface-3)}
 .ck-gauge-g{position:absolute;top:7px;height:4px;left:var(--a);right:calc(100% - var(--b));border-radius:2px;background:var(--ok);transition:left .6s var(--ease)}
@@ -1576,19 +1643,20 @@ svg{display:block}
 .ck-sug>.i{width:18px;height:18px}
 .ck-sug p{flex:1;min-width:0;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ck-sug p b{font-weight:600;color:var(--text)}
-.ck-sug.is-done{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
-.ck-sug.is-done>.i{color:var(--ok)}
-.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:36px repeat(2,minmax(0,1.25fr)) repeat(7,minmax(0,1fr)) 92px;gap:3px 4px}
+/* Décision prise (créneau proposé, ou restitutions reportées) : le bandeau reste neutre, ce n'est pas encore une bonne nouvelle */
+.ck-sug.is-done{border-color:var(--line-2)}
+/* Onze lignes : deux cabines, le marbre, puis huit personnes (le chef d'atelier et l'accueil compris) */
+.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:30px repeat(2,minmax(0,1.450fr)) repeat(9,minmax(0,1fr)) 92px;gap:3px 4px}
 .ck-day{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;white-space:nowrap}
 .ck-day small{font-size:11px;font-weight:400;color:var(--text-3)}
 .ck-day.is-today{background:var(--text);color:var(--bg)}
 .ck-day.is-today small{color:inherit;opacity:.65}
-.ck-res{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
-.ck-res-t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.500px;font-weight:600;line-height:1.25;white-space:nowrap}
+.ck-res{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
+.ck-res-t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.500px;font-weight:600;line-height:1.150;white-space:nowrap}
 .ck-res-t span{font-size:11.500px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-2)}
-.ck-res-t span.is-over{color:var(--bad)}
-.ck-res small{font-size:11px;line-height:1.25;color:var(--text-2);white-space:nowrap}
-.ck-res .meter{height:3px;margin-top:3px}
+.ck-res-t span.is-over{color:var(--bad-ink)}
+.ck-res small{font-size:11px;line-height:1.150;color:var(--text-2);white-space:nowrap}
+.ck-res .meter{height:3px;margin-top:2px}
 .ck-res .meter>i{background:var(--ck-ink-2);transition:width .5s var(--ease),background .3s}
 .ck-res .meter.is-over>i{background:var(--bad)}
 .ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:3px;border-radius:10px;background:var(--surface)}
@@ -1607,19 +1675,30 @@ svg{display:block}
 .ck-b--off{background:transparent;color:var(--text-3)}
 .ck-cell--eve{grid-template-rows:repeat(3,minmax(0,1fr))}
 .ck-cell--eve .ck-b{font-size:11px}
-.ck-plan.is-fixed .ck-cell--eve{grid-template-rows:repeat(2,minmax(0,1fr))}
-.ck-plan.is-fixed .ck-cell--eve .ck-b{font-size:11px}
-.ck-b--over{grid-column:1;background:color-mix(in srgb,var(--bad) 22%,var(--surface));box-shadow:inset 0 0 0 1px var(--bad);color:color-mix(in srgb,var(--bad) 50%,var(--text));font-weight:600}
-.ck-b--over .i{color:var(--bad)}
+/* La G63 est passée dans la case du soir : il reste deux passages dans la journée */
+.ck-cell--eve.is-moved{grid-template-rows:repeat(2,minmax(0,1fr))}
+.ck-b--over{grid-column:1;background:var(--bad-fill);color:#fff;font-weight:600}
 .ck-b--over small{color:inherit;font-weight:400}
-.ck-b--moved{flex:1;justify-content:center;padding:0 2px;background:var(--text);color:var(--bg);font-weight:600;transition:transform .6s var(--ease)}
+/* Reporté, client prévenu : l'alerte est réglée, le bloc redevient neutre */
+.ck-b--gone{grid-column:1;background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--text-2)}
+/* Proposé aux peintres, pas encore confirmé : un contour, pas un aplat (case du soir, remontage du vendredi, pastille des peintres) */
+.ck-b--moved{flex:1;justify-content:center;padding:0 2px;background:transparent;box-shadow:inset 0 0 0 1px var(--text);color:var(--text);font-weight:600;transition:transform .6s var(--ease)}
+.ck-b--if{background:transparent;box-shadow:inset 0 0 0 1px var(--text);color:var(--text);font-weight:600}
+.ck-b--if small{font-weight:400}
+.ck-plan.is-eve .ck-b--if{animation:pop .4s var(--ease) both}
 .ck-eve{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:2px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font-size:11px;line-height:1.25;color:var(--text-2);text-align:center;white-space:nowrap;transition:box-shadow .3s}
-.ck-plan.is-fixed .ck-eve{grid-row:1/3}
+.ck-cell--eve.is-moved .ck-eve{grid-row:1/3}
 .ck-eve.is-open{box-shadow:inset 0 0 0 1px var(--line-2);color:var(--text-2)}
-.ck-b small.ck-extra{display:none;margin-left:auto;padding:1px 6px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600}
-.ck-plan.is-fixed .ck-b small.ck-extra{display:inline-block;animation:pop .4s var(--ease) both}
+/* Jeudi des peintres, une fois le passage du soir proposé : la journée tient sur la première moitié, la proposition dessous */
+.ck-b--ask{display:none}
+.ck-plan.is-eve .ck-cell--ask .ck-b--full{grid-row:1}
+.ck-plan.is-eve .ck-b--ask{display:flex}
 .ck-lane-l{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 9px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;line-height:1.3}
 .ck-lane-l small{font-size:11px;font-weight:400;color:var(--text-2)}
+/* Note au pied de la colonne des postes : les rôles sont une hypothèse */
+.ck-plan-n{display:flex;align-items:flex-start;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;font-weight:400;line-height:1.250;color:var(--text-2)}
+.ck-plan-n .i{width:12px;height:12px;flex:none;margin-top:1px}
+.ck-plan-n span{text-wrap:balance}
 .ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
 .ck-lane.is-past{opacity:.85}
 .ck-lane.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
@@ -1628,12 +1707,13 @@ svg{display:block}
 .ck-lane li .i{width:12px;height:12px;stroke-width:2.200;flex:none}
 .ck-lane li.ok .i{color:var(--ok)}
 .ck-lane li.warn{color:var(--warn)}
-.ck-lane li.bad{color:var(--bad)}
+.ck-lane li.bad{color:var(--bad-ink)}
+.ck-lane li.bad .i{color:var(--bad)}
 .ck-lane li.hot{align-self:flex-start;padding:2px 8px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600}
 .ck-lane ul{display:flex;flex-direction:column;gap:2px}
 
 /* ---------- 6 · Comptes ---------- */
-/* Vos établissements, repris de l'outil du dirigeant : une bande, au-dessus des comptes ouverts aux autres */
+/* Vos sites, à reprendre de l'outil du dirigeant : une bande, au-dessus des comptes ouverts aux autres */
 .ck-sites{flex:none;display:flex;align-items:center;gap:18px;padding:7px 16px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-sites-h{display:flex;flex-direction:column;gap:1px;line-height:1.25}
 .ck-sites-h b{font-size:13px;font-weight:600;color:var(--text)}
@@ -1654,10 +1734,10 @@ svg{display:block}
 .ck-stp-t i{display:block;height:5px;width:calc(48px*var(--k));min-width:2px;border-radius:0 3px 3px 0;background:var(--ck-ink-2)}
 .ck-stp.is-jam{margin:0 -8px;padding:0 8px;border-radius:var(--r-s);border-top-color:transparent;background:color-mix(in srgb,var(--bad) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 50%,transparent)}
 .ck-stp.is-jam+.ck-stp{border-top-color:transparent}
-.ck-stp.is-jam .ck-stp-t{color:var(--bad);font-weight:600}
+.ck-stp.is-jam .ck-stp-t{color:var(--bad-ink);font-weight:600}
 .ck-stp.is-jam .ck-stp-t i{background:var(--bad)}
-.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad);white-space:nowrap}
-.ck-stp-note .i{width:14px;height:14px;stroke-width:2}
+.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad-ink);white-space:nowrap}
+.ck-stp-note .i{width:14px;height:14px;stroke-width:2;color:var(--bad)}
 .ck-stp-note span{color:var(--text-2)}
 .ck-op-list{flex:1;display:flex;flex-direction:column;min-height:0}
 .ck-op{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 104px;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-content:center;align-items:center;border-top:1px solid var(--line);font-size:12px}
@@ -1668,7 +1748,9 @@ svg{display:block}
 .ck-op>.btn{grid-column:3;grid-row:1/3;width:100%}
 .ck-op-a{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:7px;min-width:0;font-size:11.500px;color:var(--text-2);white-space:nowrap}
 .ck-op-a .chip{height:19px;padding:0 7px;font-size:11px}
-.ck-op-a b{font-weight:500;color:var(--text)}
+/* La prochaine action cède la place avant de toucher le bouton : le responsable reste entier, à 10 px au moins */
+.ck-op-a b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--text)}
+.ck-op-a>span{flex:none}
 .ck-op-a .ck-av{margin-right:-3px}
 .ck-eta--n .i{color:var(--text-2)}
 .ck-op.is-new{animation:ck-flash 1.600s ease both}
@@ -1721,7 +1803,7 @@ svg{display:block}
 .ck-pay-r{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:12px;row-gap:10px;align-content:center;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
 .ck-pay-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
 .ck-pay-n span{font-size:11.500px;color:var(--text-2)}
-.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums;text-align:right}
+.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad-ink);font-variant-numeric:tabular-nums;text-align:right}
 .ck-pay-f{grid-column:1/3;display:flex;flex-direction:column;gap:6px;margin:0;padding:0 0 0 10px;border-left:2px solid color-mix(in srgb,var(--bad) 45%,transparent);list-style:none}
 .ck-pay-f li{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;column-gap:10px;font-size:12px;line-height:1.3;color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-pay-f li>:nth-child(n+2){text-align:right}
@@ -1845,6 +1927,12 @@ svg{display:block}
 .at-trk>:last-child{flex:1}
 .at-col--enc .at-col-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 .at-col--enc .at-col-none{grid-column:1 / -1}
+/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte, la plaque et le libellé se resserrent de quelques pixels */
+.at-col--enc .at-card{padding-inline:7px}
+.at-col--enc .at-card-top{gap:5px}
+.at-col--enc .at-card-k{font-size:12px}
+.at-col--enc .at-plate{letter-spacing:.03em}
+.at-col--enc .at-plate>span{padding:0 4px}
 .at-col{--c:var(--text-2);min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:8px 7px 8px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-col--att{--c:var(--at-att)}
 .at-col--sur{--c:var(--at-sur)}
@@ -1980,14 +2068,19 @@ svg{display:block}
 .at-resa-g b{font-size:17px;font-weight:600}
 .at-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .at-ph{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--text-3)}
-.at-ph-e{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-3)}
-.at-ph-e .i{width:24px;height:24px}
-.at-ph-e small{font-size:13px}
+/* quatre emplacements de photo, nommés : la vue attendue, puis l'heure de la prise. Aucune image inventée ne joue la photo */
+.at-ph-e{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text-3);text-align:center}
+.at-ph-e>.i{width:24px;height:24px}
+.at-ph-e small{font-size:13px;line-height:1.25}
+.at-ph-t{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--ok)}
+.at-ph-t .i{width:14px;height:14px}
+.at-ph-x{color:var(--at-sur)}
 .at-why{display:flex;gap:8px;margin-top:auto;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.4;color:var(--text-2)}
 .at-why .i{width:17px;height:17px;margin-top:1px;flex:none;color:var(--text)}
-.at-ph .shot{position:absolute;inset:0;border-radius:0;aspect-ratio:auto}
-.at-ph .shot-tag{font-size:12px;height:26px;left:8px;top:auto;bottom:8px}
-.at-ph.is-on{border-style:solid;border-color:var(--edge);animation:pop .4s var(--ease)}
+/* photo prise : le cadre reste un emplacement (pointillé), teinté de vert comme un geste fait */
+.at-ph.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent);animation:pop .4s var(--ease)}
+.at-ph.is-on .at-ph-e{color:var(--text)}
+.at-ph.is-on .at-ph-e>.i{color:var(--ok)}
 .at-edl{display:flex;gap:8px;font-size:14px;line-height:1.4;color:var(--text-2);transition:opacity .3s}
 .at-edl .i{width:17px;height:17px;margin-top:1px;flex:none}
 .at-edl.is-off{opacity:0}
@@ -2247,10 +2340,10 @@ svg{display:block}
 .at-stock-s{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--text-2)}
 .at-stock-s span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--at-sur)}
 .at-stock-s .i{width:14px;height:14px}
-.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13.5px;color:var(--text-3);transition:background .3s,color .3s}
+/* le branchement sur son application de stock reste à faire : une mention, pas un envoi réussi (pas d'état vert).
+   Le filet pointillé est un contour, pas une bordure : il ne prend pas de place, la ligne garde sa place et sa taille à tous les zooms du lecteur */
+.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;outline:1px dashed var(--line-2);outline-offset:-1px;font-size:13.5px;color:var(--text-2)}
 .at-stock-app .i{width:16px;height:16px;flex:none}
-.at-stock.is-ok .at-stock-app{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--text)}
-.at-stock.is-ok .at-stock-app .i{color:var(--ok)}
 .at-dict{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:14px 16px}
 .at-lockchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
 .at-lockchip .i{width:13px;height:13px}
@@ -2284,9 +2377,10 @@ svg{display:block}
 .at-sub li.is-wait .at-sub-m{border-color:var(--at-sur);border-style:dashed}
 .at-sub li:not(.is-done):not(.is-wait) b{color:var(--text-2);font-weight:500}
 .at-plaq{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding:12px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(255,255,255,.04)}
-.at-plaq ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* une seule plaquette, celle ajustée à la voiture : la cliente vient la voir, elle ne choisit pas entre deux formules */
+.at-plaq ul{display:grid;gap:8px}
 .at-plaq li{display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;border-radius:11px;background:rgba(255,255,255,.05);font-size:13.5px;line-height:1.3;color:var(--text-2)}
-.at-plaq li b{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,#E2DFD6,#C9C6BC);color:#1B1B1E;font:600 14px/1 var(--f-mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.at-plaq li b{min-width:30px;height:30px;padding:0 8px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,#E2DFD6,#C9C6BC);color:#1B1B1E;font:600 13px/1 var(--f-mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .at-plaq-n{font-size:13.5px;color:var(--text-2)}
 .at-send{display:flex;flex-direction:column;gap:11px;padding:14px 16px 16px;min-height:0}
 .at-photo{position:relative;height:258px;flex:none;border-radius:16px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.03)}
@@ -2294,12 +2388,15 @@ svg{display:block}
 .at-photo-empty p{font-size:15px;color:var(--text-2)}
 .at-photo-ic{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2)}
 .at-photo-ic .i{width:24px;height:24px}
-.at-photo.is-on{border-style:solid;border-color:var(--edge)}
-.at-scene{position:absolute;inset:0;background-color:#C9D2D8;animation:fade .5s ease both}
-.at-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 50%,rgba(20,24,28,.22)),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.3),transparent 60%)}
-.at-scene svg{position:absolute;left:12%;right:12%;bottom:9%;width:76%;height:auto;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
-.at-scene .shot-tag{z-index:2;font-size:12px;height:26px}
-.at-scene-l{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(20,20,22,.6);color:#fff;font-size:12px;font-weight:500;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* photo prise : le cadre reste un emplacement de photo (pointillé, icône, légende), teinté de vert comme un geste fait.
+   Il dit ce que la photo montre, qui l'a prise et quand ; aucun dessin ne joue la photo */
+.at-photo.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.at-photo-done{position:absolute;inset:0;height:auto;gap:7px;padding:40px 16px 12px;animation:fade .5s ease both}
+.at-photo-done .at-st{position:absolute;left:10px;top:10px}
+.at-photo-done .at-photo-ic{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.at-photo-done p{font-weight:500;color:var(--text)}
+.at-photo-done small{font-size:13.5px;line-height:1.35;color:var(--text-2)}
+.at-photo-done .at-photo-meta{margin-top:5px;font-size:13px;color:var(--text-3)}
 .at-photo-n{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--text-2)}
 .at-photo-n .i{width:17px;height:17px;flex:none;margin-top:1px;color:var(--at-sur)}
 .at-msg{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(255,255,255,.05)}
@@ -2308,9 +2405,9 @@ svg{display:block}
 .at-msg-h span{font-size:13px;color:var(--text-2)}
 .at-msg-b{display:flex;gap:12px;align-items:flex-start}
 .at-msg-b p{flex:1;font-size:15.5px;line-height:1.45}
-.at-msg-th{position:relative;width:76px;height:54px;flex:none;border-radius:9px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.04)}
-.at-msg-th .at-scene svg{bottom:6%}
-.at-msg-th .at-scene{animation:none}
+.at-msg-th{position:relative;width:76px;height:54px;flex:none;display:grid;place-items:center;border-radius:9px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.04);color:var(--text-3)}
+.at-msg-th .i{width:20px;height:20px}
+.at-msg-th.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent);color:var(--ok)}
 .at-msg-sig{font-size:13px;color:var(--text-3)}
 .at-send-f{display:flex;align-items:center;gap:10px;margin-top:auto}
 .at-send-f .btn{flex:1}
@@ -3510,17 +3607,17 @@ svg{display:block}
           <div class="desk-chrome"><i></i><i></i><i></i><span>Modena OS · Cockpit</span></div>
           <div class="artboard">
 <!-- ===================== COCKPIT · 1/7 · Aujourd'hui : le point du jour, puis trois décisions ===================== -->
-<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Le point du jour, par garage, en un regard. Les trois décisions du jour viennent ensuite." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque garage, les demandes, les clients, le panier moyen et le canal.">
+<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Ce que vous verriez après 90&nbsp;jours d'usage&nbsp;: le point du jour, par site, en un regard, puis les trois décisions du jour." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--today">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Mardi 15 décembre 2026 · <span class="nocaps">8&nbsp;h&nbsp;12</span> · ouverture à <span class="nocaps">9&nbsp;h</span></p>
+          <p class="eyebrow">Mardi 15 décembre 2026 · <span class="nocaps">8&nbsp;h&nbsp;12</span> · accueil à <span class="nocaps">9&nbsp;h</span></p>
           <h1 class="d-title"><span data-only="direction">Bonjour <span data-ck-boss>Mathieu</span>.</span><span data-only="garage">Bonjour Sarah.</span> Le point du jour, puis trois décisions.</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Atelier en direct</span>
+          <span class="chip"><i class="live"></i>Atelier en direct · équipe dès 8&nbsp;h</span>
           <button class="btn ck-btn" type="button" data-go="cockpit-2">Voir l'atelier<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         </div>
       </header>
@@ -3533,9 +3630,9 @@ svg{display:block}
           </div>
           <div class="ck-pdj-r">
             <span class="chip ck-chip-proj" id="ck-pdj-chip" hidden><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Projection fictive</span>
-            <div class="seg" id="ck-sites" role="radiogroup" aria-label="Établissement">
+            <div class="seg" id="ck-sites" role="radiogroup" aria-label="Site">
               <button type="button" role="radio" class="on" aria-checked="true" tabindex="0" data-site="one">Courbevoie</button>
-              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 garages</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 sites</button>
             </div>
           </div>
         </div>
@@ -3554,11 +3651,11 @@ svg{display:block}
                 <span class="ck-dec-n display" aria-hidden="true">1</span>
                 <div class="ck-dec-body">
                   <h3 class="ck-dec-t">Cabines de peinture saturées jeudi</h3>
-                  <p class="ck-dec-p">Sans action, deux restitutions glissent d'un jour&nbsp;: la G63 de M.&nbsp;Ruiz et la MC20 de M.&nbsp;Darmon.</p>
-                  <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
+                  <p class="ck-dec-p">Sans action, deux restitutions glissent à la semaine suivante. La&nbsp;G63 de M.&nbsp;Ruiz peut passer en cabine le soir&nbsp;; la MC20 de M.&nbsp;Darmon attend l'accord de son client.</p>
+                  <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad" id="ck-thu-chip"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
                 </div>
                 <div class="ck-dec-act">
-                  <button class="btn ck-btn btn--primary" type="button" data-act="slot">Ouvrir un créneau 19&nbsp;h–21&nbsp;h</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="slot">Proposer un créneau du soir jeudi</button>
                   <button class="btn ck-btn btn--ghost" type="button" data-act="shift">Prévenir M.&nbsp;Ruiz et M.&nbsp;Darmon</button>
                 </div>
                 <div class="ck-dec-done" aria-live="polite"></div>
@@ -3566,7 +3663,7 @@ svg{display:block}
               <li class="ck-dec-row" data-dec="b">
                 <span class="ck-dec-n display" aria-hidden="true">2</span>
                 <div class="ck-dec-body">
-                  <h3 class="ck-dec-t">PPF intégral à 4&nbsp;820&nbsp;€</h3>
+                  <h3 class="ck-dec-t">PPF intégral à 6&nbsp;920&nbsp;€</h3>
                   <p class="ck-dec-p">Bentley Continental GT, M.&nbsp;Delacroix, devis rouvert hier soir. Un PPF se décide en voyant les films.</p>
                   <div class="ck-dec-m"><span class="chip chip--warn"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Sans réponse depuis 3&nbsp;jours</span><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Sur rendez-vous</span></div>
                 </div>
@@ -3580,7 +3677,7 @@ svg{display:block}
                 <span class="ck-dec-n display" aria-hidden="true">3</span>
                 <div class="ck-dec-body">
                   <h3 class="ck-dec-t">LuxDrive Location, contrat prêt à signer</h3>
-                  <p class="ck-dec-p">Compte pro loueur. Tarifs et accès au portail déjà paramétrés, il ne manque que <span data-only="direction">votre signature</span><span data-only="garage">la signature de Mathieu</span>.</p>
+                  <p class="ck-dec-p">Compte pro loueur. Il ne manque que <span data-only="direction">votre signature</span><span data-only="garage">la signature de Mathieu</span>&nbsp;; les tarifs et les accès au portail suivent le contrat.</p>
                   <div class="ck-dec-m"><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>Environ 6 véhicules par mois</span><span class="chip chip--ok"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Contrat prêt</span></div>
                 </div>
                 <div class="ck-dec-act">
@@ -3605,7 +3702,7 @@ svg{display:block}
             </ul>
           </section>
           <section class="ck-card ck-feed" aria-label="En direct">
-            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site, WhatsApp, e-mail, caisse</span></div>
+            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site web, WhatsApp, e-mail, caisse</span></div>
             <ul>
               <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S · 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
               <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G · déchromage, à chiffrer</small></li>
@@ -3632,10 +3729,10 @@ svg{display:block}
         </div>
         <div class="ck-head-r" id="ck-legend" aria-label="Temps avant restitution"></div>
       </header>
-      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le garage"></section>
+      <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le site"></section>
       <div class="ck-bar">
         <div class="ck-tabs" id="ck-flows" role="tablist" aria-label="Prestation"></div>
-        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Source&nbsp;: votre outil et les tablettes de l'Atelier</p>
+        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Exemple d'états · tablettes de l'Atelier</p>
         <div class="seg" id="ck-filter" role="group" aria-label="Filtrer les véhicules"></div>
       </div>
       <div class="ck-board" id="ck-board"></div>
@@ -3646,7 +3743,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== COCKPIT · 3/7 · Goulots : mesurer, puis simuler ===================== -->
-<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place avant le début et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: la durée réelle des prestations vous intéresse, et le temps passé sur place avant le début.">
+<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place avant le début et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--goul">
@@ -3670,7 +3767,7 @@ svg{display:block}
           <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture · 204&nbsp;dossiers</span></div>
           <div class="ck-time-top">
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
-            <p><b>4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution, le véhicule attend 64&nbsp;% du temps.</p>
+            <p><b>Avant, 4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution&nbsp;: 64&nbsp;% du temps à attendre.</p>
           </div>
           <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
           <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span><i class="g"></i>Temps gagné par les leviers actifs</span></div>
@@ -3683,7 +3780,7 @@ svg{display:block}
             <tbody></tbody>
             <tfoot><tr><th scope="row" colspan="4">Moyenne, toutes prestations</th><td>1&nbsp;h&nbsp;50</td></tr></tfoot>
           </table>
-          <p class="ck-dur-src"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Référence&nbsp;: votre catalogue, et pour le Lavage essentiel les 12&nbsp;étapes de votre fiche.</span></p>
+          <p class="ck-dur-src"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Références&nbsp;: un exemple. Les vôtres viendront de votre catalogue et de vos fiches d'étapes.</span></p>
         </section>
 
         <section class="ck-card ck-lev rise" style="--i:2" aria-label="Six attentes, six leviers">
@@ -3696,10 +3793,10 @@ svg{display:block}
         <section class="ck-card ck-simc rise" style="--i:3" aria-label="Résultat simulé">
           <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers actifs sur 6</span></div>
           <div class="ck-sim" aria-live="polite">
-            <p class="ck-sim-l">Délai moyen, carrosserie-peinture</p>
+            <p class="ck-sim-l">Délai moyen par véhicule, carrosserie-peinture</p>
             <div class="ck-sim-d">
               <b class="ck-hero"><span id="ck-sim-d">5,6</span><small>j</small></b>
-              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;j de moins</span></span></div>
+              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;jour de moins par véhicule</span></span></div>
             </div>
           </div>
           <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
@@ -3708,12 +3805,11 @@ svg{display:block}
             <i class="ck-gauge-dot"></i>
             <span class="ck-gauge-t ck-gauge-t--l">4&nbsp;j</span>
             <span class="ck-gauge-t" style="--p:41.700%">Objectif 5,5&nbsp;j</span>
-            <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Aujourd'hui 7,2&nbsp;j</span>
+            <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Avant 7,2&nbsp;j</span>
           </div>
           <div class="ck-gains">
-            <div class="ck-gain"><b><span id="ck-sim-v">+6</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
-            <div class="ck-gain" data-only="direction"><b><span id="ck-sim-ca">+20&nbsp;700&nbsp;€</span> <small>HT par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 248&nbsp;400&nbsp;€ HT sur un an</span></div>
-            <div class="ck-gain" data-only="garage"><span class="ck-fin-m"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Vue direction</span><span>Chiffre d'affaires simulé&nbsp;: réservé à la direction</span></div>
+            <div class="ck-gain"><b><span id="ck-sim-v">+1</span> <small>véhicule par mois, au plus</small></b><span class="ck-gain-w" id="ck-sim-vs">Temps d'atelier libéré par&nbsp;: accord client en ligne.</span></div>
+            <p class="ck-sim-cap" id="ck-sim-cap"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b id="ck-sim-capt">Cabines à 109&nbsp;% cette semaine&nbsp;:</b> le gain se prend d'abord en délai. <button type="button" class="ck-link" data-go="cockpit-5">Voir le planning<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button></span></p>
           </div>
         </section>
       </div>
@@ -3738,8 +3834,8 @@ svg{display:block}
       </header>
 
       <div class="ck-kpis ck-kpis--4">
-        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">127&nbsp;600&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 2&nbsp;jours, photo sur WhatsApp</span></article>
+        <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">129&nbsp;700&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 1,2&nbsp;j, photo sur WhatsApp</span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis transformés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Relances parties seules<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
@@ -3766,12 +3862,12 @@ svg{display:block}
               <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32&nbsp;%" data-tl="WhatsApp · 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
               <i class="ck-src-ref" aria-hidden="true"><span>Moyenne 41&nbsp;%</span></i>
             </div>
-            <p class="ck-fun-note"><b>Le site web transforme à 58&nbsp;%</b> mais ne pèse que 13&nbsp;% des devis. C'est le canal à ouvrir avec Devis Express.</p>
+            <p class="ck-fun-note"><b>Le site web transforme à 58&nbsp;%</b> mais ne pèse que 13&nbsp;% des devis. C'est le canal à pousser, avec Devis Express.</p>
           </section>
         </div>
 
         <section class="ck-card ck-quotes" aria-label="Devis ouverts">
-          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><span><b>38</b> devis<span data-only="direction"> · <b>127&nbsp;600&nbsp;€</b></span> · les plus récents et les plus chauds</span></span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><span><b>38</b> devis<span data-only="direction"> · <b>129&nbsp;700&nbsp;€</b></span> · les plus récents et les plus chauds</span></span></div>
           <div class="ck-tbl-h"><span>Véhicule, client, prestation</span><span>Montant TTC</span><span>Âge et suite</span><span></span></div>
           <div class="ck-q-list" id="ck-quotes"></div>
           <div class="ck-seq-foot">
@@ -3781,26 +3877,26 @@ svg{display:block}
         </section>
       </div>
       <div class="ck-veil" id="ck-veil-4" hidden></div>
-      <div class="ck-drawer" id="ck-drawer-4" hidden role="dialog" aria-modal="true" aria-label="Dossier reçu par le site"></div>
+      <div class="ck-drawer" id="ck-drawer-4" hidden role="dialog" aria-modal="true" aria-label="Dossier reçu par le site web"></div>
     </main>
   </div>
 </section>
 
 <!-- ===================== COCKPIT · 5/7 · Planning : la charge par poste ===================== -->
-<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, lue dans votre planning, cabines en rotation. Le système propose le créneau qui évite le retard, le garage décide." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
+<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, à lire dans votre planning si votre outil l'exporte, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main" style="gap:12px">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Planning · semaine 51 · repris de votre outil</p>
+          <p class="eyebrow">Exemple de planning · semaine 51</p>
           <h1 class="d-title">La charge se lit par poste</h1>
         </div>
         <div class="ck-head-r">
           <div class="ck-fil" id="ck-fil" role="group" aria-label="Fil rouge&nbsp;: la 911 Carrera S de Camille Laurent">
             <dl>
               <dt><span class="ck-fil-car">911 Carrera S</span></dt><dd data-fil="in">dépôt jeu. 17, 9&nbsp;h&nbsp;00</dd>
-              <dt>Durée atelier</dt><dd data-fil="ready">prête mar. 22 vers 15&nbsp;h</dd>
+              <dt>Durée atelier</dt><dd data-fil="ready">prête mar. 22 vers 13&nbsp;h</dd>
               <dt>Annoncée au client</dt><dd data-fil="out">mar. 22, à partir de 17&nbsp;h&nbsp;30</dd>
             </dl>
           </div>
@@ -3809,8 +3905,8 @@ svg{display:block}
       </header>
       <div class="ck-sug" id="ck-sug">
         <svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>
-        <p id="ck-sug-t"><b>Créneau proposé&nbsp;: jeudi de 19&nbsp;h à 21&nbsp;h, dans les deux cabines.</b> La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.</p>
-        <button class="btn ck-btn btn--primary" type="button" id="ck-sug-go">Ouvrir le créneau</button>
+        <p id="ck-sug-t"><b>Créneau possible&nbsp;: jeudi de 18&nbsp;h à 21&nbsp;h&nbsp;30, en cabine&nbsp;1, pour la G63.</b> Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien&nbsp;: elle passe à la semaine suivante.</p>
+        <button class="btn ck-btn btn--primary" type="button" id="ck-sug-go">Proposer aux peintres</button>
       </div>
       <div class="ck-plan" id="ck-plan"></div>
     </main>
@@ -3818,29 +3914,29 @@ svg{display:block}
 </section>
 
 <!-- ===================== COCKPIT · 6/7 · Comptes : les ouvertures, marche par marche ===================== -->
-<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque ouverture de compte vous mobilise&nbsp;: démo, paramétrage, agenda." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
+<section class="screen" data-product="cockpit" data-step="6" data-title="Les ouvertures de comptes, pilotées" data-goulot="Chaque compte pro s'ouvre à la main&nbsp;: contrat, grille de tarifs, accès au portail." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow" id="ck-acc-eye">Comptes · lus dans la plateforme de réservation</p>
+          <p class="eyebrow" id="ck-acc-eye">Comptes · clients pros&nbsp;: concessions, loueurs, flottes</p>
           <h1 class="d-title">Ouvertures de comptes</h1>
         </div>
         <div class="ck-head-r">
           <div class="seg" id="ck-acc-seg" role="group" aria-label="Type de compte">
-            <button type="button" data-set="garages" class="on">Garages partenaires</button>
-            <button type="button" data-set="pros">Clients pros</button>
+            <button type="button" data-set="pros" class="on">Clients pros</button>
+            <button type="button" data-set="garages">Garages partenaires</button>
           </div>
           <button class="btn ck-btn btn--primary" type="button" id="ck-invite"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Inviter un compte</button>
         </div>
       </header>
       <div class="ck-kpis ck-kpis--4" id="ck-acc-kpis"></div>
       <section class="ck-sites" aria-labelledby="ck-sites-t">
-        <p class="ck-sites-h"><b id="ck-sites-t">Vos établissements</b><small>repris de votre outil</small></p>
+        <p class="ck-sites-h"><b id="ck-sites-t">Vos sites</b><small>à reprendre de votre outil</small></p>
         <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span><b>Modena Courbevoie</b>17 rue Pierre Curie</span></p>
-        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Horaires synchronisés avec Google</span></p>
-        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Acompte ou empreinte bancaire, par établissement</span></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Horaires à brancher sur Google</span></p>
+        <p class="ck-sites-i"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg><span>Acompte ou empreinte bancaire, à régler par site</span></p>
       </section>
       <div class="ck-acc">
         <div class="ck-col">
@@ -3929,11 +4025,11 @@ svg{display:block}
     <main class="at-main">
       <div class="at-head">
         <div class="at-head-t">
-          <p class="eyebrow">Écran de l'entrée&nbsp;· lundi 21 décembre&nbsp;· <span id="at-board-n">14</span> véhicules</p>
+          <p class="eyebrow">Lundi 21 décembre&nbsp;· accueil à 9&nbsp;h, équipe dès 8&nbsp;h&nbsp;· <span id="at-board-n">14</span> véhicules</p>
           <h1 class="at-title">Aujourd'hui à l'atelier</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>États repris de votre outil</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>États de votre outil (exemple)</span>
           <div class="at-seg" id="at-fam" role="radiogroup" aria-label="Prestations affichées">
             <button type="button" role="radio" aria-checked="true" data-fam="all">Toutes</button>
             <button type="button" role="radio" aria-checked="false" tabindex="-1" data-fam="est">Esthétique</button>
@@ -3949,7 +4045,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== ATELIER · 2/7 · Une plaque, et la voiture est reconnue ===================== -->
-<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et sa réservation. L'arrivée est horodatée&nbsp;: l'attente avant démarrage se compte." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: le véhicule et la plaque se saisissent à la main, et l'année exacte manque parfois.">
+<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et, si votre outil l'exporte, sa réservation. L'attente se compte dès l'arrivée." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: le véhicule et la plaque se saisissent à la main, et l'année exacte manque parfois.">
   <div class="at">
     <header class="at-bar" data-at-bar="accueil"></header>
     <main class="at-main">
@@ -3959,7 +4055,7 @@ svg{display:block}
           <h1 class="at-title">Une plaque, et la voiture est reconnue</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Coordonnées et réservation reprises, rien à ressaisir</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Rien à ressaisir, si votre outil exporte la réservation</span>
         </div>
       </div>
 
@@ -3981,9 +4077,9 @@ svg{display:block}
               <div><b>Mini Cooper&nbsp;S</b><span>Véhicule reconnu par la plaque</span></div>
             </div>
             <dl class="at-dl">
-              <div><dt>Année exacte</dt><dd>2022&nbsp;· mise en circulation le 14&nbsp;mars&nbsp;2022</dd></div>
-              <div><dt>Gabarit</dt><dd>Citadine</dd></div>
-              <div><dt>Version</dt><dd>3&nbsp;portes&nbsp;· essence&nbsp;· boîte automatique</dd></div>
+              <div><dt>Année exacte</dt><dd>2022</dd></div>
+              <div><dt>Mise en circulation</dt><dd>14&nbsp;mars&nbsp;2022</dd></div>
+              <div><dt>Gabarit</dt><dd>Citadine, d'après le modèle</dd></div>
             </dl>
           </div>
 
@@ -3999,7 +4095,7 @@ svg{display:block}
               <div><span>Annoncée au client</span><b>Prête à 18&nbsp;h</b></div>
             </div>
           </div>
-          <p class="at-why"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>L'année exacte et le gabarit viennent de la plaque&nbsp;: plus besoin de les chercher, y compris pour un devis PPF.</span></p>
+          <p class="at-why"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>La plaque donne le modèle et la date de première mise en circulation&nbsp;: l'année exacte et le gabarit ne se cherchent plus, même pour un devis PPF.</span></p>
         </section>
 
         <section class="at-panel at-arr-r" aria-label="Réception du véhicule">
@@ -4062,7 +4158,7 @@ svg{display:block}
           <div class="at-hello-off" id="at-hello-off">
             <span class="at-hello-ic"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
             <p class="at-hello-big">La tablette reconnaît la personne, pas le poste.</p>
-            <p class="at-hello-p">Planning du jour, repris de votre outil&nbsp;: au poste lavage aujourd'hui, Yanis&nbsp;T.</p>
+            <p class="at-hello-p">Exemple de planning&nbsp;: au poste lavage aujourd'hui, Yanis&nbsp;T.</p>
           </div>
           <div class="at-hello-on" id="at-hello-on" hidden>
             <div class="at-hi-h">
@@ -4082,7 +4178,7 @@ svg{display:block}
             <h3 class="at-h3">Vos tâches du jour</h3>
             <ol class="at-tasks">
               <li><span class="at-task-t">9&nbsp;h</span><div><b>Mini Cooper&nbsp;S&nbsp;· Lavage essentiel</b><span>Arrivée à 8&nbsp;h&nbsp;52&nbsp;· fiche de 12&nbsp;étapes&nbsp;· 2&nbsp;h</span></div><span class="at-st at-st--sur">À démarrer</span></li>
-              <li><span class="at-task-t">Ce matin</span><div><b>Bentley Continental&nbsp;GT&nbsp;· Lavage essentiel</b><span>11&nbsp;étapes faites sur 12 samedi&nbsp;: le contrôle final reste ouvert</span></div><span class="at-st at-st--enc">À clôturer</span></li>
+              <li><span class="at-task-t">Ce matin</span><div><b>Alfa Romeo Giulia&nbsp;· Lavage essentiel</b><span>11&nbsp;étapes faites sur 12 samedi&nbsp;: le contrôle final reste ouvert</span></div><span class="at-st at-st--enc">À clôturer</span></li>
               <li><span class="at-task-t">16&nbsp;h</span><div><b>BMW M4&nbsp;· Lavage avant restitution</b><span>Après le retour et le remontage des jantes&nbsp;· 30&nbsp;min</span></div><span class="at-st at-st--att">Plus tard</span></li>
             </ol>
             <div class="at-note">
@@ -4098,7 +4194,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== ATELIER · 4/7 · Les étapes de la fiche, une à une ===================== -->
-<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes, reprises de votre outil&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches d'étapes existent déjà dans votre outil&nbsp;; celle du Lavage essentiel est remplie.">
+<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes (ici, un exemple)&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches d'étapes existent déjà dans votre outil&nbsp;; celle du Lavage essentiel est remplie.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -4108,7 +4204,7 @@ svg{display:block}
           <h1 class="at-title">Lavage essentiel&nbsp;· 12&nbsp;étapes&nbsp;· 2&nbsp;h</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Fiche reprise de votre outil</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Exemple de fiche&nbsp;: la vôtre sera reprise telle quelle</span>
         </div>
       </div>
 
@@ -4180,7 +4276,7 @@ svg{display:block}
             <ul class="at-ref-list">
               <li><span>Porsche Taycan&nbsp;GTS</span><b>8&nbsp;min</b></li>
               <li><span>Mini Cooper&nbsp;S</span><b>12&nbsp;min</b></li>
-              <li class="is-warn"><span>Range Rover Sport</span><b data-at-wait="485">1&nbsp;h&nbsp;31</b><small>toujours pas démarrée</small></li>
+              <li class="is-warn"><span>Volvo XC90</span><b data-at-wait="485">1&nbsp;h&nbsp;31</b><small>toujours pas démarrée</small></li>
             </ul>
           </section>
           <p class="at-ref-foot"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Les mêmes mesures remontent au Cockpit, par prestation et par poste.</span></p>
@@ -4221,15 +4317,15 @@ svg{display:block}
             <p class="at-stock-v"><b id="at-stock-a">4,20&nbsp;L</b><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg><b id="at-stock-b">4,08&nbsp;L</b></p>
             <div class="at-gauge" aria-hidden="true"><i class="at-gauge-v" id="at-gauge"></i><i class="at-gauge-th"></i></div>
             <p class="at-stock-s"><span><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Commande à 2&nbsp;L</span><span id="at-stock-left">environ 17&nbsp;lavages avant la commande</span></p>
-            <p class="at-stock-app" id="at-stock-app"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>Envoyé à votre application de stock</span></p>
+            <p class="at-stock-app" id="at-stock-app"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>À brancher sur votre application de stock, si elle accepte un import.</span></p>
           </section>
 
           <section class="at-panel at-dict" id="at-dict" aria-label="Dicter les quantités">
             <div class="at-panel-h"><h2 class="at-h2">Dicter les quantités d'une fiche</h2><span class="at-lockchip"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Direction</span></div>
             <p class="at-dict-p">Le Lavage essentiel est rempli, pas les autres fiches. Vous connaissez les quantités&nbsp;: vous les dictez une fois, l'équipe les confirme ensuite d'un geste.</p>
             <div class="at-dict-ex" id="at-dict-ex">
-              <p><small>Vous dites</small><span>«&nbsp;Décontamination, décontaminant ferreux, soixante millilitres.&nbsp;»</span></p>
-              <p><small>La fiche se remplit</small><span>Lavage intégral&nbsp;· décontamination&nbsp;· 60&nbsp;ml</span></p>
+              <p><small>Vous dites</small><span>«&nbsp;Décontamination, décontaminant ferreux, deux&nbsp;cent&nbsp;cinquante millilitres.&nbsp;»</span></p>
+              <p><small>La fiche se remplit</small><span>Lavage intégral&nbsp;· décontamination&nbsp;· 250&nbsp;ml</span></p>
             </div>
             <ol class="at-dict-log" id="at-dict-log" aria-live="polite"></ol>
             <button type="button" class="btn at-btn at-btn--ghost" id="at-dict-go"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Dicter un exemple</span></button>
@@ -4241,35 +4337,34 @@ svg{display:block}
 </section>
 
 <!-- ===================== ATELIER · 7/7 · La photo d'étape part au client ===================== -->
-<section class="screen" data-product="atelier" data-step="7" data-at-time="9:41" data-title="La photo d'étape part au client" data-goulot="Sans nouvelles, le client appelle, et c'est vous qui répondez. Volume à mesurer." data-effet="À la fin d'une étape, une photo et un mot partent au client. Pour la teinte, une invitation à venir voir les essais à la lumière, pas une photo." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion.">
+<section class="screen" data-product="atelier" data-step="7" data-at-time="9:41" data-title="La photo d'étape part au client" data-goulot="Sans nouvelles, le client appelle, et c'est vous qui répondez. Volume à mesurer." data-effet="À la fin d'une étape, une photo et un mot partent au client. Pour la teinte, une invitation à venir la voir à la lumière, pas une photo." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion.">
   <div class="at">
-    <header class="at-bar" data-at-bar="cabine"></header>
+    <header class="at-bar" data-at-bar="prepa"></header>
     <main class="at-main">
       <div class="at-head">
         <div class="at-head-t">
-          <p class="eyebrow">Cabine 1&nbsp;· Porsche 911 Carrera&nbsp;S&nbsp;· GH-482-KD&nbsp;· dossier MP-26-1248</p>
+          <p class="eyebrow">Poste préparation&nbsp;· Porsche 911 Carrera&nbsp;S&nbsp;· GH-482-KD&nbsp;· dossier MP-26-1248</p>
           <h1 class="at-title">Étape 5 sur 8&nbsp;· Peinture</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-spray"/></svg>Craie&nbsp;· code M9A, retrouvé par la plaque</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-spray"/></svg>Craie&nbsp;· code M9A, vérifié sur le véhicule</span>
         </div>
       </div>
 
       <div class="at-cab">
         <section class="at-panel at-subs" aria-label="Sous-étapes de la peinture">
           <ol class="at-sub" id="at-sub">
-            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Contrôle de la teinte, code M9A</b><span>Formule retrouvée par la plaque&nbsp;· 8&nbsp;h&nbsp;53</span></div><span class="at-st at-st--ter">Faite</span></li>
-            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Deux essais sur plaquettes</b><span>De 8&nbsp;h&nbsp;55 à 9&nbsp;h&nbsp;38&nbsp;· formule d'origine, puis ajustée à la voiture</span></div><span class="at-st at-st--ter">Faits</span></li>
-            <li class="is-wait"><span class="at-sub-m" aria-hidden="true"></span><div><b>Validation par la cliente, à l'atelier</b><span id="at-sub-val">Les essais se jugent à la lumière, sur place</span></div><span class="at-st at-st--sur">En attente</span></li>
-            <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Base</b><span>Cet après-midi, après la validation</span></div></li>
+            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Code teinte M9A, vérifié sur le véhicule</b><span>Proposé d'après la plaque, vérifié à la réception, jeudi&nbsp;17</span></div><span class="at-st at-st--ter">Fait</span></li>
+            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Plaquette d'essai, ajustée à la voiture</b><span>Tirée samedi&nbsp;19, pendant la préparation</span></div><span class="at-st at-st--ter">Faite</span></li>
+            <li class="is-wait"><span class="at-sub-m" aria-hidden="true"></span><div><b>Teinte vue par la cliente, à l'atelier</b><span id="at-sub-val">La plaquette se juge à la lumière, sur place</span></div><span class="at-st at-st--sur">En attente</span></li>
+            <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Base, en cabine&nbsp;1</b><span>Cabine réservée à 14&nbsp;h, une fois la teinte vue par la cliente</span></div></li>
             <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Vernis</b><span>À la suite de la base</span></div></li>
             <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Cuisson</b><span>En cabine, en fin de journée</span></div></li>
           </ol>
           <div class="at-plaq">
-            <p class="eyebrow">Plaquettes d'essai, prêtes en cabine 1</p>
+            <p class="eyebrow">Plaquette d'essai, prête au poste préparation</p>
             <ul>
-              <li><b>A</b><span>Craie M9A&nbsp;· formule d'origine</span></li>
-              <li><b>B</b><span>Craie M9A&nbsp;· ajustée à la voiture</span></li>
+              <li><b>M9A</b><span>Craie&nbsp;· formule constructeur du logiciel de teinte, ajustée à la voiture</span></li>
             </ul>
             <p class="at-plaq-n">À montrer sous la lampe lumière du jour, puis dehors.</p>
           </div>
@@ -4279,7 +4374,7 @@ svg{display:block}
           <div class="at-photo" id="at-photo">
             <div class="at-photo-empty" id="at-photo-empty">
               <span class="at-photo-ic"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span>
-              <p>La voiture masquée, en cabine 1</p>
+              <p>La 911 masquée, prête pour la cabine</p>
               <button type="button" class="btn btn--primary at-btn" id="at-shoot"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>Photo d'étape</button>
             </div>
           </div>
@@ -4289,14 +4384,14 @@ svg{display:block}
             <div class="at-msg-h"><b>À Camille Laurent</b><span>dans son Espace Client</span></div>
             <div class="at-msg-b">
               <span class="at-msg-th" id="at-msg-th" aria-hidden="true"></span>
-              <p>«&nbsp;Vos essais de teinte sont prêts. Venez les voir à la lumière avant l'application de la base&nbsp;: choisissez votre créneau.&nbsp;»</p>
+              <p>«&nbsp;Bonjour Madame Laurent. Votre 911 est masquée, prête pour la cabine. Avant la mise en peinture, venez voir la teinte à la lumière, sur la plaquette ajustée à votre voiture&nbsp;: aujourd'hui à 12&nbsp;h&nbsp;30, 13&nbsp;h&nbsp;00 ou 13&nbsp;h&nbsp;30.&nbsp;»</p>
             </div>
             <span class="at-msg-sig">Sofiane&nbsp;A., peintre&nbsp;· Modena Courbevoie</span>
           </div>
 
           <div class="at-send-f">
             <button type="button" class="btn btn--primary at-btn at-btn--lg" id="at-send" disabled><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>Envoyer</span></button>
-            <button type="button" class="btn at-btn at-btn--lg at-see" id="at-see" hidden><span>Voir ce que reçoit Camille</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+            <button type="button" class="btn at-btn at-btn--lg at-see" id="at-see" hidden><span>Voir ce que reçoit la cliente</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
           </div>
         </section>
       </div>
@@ -5046,6 +5141,24 @@ svg{display:block}
                                                 « Confirmée en rendez-vous », « Revue après le rendez-vous », « À valider avec vous »
      data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
      data-clock="9:42"                          heure affichée par le téléphone sur cet écran
+
+   Mode lecture : le Cockpit et l'Atelier à taille réelle sur un écran étroit (contrat entre fit() et les feuilles des produits)
+     Quand        l'appareil actif est celui du Cockpit ou de l'Atelier, le lecteur est en taille n ou m (jamais w), le compact
+                  réduirait l'écran sous 0,9, soit (largeur de #viewport − 2) / largeur compacte < 0,9 (Cockpit 1028 px :
+                  fenêtre de 943 px au plus en taille m ; Atelier 1144 px : 1047 px au plus), et le produit s'y est déclaré prêt.
+                  Décidé sur la largeur seule.
+     Déclaration  dans la feuille du produit, sans condition : .device--desk{--lecture:1} pour le Cockpit,
+                  .device--tablet{--lecture:1} pour l'Atelier. Sans elle, fit() garde le compact réduit.
+     Classe       #player.is-read, toujours avec .is-compact : les règles et les branches « compact » des produits valent encore.
+     Largeur      #player[data-read="s"] zone de moins de 600 px, "m" de 600 à 719 px, "l" à partir de 720 px.
+                  La zone est #viewport (bord compris, offsetWidth).
+     Mesures      sur #viewport, en px, posées par fit() et retirées hors du mode lecture :
+                  --view-w, --view-h   sa boîte intérieure, ce que l'on voit de l'écran (hauteur minimale d'un gabarit)
+                  --view-x, --view-y   son coin haut gauche dans la fenêtre (pour caler un panneau en position:fixed)
+     Rendu        ni zoom ni transform sur l'appareil, qui prend la largeur de la zone et la hauteur de son contenu (au moins
+                  celle de la zone) ; la planche et l'écran actif coulent ; un seul défilement, vertical, dans #viewport, remis
+                  en haut à chaque écran et quand le mode change ; jamais de défilement horizontal de la zone.
+                  Les règles sont dans src/css/base.css, « Mode lecture ».
 */
 (function () {
   'use strict';
@@ -5180,6 +5293,7 @@ svg{display:block}
       cur = { view: 'home', product: null, step: 0 };
       heroCraie();
       app.dataset.view = 'home';
+      fit(); // le lecteur est quitté : le mode lecture et ses mesures ne restent pas derrière lui
       cutAll();
       setTimeout(cutAll, 700);
       setHash('accueil');
@@ -5304,7 +5418,8 @@ svg{display:block}
        w  grand écran : appareil encadré, notes autour du téléphone, en bandeau sous le Cockpit et l'Atelier
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
      sans cadre (.is-fluid) ; le Cockpit perd sa barre latérale et la tablette de l'Atelier son cadre,
-     pour prendre la largeur (.is-compact). */
+     pour prendre la largeur (.is-compact). Si le compact les réduisait encore sous 0,9, ils passent en mode lecture
+     (.is-read, contrat en tête de fichier) : taille réelle, mise en page étroite du produit, défilement vertical. */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
   const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
@@ -5313,16 +5428,38 @@ svg{display:block}
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
     return w < 600 ? 'n' : (w < 900 || h < 700) ? 'm' : 'w';
   }
+  /* la boîte de la zone d'affichage, donnée aux feuilles des produits en mode lecture (contrat en tête de fichier) */
+  const VIEW = ['--view-w', '--view-h', '--view-x', '--view-y'];
+  function measure() {
+    const r = viewport.getBoundingClientRect();
+    const v = [viewport.clientWidth, viewport.clientHeight, r.left + viewport.clientLeft, r.top + viewport.clientTop];
+    VIEW.forEach((p, i) => { const s = v[i] + 'px'; if (viewport.style.getPropertyValue(p) !== s) viewport.style.setProperty(p, s); });
+  }
   function fit() {
+    const was = player.classList.contains('is-read');
+    place();
+    // entrée ou sortie du mode lecture : la page n'a plus la même hauteur, la zone repart du haut
+    // (le navigateur lui rendrait sinon le défilement d'avant, qui ne désigne plus rien)
+    if (was !== player.classList.contains('is-read')) viewport.scrollTop = 0;
+  }
+  function place() {
     const size = sizeOf();
     if (app.dataset.size !== size) app.dataset.size = size;
-    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme
+    const dev = cur.view === 'player' ? $('.device.is-on') : null;
+    const phone = !!dev && dev.dataset.kind === 'phone';
+    const tab = !!dev && dev.classList.contains('device--tablet'), BIG = tab ? TABLET : DESK, SMALL = tab ? TABLET_COMPACT : DESK_COMPACT;
+    // Mode lecture : décidé d'abord, sur la seule largeur de la zone d'affichage. Cette largeur ne dépend ni du mode, ni du
+    // contenu, ni d'une barre de défilement (offsetWidth) : la décision ne peut pas osciller. La hauteur n'y entre pas, elle
+    // dépend de la place des notes, donc du mode. Le produit s'y déclare prêt dans sa feuille (--lecture:1 sur son appareil)
+    const zone = dev && !phone && size !== 'w' ? viewport.offsetWidth : 0;
+    const read = zone > 0 && (zone - 2) / SMALL.w < 0.9 && getComputedStyle(dev).getPropertyValue('--lecture').trim() === '1';
+    player.classList.toggle('is-read', read);
+    if (read) player.dataset.read = zone < 600 ? 's' : zone < 720 ? 'm' : 'l';
+    else { delete player.dataset.read; VIEW.forEach((p) => viewport.style.removeProperty(p)); }
+    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme.
+    // Après la décision de mode : en mode lecture le libellé du dock reste affiché à toutes les hauteurs
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
-    if (cur.view !== 'player') return;
-    const dev = $('.device.is-on');
     if (!dev) return;
-    const phone = dev.dataset.kind === 'phone';
-    const tab = dev.classList.contains('device--tablet'), BIG = tab ? TABLET : DESK, SMALL = tab ? TABLET_COMPACT : DESK_COMPACT;
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
     // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
     player.classList.toggle('is-fluid', phone && size !== 'w');
@@ -5349,6 +5486,11 @@ svg{display:block}
     }
     W = viewport.clientWidth; H = viewport.clientHeight;
     if (!W || !H) return;
+    if (read) { // taille réelle : ni zoom ni transform, la feuille de style fait le reste
+      measure();
+      $$('.toast').forEach((o) => o.style.removeProperty('top')); // un message posé en compact passe sous la règle du mode lecture
+      return;
+    }
     const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
     // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
@@ -5412,9 +5554,10 @@ svg{display:block}
     t.setAttribute('role', 'status');
     t.innerHTML = html;
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
-    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran
+    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran.
+    // En mode lecture la feuille de style le fixe en haut de la zone d'affichage : il y reste si la page défile sous lui
     const hr = host.getBoundingClientRect(), k = hr.height / host.offsetHeight || 1, hid = (viewport.getBoundingClientRect().top - hr.top) / k;
-    if (hid > 0) t.style.top = Math.round(hid + 12) + 'px';
+    if (hid > 0 && !player.classList.contains('is-read')) t.style.top = Math.round(hid + 12) + 'px';
     host.appendChild(t);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
@@ -5550,6 +5693,8 @@ svg{display:block}
     window.addEventListener('resize', () => { fit(); cutAll(); });
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // mode lecture : si la zone d'affichage change de boîte sans que la fenêtre change de taille, ses mesures suivent
+    if (window.ResizeObserver) new ResizeObserver(() => { if (player.classList.contains('is-read')) measure(); }).observe(viewport);
   }
 
   window.MO = {
@@ -5982,8 +6127,7 @@ svg{display:block}
   /* Même format que MO.fmt, avec une espace insécable pleine : l'espace fine (U+202F) est presque invisible en Outfit. */
   const fmt = (n, d) => MO.fmt(n, d).replace(/\u202f/g, '\u00a0');
   const N = '\u00a0';
-  const PANIER = 3450;   // panier moyen carrosserie-peinture, HT (le panier moyen de l'écran 1, 1 386 €, porte sur toutes les prestations)
-  const DELAI = 7.2;     // délai moyen actuel, en jours
+  const DELAI = 7.2;     // délai moyen d'avant les leviers, en jours
 
   const screen = (n) => $('.screen[data-product="cockpit"][data-step="' + n + '"]');
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -6204,6 +6348,23 @@ svg{display:block}
   /* Montant réservé à la direction : la valeur, ou un cadenas dans la vue garage */
   const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Vue direction') + '</span>';
 
+  /* =====================================================================
+     Jeudi, cabines saturées : une seule décision, lue par « Aujourd'hui », « Goulots » et « Planning ».
+     Elle vit dans MO.state.cockpit.jeudi : '' (à prendre), 'soir' (un passage du soir proposé aux peintres pour la G63,
+     accord à recueillir ; la MC20, qui attend l'accord de son client, est reportée) ou 'report' (G63 et MC20 reportées,
+     clients prévenus). Prise ou annulée sur un écran, elle se lit sur les autres : chacun s'abonne par thuHooks.
+     ===================================================================== */
+  const thuOf = () => { const v = (MO.state.cockpit || {}).jeudi; return v === 'soir' || v === 'report' ? v : ''; };
+  const thuHooks = [];
+  function setThu(v) {
+    MO.state.cockpit = MO.state.cockpit || {};
+    MO.state.cockpit.jeudi = v === 'soir' || v === 'report' ? v : '';
+    thuHooks.forEach((fn) => safe('jeudi', () => fn(thuOf())));
+  }
+  /* Ce qui s'affiche une fois le créneau du soir proposé : une proposition, jamais un ordre donné aux peintres */
+  const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
+  const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
+
   /* Dépôt et restitution du fil rouge, lus dans Devis Express (MO.state.devis), avec des valeurs de repli.
      Le parcours n'a plus de jockey : un ancien libellé « par jockey » se lit comme un dépôt à l'atelier.
      La restitution s'annonce « à partir de » 17 h 30, jamais à heure ferme. */
@@ -6248,15 +6409,16 @@ svg{display:block}
   MO.onEnter('cockpit', '*', applyRole);
 
   /* =====================================================================
-     1 · Aujourd'hui : le point du jour, par garage, puis trois décisions
+     1 · Aujourd'hui : le point du jour, par site, puis trois décisions
      ===================================================================== */
   safe('aujourd\'hui', () => {
     const root = screen(1), notifHost = $('#ck-notif-host'), decCount = $('#ck-dec-count'), lead = $('#ck-lead'), oldest = lead.parentElement.lastElementChild;
     const pdj = $('#ck-pdj'), pdjSub = $('#ck-pdj-s'), pdjChip = $('#ck-pdj-chip');
     /* Hier, lundi 14, à Courbevoie : d'où viennent les 14 demandes */
     const CANAL = [['Téléphone', 5], ['Site web', 3], ['WhatsApp', 3], ['E-mail', 1], ['Recommandation', 1], ['Comptes pros', 1]];
-    /* Projection : Courbevoie (réel) et quatre sites fictifs, pour montrer la comparaison.
-       [garage, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
+    /* Projection : cinq sites pour montrer la comparaison. Tous les chiffres sont fictifs, ceux de Courbevoie compris ;
+       la première ligne est le site qui existe, les quatre autres sont une hypothèse (tirets).
+       [site, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
     const SITES = [
       ['Courbevoie', 14, 4, 9, 1386, 11, 9, 'Téléphone'],
       ['Site 2', 11, 3, 7, 1120, 9, 8, 'Site web'],
@@ -6268,16 +6430,16 @@ svg{display:block}
     function renderPdj() {
       const all = site === 'all';
       pdjChip.hidden = !all;
-      pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Sites 2 à 5 : chiffres fictifs' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
+      pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Tous les chiffres sont fictifs, Courbevoie compris' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
       $$('#ck-sites [role="radio"]', root).forEach((b) => {
         const on = b.dataset.site === site;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
-        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par garage. Sites 2 à 5 : projection fictive.</caption><thead><tr>' +
-          '<th scope="col">Garage</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
+        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead><tr>' +
+          '<th scope="col">Site</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
           '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
-          SITES.map((g, i) => '<tr class="' + (i ? 'is-fake' : 'is-real') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
+          SITES.map((g, i) => '<tr class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
             '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
           '</tbody></table>';
         return;
@@ -6304,39 +6466,60 @@ svg{display:block}
       if (s && s.dataset.site !== site) { site = s.dataset.site; renderPdj(); }
     });
 
+    /* Décision : [état, détail, message, puis pour une décision encore en attente de réponse : 'n' (état neutre) et l'icône du message] */
     const DONE = {
-      slot: ['Créneau ouvert', 'Jeudi 19 h–21 h, cabines 1 et 2. Les peintres de jeudi sont prévenus.', 'Créneau du soir ouvert jeudi. Les deux restitutions de vendredi sont tenues.'],
-      shift: ['Clients prévenus', 'G63 et MC20 rendues un jour plus tard. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', "G63 et MC20 décalées d'un jour. M. Ruiz et M. Darmon sont prévenus par SMS."],
+      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20.', THU_SENT, 'n', 'send'],
+      shift: ['Clients prévenus', 'G63 et MC20 rendues la semaine suivante. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', 'G63 et MC20 reportées à la semaine suivante. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
       relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
+    const rowA = $('[data-dec="a"]', root), chipA = $('#ck-thu-chip');
+    /* Le compteur « à prendre », et la pastille « Aujourd'hui » de chaque barre latérale : sur cet écran, les décisions
+       encore ouvertes ; sur les autres, trois moins celle du jeudi si elle est prise (les deux autres se reprennent ici). */
     function refresh() {
-      const left = $$('.ck-dec-row:not(.is-done)', root).length;
+      const left = $$('.ck-dec-row:not(.is-done)', root).length, rest = 3 - (thuOf() ? 1 : 0);
       decCount.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
       decCount.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
-      $$('.ck-nav-n--hot', root).forEach((n) => { n.textContent = left; n.style.visibility = left ? '' : 'hidden'; });
+      $$('.screen[data-product="cockpit"]').forEach((sc) => {
+        const n = sc === root ? left : rest;
+        $$('.ck-nav-n--hot', sc).forEach((b) => { b.textContent = n; b.style.visibility = n ? '' : 'hidden'; });
+      });
     }
+    const fill = (row, act) => {
+      const d = DONE[act];
+      $('.ck-dec-done', row).innerHTML = state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
+      row.classList.add('is-done');
+    };
+    /* La décision n° 1 suit le drapeau partagé : prise ici ou au Planning, elle s'affiche de la même façon.
+       Une alerte réglée redevient neutre : la pastille « 6 véhicules pour 4 créneaux » quitte le rouge. */
+    function syncThu() {
+      const v = thuOf();
+      if (v) fill(rowA, v === 'soir' ? 'slot' : 'shift'); else rowA.classList.remove('is-done');
+      chipA.classList.toggle('chip--bad', !v);
+      refresh();
+    }
+    thuHooks.push(syncThu);
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
         dropNotif();   // un seul message en haut de l'écran : le retour de la décision remplace la notification
         if (act === 'account') { MO.state.ckAccounts = 'pros'; MO.go('cockpit-6'); return; }
-        const d = DONE[act];
-        $('.ck-dec-done', row).innerHTML = state('ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
-        row.classList.add('is-done');
-        refresh();
-        MO.toast(ico('check-circle') + '<span>' + t(d[2]) + '</span>');
+        const d = DONE[act], had = document.activeElement === b;
+        if (row === rowA) setThu(act === 'slot' ? 'soir' : 'report');
+        else { fill(row, act); refresh(); }
+        MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
         const u = $('[data-undo]', row);
-        if (u && document.activeElement === b) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
+        if (u && had) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
         return;
       }
       const u = e.target.closest('[data-undo]');
       if (u) {
         const row = u.closest('.ck-dec-row');
-        row.classList.remove('is-done'); refresh();
+        if (row === rowA) setThu('');
+        else { row.classList.remove('is-done'); refresh(); }
         /* premier bouton visible : dans la vue garage, « Signer » (data-only="direction") est caché et « Transmettre » le remplace */
         const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
         if (first) first.focus({ preventScroll: true });
@@ -6381,8 +6564,9 @@ svg{display:block}
       MO.later(dropNotif, 5600);
     }
     MO.onEnter('cockpit', 1, () => {
-      $$('.ck-dec-row', root).forEach((r) => r.classList.remove('is-done'));
-      refresh();
+      /* Les décisions 2 et 3 repartent à neuf ; la première garde ce qui a été décidé, ici ou au Planning */
+      $$('.ck-dec-row', root).forEach((r) => { if (r !== rowA) r.classList.remove('is-done'); });
+      syncThu();
       dropNotif();
       site = 'one';
       renderPdj();
@@ -6396,6 +6580,7 @@ svg{display:block}
     });
     MO.onLeave('cockpit', 1, dropNotif);
     renderPdj();
+    syncThu();
   });
 
   /* =====================================================================
@@ -6405,11 +6590,12 @@ svg{display:block}
   const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', SD: 'Sarah D.' };
   /* Blocage : [étiquette, titre, détail, action, message] */
   const BLOCK = {
-    devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
+    devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin, dès 8 h. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
     pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
-    accord: ['Attente client', 'Supplément de 380 € à valider', "Jante arrière à reprendre. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
+    accord: ['Attente client', 'Supplément de 380 € à valider', "Ancienne réparation trouvée au ponçage, à reprendre avant l'apprêt. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
   };
-  /* Véhicule : [étape, marque, modèle, plaque, client, en main, temps avant restitution, état, échéance, blocage, dossier, h vendues, h passées, marge %, commentaire]
+  /* Véhicule : [étape, marque, modèle, plaque, client, en main, temps avant restitution, état, échéance, blocage, dossier, h vendues, h passées, commentaire]
+     Pas de marge par dossier : la rentabilité approchée se lit par prestation, avec sa méthode, à l'écran 7.
      La dernière étape, « Restitution », réunit les véhicules terminés, prêts à rendre. */
   const FLOWS = [
     { id: 'car', tab: 'Carrosserie-peinture', full: 'Carrosserie-peinture',
@@ -6417,34 +6603,34 @@ svg{display:block}
       cars: [
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
-        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244],
+        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
         [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
-        [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 57, 'À risque : les cabines de peinture sont saturées jeudi.'],
+        [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
         [2, 'Audi', 'RS Q8', 'GH-116-TC', 'Flotte Altéa', 'LM', 'J-3', 'ok', 'ven. 18', '', 1239],
         [2, 'Land Rover', 'Range Rover', 'GC-892-HF', 'Mme Castel', 'LM', 'J-6', 'ok', 'lun. 21', '', 1242],
         [3, 'Porsche', '911 Turbo S', 'GE-303-ZK', 'M. Marchetti', 'MK', 'J-2', 'ok', 'jeu. 17', '', 1236],
-        [3, 'Maserati', 'MC20', 'GF-518-WY', 'M. Darmon', 'MK', 'J-3', 'warn', 'ven. 18', 'accord', 1238, 36.5, 12.5, 64, 'À risque : accord client en attente, puis cabines saturées jeudi.'],
+        [3, 'Maserati', 'MC20', 'GF-518-WY', 'M. Darmon', 'MK', 'J-3', 'warn', 'ven. 18', 'accord', 1238, 36.5, 12.5, 'À risque : accord client en attente, puis cabines saturées jeudi.'],
         [3, 'Tesla', 'Model S', 'GJ-044-NE', 'Mme Perrin', 'MK', 'J-3', 'ok', 'ven. 18', '', 1241],
-        [4, 'Ferrari', 'Roma', 'GD-750-PL', 'M. Lemaire', 'SA', 'J-1', 'warn', 'mer. 16', '', 1231, 31, 28.5, 62, 'À risque : vernis ce matin, remontage et contrôle demain.'],
+        [4, 'Ferrari', 'Roma', 'GD-750-PL', 'M. Lemaire', 'SA', 'J-1', 'warn', 'mer. 16', '', 1231, 31, 28.5, 'À risque : vernis ce matin, remontage et contrôle demain.'],
         [4, 'Bentley', 'Bentayga', 'FY-282-GM', 'M. Okafor', 'SA', 'J-2', 'ok', 'jeu. 17', '', 1233],
         [4, 'Porsche', 'Cayenne GTS', 'GG-609-DA', 'Groupe Étoile', 'JP', 'J-2', 'ok', 'jeu. 17', '', 1234],
         [4, 'BMW', 'X5 M', 'GH-375-RB', 'VTC Prestige', 'JP', 'J-3', 'ok', 'ven. 18', '', 1237],
-        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, null, "À risque : en file d'attente pour une cabine."],
+        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, "À risque : en file d'attente pour une cabine."],
         [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'JP', 'J-3', 'ok', 'ven. 18', '', 1225],
         [5, 'Lamborghini', 'Huracán EVO', 'GB-961-MT', 'M. Elbaz', 'TR', 'J-1', 'ok', 'mer. 16', '', 1230],
         [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
-        [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, -6, "En retard : reprise peinture. Restitution reportée à aujourd'hui, 17 h 30."],
-        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
+        [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, "En retard : reprise peinture. Restitution reportée à aujourd'hui, 17 h 30."],
+        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
         [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
-        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10, 60],
+        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10],
       ] },
     { id: 'ppf', tab: 'PPF et films', full: 'PPF et films',
       stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage et finitions', 2], ['Restitution', 3]],
       cars: [
         [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'SD', 'J-4', 'ok', 'sam. 19', '', 1222],
         [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'YT', 'J-3', 'ok', 'ven. 18', '', 1221],
-        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'YT', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19, 61],
+        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'YT', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19],
         [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'YT', 'J-1', 'ok', 'mer. 16', '', 1216],
       ] },
     { id: 'cer', tab: 'Céramique', full: 'Céramique',
@@ -6458,11 +6644,12 @@ svg{display:block}
       stages: [['Réception', 2], ['Dépose', 2], ['Chez le partenaire', 2], ['Remontage', 2], ['Restitution', 3]],
       cars: [[2, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'KB', 'J-3', 'ok', 'ven. 18', '', 1214]] },
   ];
-  /* Vos états, repris de votre outil et des tablettes de l'Atelier : sur place sans être commencé, hors du garage */
+  /* Vos états (un exemple : les vôtres seront repris de votre outil), tenus à jour par les tablettes de l'Atelier :
+     sur place sans être commencé, hors du garage */
   const SITU = {
     1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
     1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
-    1222: ['wait', 'Pas commencé', 'Sur place depuis 8 h 05. Décontamination à 9 h 00.'],
+    1222: ['wait', 'Pas commencé', "Sur place depuis 8 h 05, remis à l'équipe. Décontamination à 9 h 00."],
     1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
   };
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
@@ -6543,13 +6730,14 @@ svg{display:block}
       const ratio = [0.04, 0.16, 0.38, 0.55, 0.72, 0.86, 0.95, 1][Math.round(c[0] * 7 / (n - 1))];
       /* Pas encore commencé : aucune heure passée. */
       const hp = c[12] != null ? c[12] : SITU[c[10]] && SITU[c[10]][0] === 'wait' ? 0 : Math.round(hv * ratio * 0.97 * 2) / 2;
-      const mg = c[13] != null ? c[13] : 54 + (i * 5) % 11;
-      return [hv, hp, mg];
+      return [hv, hp];
     }
-    /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution) */
-    /* Fin réelle quand la règle de la veille ouvrée ne tient pas : la M3 est peinte samedi matin, puis remontée lundi ;
-       la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
-    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance sur l'annonce"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
+    /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution).
+       La règle de la date prudente : une demi-journée d'avance au moins sur l'heure annoncée (la 911 du fil rouge :
+       prête vers 13 h, annoncée à partir de 17 h 30). Une fin prévue la veille vers 16 h la tient largement. */
+    /* Fin réelle quand la veille ne tient pas : la M3 est peinte samedi matin, puis remontée lundi, et n'a que 1 h 30
+       d'avance (sa fiche le dit) ; la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
+    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance seulement"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
     function twoDur(c) {
       if (READY[c[10]]) return READY[c[10]];
       const last = c[0] === flow.stages.length - 1;
@@ -6558,13 +6746,13 @@ svg{display:block}
       if (!/^J-/.test(c[6])) return ["Aujourd'hui, vers 16 h", c[7] === 'warn' ? "30 min d'avance seulement" : "en avance sur l'heure annoncée"];
       const i = OPEN.indexOf(c[8]);
       if (c[7] === 'warn') return [c[8] + ', vers 17 h', "30 min d'avance seulement"];
-      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "un jour d'avance sur l'annonce"];
+      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "une demi-journée d'avance au moins sur l'annonce"];
     }
     function sheet(c, from) {
       const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
       const due = DUE[c[8]] ? DUE[c[8]] + ', à partir de 17 h 30' : c[8] === 'hier' ? 'Lundi 14 décembre, à partir de 17 h 30' : "Aujourd'hui, " + c[8];
       const left = st.length - 1 - k;
-      const note = c[14] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
+      const note = c[13] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
       const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
       open = c;
       const done = sent2.has(c[10]);
@@ -6580,12 +6768,11 @@ svg{display:block}
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
           '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + (B ? ' · bloqué' : S && S[0] === 'out' ? ' · partenaire' : ' · en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
         '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
-          ? '<div class="ck-dr-k"><span>Heures vendues et marge</span><b>À chiffrer</b></div>'
+          ? '<div class="ck-dr-k"><span>Heures vendues</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
             '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + (Math.min(fg[0], fg[1]) / Math.max(fg[0], fg[1]) * 100).toFixed(1) + '%"></i></div>' +
-            '<div class="ck-dr-k"><span>Marge ' + (k >= st.length - 2 ? 'du dossier' : 'prévisionnelle') + '</span>' +
-            (fg[2] < 0 ? state('bad', 'En perte · −' + Math.abs(fg[2]) + N + '%') : '<b>' + fg[2] + N + '%</b>') + '</div>') + '</div>' +
-        '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues et marge du dossier : vue direction.') + '</span></p>' +
+            (fg[1] > fg[0] ? '<div class="ck-dr-k"><span>Temps vendu dépassé</span>' + state('bad', dec(fg[1] - fg[0]) + ' h de plus') + '</div>' : '')) + '</div>' +
+        '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
           ? (done ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
@@ -6650,24 +6837,33 @@ svg{display:block}
         '<td>' + t(hm(d[3])) + '</td></tr>';
     }).join('');
 
+    /* gain : jours d'attente en moins par véhicule. veh : véhicules par mois que le levier libère vraiment, en temps d'atelier
+       (un poste ou des mains qui n'attendent plus). Zéro quand l'attente raccourcie est hors de l'atelier : avant l'arrivée,
+       ou sur le parc. Le total reste un plafond, borné par la cabine : la carte du résultat renvoie au Planning.
+       Le Cockpit se lit après 90 jours d'usage : les accès client sont en service (scénario d'ouverture), « before » est la
+       valeur d'avant. L'attente du devis n'a qu'une valeur dans tout le Cockpit : 1,2 j avant, 1 h 52 aujourd'hui (« now »,
+       le temps de réponse moyen de « Ventes »). Les quatre accès client rendent ensemble 1,6 jour, les six leviers 2,6. */
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
-      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 1 },
-      { k: 'Cabine', name: 'Attente de cabine', why: 'Pleine le jeudi, vide le lundi', before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, now: '1 h 52' },
+      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 1 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
-    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0, ca: 0 };
+    const jours = (v) => dec(v) + N + (v < 2 ? 'jour' : 'jours');   // « 1,6 jour », « 2,6 jours »
+    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0 };
 
     rowsEl.innerHTML = WAITS.map((w, i) =>
       '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
       '<div class="ck-ba-v" data-bav></div>' +
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
-      '<div class="ck-lev-g" title="' + esc('+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois') + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
+      '<div class="ck-lev-g" title="' + esc(fr(w.veh
+        ? "Libère du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
+        : "Raccourcit l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
     seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
       WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
 
@@ -6676,20 +6872,21 @@ svg{display:block}
       const px1 = (SEG_W - 2 * (WAITS.length + 1)) / DELAI;
       WAITS.forEach((w, i) => {
         const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
+        const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
         if (on[i]) { gain += w.gain; veh += w.veh; }
         const row = $('[data-row="' + i + '"]', rowsEl);
         row.classList.toggle('is-on', on[i]);
         const sw = $('.ck-lever', row);
         sw.setAttribute('aria-checked', on[i]);
         $('.switch', sw).classList.toggle('on', on[i]);
-        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + dec(after) + N + 'j</b>' : '<b>' + dec(w.before) + N + 'j</b>';
+        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + afterT + '</b>' : '<b>' + dec(w.before) + N + 'j</b>';
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
-        s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
-        s.dataset.tv = dec(after) + N + 'j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
+        s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
+        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
-      const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
+      const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
       g.classList.toggle('is-zero', !gain);
       g.style.setProperty('--f', gain);
       g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
@@ -6697,17 +6894,24 @@ svg{display:block}
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules ».
+      /* Le résultat se dit d'abord en délai. Les véhicules en plus ne comptent que ce que les leviers actifs libèrent
+         en temps d'atelier, et restent un plafond (« au plus ») : la ligne du dessous renvoie à la charge des cabines.
+         L'accord suit le nombre affiché pendant l'animation : jamais « +5 véhicule » ni « +1 véhicules ».
          Le « + » reste tant que le nombre affiché n'est pas nul, aussi pendant la descente vers zéro ; jamais « +0 ». */
-      const vEl = $('#ck-sim-v'), lbl = vEl.nextElementSibling, caEl = $('#ck-sim-ca');
-      count(vEl, veh, { from: last.v, dur: dur, prefix: '+', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; if (!v) vEl.textContent = '0'; } });
-      count(caEl, ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€', each: (v) => { if (!v) caEl.textContent = '0' + N + '€'; } });
-      last = { d: d, v: veh, ca: ca };
+      const vEl = $('#ck-sim-v'), lbl = vEl.nextElementSibling;
+      count(vEl, veh, { from: last.v, dur: dur, prefix: '+', each: (v) => {
+        lbl.textContent = v ? 'véhicule' + (v >= 2 ? 's' : '') + ' par mois, au plus' : 'véhicule de plus par mois';
+        if (!v) vEl.textContent = '0';
+      } });
+      last = { d: d, v: veh };
+      const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
+      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier actif.'
+        : free.length ? "Temps d'atelier libéré par : " + free.join(', ') + '.'
+        : (n > 1 ? 'Ces leviers raccourcissent' : 'Ce levier raccourcit') + " l'attente du client, pas le temps d'atelier.");
       const chip = $('#ck-sim-dd');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
-      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + dec(gain) + N + 'j de moins</span>' : '<span>aucun levier actif</span>';
+      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>aucun levier actif</span>';
       $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur ' + WAITS.length;
-      $('#ck-sim-an').textContent = veh ? fr("de chiffre d'affaires, soit " + fmt(ca * 12) + ' € HT sur un an') : fr('panier moyen carrosserie-peinture : ' + fmt(PANIER) + ' € HT');
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
@@ -6720,10 +6924,20 @@ svg{display:block}
       const p = e.target.closest('[data-preset]');
       if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); }
     });
+    /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
+       proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
+    const capThu = (v) => {
+      $('#ck-sim-capt').textContent = fr('Cabines à ' + (v ? '100' : '109') + ' % cette semaine :');
+      $('#ck-sim-cap').classList.toggle('is-full', !!v);
+      $('#ck-sim-cap use').setAttribute('href', v ? '#i-info' : '#i-alert');
+    };
+    thuHooks.push(capThu);
+    capThu(thuOf());
     sim(false);
     MO.onEnter('cockpit', 3, () => {
       on = WAITS.map((w) => !!w.client);
-      last = { d: DELAI, v: 0, ca: 0 };
+      last = { d: DELAI, v: 0 };
+      capThu(thuOf());
       sim(true);
     });
   });
@@ -6739,7 +6953,7 @@ svg{display:block}
        « rdv » (sur rendez-vous, le PPF) ne l'est jamais : on invite le client à venir voir et toucher les films. */
     const QUOTES = [
       ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
-      ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '4 820 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
+      ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
       ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
       ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
       ['Mercedes Classe V', 'Flotte Altéa', 'Lavage intégral', '240 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'ligne'],
@@ -6770,7 +6984,7 @@ svg{display:block}
       const D = MO.state.devis || {};
       const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
@@ -6833,21 +7047,32 @@ svg{display:block}
   safe('planning', () => {
     const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
-    /* Ligne : [poste, rôle, charge avant, charge après, 6 cellules, véhicule en trop le jeudi | 'soir']
+    /* Ligne : [poste, rôle, charge de la semaine, 6 cellules, marque].
+       Charge : une valeur, ou trois quand la décision du jeudi la change : [à prendre, créneau du soir proposé, restitutions reportées].
+       Marque : le véhicule sans passage le jeudi (cabines) ; 'soir' (peintres à qui le passage du soir est proposé) ;
+       'rem' (remontage de la G63 le vendredi matin, si le passage du soir est accepté).
        Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail.
        Personne n'est attaché à une cabine : les peintres tournent d'un jour à l'autre, et le planning dit qui est où ce jour-là
        (aujourd'hui, Sofiane A. en cabine 1 avec la Roma et la Bentayga, Julien P. en cabine 2, comme dans « Vos états »).
-       Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()). */
+       Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()).
+       Un rôle par personne, le même que dans l'Atelier. Le chef d'atelier (devis après examen, remontages, contrôles signés)
+       et l'accueil (dépôts, restitutions, rendez-vous des comptes) ont leur ligne et leur charge : les dépôts, les restitutions,
+       la démo, la visite et le bilan sont ceux que citent « Vos états », les restitutions du bas et « Comptes ».
+       Cabines : 12 passages pour 11 demi-journées (cabine 1), 11 pour 10 (cabine 2). Le passage du soir ajoute une demi-journée
+       à la cabine 1 ; un véhicule reporté sort du compte. Karim B. : 10 demi-journées prises sur 11, 11 avec le remontage de la G63.
+       Marbre : deux jours pris sur six, pour le Range Rover. La F8 n'y passe pas : son aile se remplace au poste de tôlerie. */
     const ROWS = [
-      ['Cabine 1', 'Peinture', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
-      ['Marbre', 'Redressage', '50 %', '50 %', ['=-Libre', '=Range Rover', '=Range Rover', '=F8 Tributo', '=-Libre', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', '96 %', 'TR'],
-      ['Lucas M.', 'Carrossier', '88 %', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur peinture', '92 %', '92 %', 'MK'],
-      ['Sofiane A.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
-      ['Julien P.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
-      ['Yanis T.', 'Préparateur esthétique', '94 %', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
+      ['Cabine 1', 'Peinture', ['109 %', '100 %', '100 %'], ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
+      ['Cabine 2', 'Peinture', ['110 %', '100 %', '100 %'], ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', '33 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre']],
+      ['Thomas R.', 'Carrossier', '96 %', 'TR'],
+      ['Lucas M.', 'Carrossier', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
+      ['Mehdi K.', 'Préparateur peinture', '92 %', 'MK'],
+      ['Sofiane A.', 'Peintre, cabine du jour', '100 %', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
+      ['Julien P.', 'Peintre, cabine du jour', '100 %', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
+      ['Karim B.', "Chef d'atelier", ['91 %', '100 %', '91 %'], ['AMG GT|contrôle/2 contrôles', 'DB11, AMG GT/F-Type R|contrôle', '=Roma|remontage, contrôle', 'Macan GTS|remontage/4 contrôles', '-Libre/5 contrôles', '3 contrôles/-Repos'], 'rem'],
+      ['Yanis T.', 'Préparateur esthétique', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
+      ['Sarah D.', 'Responsable du garage', '98 %', ['2 dépôts/3 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution']],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
@@ -6893,7 +7118,8 @@ svg{display:block}
       return a === b ? '=' + a : a + '/' + b;
     });
 
-    /* Restitutions : [titre, [état, texte]…], comptées comme dans « Vos états » ; le vendredi dépend du créneau du soir. */
+    /* Restitutions : [titre, [état, texte]…], comptées comme dans « Vos états » ; le vendredi suit la décision du jeudi.
+       Une restitution reportée reste comptée le jour où elle était promise, comme l'AMG GT du lundi. */
     const LANES = [
       ['3 restitutions', [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
       ['4 restitutions', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
@@ -6902,13 +7128,15 @@ svg{display:block}
       null,
       ['1 restitution', [['ok', 'Range Rover Sport']]],
     ];
-    const friday = (fixed) => ['8 restitutions', fixed
-      ? [['ok', "G63 · à l'heure"], ['ok', "MC20 · à l'heure"], ['ok', "6 autres à l'heure"]]
-      : [['warn', 'G63 · à risque'], ['warn', 'MC20 · à risque'], ['ok', "6 autres à l'heure"]]];
-    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', n: 'minus' };
+    const friday = (v) => ['8 restitutions', [
+      v === 'soir' ? ['wait', 'G63 · soir proposé'] : v ? ['gone', 'G63 · reportée'] : ['warn', 'G63 · à risque'],
+      v ? ['gone', 'MC20 · reportée'] : ['warn', 'MC20 · à risque'],
+      ['ok', "6 autres à l'heure"]]];
+    /* wait : en attente d'une réponse ; gone : reportée, client prévenu. Ni l'un ni l'autre n'est une alerte : encre neutre. */
+    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
     let F = fil();
-    const lane = (i, fixed) => {
-      const l = i === 4 ? friday(fixed) : LANES[i];
+    const lane = (i, v) => {
+      const l = i === 4 ? friday(v) : LANES[i];
       const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
       /* Le dépôt de la 911, le jour choisi dans Devis Express */
       if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S de Camille Laurent, déposée à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
@@ -6931,17 +7159,19 @@ svg{display:block}
         DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
           (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
       ROWS.forEach((r, k) => {
-        const cells = typeof r[4] === 'string' ? cellsOf(r[4], F) : r[4];
+        const cells = typeof r[3] === 'string' ? cellsOf(r[3], F) : r[3];
         h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
         cells.forEach((c, i) => {
-          const eve = i === 3 && r[5] && r[5] !== 'soir', full = c[0] === '=';
+          const eve = i === 3 && (r[4] === 'G63' || r[4] === 'MC20'), full = c[0] === '=';
           const parts = full ? [c.slice(1)] : c.split('/');
-          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[5] + '"' : '') + '>' +
+          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[4] + '"' : '') + '>' +
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
-      h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small></div>' +
-        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, false) + '</div>').join('');
+      /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler sur l'organisation du garage */
+      h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
+        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
+        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, '') + '</div>').join('');
       plan.innerHTML = h;
 
       eves = $$('[data-eve]', plan).map((cell) => {
@@ -6950,34 +7180,44 @@ svg{display:block}
         cell.appendChild(slot); cell.appendChild(over);
         return { cell: cell, slot: slot, over: over, name: cell.dataset.eve };
       });
-      /* Peintres : la soirée s'ajoute à leur jeudi une fois le créneau ouvert, quelle que soit leur cabine ce jour-là */
+      /* Peintres : le passage du soir leur est proposé à tous les deux, quelle que soit leur cabine ce jour-là.
+         Un second bloc, au contour, dit l'horaire et « proposé » ; leur charge ne bouge pas tant qu'aucun n'a répondu. */
       ROWS.forEach((r, k) => {
-        if (r[5] !== 'soir') return;
-        const cell = $$('.ck-cell', plan)[k * 6 + 3], b = $('.ck-b', cell);
-        const x = document.createElement('small');
-        x.className = 'ck-extra'; x.textContent = fr('+ 19 h–21 h');
-        b.appendChild(x);
+        if (r[4] !== 'soir') return;
+        const cell = $$('.ck-cell', plan)[k * 6 + 3], x = document.createElement('span');
+        cell.classList.add('ck-cell--ask');
+        x.className = 'ck-b ck-b--if ck-b--ask';
+        x.innerHTML = '<span>' + t('18 h–21 h 30') + '</span><small>proposé</small>';
+        cell.appendChild(x);
       });
 
       /* Les deux durées de la 911 : la fin prévue par l'atelier, et la date annoncée à la cliente, plus prudente */
       $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
-      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 15 h');
+      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 13 h');
       $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
     }
 
-    let fixed = false;
-    function apply(on, animate) {
-      fixed = on;
-      plan.classList.toggle('is-fixed', on);
+    /* v : la décision du jeudi ('' à prendre, 'soir' créneau du soir proposé, 'report' restitutions reportées).
+       Le soir n'accueille qu'une voiture, la G63, qui a déjà l'accord de son client ; la MC20 est reportée dans les deux cas. */
+    const THU5 = {
+      '': ['bad', 'Cabines 150 %', 'alert', 'Jeudi : cabines à 150 %', 'sparkle'],
+      soir: ['n', 'Soir proposé', 'clock', 'Jeudi : créneau du soir proposé', 'clock'],
+      report: ['n', 'Cabines 100 %', 'check', 'Jeudi : cabines à 100 %', 'check-circle'],
+    };
+    function apply(v, animate) {
+      const T = THU5[v], li = v === 'soir' ? 1 : v ? 2 : 0;
+      plan.classList.toggle('is-eve', v === 'soir');
       const k = TIPS[5] ? TIPS[5].scale() : 1;
       eves.forEach((e) => {
-        const first = e.over.getBoundingClientRect();
-        if (on) {
+        const first = e.over.getBoundingClientRect(), moved = v === 'soir' && e.name === 'G63';
+        e.cell.classList.toggle('is-moved', moved);
+        if (moved) {
+          /* La G63 passe dans la case du soir : proposée, pas encore confirmée */
           e.slot.textContent = ''; e.slot.classList.add('is-open');
           e.over.className = 'ck-b ck-b--moved'; e.over.textContent = e.name;
           e.slot.appendChild(e.over);
           const cap = document.createElement('span');
-          cap.textContent = fr('19 h–21 h');
+          cap.textContent = 'proposé';
           e.slot.appendChild(cap);
           if (animate && first.width) {
             const lastR = e.over.getBoundingClientRect();
@@ -6989,38 +7229,49 @@ svg{display:block}
         } else {
           e.slot.classList.remove('is-open');
           e.slot.innerHTML = 'Soir<br>fermé';
-          e.over.className = 'ck-b ck-b--over'; e.over.style.transform = '';
-          e.over.innerHTML = ico('alert') + '<span>' + esc(e.name) + '</span><small>sans créneau</small>';
+          e.over.style.transform = '';
+          /* Sans décision : le véhicule n'a pas de passage, en rouge. Décision prise : il est reporté, l'alerte redevient neutre. */
+          e.over.className = 'ck-b ' + (v ? 'ck-b--gone' : 'ck-b--over');
+          e.over.innerHTML = v ? '<span>' + esc(e.name) + '</span><small>reportée</small>' : ico('alert') + '<span>' + esc(e.name) + '</span><small>sans créneau</small>';
           e.cell.appendChild(e.over);
         }
       });
       ROWS.forEach((r, i) => {
-        const txt = on ? r[3] : r[2], over = parseInt(txt, 10) > 100;
+        const txt = Array.isArray(r[2]) ? r[2][li] : r[2], over = parseInt(txt, 10) > 100;
         const el = $('[data-load="' + i + '"]', plan), m = $('[data-meter="' + i + '"]', plan);
         el.textContent = fr(txt); el.classList.toggle('is-over', over);
         m.classList.toggle('is-over', over);
         m.firstElementChild.style.width = Math.min(100, parseInt(txt, 10)) + '%';
+        /* Le remontage de la G63, vendredi matin : il n'apparaît que si le passage du soir est proposé */
+        if (r[4] === 'rem') {
+          const b = $('.ck-b', $$('.ck-cell', plan)[i * 6 + 4]);
+          b.className = 'ck-b ' + (v === 'soir' ? 'ck-b--if' : 'ck-b--off');
+          b.innerHTML = v === 'soir' ? '<span>G63</span><small>remontage</small>' : '<span>Libre</span>';
+        }
       });
-      $('[data-thu]', plan).innerHTML = on ? state('ok', 'Cabines 100 %') : state('bad', 'Cabines 150 %');
-      chip.className = 'chip ' + (on ? 'chip--ok' : 'chip--bad');
-      chip.innerHTML = ico(on ? 'check-circle' : 'alert') + '<span>' + fr(on ? 'Jeudi : cabines à 100 %' : 'Jeudi : cabines à 150 %') + '</span>';
-      $('#ck-fri').innerHTML = lane(4, on);
-      sug.classList.toggle('is-done', on);
-      $('use', sug).setAttribute('href', on ? '#i-check-circle' : '#i-sparkle');
-      $('#ck-sug-t').innerHTML = on
-        ? '<b>' + t('Créneau ouvert jeudi de 19 h à 21 h.') + '</b> ' + t('Les peintres de jeudi sont prévenus. La G63 et la MC20 sortent vendredi, comme promis.')
-        : '<b>' + t('Créneau proposé : jeudi de 19 h à 21 h, dans les deux cabines.') + '</b> ' + t('La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.');
+      $('[data-thu]', plan).innerHTML = state(T[0], T[1], T[2]);
+      chip.className = 'chip' + (v ? '' : ' chip--bad');
+      chip.innerHTML = ico(T[2]) + '<span>' + fr(T[3]) + '</span>';
+      $('#ck-fri').innerHTML = lane(4, v);
+      sug.classList.toggle('is-done', !!v);
+      $('use', sug).setAttribute('href', '#i-' + T[4]);
+      $('#ck-sug-t').innerHTML = v === 'soir'
+        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20.")
+        : v ? '<b>' + t('G63 et MC20 reportées à la semaine suivante.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien : elle passe à la semaine suivante.");
       const btn = $('#ck-sug-go');
-      btn.className = 'btn ck-btn ' + (on ? 'btn--ghost' : 'btn--primary');
-      btn.textContent = on ? 'Annuler' : 'Ouvrir le créneau';
+      btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
+      btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
     }
+    /* Le bouton écrit le drapeau partagé ; l'écran se redessine par son abonnement, comme quand la décision vient d'« Aujourd'hui » */
     $('#ck-sug-go').addEventListener('click', () => {
-      apply(!fixed, true);
-      if (fixed) MO.toast(ico('check-circle') + '<span>' + t('Créneau du soir ouvert. Cabines à 100 %, aucune restitution ne glisse.') + '</span>');
+      setThu(thuOf() ? '' : 'soir');
+      if (thuOf()) MO.toast(ico('send') + '<span>' + t(THU_SENT) + '</span>');
     });
+    thuHooks.push((v) => { if (here(5)) apply(v, true); });
     build();
-    apply(false, false);
-    MO.onEnter('cockpit', 5, () => { build(); apply(false, false); });
+    apply(thuOf(), false);
+    MO.onEnter('cockpit', 5, () => { build(); apply(thuOf(), false); });
   });
 
   /* =====================================================================
@@ -7030,30 +7281,32 @@ svg{display:block}
     const root = screen(6), ov = overlay(6, $('#ck-veil-6'), $('#ck-modal-6'));
     const WEEKS = ['31 août', '7 sept.', '14 sept.', '21 sept.', '28 sept.', '5 oct.', '12 oct.', '19 oct.', '26 oct.', '2 nov.', '9 nov.', '16 nov.', '23 nov.', '30 nov.', '7 déc.', '14 déc.'];
     const WX = { 0: 'sept.', 5: 'oct.', 9: 'nov.', 14: 'déc.' };
-    /* Ligne : [nom, lieu ou type, marche, jours sur la marche, état, prochaine action, responsable, bouton, message] */
+    /* Ligne : [nom, lieu ou type, marche, jours sur la marche, état, prochaine action, responsable, bouton, message].
+       Une ligne « Bloqué » nomme la marche et le remède, jamais le dirigeant : le responsable y est un rôle (« Direction »).
+       Son prénom ne figure que là où une décision l'attend : la signature d'un contrat. */
     const SETS = {
       garages: {
-        eye: 'Comptes · garages partenaires, lus dans la plateforme de réservation',
-        kpis: [['Garages actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
-        stepsT: 'De la demande au garage actif', stepsS: 'demandes reçues depuis septembre',
+        eye: 'Comptes · garages partenaires : exemple, à brancher sur votre outil',
+        kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
+        stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, jamT: 'La marche qui bloque :', jamS: "9 garages ont un compte, mais pas d'agenda en ligne.",
+        jam: 3, jamT: 'La marche qui bloque :', jamS: '9 comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
-          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Paramétrer prestations et créneaux', BOSS, 'Paramétrer', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
-          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Importer la grille tarifaire', BOSS, 'Paramétrer', 'Assistant de paramétrage envoyé à Detail Factory.'],
+          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à paramétrer', 'Direction', 'Paramétrer', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
+          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à importer', 'Direction', 'Paramétrer', 'Assistant de paramétrage envoyé à Detail Factory.'],
           ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
-          ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', BOSS, 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
+          ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', 'Direction', 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
           ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Partager la page de réservation', 'Sarah D.', 'Partager', 'Lien de réservation envoyé à Reflet Auto, prêt à publier.'],
           ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
           ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Qualifier, proposer une démo', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
         ],
-        inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
+        inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage partenaire', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
           incl: ["Assistant de paramétrage de l'agenda, 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
-          ok: "Le garage ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
+          ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
         eye: 'Comptes · clients pros : concessions, loueurs, flottes',
@@ -7061,14 +7314,14 @@ svg{display:block}
         kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main par ' + BOSS + '.',
+        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
-          ['Atelier Mécanique Passy', 'Garage', 'Portail et tarifs', 19, 'bad', 'Valider la grille tarifaire', BOSS, 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
-          ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant après le rendez-vous', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
-          ['LuxDrive Location', 'Loueur', 'Contrat signé', 2, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
+          ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille tarifaire à valider', 'Direction', 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
+          ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
+          ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
           ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
@@ -7081,7 +7334,8 @@ svg{display:block}
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
-    let key = 'garages', extra = null;
+    /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider */
+    let key = 'pros', extra = null;
     /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
        'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
        Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
@@ -7122,7 +7376,7 @@ svg{display:block}
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
         rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
-      $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un garage' : 'Inviter un client pro';
+      $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
     function invite(from) {
@@ -7180,7 +7434,7 @@ svg{display:block}
       ov.close();
       extra = null;
       done6.clear();
-      key = MO.state.ckAccounts === 'pros' ? 'pros' : 'garages';
+      key = MO.state.ckAccounts === 'garages' ? 'garages' : 'pros';
       MO.state.ckAccounts = null;
       render();
     });
@@ -7297,7 +7551,7 @@ svg{display:block}
     .replace(/(cabine|[Éé]tape) (?=\d)/g, '$1' + NB)
     .replace(/(^|[\s(«\u00A0])(M\.|Mme) (?=[A-ZÉ])/g, '$1$2' + NB)
     .replace(/\b([A-ZÉ][a-zéèëï]+) ([A-Z]\.)/g, '$1' + NB + '$2')
-    .replace(/\b(Cooper|Carrera|Classe|Continental|Taycan) (S|G|GT|GTS|4S)\b/g, '$1' + NB + '$2')
+    .replace(/\b(Cooper|Carrera|Classe|Taycan) (S|G|GTS|4S)\b/g, '$1' + NB + '$2')
     .replace(/ ·/g, NB + '·');
   const t = (s) => esc(fr(s));
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -7331,7 +7585,8 @@ svg{display:block}
     accueil: { dev: "Tablette de l'accueil", ic: 'building', who: ['SD', 'Sarah D.', 'Responsable du garage'] },
     lavage: { dev: 'Tablette du poste lavage', ic: 'sparkle', lock: true },
     yanis: { dev: 'Tablette du poste lavage', ic: 'sparkle', who: ['YT', 'Yanis T.', 'Préparateur esthétique'] },
-    cabine: { dev: 'Tablette de la cabine 1', ic: 'spray', who: ['SA', 'Sofiane A.', 'Peintre · connecté par son code'] },
+    /* pas de tablette dans une cabine de peinture : celle-ci est au poste préparation, le peintre s'y connecte par son code */
+    prepa: { dev: 'Tablette de préparation', ic: 'spray', who: ['SA', 'Sofiane A.', 'Peintre · connecté par son code'] },
   };
   const whoHtml = (w) => w === 'team'
     ? '<span class="at-who at-who--lock">' + ico('users') + '<span><b>Toute l\'équipe</b><small>affichage sans code</small></span></span>'
@@ -7362,8 +7617,8 @@ svg{display:block}
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.screen[data-product="atelier"] [data-at-nav]');
     if (!b) return;
-    /* le nom de l'onglet, puis « écran … » : l'accord ne dépend pas de l'onglet */
-    MO.toast(t(b.dataset.atNav + ' : écran repris de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
+    /* le nom de l'onglet, puis « écran … » : l'accord ne dépend pas de l'onglet. L'écran reste celui de son outil : rien n'en est montré ici */
+    MO.toast(t(b.dataset.atNav + ' : écran de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
   });
 
   /* ---------- lecteur compact : la vue défile ----------
@@ -7457,7 +7712,8 @@ svg{display:block}
   }, true);
 
   /* =====================================================================
-     Les véhicules du lundi 21 décembre, à 8 h 30 (états repris de son outil)
+     Les véhicules du lundi 21 décembre, à 8 h 30 : un exemple, les états seront ceux de son outil.
+     L'équipe est à l'atelier dès 8 h, l'accueil du public ouvre à 9 h : aucune heure avant 8 h.
      ===================================================================== */
   const STATES = [
     ['att', "Attendus aujourd'hui", 'calendar', 'Attendu'],
@@ -7486,38 +7742,40 @@ svg{display:block}
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
       cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique du Range Rover Sport' },
-    { id: 'rrs', st: 'sur', fam: 'est', mk: 'Range Rover', md: 'Sport', pl: 'GL-472-SX', pr: 'Céramique',
+      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
+    /* la céramique déposée à 8 h 05 pour un poste pris jusqu'à 15 h : ce n'est pas un raté de l'écran, c'est l'attente qu'il met au jour
+       (au Cockpit : « Sur place avant démarrage », arrivée sans créneau planifié) */
+    { id: 'xc90', st: 'sur', fam: 'est', mk: 'Volvo', md: 'XC90', pl: 'GL-472-SX', pr: 'Céramique',
       w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
-      arr: [['Arrivée', '8 h 05, déposée par la cliente'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
+      arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
+      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
-      now: 'En cours : préparation, masquage, avec Mehdi K.', next: 'Ensuite : peinture, en cabine 1' },
+      now: 'En cours : préparation avec Mehdi K., montage à blanc du pare-chocs puis masquage', next: 'Ensuite : peinture, en cabine 1 à 14 h, une fois la teinte vue par la cliente' },
     { id: 'db11', st: 'enc', fam: 'car', mk: 'Aston Martin', md: 'DB11', pl: 'FT-914-QA', pr: 'Carrosserie-peinture',
       w: 'Tôlerie · Lucas M.', due: 'prête mer. 23, 17 h 30', k: [2, 8, 3],
       cl: 'Client : M. Lefèvre · dossier MP-26-1246', sale: "devis établi après examen à l'atelier, accepté", atelier: '16 h de main-d\'œuvre', annonce: 'mercredi 23 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'lundi 14 déc. à 9 h 00, examinée le lendemain matin'], ['Faites', 'réception, démontage']],
       now: 'En cours : tôlerie, avec Lucas M.', next: 'Ensuite : préparation' },
     { id: 'm3', st: 'enc', fam: 'car', mk: 'BMW', md: 'M3', pl: 'GA-655-LD', pr: 'Carrosserie-peinture',
-      w: 'Remontage · Karim B.', due: 'prête à 17 h 30', k: [5, 8, 6],
+      w: 'Remontage · Thomas R.', due: 'prête à 17 h 30', k: [5, 8, 6],
       cl: 'Client : M. Benali · dossier MP-26-1244', sale: 'devis accepté', atelier: '26 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'lundi 14 déc.'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'samedi 19 déc. au matin, en cabine 1']],
-      now: 'En cours : remontage, avec Karim B.', next: 'Ensuite : finition et contrôle, avant la restitution de 17 h 30' },
+      now: 'En cours : remontage, avec Thomas R.', next: 'Ensuite : finition, puis contrôle par Karim B., avant la restitution de 17 h 30' },
     { id: 'taycan4s', st: 'enc', fam: 'car', mk: 'Porsche', md: 'Taycan\u00A04S', pl: 'GK-207-RM', pr: 'Carrosserie-peinture',
       w: 'Remontage · vers 14 h', due: 'prête mar. 22, 17 h 30', k: [5, 8, 6],
       cl: 'Cliente : Mme Aubry · dossier MP-26-1247', sale: 'devis accepté', atelier: '12 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'lundi 14 déc. à 17 h 40'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'vendredi 18 déc. après-midi, en cabine 2']],
-      now: 'À faire : remontage, avec Karim B., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
+      now: 'À faire : remontage, avec Thomas R., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
-      w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
+      w: 'Poste films', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
-      now: 'En cours : décontamination, avec Thomas R.', next: 'Ensuite : découpe des films' },
-    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental\u00A0GT', pl: 'GE-829-HM', pr: 'Lavage essentiel',
+      now: 'En cours : décontamination, au poste films', next: 'Ensuite : découpe des films' },
+    { id: 'giulia', st: 'enc', fam: 'est', mk: 'Alfa Romeo', md: 'Giulia', pl: 'GE-829-HM', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
@@ -7525,7 +7783,7 @@ svg{display:block}
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
       cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', '7 h 50'], ['Jantes parties', '8 h 10, retour vers 15 h']],
+      arr: [['Arrivée', '8 h 02'], ['Jantes parties', '8 h 22, retour vers 15 h']],
       now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage avant restitution avec Yanis T.' },
     { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
@@ -7556,7 +7814,7 @@ svg{display:block}
   let drawer1 = null, fam1 = 'all';
   /* départs du jour, à l'heure annoncée au client */
   const DEPARTS = [
-    ['12 h', 'bentley', 'étape 12 encore ouverte', 'warn'],
+    ['12 h', 'giulia', 'étape 12 encore ouverte', 'warn'],
     ['17 h 30', 'm3', 'remontage en cours'],
     ['17 h 30', 'urus', "terminée · clés à l'accueil"],
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
@@ -7655,8 +7913,11 @@ svg{display:block}
       : t(r[1])) + '</dd></div>').join('');
     /* sans total (déchromage) : l'avancement seul, sans segments */
     const done = c.k[1] ? 'Étapes : ' + c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1] : 'Avancement : ' + (c.k[0] ? c.k[0] + ' étapes faites' : 'pas commencé');
-    /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul vient de votre outil */
-    const foot = c.pr === 'Lavage essentiel' ? 'État, étapes et durées repris de votre outil.' : 'État repris de votre outil.';
+    /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul viendra de son outil.
+       Tout ce qui s'affiche ici est un exemple : rien de fictif n'est dit « repris de votre outil » */
+    const foot = c.pr === 'Lavage essentiel' ? 'Exemple d\'état, d\'étapes et de durées.' : 'Exemple d\'état.';
+    /* la seconde phrase ne se coupe pas : sur deux lignes, le pied passe à la ligne entre les deux phrases, sans laisser deux mots seuls */
+    const noEuro = ' Aucun\u00A0chiffre\u00A0financier\u00A0côté\u00A0équipe.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
@@ -7669,7 +7930,7 @@ svg{display:block}
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t(done) + '</p>' +
         (c.k[1] ? '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' : '') +
         '<p style="font-size:14.5px;font-weight:500">' + t(c.now) + '</p><p style="font-size:14px;color:var(--text-2)">' + t(c.next) + '</p></section>' +
-      '<p class="at-dr-foot">' + ico('layers') + t(foot + ' Aucun chiffre financier côté équipe.') + '</p>';
+      '<p class="at-dr-foot">' + ico('layers') + t(foot + noEuro) + '</p>';
   }
   safe('entree', () => {
     const el = scr(1);
@@ -7700,12 +7961,16 @@ svg{display:block}
      ===================================================================== */
   const MINI_PLATE = 'GF-736-NP';
   const MINI_ARR = toMin('8:52');
+  /* Les quatre photos de réception : quatre emplacements nommés, pas quatre images. La maquette n'a pas de cliché de la Mini :
+     chaque cadre dit la vue attendue, puis l'heure de la prise ; l'arrière porte la rayure notée à l'état des lieux. [vue, note] */
   const SHOTS = [
-    ['Avant', 'shot', '158deg'],
-    ['Arrière', 'shot', '200deg', 'scratch'],
-    ['Côté gauche', 'shot', '172deg'],
-    ['Côté droit', 'shot', '186deg'],
+    ['Avant'],
+    ['Arrière', 'rayure légère notée'],
+    ['Côté gauche'],
+    ['Côté droit'],
   ];
+  const shotHtml = (p, at) => '<span class="at-ph-e">' + ico('camera') + '<small>' + esc(p[0]) + '</small>' +
+    (at ? '<small class="at-ph-t">' + ico('check') + t('prise à ' + at) + '</small>' + (p[1] ? '<small class="at-ph-x">' + t(p[1]) + '</small>' : '') : '') + '</span>';
   let run2 = [];
   function stop2() { run2.forEach((x) => clearTimeout(x)); run2 = []; }
   function later2(fn, ms) { run2.push(MO.later(fn, ms)); }
@@ -7720,7 +7985,7 @@ svg{display:block}
     $('#at-veh', el).classList.add('is-off');
     $('#at-resa', el).classList.add('is-off');
     $('#at-edl', el).classList.add('is-off');
-    $('#at-photos', el).innerHTML = SHOTS.map((p) => '<div class="at-ph" aria-label="' + esc('Photo ' + p[0].toLowerCase() + ', à prendre') + '" role="img"><span class="at-ph-e">' + ico('camera') + '<small>' + esc(p[0]) + '</small></span></div>').join('');
+    $('#at-photos', el).innerHTML = SHOTS.map((p) => '<div class="at-ph" aria-label="' + esc('Emplacement de la photo ' + p[0].toLowerCase() + ', à prendre') + '" role="img">' + shotHtml(p, '') + '</div>').join('');
     $('#at-ph-n', el).textContent = '0 sur 4';
     $$('#at-flow li', el).forEach((li) => li.classList.toggle('is-on', li.dataset.flow === 'att'));
     $('#at-flow-sur', el).textContent = "à l'enregistrement";
@@ -7734,11 +7999,10 @@ svg{display:block}
     const p = SHOTS[k];
     const ph = $$('.at-ph', el)[k];
     if (!ph) return;
+    const at = hm(MINI_ARR).replace(/\u00A0/g, ' ');
     ph.classList.add('is-on');
-    ph.setAttribute('aria-label', 'Photo ' + p[0].toLowerCase() + ', prise à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
-    ph.innerHTML = '<span class="shot" style="--paint:#24453A;background-image:linear-gradient(' + p[2] + ',transparent 26%,rgba(255,255,255,.55) 42%,rgba(255,255,255,.1) 47%,transparent 62%),linear-gradient(172deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.22) 72%,rgba(0,0,0,.42) 100%)">' +
-      (p[3] ? '<svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg>' : '') + '</span>' +
-      '<span class="shot-tag">' + ico('camera') + esc(p[0]) + NB + '· ' + hm(MINI_ARR) + '</span>';
+    ph.setAttribute('aria-label', 'Emplacement de la photo ' + p[0].toLowerCase() + ', prise à ' + at + (p[1] ? ' : ' + p[1] : ''));
+    ph.innerHTML = shotHtml(p, at);
     $('#at-ph-n', el).textContent = (k + 1) + ' sur 4';
   }
   function play2(el) {
@@ -7912,7 +8176,7 @@ svg{display:block}
     key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
   };
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
-  /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
+  /* exemple de fiche Lavage essentiel (la sienne sera reprise telle quelle) : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
   const SHEET = [
     ['foam', 'Pré-lavage en 3 phases', 30, 'Mousse active pH neutre'],
     ['wheel', 'Jantes et passages de roue', 10, 'Nettoyant jantes'],
@@ -8065,11 +8329,12 @@ svg{display:block}
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30, 'réel', 'fiche') + '</div>' +
       '</section>' +
-      /* la Bentley : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
-      '<section class="at-panel at-tc at-in" id="at-bentley" style="--i:1" aria-label="Bentley Continental GT, poste lavage">' + bentley5(false) + '</section>' +
-      /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue */
+      /* la Giulia : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
+      '<section class="at-panel at-tc at-in" id="at-giulia" style="--i:1" aria-label="Alfa Romeo Giulia, poste lavage">' + giulia5(false) + '</section>' +
+      /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue.
+         Pas de nom au poste films : le Cockpit n'a qu'un préparateur esthétique, Yanis T., et il est au lavage ce matin */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Thomas R.') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
         '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -8079,24 +8344,24 @@ svg{display:block}
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(now() - START_GTS, 420, 'écoulé', 'catalogue') + '</div>' +
       '</section>' +
-      /* le Range Rover, sur place sans démarrage */
-      '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Range Rover Sport, sur place, pas commencé">' +
+      /* la Volvo XC90, sur place sans démarrage : l'attente que l'écran met au jour, comptée dès la plaque */
+      '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Volvo XC90, sur place, pas commencé">' +
         '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking') + '</span>' + stChip('sur') + '</div>' +
-        '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Range Rover Sport</b></div>' +
+        '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Volvo XC90</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan GTS jusqu\'à 15 h environ.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer : cette attente, l\'écran la fait voir.') + '</span></p>' +
       '</section>';
   }
-  function bentley5(closed) {
+  function giulia5(closed) {
     const row = (a, b) => '<div class="at-tc-r"><dt>' + t(a) + '</dt><dd>' + b + '</dd></div>';
     const head = '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + 'Poste lavage</span>' +
       (closed ? stChip('ter', 'Terminé') : stChip('enc', '11 étapes sur 12')) + '</div>' +
-      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Bentley Continental GT') + '</b></div>' +
+      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Alfa Romeo Giulia') + '</b></div>' +
       '<p class="at-tc-p">' + t('Lavage essentiel · réservé en ligne · prête à 12 h') + '</p>';
     if (closed) {
       return head + '<dl class="at-tc-rows">' +
@@ -8117,7 +8382,7 @@ svg{display:block}
   }
   function modal5Html() {
     return '<div class="at-modal-h"><div><h2 class="at-modal-t" id="at-m5-t">Terminer quand même</h2>' +
-      '<p class="at-modal-s">' + t('Bentley Continental GT · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
+      '<p class="at-modal-s">' + t('Alfa Romeo Giulia · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
       '<button type="button" class="at-x" data-close aria-label="Fermer sans terminer">' + ico('x') + '</button></div>' +
       '<p class="at-modal-p">' + t('L\'étape 12, « ') + '<b>' + t('contrôle final') + '</b>' + t(' », n\'a pas été validée. Choisissez le motif : il reste tracé dans l\'historique du véhicule.') + '</p>' +
       '<div class="at-motifs" role="radiogroup" aria-labelledby="at-m5-t">' +
@@ -8143,17 +8408,17 @@ svg{display:block}
         const at = now();
         const motif = motif5;
         modal5.close();
-        const card = $('#at-bentley', el);
-        card.innerHTML = bentley5({ at: at, motif: motif });
+        const card = $('#at-giulia', el);
+        card.innerHTML = giulia5({ at: at, motif: motif });
         card.classList.remove('is-closed'); void card.offsetWidth; card.classList.add('is-closed');
-        card.setAttribute('aria-label', 'Bentley Continental GT, terminée');
+        card.setAttribute('aria-label', 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
         /* lecteur compact : la carte terminée, qui a le focus, se lit en entier ; son haut reste sous le message,
            qui se pose en haut de la partie visible (d'où l'appel avant MO.toast) */
         reveal(card, 64);
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
-        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
+        MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
       }
     });
     MO.onEnter(P, 5, () => {
@@ -8182,7 +8447,7 @@ svg{display:block}
   ];
   /* exemple de dictée pour une fiche encore vide, celle du Lavage intégral : [phrase dite, étape, produit, quantité] */
   const DICT = [
-    ['Décontamination, décontaminant ferreux, soixante millilitres.', 'décontamination', 'décontaminant ferreux', '60 ml'],
+    ['Décontamination, décontaminant ferreux, deux\u00A0cent\u00A0cinquante millilitres.', 'décontamination', 'décontaminant ferreux', '250 ml'],
     ['Lavage deux seaux, shampoing pH neutre, cinquante millilitres.', 'lavage deux seaux', 'shampoing pH neutre', '50 ml'],
     ['Cuirs, nettoyant cuir, trente millilitres.', 'cuirs', 'nettoyant cuir', '30 ml'],
     ['Protection, cire rapide, trente-cinq millilitres.', 'protection', 'cire rapide', '35 ml'],
@@ -8228,7 +8493,7 @@ svg{display:block}
     const box = $('#at-stock', el);
     box.classList.toggle('is-ok', s6.ok);
     $('#at-stock-st', el).textContent = s6.ok ? fr('mis à jour à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'à la confirmation';
-    $('#at-stock-app', el).lastElementChild.textContent = s6.ok ? fr('Envoyé à votre application de stock à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'Envoyé à votre application de stock, une fois confirmé';
+    /* l'envoi vers son application de stock reste un branchement à faire : la ligne ne change pas à la confirmation */
   }
   function dict6(el) {
     const btn = $('#at-dict-go', el), log = $('#at-dict-log', el);
@@ -8248,6 +8513,9 @@ svg{display:block}
       li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
       log.appendChild(li);
       while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
+      /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
+         (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
+      while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight) log.firstElementChild.remove();
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
@@ -8283,7 +8551,7 @@ svg{display:block}
         const d = $('#at-dict-go', el);
         /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
         if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
-        MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + ', envoyé à votre application de stock.'), 3600);
+        MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + '.'), 3600);
         return;
       }
       if (e.target.closest('#at-dict-go')) dict6(el);
@@ -8305,21 +8573,17 @@ svg{display:block}
      7 · La photo d'étape part au client
      ===================================================================== */
   const SENT_AT = toMin('9:41');
-  /* la 911 masquée en cabine 1, vue côté droit : apprêt sur l'aile arrière droite et le pare-chocs arrière,
-     papier de masquage partout ailleurs, roues sous leurs caches. Aucune teinte montrée. */
-  function scene(tag) {
-    return '<div class="at-scene photo-cabine" role="img" aria-label="Photo d\'étape : la 911 masquée en cabine 1, l\'aile arrière droite et le pare-chocs arrière en apprêt">' +
-      '<svg viewBox="0 0 400 128" aria-hidden="true"><defs>' +
-        '<pattern id="at-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.2"/></pattern>' +
-        '<linearGradient id="at-primer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBBA"/><stop offset=".55" stop-color="#9A9D9C"/><stop offset="1" stop-color="#7F8281"/></linearGradient>' +
-      '</defs><g transform="matrix(-1 0 0 1 400 0)">' +
-        '<use href="#car-paint" style="--paint:#CFCCC2"/>' +
-        '<g clip-path="url(#car-clip-body)"><rect x="0" y="0" width="250" height="128" fill="url(#at-paper)"/><rect x="250" y="0" width="150" height="128" fill="url(#at-primer)"/><rect x="246" y="0" width="7" height="128" fill="#E2D3A0"/>' +
-          '<path d="M250 64C300 62 340 64 392 72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g>' +
-        '<path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#at-paper)" stroke="#E2D3A0" stroke-width="2"/>' +
-        '<circle cx="93" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.5"/><circle cx="299" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.5"/>' +
-      '</g></svg>' +
-      (tag ? '<span class="shot-tag">' + ico('camera') + t('Cabine 1 · ' + hm(SENT_AT).replace(/\u00A0/g, ' ')) + '</span><span class="at-scene-l">Sofiane A.</span>' : '') +
+  const SENT_H = hm(SENT_AT).replace(/\u00A0/g, ' ');
+  /* La photo d'étape : la 911 masquée, prête pour la cabine (elle n'y entre qu'à 14 h, une fois la teinte vue par la cliente).
+     La maquette n'a pas ce cliché : après la prise, le cadre reste un emplacement de photo, qui dit ce que la photo montre,
+     qui l'a prise et quand. Aucun dessin ne joue la photo, aucune teinte n'est montrée. */
+  function taken7() {
+    return '<div class="at-photo-empty at-photo-done" role="img" aria-label="' + esc('Emplacement de la photo d\'étape, prise à ' + SENT_H + ' par Sofiane A. : la 911 masquée, prête pour la cabine') + '">' +
+      stChip('ter', 'Photo prise à ' + SENT_H) +
+      '<span class="at-photo-ic">' + ico('camera') + '</span>' +
+      '<p>' + t('La 911 masquée, prête pour la cabine') + '</p>' +
+      '<small>' + t('Sofiane A. · lundi 21 déc., ' + SENT_H) + '</small>' +
+      '<small class="at-photo-meta">' + t('Emplacement de photo : le cliché pris à l\'atelier s\'affichera ici.') + '</small>' +
       '</div>';
   }
   const s7 = { shot: false, sent: false };
@@ -8327,14 +8591,16 @@ svg{display:block}
     s7.shot = false; s7.sent = false;
     const ph = $('#at-photo', el);
     ph.classList.remove('is-on');
-    $$('.at-scene', ph).forEach((n) => n.remove());
+    $$('.at-photo-done', ph).forEach((n) => n.remove());
     $('#at-photo-empty', el).hidden = false;
-    $('#at-msg-th', el).innerHTML = '';
+    const th = $('#at-msg-th', el);
+    th.classList.remove('is-on');
+    th.innerHTML = '';
     const send = $('#at-send', el);
     send.disabled = true; send.classList.remove('is-sent');
     send.innerHTML = ico('send') + '<span>Envoyer</span>';
     $('#at-see', el).hidden = true;
-    $('#at-sub-val', el).textContent = fr('Les essais se jugent à la lumière, sur place');
+    $('#at-sub-val', el).textContent = fr('La plaquette se juge à la lumière, sur place');
   }
   safe('photo', () => {
     const el = scr(7);
@@ -8345,13 +8611,16 @@ svg{display:block}
       const ph = $('#at-photo', el);
       ph.classList.add('is-on');
       $('#at-photo-empty', el).hidden = true;
-      ph.insertAdjacentHTML('beforeend', scene(true));
-      $('#at-msg-th', el).innerHTML = scene(false);
+      ph.insertAdjacentHTML('beforeend', taken7());
+      /* la vignette du message : le même emplacement, en petit */
+      const th = $('#at-msg-th', el);
+      th.classList.add('is-on');
+      th.innerHTML = ico('camera');
       const send = $('#at-send', el);
       send.disabled = false;
       send.focus({ preventScroll: true });
       /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu.
-         À la souris ou au doigt, la vue ne bouge pas : la photo reste entière, avec son étiquette horodatée */
+         À la souris ou au doigt, la vue ne bouge pas : l'emplacement de la photo reste entier, avec son heure de prise */
       if (send.matches(':focus-visible')) reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
@@ -8360,15 +8629,16 @@ svg{display:block}
       const send = $('#at-send', el);
       send.classList.add('is-sent');
       send.disabled = true;
-      send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + hm(SENT_AT).replace(/\u00A0/g, ' ')) + '</span>';
-      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' · la cliente choisit son créneau');
+      send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + SENT_H) + '</span>';
+      /* les trois créneaux de l'invitation : aucun ne décale la cabine, réservée à 14 h */
+      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' · 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
       seeAt = Date.now();
       see.focus({ preventScroll: true });
-      MO.toast(t('Envoyé à Camille Laurent à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' : la photo d\'étape et l\'invitation à voir les essais.'), 3600);
+      MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
-    /* « Voir ce que reçoit Camille » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
+    /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
     $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
