@@ -435,12 +435,16 @@
      ===================================================================== */
   const MINI_PLATE = 'GF-736-NP';
   const MINI_ARR = toMin('8:52');
+  /* Les quatre photos de réception : quatre emplacements nommés, pas quatre images. La maquette n'a pas de cliché de la Mini :
+     chaque cadre dit la vue attendue, puis l'heure de la prise ; l'arrière porte la rayure notée à l'état des lieux. [vue, note] */
   const SHOTS = [
-    ['Avant', 'shot', '158deg'],
-    ['Arrière', 'shot', '200deg', 'scratch'],
-    ['Côté gauche', 'shot', '172deg'],
-    ['Côté droit', 'shot', '186deg'],
+    ['Avant'],
+    ['Arrière', 'rayure légère notée'],
+    ['Côté gauche'],
+    ['Côté droit'],
   ];
+  const shotHtml = (p, at) => '<span class="at-ph-e">' + ico('camera') + '<small>' + esc(p[0]) + '</small>' +
+    (at ? '<small class="at-ph-t">' + ico('check') + t('prise à ' + at) + '</small>' + (p[1] ? '<small class="at-ph-x">' + t(p[1]) + '</small>' : '') : '') + '</span>';
   let run2 = [];
   function stop2() { run2.forEach((x) => clearTimeout(x)); run2 = []; }
   function later2(fn, ms) { run2.push(MO.later(fn, ms)); }
@@ -455,7 +459,7 @@
     $('#at-veh', el).classList.add('is-off');
     $('#at-resa', el).classList.add('is-off');
     $('#at-edl', el).classList.add('is-off');
-    $('#at-photos', el).innerHTML = SHOTS.map((p) => '<div class="at-ph" aria-label="' + esc('Photo ' + p[0].toLowerCase() + ', à prendre') + '" role="img"><span class="at-ph-e">' + ico('camera') + '<small>' + esc(p[0]) + '</small></span></div>').join('');
+    $('#at-photos', el).innerHTML = SHOTS.map((p) => '<div class="at-ph" aria-label="' + esc('Emplacement de la photo ' + p[0].toLowerCase() + ', à prendre') + '" role="img">' + shotHtml(p, '') + '</div>').join('');
     $('#at-ph-n', el).textContent = '0 sur 4';
     $$('#at-flow li', el).forEach((li) => li.classList.toggle('is-on', li.dataset.flow === 'att'));
     $('#at-flow-sur', el).textContent = "à l'enregistrement";
@@ -469,11 +473,10 @@
     const p = SHOTS[k];
     const ph = $$('.at-ph', el)[k];
     if (!ph) return;
+    const at = hm(MINI_ARR).replace(/\u00A0/g, ' ');
     ph.classList.add('is-on');
-    ph.setAttribute('aria-label', 'Photo ' + p[0].toLowerCase() + ', prise à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
-    ph.innerHTML = '<span class="shot" style="--paint:#24453A;background-image:linear-gradient(' + p[2] + ',transparent 26%,rgba(255,255,255,.55) 42%,rgba(255,255,255,.1) 47%,transparent 62%),linear-gradient(172deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.22) 72%,rgba(0,0,0,.42) 100%)">' +
-      (p[3] ? '<svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg>' : '') + '</span>' +
-      '<span class="shot-tag">' + ico('camera') + esc(p[0]) + NB + '· ' + hm(MINI_ARR) + '</span>';
+    ph.setAttribute('aria-label', 'Emplacement de la photo ' + p[0].toLowerCase() + ', prise à ' + at + (p[1] ? ' : ' + p[1] : ''));
+    ph.innerHTML = shotHtml(p, at);
     $('#at-ph-n', el).textContent = (k + 1) + ' sur 4';
   }
   function play2(el) {

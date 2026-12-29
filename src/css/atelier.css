@@ -240,14 +240,19 @@
 .at-resa-g b{font-size:17px;font-weight:600}
 .at-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .at-ph{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--text-3)}
-.at-ph-e{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-3)}
-.at-ph-e .i{width:24px;height:24px}
-.at-ph-e small{font-size:13px}
+/* quatre emplacements de photo, nommés : la vue attendue, puis l'heure de la prise. Aucune image inventée ne joue la photo */
+.at-ph-e{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text-3);text-align:center}
+.at-ph-e>.i{width:24px;height:24px}
+.at-ph-e small{font-size:13px;line-height:1.25}
+.at-ph-t{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--ok)}
+.at-ph-t .i{width:14px;height:14px}
+.at-ph-x{color:var(--at-sur)}
 .at-why{display:flex;gap:8px;margin-top:auto;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.4;color:var(--text-2)}
 .at-why .i{width:17px;height:17px;margin-top:1px;flex:none;color:var(--text)}
-.at-ph .shot{position:absolute;inset:0;border-radius:0;aspect-ratio:auto}
-.at-ph .shot-tag{font-size:12px;height:26px;left:8px;top:auto;bottom:8px}
-.at-ph.is-on{border-style:solid;border-color:var(--edge);animation:pop .4s var(--ease)}
+/* photo prise : le cadre reste un emplacement (pointillé), teinté de vert comme un geste fait */
+.at-ph.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent);animation:pop .4s var(--ease)}
+.at-ph.is-on .at-ph-e{color:var(--text)}
+.at-ph.is-on .at-ph-e>.i{color:var(--ok)}
 .at-edl{display:flex;gap:8px;font-size:14px;line-height:1.4;color:var(--text-2);transition:opacity .3s}
 .at-edl .i{width:17px;height:17px;margin-top:1px;flex:none}
 .at-edl.is-off{opacity:0}
