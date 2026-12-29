@@ -14,7 +14,7 @@
   /* Même format que MO.fmt, avec une espace insécable pleine : l'espace fine (U+202F) est presque invisible en Outfit. */
   const fmt = (n, d) => MO.fmt(n, d).replace(/\u202f/g, '\u00a0');
   const N = '\u00a0';
-  const DELAI = 7.2;     // délai moyen actuel, en jours
+  const DELAI = 7.2;     // délai moyen d'avant les leviers, en jours
 
   const screen = (n) => $('.screen[data-product="cockpit"][data-step="' + n + '"]');
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -723,14 +723,17 @@
 
     /* gain : jours d'attente en moins par véhicule. veh : véhicules par mois que le levier libère vraiment, en temps d'atelier
        (un poste ou des mains qui n'attendent plus). Zéro quand l'attente raccourcie est hors de l'atelier : avant l'arrivée,
-       ou sur le parc. Le total reste un plafond, borné par la cabine : la carte du résultat renvoie au Planning. */
+       ou sur le parc. Le total reste un plafond, borné par la cabine : la carte du résultat renvoie au Planning.
+       Le Cockpit se lit après 90 jours d'usage : les accès client sont en service (scénario d'ouverture), « before » est la
+       valeur d'avant. L'attente du devis n'a qu'une valeur dans tout le Cockpit : 1,2 j avant, 1 h 52 aujourd'hui (« now »,
+       le temps de réponse moyen de « Ventes »). Les quatre accès client rendent ensemble 1,6 jour, les six leviers 2,6. */
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 0 },
-      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 0 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, now: '1 h 52' },
+      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
       { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 0 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
@@ -753,17 +756,18 @@
       const px1 = (SEG_W - 2 * (WAITS.length + 1)) / DELAI;
       WAITS.forEach((w, i) => {
         const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
+        const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
         if (on[i]) { gain += w.gain; veh += w.veh; }
         const row = $('[data-row="' + i + '"]', rowsEl);
         row.classList.toggle('is-on', on[i]);
         const sw = $('.ck-lever', row);
         sw.setAttribute('aria-checked', on[i]);
         $('.switch', sw).classList.toggle('on', on[i]);
-        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + dec(after) + N + 'j</b>' : '<b>' + dec(w.before) + N + 'j</b>';
+        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + afterT + '</b>' : '<b>' + dec(w.before) + N + 'j</b>';
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
-        s.textContent = px >= 62 ? w.k + ' ' + dec(after) + N + 'j' : px >= 28 ? dec(after) + N + 'j' : '';
-        s.dataset.tv = dec(after) + N + 'j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
+        s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
+        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
       const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
