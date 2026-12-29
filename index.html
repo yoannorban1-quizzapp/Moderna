@@ -2498,12 +2498,25 @@ svg{display:block}
 .ec-sheet-grip{align-self:center;flex:none;width:38px;height:5px;border-radius:3px;background:var(--line-2)}
 .ec-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 
+/* ---------- Écrans à barre d'onglets (accueil, suivi) ----------
+   Le contenu s'arrête au bord haut de la barre et s'y fond : rien ne passe ni ne se lit dessous (base.css le laissait
+   filer sous le verre). Même place pour le contenu : 74 px de pied + 18 px = les 92 px d'avant. Le verre de la barre
+   est doublé, donc plus dense. */
+.m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:74px;padding-bottom:18px;scroll-padding-bottom:34px}
+.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:30px}
+.ec-home>.tabbar,.ec-suivi>.tabbar{background:linear-gradient(var(--float),var(--float)),var(--float)}
+
 /* =============================================================================
    1 · Accueil du dossier
    ============================================================================= */
+/* L'accueil mesure son propre écran (requêtes de conteneur, en proportions : elles ne dépendent pas de l'échelle du
+   téléphone). Sur un écran court, la carte de l'action attendue doit rester au-dessus de la barre à l'arrivée. */
+.ec-home{container:ec-home / size}
 .ec-home .m-top{padding-top:10px}
 .ec-emblem{width:34px;height:32px;flex:none;color:var(--text)}
-.ec-hello{font-size:23px;line-height:1.3}
+/* « Bonjour Madame Laurent » tient sur une ligne à toutes les largeurs : 23 px dès 390 px, un peu moins en dessous
+   (130 px = emblème, cloche et marges ; 10,9 = largeur du salut rapportée à son corps) */
+.ec-hello{font-size:min(23px,calc((100cqw - 130px)/10.9));line-height:1.3;white-space:nowrap}
 .ec-sub{font-size:12.500px;line-height:1.3;color:var(--text-2)}
 .ec-bell{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
 .ec-bell>i{position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
@@ -2528,6 +2541,10 @@ svg{display:block}
 .ec-hero-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)),rgba(12,14,16,.25);color:#7CE8B4}
 .ec-hero-car{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 .ec-hero-car .car{width:auto;max-width:100%;height:76px}
+/* écran un peu court (390 × 681) : le dessin se tasse, les quatre cartes tiennent sans défiler */
+@container ec-home (min-aspect-ratio:39/70){.ec-hero-car .car{height:54px}}
+/* écran court (pliable couché, 360 × 640) : la carte de la voiture perd son dessin, « Un supplément à valider » remonte au-dessus de la barre */
+@container ec-home (min-aspect-ratio:39/64){.ec-hero-car{display:none}}
 .ec-prog-row{display:flex;align-items:center;gap:10px}
 .ec-prog{flex:1;display:flex;gap:4px}
 .ec-prog li{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
@@ -2594,48 +2611,53 @@ svg{display:block}
 .ec-tl-sub{margin-top:1px;font-size:12.500px;line-height:1.35;color:var(--text-2);text-wrap:pretty}
 .is-todo .ec-tl-title{font-weight:500;color:var(--text-2)}
 .is-todo .ec-tl-sub{color:var(--text-2)}
-.ec-thumb{display:block;width:62px;flex:none;border-radius:12px;cursor:zoom-in;box-shadow:var(--shadow-s)}
+/* vignette d'étape : un emplacement de photo (voir plus bas), qui s'agrandit */
+.ec-thumb{display:grid;place-items:center;width:62px;aspect-ratio:4/3;flex:none;border-radius:12px;cursor:zoom-in}
+.ec-thumb .i{width:18px;height:18px}
 
 .ec-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow)}
 .ec-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ec-nowphoto{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:var(--r-m);overflow:hidden;background-position:50% 22%;cursor:zoom-in}
+/* écran court (pliable couché, 360 × 640) : la photo de la cabine devient un bandeau, pour que la carte de l'étape en cours
+   tienne à l'arrivée, bouton compris, au-dessus du fondu du bas */
+.ec-suivi{container:ec-suivi / size}
+@container ec-suivi (min-aspect-ratio:39/64){.ec-nowphoto{aspect-ratio:auto;height:80px}}
 .ec-now-note{display:flex;align-items:flex-start;gap:7px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-now-note .i{flex:none;margin-top:1px;color:var(--text)}
 
-/* Rendus "photo" propres à l'Espace Client */
-.ec-shot-support{background:linear-gradient(158deg,#4B4E53 0%,#2A2C30 46%,#141517 100%)}
-.ec-shot-support::before{left:0;right:0;top:0;height:100%;transform:none;background:repeating-linear-gradient(118deg,rgba(255,255,255,.06) 0 3px,rgba(255,255,255,0) 3px 22px)}
-.ec-crack-d{fill:none;stroke:rgba(0,0,0,.9);stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ec-crack-l{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ec-mark{fill:none;stroke:#fff;stroke-width:1.600;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.ec-shot-metal{background:linear-gradient(104deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.55) 43%,rgba(255,255,255,0) 60%),repeating-linear-gradient(8deg,rgba(255,255,255,.1) 0 1px,rgba(0,0,0,.07) 1px 3px),linear-gradient(172deg,#BCC0C5,#8F949A 60%,#6E7379)}
-.ec-tape{position:absolute;right:-12%;top:-20%;z-index:1;width:58%;height:150%;transform:rotate(13deg);border-left:5px solid #ECEAE3;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(244,244,242,.9) 30%,rgba(226,227,226,.92))}
-/* photo d'étape de 9 h 41 : la 911 masquée en cabine 1 (la même que celle que l'Atelier envoie), aucune teinte montrée */
-.ec-masked{background-color:#C9D2D8;background-position:50% 60%}
-.ec-masked::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 50%,rgba(20,24,28,.22)),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.3),transparent 60%);pointer-events:none}
-.ec-masked-car{position:absolute;left:12%;bottom:9%;z-index:1;width:76%;height:auto;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+/* ---------- Emplacements de photo ----------
+   Là où l'écran promet une photo précise que la maquette n'a pas (réception, étapes, support fissuré) : un cadre au trait
+   pointillé, un appareil photo, la légende de ce que la photo montrera, et qui la prend, quand. Rien qui joue la photo :
+   ni dégradé, ni hachures, ni dessin. Les vraies photos (.photo-cabine) se légendent pour ce qu'elles montrent. */
+.ec-ph{border:1px dashed var(--line-2);background:rgba(127,127,134,.07);color:var(--text-2)}
+.ec-ph-ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.ec-ph-ic .i{width:19px;height:19px}
+.ec-ph-t{font-size:13.500px;line-height:1.3}
+.ec-ph-by{font-size:12px;line-height:1.35}
 .ec-nowphoto .shot-tag{z-index:2}
 
 .ec-lb{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px 20px;background:rgba(8,8,10,.66);color:var(--text);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .ec-lb.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 .ec-lb-x{position:absolute;right:16px;top:14px}
 .ec-lb-photo{position:relative;width:100%;border-radius:var(--r-l);overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-.ec-lb-photo.photo-carrosserie,.ec-lb-photo.ec-masked{aspect-ratio:3/2}
+.ec-lb-photo.photo-cabine{aspect-ratio:3/2;background-position:50% 30%}
+/* emplacement agrandi : le même cadre, en grand, et sa légende dessous */
+.ec-lb-photo.ec-ph{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:none}
+#ec-lb-cap{text-wrap:balance}
 
 /* =============================================================================
-   3 · Essais de teinte : à voir à l'atelier, à la lumière
+   3 · Teinte : la plaquette se constate à l'atelier, à la lumière
    ============================================================================= */
 .ec-teinte .m-body{gap:14px}
-/* les deux plaquettes, sous la lampe lumière du jour : un aperçu, jamais la teinte elle-même */
+/* la plaquette, sous la lampe lumière du jour : un aperçu, jamais la teinte elle-même */
 .ec-essai{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;margin:0;padding:30px 14px 12px;border-radius:var(--r-l);overflow:hidden;isolation:isolate;background:radial-gradient(64% 74% at 50% -8%,rgba(250,248,240,.3),rgba(250,248,240,0) 70%),radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.08),rgba(255,255,255,0) 60%),var(--smoke)}
 .ec-lamp{position:absolute;left:27%;right:27%;top:11px;height:5px;border-radius:3px;background:#FBFAF5;box-shadow:0 0 14px 3px rgba(251,250,245,.55),0 0 46px 16px rgba(251,250,245,.14)}
-.ec-plaqs{display:flex;justify-content:center;align-items:flex-start;gap:22px;width:100%}
-.ec-plaq{flex:0 1 136px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
-.ec-plaq-card{width:70px;height:93px;overflow:visible;filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}
-.ec-plaq:first-child .ec-plaq-card{transform:rotate(-3deg)}
-.ec-plaq:last-child .ec-plaq-card{transform:rotate(2.500deg)}
-.ec-plaq p{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;color:var(--text-2)}
-.ec-plaq b{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+/* une seule plaquette : celle que le peintre a ajustée à la voiture, à constater sur place (plus de choix A / B) */
+.ec-plaq{display:flex;align-items:center;gap:20px;width:100%;padding:0 10px}
+.ec-plaq-card{flex:none;width:70px;height:93px;overflow:visible;transform:rotate(-3deg);filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}
+.ec-plaq p{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;color:var(--text);text-wrap:pretty}
+.ec-plaq b{font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap}
+.ec-plaq .ec-plaq-by{margin-top:3px;font-size:12px;color:var(--text-2)}
 .ec-indic{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);font-size:11.500px;font-weight:500;line-height:1.3;color:var(--text);text-align:left}
 .ec-indic .i{width:14px;height:14px;flex:none}
 .ec-why{display:flex;flex-direction:column;gap:5px}
@@ -2646,13 +2668,10 @@ svg{display:block}
 .ec-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ec-hour-note{display:flex;align-items:flex-start;gap:7px;min-height:36px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-hour-note .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--ok)}
-.ec-hour-note.is-warn{color:var(--text)}
-.ec-hour-note.is-warn .i{color:var(--warn)}
 .ec-rdv{display:flex;flex-direction:column;gap:5px;padding:14px}
 .ec-rdv-head{display:flex;align-items:center;gap:10px;margin-bottom:3px}
 .ec-rdv-when{font-size:16px;font-weight:600;line-height:1.35}
 .ec-rdv-acts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
-.ec-refnote{margin-top:6px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:var(--text-2)}
 /* « Continuer » : la flèche après le mot, comme partout */
 #ec-rdv-cta.is-next .i{order:2}
 
@@ -2665,26 +2684,39 @@ svg{display:block}
 .ec-bubble{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:var(--r-l) var(--r-l) var(--r-l) 7px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;line-height:1.42}
 .ec-msg-meta{font-size:12.500px;font-weight:600}
 .ec-msg-meta span{font-weight:400;color:var(--text-2)}
-.ec-photo{flex:none;aspect-ratio:350/136;border-radius:var(--r-l);box-shadow:var(--shadow-s)}
+/* sous le geste d'accord : l'emplacement de la photo, avec ce qu'elle montrera et qui l'a prise ; la pièce se voit à l'atelier (bouton du bas) */
+.ec-proof{flex:none;display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;border-radius:var(--r-m)}
+.ec-proof figcaption{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.500px;line-height:1.4;text-wrap:pretty}
+.ec-proof b{font-size:14px;font-weight:600;line-height:1.3;color:var(--text)}
 .ec-bill{display:flex;flex-direction:column;gap:12px}
 .ec-bill-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ec-amount{font:600 24px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ec-chip-wide{align-self:flex-start;height:28px}
+/* pourquoi la date ne bouge pas : la pièce est en stock, livrée avant le remontage */
+.ec-bill-why{margin-top:-6px;text-wrap:pretty}
 .ec-lines{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line);font-size:13.500px;color:var(--text-2)}
 .ec-lines p{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 .ec-lines .ec-total{font-size:15px;font-weight:600;color:var(--text)}
 .ec-signed{display:flex;align-items:center;gap:6px;font-size:12.500px;font-weight:500;color:var(--ok)}
 
-.ec-accept{gap:6px}
-.ec-slide{position:relative;height:58px;border-radius:999px;border:1px solid var(--edge);background:var(--surface-3);box-shadow:inset 0 1px 3px rgba(12,14,20,.1),var(--shadow-s);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;--x:0px}
+/* 15 px entre le curseur et les deux boutons du dessous (12 px réels au moins quand le téléphone est réduit à 85 %) : un appui à côté de l'un ne tombe pas sur l'autre */
+.ec-accept{gap:15px}
+/* pan-y : un doigt qui part du curseur vers le haut ou le bas fait défiler la page (le navigateur annule le geste, le curseur revient à zéro) */
+.ec-slide{position:relative;height:58px;border-radius:999px;border:1px solid var(--edge);background:var(--surface-3);box-shadow:inset 0 1px 3px rgba(12,14,20,.1),var(--shadow-s);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;--x:0px}
 .ec-slide-fill{position:absolute;left:0;top:0;bottom:0;width:calc(56px + var(--x));border-radius:999px;background:var(--text);opacity:.12}
-.ec-slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:44px;font-size:15px;font-weight:600;opacity:calc(1 - var(--k,0)*1.7);pointer-events:none}
+/* le geste dit ce qu'il engage : le nouveau total est dans son libellé, jamais sous le pli */
+.ec-slide-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-left:44px;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;opacity:calc(1 - var(--k,0)*1.7);pointer-events:none}
+.ec-slide-label b{font-weight:600}
+.ec-slide-label span{font-size:12.500px;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums}
 .ec-slide-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--cta-fill,var(--cta));color:var(--on-cta);transform:translateX(var(--x));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -4px rgba(0,0,0,.55);pointer-events:none}
 .ec-slide:not(.is-drag) .ec-slide-knob{transition:transform .35s var(--ease)}
 .ec-slide:not(.is-drag) .ec-slide-fill{transition:width .35s var(--ease)}
 /* invite du curseur : quatre allers-retours à l'entrée de l'écran, puis plus rien ne bouge au repos */
 .ec-slide:not(.is-drag):not(.is-done) .ec-slide-knob .i{animation:ec-nudge 1.600s ease-in-out 4}
 @keyframes ec-nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+/* appui sans glisser : le curseur avance d'un rien et revient, pour montrer le geste attendu */
+.ec-slide.is-hint .ec-slide-knob{animation:ec-hint .5s var(--ease)}
+@keyframes ec-hint{40%{transform:translateX(24px)}}
 .ec-slide.is-drag{cursor:grabbing}
 .ec-slide.is-done{border-color:transparent;background:var(--ok);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 24px -14px rgba(21,127,82,.7);cursor:default}
 .ec-slide.is-done .ec-slide-fill{opacity:0}
@@ -2702,7 +2734,6 @@ svg{display:block}
    5 · Restitution et paiement
    ============================================================================= */
 .ec-resti .m-body{gap:14px}
-.ec-chip-cd{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 /* restitution à l'atelier, en personne : qui accueille, qui présente le travail */
 .ec-welcome{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .ec-duo{display:flex;flex:none}
@@ -2721,8 +2752,12 @@ svg{display:block}
 .ec-pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ec-pay-total{margin-top:3px;font:600 30px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .ec-pay-detail{font-size:12px;line-height:1.45;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
+/* le paiement est proposé, pas demandé : la phrase le dit avant les moyens, « Sur place » en fait partie */
+.ec-pay-lead{font-size:13.500px;line-height:1.4;text-wrap:pretty}
 .ec-methods{display:flex}
-.ec-methods button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.ec-methods button{flex:1 1 0;min-width:0;height:42px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3px;line-height:1.2}
+/* le paiement en 3 fois n'est pas acquis : il porte sa mention */
+.ec-methods small{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
 .ec-paybtn.is-busy{pointer-events:none;opacity:.82}
 .ec-paybtn.is-busy>svg{display:none}
 .ec-paybtn.is-busy::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}
@@ -2757,22 +2792,26 @@ svg{display:block}
 .ec-ba.is-auto{transition:--ec-p .75s var(--ease)}
 .ec-ba-layer{position:absolute;inset:0}
 .ec-ba-layer svg{width:100%;height:100%}
-.ec-ba-before{background:linear-gradient(180deg,#B7B9BB 0%,#A2A5A8 60%,#73767A 60.200%,#8C8F93 100%)}
-.ec-ba-before svg{filter:saturate(.8) brightness(.92)}
-.ec-ba-after{clip-path:inset(0 0 0 var(--ec-p));background-position:50% 72%}
+/* un schéma, pas une photo : fond uni, la silhouette commune, la zone reprise cerclée */
+.ec-ba-layer{background:#DADCE0}
+.ec-ba-after{clip-path:inset(0 0 0 var(--ec-p))}
+.ec-zone{fill:none;stroke:#1C1D20;stroke-width:1.400;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.ec-zone--ok{stroke:var(--ok)}
+.ec-zone-marks{fill:none;stroke:#1C1D20;stroke-width:1.600;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ec-zone-marks circle{stroke-dasharray:2 2.500;stroke-width:1.200}
+.ec-ba-cap{margin-top:-6px;font-size:12px;line-height:1.3;color:var(--text-2);text-align:center}
 /* éclats du vernis : deux scintillements et demi, puis ils restent allumés (aucun saut à la fin, rien ne bouge au repos) */
 .ec-glint{fill:#fff;transform-box:fill-box;transform-origin:center;animation:ec-glint 1.200s ease-in-out 5 alternate both}
 .ec-glint--s{animation-delay:.9s}
-.ec-glint--t{animation-delay:1.500s}
 @keyframes ec-glint{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
 .ec-ba .shot-tag{z-index:2}
 .ec-ba-tag-r{left:auto;right:8px}
-/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait la photo) */
+/* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait le dessin) */
 .ec-ba-win{position:absolute;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}
 .ec-ba-win-l{left:0;right:calc(100% - var(--ec-p))}
 .ec-ba-win-r{left:var(--ec-p);right:0}
 .ec-ba-win .shot-tag{white-space:nowrap}
-.ec-ba-handle{position:absolute;top:0;bottom:0;left:var(--ec-p);z-index:3;width:44px;margin-left:-22px;display:grid;place-items:center;cursor:ew-resize;touch-action:none}
+.ec-ba-handle{position:absolute;top:0;bottom:0;left:var(--ec-p);z-index:3;width:44px;margin-left:-22px;display:grid;place-items:center;cursor:ew-resize;touch-action:pan-y}
 .ec-ba-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
 .ec-ba-knob{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFFFFF,#ECEDF1);color:#0B0C0E;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(12,14,20,.08),0 8px 18px -6px rgba(0,0,0,.6)}
 
@@ -2795,14 +2834,27 @@ svg{display:block}
 .ec-pv.is-signed .ec-pv-ok{display:inline-flex}
 .ec-sign-box{position:relative;border-radius:var(--r-m);border:1.500px dashed var(--line-2);background:var(--surface-2);box-shadow:inset 0 1px 3px rgba(12,14,20,.06);overflow:hidden}
 .ec-pv.is-signed .ec-sign-box{border-style:solid;border-color:var(--ok)}
-.ec-sign{display:block;width:100%;height:92px;color:var(--text);touch-action:none;cursor:crosshair}
+/* la zone retient le doigt (une signature part dans tous les sens) ; un défilement parti d'ici est reconnu à son geste et rendu à la page (client.js) */
+.ec-sign{display:block;width:100%;height:92px;color:var(--text);touch-action:none;cursor:crosshair;
+  /* au clavier, la zone qui prend le focus arrive en entier, titre du PV au-dessus, bas de la carte hors du fondu */
+  scroll-margin:100px 0 50px}
+.ec-sign:focus-visible{outline:2px solid var(--text);outline-offset:-4px;border-radius:calc(var(--r-m) - 3px)}
 .ec-sign-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--text-3);pointer-events:none;transition:opacity .2s}
 .ec-sign-box.has-ink .ec-sign-hint{opacity:0}
+/* au clavier, on ne trace pas : la zone focalisée dit comment signer */
+.ec-sign-hint--k,.ec-sign:focus-visible~.ec-sign-hint{display:none}
+.ec-sign:focus-visible~.ec-sign-hint--k{display:flex;color:var(--text-2)}
 .ec-sign-name{position:absolute;left:12px;bottom:7px;font-size:11px;color:var(--text-3);pointer-events:none}
-.ec-sign-clear{position:absolute;right:8px;top:8px;display:none;height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--edge);background:var(--raised);box-shadow:var(--shadow-s);font-size:12px;font-weight:500}
-.ec-sign-box.has-ink .ec-sign-clear{display:block}
+/* « Effacer », sur la ligne du titre : hors de la zone, il ne couvre pas le tracé et ne s'efface pas d'un trait parti du coin.
+   Sa boîte fait 48 px de haut (40 px réels quand le téléphone est réduit à 85 %) sans grandir la ligne (marges négatives) */
+.ec-sign-clear{display:none;align-items:center;justify-content:center;flex:none;min-width:64px;height:48px;margin:-11px -10px -11px auto;padding:0 10px;font-size:13px;font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.ec-pv.has-ink .ec-sign-clear{display:inline-flex}
 /* PV signé : plus d'effacement */
 .ec-pv.is-signed .ec-sign-clear{display:none}
+/* tant qu'il n'y a pas de vrai tracé, le bouton ne signe rien : il a l'allure d'un bouton inactif, et un appui ramène à la zone */
+#ec-pv-cta[aria-disabled="true"]{opacity:.45}
+.ec-pv.is-call .ec-sign-box{animation:ec-call .7s ease 2}
+@keyframes ec-call{50%{border-color:var(--text);box-shadow:inset 0 1px 3px rgba(12,14,20,.06),0 0 0 3px rgba(0,0,0,.16)}}
 
 /* =============================================================================
    7 · Avis, garantie, parrainage
@@ -2816,9 +2868,15 @@ svg{display:block}
 .ec-stars button.on{color:var(--text)}
 .ec-stars button.on .i{fill:currentColor}
 .ec-stars-l{margin-left:8px;font-size:14px;font-weight:600}
-.ec-review{display:block;width:100%;min-height:64px;padding:11px 14px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);color:var(--text);font:400 14px/1.4 var(--f-ui);resize:none}
+/* 16 px : en dessous, un téléphone agrandit la page quand le champ prend le focus */
+.ec-review{display:block;width:100%;min-height:64px;padding:11px 14px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);color:var(--text);font:400 16px/1.4 var(--f-ui);resize:none}
+.ec-review::placeholder{color:var(--text-3);opacity:1}
 .ec-review:focus{outline:2px solid var(--text);outline-offset:1px}
 .ec-review[readonly]{background:var(--surface-2);color:var(--text-2)}
+/* sans note, « Publier » est inactif : il ne publie rien et dit de choisir une note (client.js) */
+#ec-publish[aria-disabled="true"]:not(.is-done){opacity:.45}
+.ec-stars.is-call button{animation:ec-star-call .6s ease backwards;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes ec-star-call{40%{color:var(--text);transform:scale(1.12)}}
 #ec-publish.is-done{background:linear-gradient(var(--ok-soft),var(--ok-soft)),var(--surface);color:var(--ok);border-color:var(--edge);box-shadow:var(--rim),var(--shadow-s);pointer-events:none}
 .ec-cert{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:var(--r-l)}
 .ec-cert-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -4437,13 +4495,14 @@ svg{display:block}
             <div class="phone-status"><span>9:42</span><i class="island"></i><span class="phone-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="21.600" height="10.600" rx="3.200" fill="none" stroke="currentColor" stroke-width="1.200" opacity=".5"/><rect x="2.400" y="2.400" width="16" height="7.200" rx="1.800"/><rect x="23.600" y="4" width="1.800" height="4" rx=".9" opacity=".5"/></svg></span></div>
             <div class="artboard">
 <!-- =====================================================================
-     ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026, 9 h 42
-     Ce qui se passe après le dépôt : suivi en photos, essais de teinte vus à
-     l'atelier, supplément, restitution et paiement, remise des clés, avis.
+     ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026 à 9 h 42, puis mardi 22
+     Ce qui se passe après le dépôt : suivi en photos, teinte vue à l'atelier avant
+     la mise en peinture, supplément (lundi, 9 h 42) ; puis mardi 22 : la 911 est prête,
+     restitution et paiement (13 h 05), remise des clés (17 h 32), avis (17 h 45).
      Le client ne voit qu'une date de restitution prudente, jamais les horaires internes.
      ===================================================================== -->
 
-<!-- 1 · Accueil du dossier : l'atelier invite Camille à venir voir ses essais de teinte -->
+<!-- 1 · Accueil du dossier : la 911 est masquée, prête à entrer en cabine ; l'atelier invite Madame Laurent à venir voir sa teinte -->
 <section class="screen" data-product="client" data-step="1" data-clock="9:42" data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion." data-title="«&nbsp;Où en est ma voiture&#8239;?&nbsp;» La réponse avant l'appel" data-goulot="«&nbsp;Où en est ma voiture&nbsp;?&nbsp;»&nbsp;: chacun de ces appels interrompt quelqu'un, souvent vous-même. Volume à mesurer." data-effet="Le client a la réponse avant de poser la question, et l'atelier l'invite quand sa venue compte. Le téléphone sonne moins.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="ec-pay" viewBox="0 0 24 24"><rect x="4.500" y="2.500" width="10" height="19" rx="2.500"/><path d="M8 18.500h3M17.500 8.500a5 5 0 0 1 0 7M20 6a8.500 8.500 0 0 1 0 12"/></symbol>
@@ -4455,7 +4514,7 @@ svg{display:block}
   <header class="m-top">
     <svg class="ec-emblem" role="img" aria-label="Modena"><use href="#logo-emblem"/></svg>
     <div class="row-main">
-      <p class="ec-hello display">Bonjour Camille</p>
+      <p class="ec-hello display">Bonjour Madame Laurent</p>
       <p class="ec-sub">Lundi 21 décembre · dossier MP-26-1248</p>
     </div>
     <button class="ec-bell" data-ec-open="ec-sheet-notifs" aria-label="Notifications, 2 nouvelles"><svg class="i"><use href="#i-bell"/></svg><i></i></button>
@@ -4469,20 +4528,20 @@ svg{display:block}
         <span class="ec-notif-time">9&nbsp;h&nbsp;41</span>
         <svg class="i"><use href="#i-chev-r"/></svg>
       </span>
-      <span class="ec-notif-t">Vos essais de teinte sont prêts.</span>
-      <span class="ec-notif-b">Venez les voir à la lumière avant l'application de la base&nbsp;: choisissez votre créneau.</span>
+      <span class="ec-notif-t">Votre plaquette de teinte est prête.</span>
+      <span class="ec-notif-b">Venez la voir à la lumière avant la mise en peinture&nbsp;: choisissez votre créneau.</span>
     </button>
 
     <article class="ec-hero ec-smoke rise" style="--i:1" data-skin="ink">
       <header class="ec-hero-head">
-        <span class="chip chip--ok"><i class="live"></i>Peinture · essais de teinte prêts</span>
+        <span class="chip chip--ok"><i class="live"></i>Peinture · prête à entrer en cabine</span>
         <button class="ec-link" data-go="next">Suivi<svg class="i"><use href="#i-arrow-r"/></svg></button>
       </header>
       <div class="ec-car ec-hero-car">
         <svg class="car" viewBox="0 0 400 128" role="img" aria-label="Porsche 911 Carrera S"><use href="#car-side"/></svg>
       </div>
       <div class="ec-prog-row">
-        <ol class="ec-prog" aria-label="Progression&nbsp;: étape 5 sur 8, peinture, essais de teinte prêts">
+        <ol class="ec-prog" aria-label="Progression&nbsp;: étape 5 sur 8, peinture, voiture prête à entrer en cabine">
           <li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li><li></li>
         </ol>
         <span class="ec-hero-step" aria-hidden="true">Étape 5 sur 8</span>
@@ -4533,7 +4592,7 @@ svg{display:block}
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Notifications</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ul class="ec-docs ec-notifs">
-      <li class="row ec-doc-go is-new" data-go="client-3" role="button" tabindex="0"><span class="avatar ec-av-dark">SA</span><div class="row-main"><p class="row-title">Vos essais de teinte sont prêts</p><p class="row-sub">Sofiane&nbsp;A., peintre · 9&nbsp;h&nbsp;41</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
+      <li class="row ec-doc-go is-new" data-go="client-3" role="button" tabindex="0"><span class="avatar ec-av-dark">SA</span><div class="row-main"><p class="row-title">Votre plaquette de teinte est prête</p><p class="row-sub">Sofiane&nbsp;A., peintre · 9&nbsp;h&nbsp;41</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
       <li class="row ec-doc-go is-new" data-go="client-4" role="button" tabindex="0"><span class="avatar ec-av-dark">KB</span><div class="row-main"><p class="row-title">Un supplément à valider</p><p class="row-sub">Karim&nbsp;B., chef d'atelier · 9&nbsp;h&nbsp;31</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
       <li class="row ec-doc-go" data-go="client-2" role="button" tabindex="0"><span class="avatar">MK</span><div class="row-main"><p class="row-title">Préparation terminée, photo ajoutée</p><p class="row-sub">Mehdi&nbsp;K., préparateur · 9&nbsp;h&nbsp;25</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
     </ul>
@@ -4546,7 +4605,7 @@ svg{display:block}
       <li class="row"><span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title">Devis signé</p><p class="row-sub">15 déc. · 1&#8239;965,00&nbsp;€ TTC</p></div><span class="chip chip--ok">Signé</span></li>
       <li class="row ec-doc-go" data-go="client-2" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-image"/></svg></span><div class="row-main"><p class="row-title">Photos de réception</p><p class="row-sub">17 déc. · 14 photos horodatées</p></div><svg class="i dim"><use href="#i-chev-r"/></svg></li>
       <li class="row ec-doc-go" data-go="client-4" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-pen"/></svg></span><div class="row-main"><p class="row-title">Supplément</p><p class="row-sub">Support de pare-chocs · 186,00&nbsp;€ TTC</p></div><span class="chip chip--warn">À valider</span></li>
-      <li class="row ec-doc-go" data-go="client-3" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#ec-plaq"/></svg></span><div class="row-main"><p class="row-title">Validation de la teinte</p><p class="row-sub">À signer à l'atelier, devant les plaquettes</p></div><span class="chip">À venir</span></li>
+      <li class="row ec-doc-go" data-go="client-3" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#ec-plaq"/></svg></span><div class="row-main"><p class="row-title">Validation de la teinte</p><p class="row-sub">À signer à l'atelier, devant la plaquette</p></div><span class="chip">À venir</span></li>
       <li class="row ec-doc-go" data-ec-toast="Dossier assureur prêt&nbsp;: devis détaillé et 14 photos" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><div class="row-main"><p class="row-title">Dossier pour mon assureur</p><p class="row-sub">Devis détaillé et photos prêts à transmettre</p></div><svg class="i dim"><use href="#i-send"/></svg></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-euro"/></svg></span><div class="row-main"><p class="row-title">Facture</p><p class="row-sub">Disponible dès le paiement</p></div><span class="chip">À venir</span></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title">PV de restitution</p><p class="row-sub">À signer à la remise des clés</p></div><span class="chip">À venir</span></li>
@@ -4556,11 +4615,11 @@ svg{display:block}
   <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-modal="true" aria-label="Sarah&nbsp;D., responsable du garage">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head">
-      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · répond en 4&nbsp;min en moyenne</p></div></div>
+      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · à l'accueil de 9&nbsp;h à 19&nbsp;h</p></div></div>
       <button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="ec-chat" id="ec-chat" aria-live="polite">
-      <p class="ec-chat-b">Bonjour Camille. Votre 911 est en cabine de peinture, et vos essais de teinte sont prêts. Une question&#8239;?</p>
+      <p class="ec-chat-b">Bonjour Madame Laurent. Votre 911 est masquée, prête à entrer en cabine, et votre plaquette de teinte vous attend. Une question&#8239;?</p>
     </div>
     <div class="ec-chat-quick" id="ec-chat-quick">
       <button class="chip" data-q="visite">Puis-je passer voir la voiture&#8239;?</button>
@@ -4574,25 +4633,6 @@ svg{display:block}
 
 <!-- 2 · Suivi : une photo à chaque étape, une seule date promise -->
 <section class="screen" data-product="client" data-step="2" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: au client, une date prudente&nbsp;; les horaires internes restent à l'atelier." data-title="Chaque étape en photo, une seule date promise" data-goulot="Sans nouvelles, le client doute et appelle. Et si on lui montre les horaires de l'atelier, le moindre décalage devient une promesse manquée." data-effet="Une photo à chaque étape, signée par celui qui l'a faite, et une seule date&nbsp;: la restitution, prudente.">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- photo d'étape de 9 h 41 (la même que l'Atelier envoie) : papier de masquage et apprêt -->
-  <pattern id="ec-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.200"/></pattern>
-  <linearGradient id="ec-primer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBBA"/><stop offset=".550" stop-color="#9A9D9C"/><stop offset="1" stop-color="#7F8281"/></linearGradient>
-  <symbol id="ec-masked" viewBox="0 0 400 128">
-    <g transform="matrix(-1 0 0 1 400 0)">
-      <use href="#car-paint" width="400" height="128" style="--paint:#CFCCC2"/>
-      <g clip-path="url(#car-clip-body)">
-        <rect x="0" y="0" width="250" height="128" fill="url(#ec-paper)"/>
-        <rect x="250" y="0" width="150" height="128" fill="url(#ec-primer)"/>
-        <rect x="246" y="0" width="7" height="128" fill="#E2D3A0"/>
-        <path d="M250 64C300 62 340 64 392 72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.200"/>
-      </g>
-      <path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#ec-paper)" stroke="#E2D3A0" stroke-width="2"/>
-      <circle cx="93" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
-      <circle cx="299" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.500"/>
-    </g>
-  </symbol>
-</svg>
 <div class="m ec-suivi">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -4615,15 +4655,15 @@ svg{display:block}
           <p class="ec-tl-title">Réception <span class="ec-tl-time">jeu. 17 · 9&nbsp;h&nbsp;12</span></p>
           <p class="ec-tl-sub">Sarah&nbsp;D. · Déposée par vous à 9&nbsp;h&nbsp;00, état des lieux fait ensemble</p>
         </div>
-        <button class="ec-thumb shot" data-ec-photo data-shot="shot" data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah&nbsp;D. · jeudi 17 déc., 9 h 12" aria-label="Agrandir la photo de réception"><svg class="fx" aria-hidden="true"><use href="#fx-dent"/></svg><svg class="fx" aria-hidden="true"><use href="#fx-scratch"/></svg></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="État des lieux : rayure et enfoncement, aile arrière droite" data-by="Sarah&nbsp;D. · jeudi 17 déc., 9 h 12" aria-label="Emplacement de la photo de réception : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:1">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
         <div class="ec-tl-main">
           <p class="ec-tl-title">Démontage <span class="ec-tl-time">jeu. 17 · 11&nbsp;h&nbsp;05</span></p>
-          <p class="ec-tl-sub">Thomas&nbsp;R. · Pare-chocs et feu arrière déposés</p>
+          <p class="ec-tl-sub">Thomas&nbsp;R. · <span class="nowrap">Pare-chocs</span> et feu arrière déposés</p>
         </div>
-        <button class="ec-thumb shot ec-shot-support" data-ec-photo data-shot="shot ec-shot-support" data-cap="Pare-chocs arrière déposé, support apparent" data-by="Thomas&nbsp;R. · jeudi 17 déc., 11 h 05" aria-label="Agrandir la photo du démontage"></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Pare-chocs arrière déposé" data-by="Thomas&nbsp;R. · jeudi 17 déc., 11 h 05" aria-label="Emplacement de la photo du démontage : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:2">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
@@ -4631,7 +4671,7 @@ svg{display:block}
           <p class="ec-tl-title">Tôlerie <span class="ec-tl-time">ven. 18 · 16&nbsp;h&nbsp;20</span></p>
           <p class="ec-tl-sub">Thomas&nbsp;R. · Aile redressée, tôle saine</p>
         </div>
-        <button class="ec-thumb shot ec-shot-metal" data-ec-photo data-shot="shot ec-shot-metal" data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas&nbsp;R. · vendredi 18 déc., 16 h 20" aria-label="Agrandir la photo de la tôlerie"></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Aile arrière droite redressée, tôle mise à nu" data-by="Thomas&nbsp;R. · vendredi 18 déc., 16 h 20" aria-label="Emplacement de la photo de la tôlerie : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-done rise" style="--i:3">
         <span class="ec-tl-dot"><svg class="i"><use href="#i-check"/></svg></span>
@@ -4639,25 +4679,24 @@ svg{display:block}
           <p class="ec-tl-title">Préparation <span class="ec-tl-time">lun. 21 · 9&nbsp;h&nbsp;25</span></p>
           <p class="ec-tl-sub">Mehdi&nbsp;K. · Apprêt samedi, masquage ce matin</p>
         </div>
-        <button class="ec-thumb shot shot--primer ec-shot-masked" data-ec-photo data-shot="shot shot--primer ec-shot-masked" data-cap="Apprêt poncé, masquage posé avant la cabine" data-by="Mehdi&nbsp;K. · lundi 21 déc., 9 h 25" aria-label="Agrandir la photo de la préparation"><i class="ec-tape" aria-hidden="true"></i></button>
+        <button class="ec-thumb ec-ph" data-ec-photo data-cap="Apprêt poncé, masquage posé avant la cabine" data-by="Mehdi&nbsp;K. · lundi 21 déc., 9 h 25" aria-label="Emplacement de la photo de la préparation : agrandir"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></button>
       </li>
       <li class="ec-tl-item is-now rise" style="--i:4">
         <span class="ec-tl-dot"><i class="live"></i></span>
         <div class="ec-now">
           <div class="ec-now-head">
             <p class="ec-tl-title">Peinture</p>
-            <span class="chip chip--ok">Essais de teinte prêts</span>
+            <span class="chip chip--ok">Prête à entrer en cabine</span>
           </div>
-          <button class="ec-nowphoto ec-masked photo-cabine" data-ec-photo data-shot="ec-masked photo-cabine" data-cap="Votre 911 masquée en cabine 1, prête pour la base" data-by="Sofiane&nbsp;A. · lundi 21 déc., 9 h 41" aria-label="Agrandir la photo d'étape, en cabine 1">
-            <svg class="ec-masked-car" viewBox="0 0 400 128" aria-hidden="true"><use href="#ec-masked"/></svg>
-            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1 · 9&nbsp;h&nbsp;41</span>
+          <button class="ec-nowphoto photo-cabine" data-ec-photo data-shot="photo-cabine" data-cap="Cabine 1, prête pour votre 911" data-by="Photo de l'atelier Modena" aria-label="Agrandir la photo de la cabine 1">
+            <span class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Cabine 1, prête pour votre 911</span>
           </button>
           <div class="row">
             <span class="avatar">SA</span>
-            <div class="row-main"><p class="row-title">Sofiane&nbsp;A., peintre</p><p class="row-sub">Essais de teinte prêts, à voir sur place</p></div>
+            <div class="row-main"><p class="row-title">Sofiane&nbsp;A., peintre</p><p class="row-sub">Plaquette prête, à voir sur place</p></div>
           </div>
-          <p class="ec-now-note"><svg class="i i--s"><use href="#i-info"/></svg>La base attend votre choix de teinte.</p>
-          <button class="btn btn--sm btn--block" data-go="next">Voir les essais à l'atelier<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
+          <p class="ec-now-note"><svg class="i i--s"><use href="#i-info"/></svg>Mise en peinture après votre venue.</p>
+          <button class="btn btn--sm btn--block" data-go="next">Choisir mon créneau<svg class="i i--s"><use href="#i-arrow-r"/></svg></button>
         </div>
       </li>
       <li class="ec-tl-item is-todo">
@@ -4700,8 +4739,9 @@ svg{display:block}
 </div>
 </section>
 
-<!-- 3 · Essais de teinte : la teinte se juge à l'atelier, à la lumière ; le client prend rendez-vous -->
-<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: une teinte ne se valide pas sur un écran&nbsp;; le client vient la voir à la lumière." data-title="La teinte se valide à l'atelier, sous la lumière" data-goulot="Une teinte jugée sur un écran n'est jamais la vraie&nbsp;: on s'expose à une contestation à la restitution." data-effet="Le client vient voir les essais à la lumière, avec le peintre. Le rendez-vous se prend en un geste et la validation est tracée.">
+<!-- 3 · Teinte : la plaquette, tirée samedi et ajustée à la voiture, se constate à l'atelier, à la lumière ; le client prend rendez-vous.
+     Trois créneaux avant l'entrée en cabine : aucun ne décale la restitution. -->
+<section class="screen" data-product="client" data-step="3" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: une teinte ne se valide pas sur un écran&nbsp;; le client vient la voir à la lumière." data-title="La teinte se valide à l'atelier, sous la lumière" data-goulot="Une teinte jugée sur un écran n'est jamais la vraie&nbsp;: on s'expose à une contestation à la restitution." data-effet="Le client vient voir la plaquette à la lumière, avec le peintre, avant la mise en peinture. Le rendez-vous se prend en un geste et la validation est tracée.">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- plaquette d'essai peinte (Craie M9A) : carte, trou de suspension, bas non peint blanc et noir -->
   <linearGradient id="ec-plq-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
@@ -4717,39 +4757,33 @@ svg{display:block}
 <div class="m ec-teinte">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
-    <h1 class="ec-top-title">Essais de teinte</h1>
-    <span class="chip chip--ok" id="ec-rdv-chip" role="status"><svg class="i"><use href="#i-check"/></svg>2 essais prêts</span>
+    <h1 class="ec-top-title">Votre teinte</h1>
+    <span class="chip chip--ok" id="ec-rdv-chip" role="status"><svg class="i"><use href="#i-check"/></svg>Plaquette prête</span>
   </header>
 
   <div class="m-body" id="ec-t-body">
     <figure class="ec-essai ec-smoke" data-skin="ink">
       <i class="ec-lamp" aria-hidden="true"></i>
-      <div class="ec-plaqs">
-        <div class="ec-plaq">
-          <svg class="ec-plaq-card" viewBox="0 0 96 128" role="img" aria-label="Plaquette A, Craie M9A, formule d'origine"><use href="#ec-plaquette"/></svg>
-          <p><b>A · Craie M9A</b><span>formule d'origine</span></p>
-        </div>
-        <div class="ec-plaq">
-          <svg class="ec-plaq-card" viewBox="0 0 96 128" role="img" aria-label="Plaquette B, Craie M9A, ajustée à votre voiture"><use href="#ec-plaquette"/></svg>
-          <p><b>B · Craie M9A</b><span>ajustée à votre voiture</span></p>
-        </div>
+      <div class="ec-plaq">
+        <svg class="ec-plaq-card" viewBox="0 0 96 128" role="img" aria-label="Plaquette d'essai, Craie M9A"><use href="#ec-plaquette"/></svg>
+        <p><b>Craie M9A</b><span>Formule du constructeur, ajustée à votre voiture</span><span class="ec-plaq-by">Plaquette tirée samedi 19&nbsp;déc. par Sofiane&nbsp;A.</span></p>
       </div>
       <figcaption class="ec-indic"><svg class="i i--s"><use href="#i-eye"/></svg>Aperçu indicatif · la vraie teinte se juge sur place</figcaption>
     </figure>
 
     <div class="ec-why">
       <h2 class="ec-why-t">À l'écran, une teinte n'est jamais fidèle</h2>
-      <p>Sofiane&nbsp;A. pose les deux plaquettes contre votre 911, sous la lampe lumière du jour, puis dehors. En dix minutes, vous choisissez ensemble&nbsp;; votre choix, signé, rejoint le dossier.</p>
+      <p>Sofiane&nbsp;A. pose la plaquette contre votre 911, sous la lampe lumière du jour, puis dehors. En dix minutes, vous constatez et vous validez&nbsp;; votre accord, signé, rejoint le dossier.</p>
     </div>
 
     <div class="ec-sec ec-visit" id="ec-visit">
       <div class="ec-sec-h"><span>Votre venue, aujourd'hui</span><span class="ec-sec-sub">lundi 21 déc.</span></div>
       <div class="ec-hours" id="ec-hours" role="radiogroup" aria-label="Heure de votre venue, aujourd'hui">
         <button class="ec-hour on" role="radio" aria-checked="true" tabindex="0" data-h="1230">12&nbsp;h&nbsp;30</button>
-        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1315">13&nbsp;h&nbsp;15</button>
-        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1800">18&nbsp;h&nbsp;00</button>
+        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1300">13&nbsp;h&nbsp;00</button>
+        <button class="ec-hour" role="radio" aria-checked="false" tabindex="-1" data-h="1330">13&nbsp;h&nbsp;30</button>
       </div>
-      <p class="ec-hour-note" id="ec-hour-note" aria-live="polite"></p>
+      <p class="ec-hour-note"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Quel que soit le créneau, votre restitution reste prévue mardi 22&nbsp;déc., à partir de 17&nbsp;h&nbsp;30.</span></p>
     </div>
 
     <div class="card ec-rdv" id="ec-rdv" hidden>
@@ -4763,7 +4797,6 @@ svg{display:block}
         <button class="btn btn--sm" id="ec-rdv-cal"><svg class="i i--s"><use href="#i-calendar"/></svg>Ajouter à mon agenda</button>
         <button class="btn btn--quiet btn--sm" id="ec-rdv-edit">Modifier</button>
       </div>
-      <p class="ec-refnote" id="ec-rdv-ref" hidden>Pour la suite de la démonstration, l'Espace Client garde le rendez-vous de référence&nbsp;: aujourd'hui à 12&nbsp;h&nbsp;30, restitution mardi 22&nbsp;déc.</p>
     </div>
   </div>
 
@@ -4774,7 +4807,7 @@ svg{display:block}
 </section>
 
 <!-- 4 · Supplément à valider -->
-<section class="screen" data-product="client" data-step="4" data-clock="9:42" data-title="Un supplément validé en trente secondes" data-goulot="L'accord sur un supplément se donne au téléphone&nbsp;: tant qu'il manque, le véhicule attend." data-effet="Accord signé et tracé au dossier. Le véhicule ne s'arrête pas.">
+<section class="screen" data-product="client" data-step="4" data-clock="9:42" data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous&nbsp;: un supplément peut-il s'accepter en ligne, ou appelez-vous toujours le client&#8239;?" data-title="Un supplément validé en trente secondes" data-goulot="L'accord sur un supplément se donne au téléphone&nbsp;: tant qu'il manque, le véhicule attend." data-effet="Accord signé et tracé au dossier, pièce commandée aussitôt. Le véhicule ne s'arrête pas.">
 <div class="m ec-sup">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -4787,13 +4820,17 @@ svg{display:block}
       <span class="avatar">KB</span>
       <div class="ec-bubble">
         <p class="ec-msg-meta">Karim&nbsp;B. <span>Chef d'atelier · aujourd'hui, 9&nbsp;h&nbsp;31</span></p>
-        <p>Bonjour Madame Laurent. Ce matin, au masquage, nous avons trouvé le support du pare-chocs arrière fissuré. Sans remplacement, le pare-chocs ne s'alignera pas avec l'aile.</p>
+        <p>Bonjour Madame Laurent. Ce matin, au montage à blanc du <span class="nowrap">pare-chocs</span>, avant peinture, nous avons trouvé son support fissuré. Sans remplacement, le <span class="nowrap">pare-chocs</span> ne s'alignera pas avec l'aile.</p>
       </div>
     </div>
 
-    <figure class="shot ec-shot-support ec-photo rise" style="--i:1">
-      <svg class="fx" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true"><path class="ec-crack-d" d="M50 122 70 98 63 89 87 70 82 60 106 42"/><path class="ec-crack-l" d="M50 121 70 97 63 88 87 69 82 59 106 41"/><ellipse class="ec-mark" cx="78" cy="82" rx="46" ry="50" transform="rotate(34 78 82)"/></svg>
-      <figcaption class="shot-tag"><svg class="i"><use href="#i-camera"/></svg>Mehdi&nbsp;K. · aujourd'hui, 9&nbsp;h&nbsp;18</figcaption>
+    <figure class="ec-ph ec-proof rise" style="--i:1">
+      <span class="ec-ph-ic"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span>
+      <figcaption>
+        <b>Photo de la fissure</b>
+        <span>À la patte de fixation du support&nbsp;: elle s'ouvre au serrage et ne se voyait pas, <span class="nowrap">pare-chocs</span> déposé.</span>
+        <span class="ec-ph-by">Mehdi&nbsp;K. · aujourd'hui, 9&nbsp;h&nbsp;18</span>
+      </figcaption>
     </figure>
 
     <div class="card ec-bill rise" style="--i:2">
@@ -4805,6 +4842,7 @@ svg{display:block}
         <p class="ec-amount">186,00&nbsp;€</p>
       </div>
       <p class="chip chip--ok ec-chip-wide"><svg class="i"><use href="#i-calendar"/></svg>Sans effet sur votre date de restitution</p>
+      <p class="row-sub ec-bill-why">En stock chez le concessionnaire&nbsp;: livrée demain à l'ouverture, avant le remontage.</p>
       <div class="ec-lines">
         <p><span>Devis initial</span><span>1&#8239;965,00&nbsp;€</span></p>
         <p><span>Supplément</span><span>+ 186,00&nbsp;€</span></p>
@@ -4815,33 +4853,36 @@ svg{display:block}
   </div>
 
   <div class="m-cta ec-accept">
-    <div class="ec-slide" id="ec-slide" role="slider" tabindex="0" aria-label="Glisser pour accepter le supplément de 186 euros" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="ec-slide" id="ec-slide" role="slider" tabindex="0" aria-label="Glisser pour accepter le supplément de 186 euros. Nouveau total&nbsp;: 2&#8239;151 euros TTC" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <i class="ec-slide-fill"></i>
-      <span class="ec-slide-label" id="ec-slide-label">Glisser pour accepter</span>
+      <span class="ec-slide-label" id="ec-slide-label"><b>Glisser pour accepter</b><span>Nouveau total&nbsp;: 2&#8239;151,00&nbsp;€ TTC</span></span>
       <span class="ec-slide-knob"><svg class="i"><use href="#i-arrow-r"/></svg></span>
     </div>
     <div class="ec-alt" id="ec-sup-alt">
       <button class="btn btn--quiet btn--sm" id="ec-callme">Je préfère être appelée</button>
-      <button class="btn btn--quiet btn--sm" id="ec-seeit">Le voir à 12&nbsp;h&nbsp;30</button>
+      <button class="btn btn--quiet btn--sm" id="ec-seeit">Le voir à l'atelier</button>
     </div>
     <div class="ec-done" id="ec-sup-done" hidden>
       <p class="ec-done-msg"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Accord enregistré à 9&nbsp;h&nbsp;42.</b> L'atelier continue.</span></p>
-      <button class="btn btn--primary btn--lg btn--block" data-go="next">Planifier la restitution<svg class="i"><use href="#i-arrow-r"/></svg></button>
+      <button class="btn btn--primary btn--lg btn--block" data-go="next">Mardi 22&nbsp;: la restitution<svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
 </div>
 </section>
 
-<!-- 5 · Restitution et paiement : à l'atelier, en personne, le paiement déjà réglé -->
-<section class="screen" data-product="client" data-step="5" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; la restitution se fait à l'atelier, en personne." data-title="Une restitution en personne, le paiement déjà réglé" data-goulot="Le jour de la restitution, facture et terminal de paiement prennent le temps qui devrait aller à la voiture et au client." data-effet="Le paiement se règle d'avance, en ligne. À l'atelier, Sarah&nbsp;D. accueille le client et Karim&nbsp;B. lui présente le travail.">
+<!-- 5 · Restitution et paiement · mardi 22 déc., 13 h 05 : la 911 est prête (contrôle qualité signé à 12 h 50).
+     La restitution se fait à l'atelier, en personne. Le paiement en ligne est proposé, jamais demandé : il peut se faire sur place. -->
+<section class="screen" data-product="client" data-step="5" data-clock="13:05" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; la restitution se fait à l'atelier, en personne. Le paiement en ligne et le 3&nbsp;fois restent à valider." data-title="Une restitution en personne, le paiement au choix" data-goulot="Le jour de la restitution, facture et terminal de paiement prennent le temps qui devrait aller à la voiture et au client." data-effet="Une fois la voiture prête, le client peut régler en ligne s'il le souhaite. À l'atelier, Sarah&nbsp;D. l'accueille et Karim&nbsp;B. lui présente le travail.">
 <div class="m ec-resti">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
     <h1 class="ec-top-title">Restitution</h1>
-    <span class="chip"><svg class="i"><use href="#i-clock"/></svg>dans <b class="ec-chip-cd" data-countdown="114480"><span data-cd="d">1</span>&nbsp;j <span data-cd="h">07</span>&nbsp;h</b></span>
+    <span class="chip">mar. 22 · 13&nbsp;h&nbsp;05</span>
   </header>
 
   <div class="m-body">
+    <p class="ec-done-msg ec-isready"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Votre 911 est prête.</b> Contrôle qualité signé à 12&nbsp;h&nbsp;50 par Karim&nbsp;B.</span></p>
+
     <div class="card ec-welcome">
       <span class="ec-duo" aria-hidden="true"><span class="avatar ec-av-sarah">SD</span><span class="avatar ec-av-dark">KB</span></span>
       <div class="row-main">
@@ -4866,7 +4907,7 @@ svg{display:block}
         <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>10&nbsp;h&nbsp;30</button>
         <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>12&nbsp;h&nbsp;00</button>
       </div>
-      <p class="ec-ready"><svg class="i i--s"><use href="#i-key"/></svg>Votre 911 vous attend à partir de mardi, 17&nbsp;h&nbsp;30.</p>
+      <p class="ec-ready"><svg class="i i--s"><use href="#i-key"/></svg>À partir de 17&nbsp;h&nbsp;30 aujourd'hui, comme annoncé.</p>
     </div>
 
     <div class="ec-place">
@@ -4885,10 +4926,12 @@ svg{display:block}
         </div>
         <p class="ec-pay-detail">Devis 1&#8239;965,00&nbsp;€<br>+ supplément 186,00&nbsp;€</p>
       </div>
-      <div class="seg ec-methods" id="ec-methods" role="group" aria-label="Moyen de paiement">
-        <button class="on" data-method="mobile" aria-pressed="true"><svg class="i i--s"><use href="#ec-pay"/></svg>Mobile</button>
-        <button data-method="carte" aria-pressed="false"><svg class="i i--s"><use href="#i-card"/></svg>Carte</button>
-        <button data-method="x3" aria-pressed="false">En 3 fois</button>
+      <p class="ec-pay-lead">Réglez en ligne si vous le souhaitez, ou sur place à la restitution.</p>
+      <div class="seg ec-methods" id="ec-methods" role="group" aria-label="Règlement">
+        <button class="on" data-method="mobile" aria-pressed="true">Mobile</button>
+        <button data-method="carte" aria-pressed="false">Carte</button>
+        <button data-method="x3" aria-pressed="false">En 3&nbsp;fois <small>à valider</small></button>
+        <button data-method="place" aria-pressed="false">Sur place</button>
       </div>
       <p class="row-sub" id="ec-pay-note">Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.</p>
       <p class="ec-imprint"><svg class="i i--s"><use href="#i-shield"/></svg>L'empreinte bancaire de votre réservation est libérée dès le paiement.</p>
@@ -4896,17 +4939,17 @@ svg{display:block}
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block ec-paybtn" id="ec-paybtn"><svg class="i"><use href="#i-lock"/></svg><span id="ec-paybtn-l">Payer 2&#8239;151,00&nbsp;€</span></button>
+    <button class="btn btn--primary btn--lg btn--block ec-paybtn" id="ec-paybtn"><svg class="i"><use id="ec-paybtn-i" href="#i-lock"/></svg><span id="ec-paybtn-l">Payer 2&#8239;151,00&nbsp;€</span></button>
   </div>
 
   <div class="ec-paid" id="ec-paid" role="status">
     <svg class="ec-check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" pathLength="1"/><path d="M26 43.500 37.500 55 59 31.500" pathLength="1"/></svg>
     <div>
-      <p class="ec-k">Paiement reçu</p>
+      <p class="ec-k" id="ec-paid-k">Paiement reçu</p>
       <p class="ec-paid-amount" id="ec-paid-amount">2&#8239;151,00&nbsp;€</p>
     </div>
     <ul class="card ec-paid-recap">
-      <li class="row"><span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title">Reçu R-26-1248</p><p class="row-sub" id="ec-paid-sub">Facture dans vos documents · empreinte bancaire libérée</p></div></li>
+      <li class="row"><span class="ico"><svg class="i"><use id="ec-paid-i" href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title" id="ec-paid-t">Reçu R-26-1248</p><p class="row-sub" id="ec-paid-sub">Facture dans vos documents · empreinte bancaire libérée</p></div></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title" id="ec-paid-when">Mardi 22 déc. à 17&nbsp;h&nbsp;30</p><p class="row-sub">Sarah&nbsp;D. vous accueille au 17 rue Pierre Curie.</p></div></li>
     </ul>
     <button class="btn btn--primary btn--lg btn--block" data-go="next">Continuer<svg class="i"><use href="#i-arrow-r"/></svg></button>
@@ -4915,7 +4958,7 @@ svg{display:block}
 </section>
 
 <!-- 6 · Remise des clés -->
-<section class="screen" data-product="client" data-step="6" data-clock="17:32" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="Avant&nbsp;/&nbsp;après et PV signés dans le dossier, consultables à tout moment.">
+<section class="screen" data-product="client" data-step="6" data-clock="17:32" data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous&nbsp;: le PV de restitution peut-il se signer sur le téléphone du client, ou reste-t-il sur papier&#8239;?" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="Avant&nbsp;/&nbsp;après et PV signés dans le dossier, consultables à tout moment.">
 <div class="m ec-remise">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -4925,47 +4968,42 @@ svg{display:block}
 
   <div class="m-body">
     <div class="ec-ba" id="ec-ba">
+      <!-- schéma de la zone reprise (pas une photo) : la silhouette commune et la zone cerclée ; avant, les marques du dégât ;
+           après, la même zone cerclée en vert et deux éclats.
+           Les marques restent au milieu de la zone, loin du contour de la caisse. -->
       <div class="ec-ba-layer ec-ba-before ec-car">
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <clipPath id="ec-clip-b"><path d="M14 104C9 99 9 90 15 84C30 73 62 62 96 59C114 57 130 56 144 54C160 36 182 20 210 16C252 12 306 34 356 60C368 64 382 66 390 71C394 82 393 97 386 104L328 104A31 31 0 1 0 270 104L122 104A31 31 0 1 0 64 104Z"/></clipPath>
-            <radialGradient id="ec-dent" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset=".84" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-          </defs>
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <g clip-path="url(#ec-clip-b)">
-              <ellipse cx="346" cy="74" rx="17" ry="10" fill="url(#ec-dent)" transform="rotate(14 346 74)"/>
-              <g fill="none" stroke-linecap="round">
-                <g stroke="rgba(20,20,22,.55)" stroke-width="1.200"><path d="M300 53C312 56 324 60 334 66"/><path d="M330 62C344 66 362 72 388 82"/><path d="M334 70C350 74 368 80 386 90"/><path d="M340 79C352 82 366 87 380 94"/><path d="M374 92l10 4M372 96.500l11 4M377 88.500l9 3"/></g>
-                <g stroke="rgba(255,255,255,.95)" stroke-width=".7"><path d="M300 52.300C312 55.300 324 59.300 334 65.300"/><path d="M330 61.300C344 65.300 362 71.300 388 81.300"/><path d="M334 69.300C350 73.300 368 79.300 386 89.300"/><path d="M340 78.300C352 81.300 366 86.300 380 93.300"/><path d="M374 91.400l10 4M372 95.900l11 4M377 87.900l9 3"/></g>
-              </g>
-            </g>
+            <ellipse class="ec-zone" cx="348" cy="77" rx="30" ry="21"/>
+            <g class="ec-zone-marks"><circle cx="352" cy="80" r="8"/><path d="M332 70l24 6M334 78l20 6M340 87l18 4"/></g>
           </g>
         </svg>
       </div>
-      <div class="ec-ba-layer ec-ba-after ec-car photo-cabine">
+      <div class="ec-ba-layer ec-ba-after ec-car">
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <path class="ec-glint" d="M344 60l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
-            <path class="ec-glint ec-glint--s" d="M372 80l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
-            <path class="ec-glint ec-glint--t" d="M262 60l1.200 5 5 1.200-5 1.200-1.200 5-1.200-5-5-1.200 5-1.200z"/>
+            <ellipse class="ec-zone ec-zone--ok" cx="348" cy="77" rx="30" ry="21"/>
+            <path class="ec-glint" d="M342 71l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
+            <path class="ec-glint ec-glint--s" d="M358 82l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
           </g>
         </svg>
       </div>
       <span class="ec-ba-win ec-ba-win-l"><span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span></span>
       <span class="ec-ba-win ec-ba-win-r"><span class="shot-tag ec-ba-tag-r">Après · mar. 22</span></span>
-      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
+      <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation, sur le schéma de la zone reprise" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
         <span class="ec-ba-knob"><svg class="i"><use href="#ec-drag"/></svg></span>
       </div>
     </div>
-    <p class="ec-plq-line"><svg class="i i--s"><use href="#ec-plaq"/></svg><span>Votre plaquette B, choisie lundi avec Sofiane&nbsp;A., est posée près de l'aile&nbsp;: comparez à la lumière.</span></p>
+    <p class="ec-ba-cap">Schéma de la zone reprise&nbsp;: aile arrière droite</p>
+    <p class="ec-plq-line"><svg class="i i--s"><use href="#ec-plaq"/></svg><span>Votre plaquette, validée lundi avec Sofiane&nbsp;A., est posée près de l'aile&nbsp;: comparez à la lumière.</span></p>
 
     <button class="card ec-qc" data-ec-open="ec-sheet-qc">
       <span class="ico ec-qc-ico"><svg class="i"><use href="#i-shield"/></svg></span>
       <span class="row-main">
         <span class="row-title">Contrôle qualité&nbsp;: 12 points sur 12</span>
-        <span class="row-sub">Validé par Karim&nbsp;B. · mar. 22, 16&nbsp;h&nbsp;05</span>
+        <span class="row-sub">Validé par Karim&nbsp;B. · mar. 22, 12&nbsp;h&nbsp;50</span>
         <span class="ec-qc-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="ec-qc-incl"><svg class="i i--s"><use href="#i-sparkle"/></svg>Nettoyage du véhicule avant restitution&nbsp;: inclus</span>
       </span>
@@ -4975,20 +5013,21 @@ svg{display:block}
     <div class="card ec-pv" id="ec-pv">
       <div class="ec-pv-head">
         <p class="ec-h">PV de restitution</p>
+        <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
         <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
       </div>
-      <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte choisie sur place.</p>
+      <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte validée sur place.</p>
       <div class="ec-sign-box" id="ec-sign-box">
-        <canvas class="ec-sign" id="ec-sign" role="img" aria-label="Zone de signature"></canvas>
+        <canvas class="ec-sign" id="ec-sign" role="button" tabindex="0" aria-label="Zone de signature. Tracez votre signature au doigt ou à la souris&nbsp;; au clavier, la touche Entrée l'appose."></canvas>
         <p class="ec-sign-hint"><svg class="i i--s"><use href="#i-pen"/></svg>Signez ici, au doigt ou à la souris</p>
+        <p class="ec-sign-hint ec-sign-hint--k"><svg class="i i--s"><use href="#i-pen"/></svg>Entrée pour apposer votre signature</p>
         <span class="ec-sign-name">Camille Laurent</span>
-        <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
       </div>
     </div>
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block" id="ec-pv-cta"><svg class="i"><use href="#i-key"/></svg><span id="ec-pv-cta-l">Signer et récupérer mes clés</span></button>
+    <button class="btn btn--primary btn--lg btn--block" id="ec-pv-cta" aria-disabled="true"><svg class="i"><use href="#i-key"/></svg><span id="ec-pv-cta-l">Signer et récupérer mes clés</span></button>
   </div>
 
   <div class="ec-scrim" data-ec-close></div>
@@ -4996,7 +5035,7 @@ svg{display:block}
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head"><h2 class="ec-h">Contrôle qualité en 12 points</h2><button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <ol class="ec-qc-list">
-      <li>Teinte conforme à la plaquette choisie</li>
+      <li>Teinte conforme à la plaquette validée</li>
       <li>Tendu et brillance du vernis</li>
       <li>Aucune poussière ni coulure</li>
       <li>Raccords fondus sur les éléments voisins</li>
@@ -5009,13 +5048,13 @@ svg{display:block}
       <li>Polissage de finition</li>
       <li>Nettoyage du véhicule avant restitution</li>
     </ol>
-    <p class="row-sub">Contrôle signé par Karim&nbsp;B., chef d'atelier, le mardi 22 déc. à 16&nbsp;h&nbsp;05.</p>
+    <p class="row-sub">Contrôle signé par Karim&nbsp;B., chef d'atelier, le mardi 22 déc. à 12&nbsp;h&nbsp;50.</p>
   </div>
 </div>
 </section>
 
 <!-- 7 · Avis, garantie, parrainage -->
-<section class="screen" data-product="client" data-step="7" data-clock="17:45" data-title="Chaque restitution réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque restitution réussie déclenche un avis et un parrainage.">
+<section class="screen" data-product="client" data-step="7" data-clock="17:45" data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous&nbsp;: demander un avis à chaque restitution et proposer un parrainage, est-ce votre façon de faire&#8239;?" data-title="Chaque restitution réussie devient un avis" data-goulot="Les avis et le bouche-à-oreille reposent sur la mémoire du client." data-effet="Chaque restitution réussie déclenche un avis et un parrainage.">
 <div class="m ec-avis">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -5027,16 +5066,16 @@ svg{display:block}
     <div class="ec-rate">
       <h2 class="m-title">Tout s'est bien passé&#8239;?</h2>
       <div class="ec-stars" id="ec-stars" role="radiogroup" aria-label="Votre note sur 5">
-        <button class="on pop" role="radio" aria-checked="false" data-star="1" aria-label="1 étoile"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:1" role="radio" aria-checked="false" data-star="2" aria-label="2 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:2" role="radio" aria-checked="false" data-star="3" aria-label="3 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:3" role="radio" aria-checked="false" data-star="4" aria-label="4 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <button class="on pop" style="--i:4" role="radio" aria-checked="true" data-star="5" aria-label="5 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
-        <span class="ec-stars-l" id="ec-stars-l">Parfait</span>
+        <button class="pop" role="radio" aria-checked="false" data-star="1" aria-label="1 étoile"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:1" role="radio" aria-checked="false" data-star="2" aria-label="2 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:2" role="radio" aria-checked="false" data-star="3" aria-label="3 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:3" role="radio" aria-checked="false" data-star="4" aria-label="4 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <button class="pop" style="--i:4" role="radio" aria-checked="false" data-star="5" aria-label="5 étoiles"><svg class="i"><use href="#i-star"/></svg></button>
+        <span class="ec-stars-l" id="ec-stars-l" aria-live="polite"></span>
       </div>
-      <label class="ec-k" for="ec-review">Votre avis, à compléter si vous le souhaitez</label>
-      <textarea class="ec-review" id="ec-review" rows="3">Travail impeccable. J'ai suivi chaque étape depuis mon téléphone, et choisi la teinte sur place avec le peintre.</textarea>
-      <button class="btn btn--primary btn--block" id="ec-publish"><svg class="i"><use href="#i-send"/></svg><span id="ec-publish-l">Publier mon avis</span></button>
+      <label class="ec-k" for="ec-review">Quelques mots, si vous le souhaitez</label>
+      <textarea class="ec-review" id="ec-review" rows="3" placeholder="Ce qui a compté pour vous&nbsp;: l'accueil, le suivi, le résultat…"></textarea>
+      <button class="btn btn--primary btn--block" id="ec-publish" aria-disabled="true"><svg class="i"><use href="#i-send"/></svg><span id="ec-publish-l">Publier mon avis</span></button>
     </div>
 
     <article class="ec-cert ec-smoke" data-skin="ink">
@@ -8775,8 +8814,10 @@ svg{display:block}
 ;
 /* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
    Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue).
-   Rien n'est lu dans MO.state : le dossier de Camille suit le parcours de référence
-   (dépôt jeudi 17 déc. à 9 h 00, essais de teinte lundi 21, restitution mardi 22 à partir de 17 h 30). */
+   Le dossier de Camille Laurent suit le parcours de référence (dépôt jeudi 17 déc. à 9 h 00, teinte vue à l'atelier
+   lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
+   Un seul fait passe d'un écran à l'autre, par MO.state.client.rdv : l'heure de venue confirmée sur l'écran 3,
+   que l'écran 4 reprend (« Le voir à 13 h 00 »). */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -8913,9 +8954,9 @@ svg{display:block}
   var chat = $('#ec-chat'), quick = $('#ec-chat-quick');
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
-    visite: 'Avec plaisir, et c\'est le bon moment : vos essais de teinte sont prêts. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie, ouverts de 9 h à 19 h.',
-    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    report: 'Oui, jusqu\'à la veille au soir, dans l\'onglet Restitution. Votre 911 vous attend à l\'atelier à partir de mardi, 17 h 30.'
+    visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de 9 h à 19 h.',
+    paiement: 'Aucun débit avant la restitution. Mardi, une fois votre 911 prête, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
+    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi à partir de 17 h 30, ou mercredi matin.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -8953,7 +8994,7 @@ svg{display:block}
   });
 
   /* =========================================================================
-     2 · Suivi : photo agrandie, défilement jusqu'à l'étape en cours
+     2 · Suivi : photo ou emplacement de photo agrandi, défilement jusqu'à l'étape en cours
      ========================================================================= */
   var s2 = scr(2), lb = $('#ec-lb'), lbPhoto = $('#ec-lb-photo'), lbFrom = null, lbKbd = false;
   on(s2, 'click', function (e) {
@@ -8964,9 +9005,11 @@ svg{display:block}
     }
     var t = e.target.closest('[data-ec-photo]');
     if (t) {
-      lbPhoto.className = 'ec-lb-photo ' + (t.getAttribute('data-shot') || 'shot');
-      lbPhoto.innerHTML = t.innerHTML;
-      $$('.shot-tag', lbPhoto).forEach(function (n) { n.remove(); });
+      /* une vraie photo (data-shot = sa classe .photo-…) s'agrandit ; sinon c'est un emplacement, et il le dit en grand */
+      var real = t.getAttribute('data-shot');
+      lbPhoto.className = 'ec-lb-photo ' + (real || 'ec-ph');
+      lbPhoto.innerHTML = real ? '' : '<span class="ec-ph-ic">' + icon('i-camera') + '</span><span class="ec-ph-t">Emplacement de la photo</span>';
+      lb.setAttribute('aria-label', real ? 'Photo agrandie' : 'Emplacement de photo agrandi');
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
@@ -9003,37 +9046,30 @@ svg{display:block}
   });
 
   /* =========================================================================
-     3 · Essais de teinte : l'heure de la venue, aujourd'hui.
-     Aucune teinte ne se choisit à l'écran : le client vient voir les plaquettes à la lumière.
+     3 · Teinte : l'heure de la venue, aujourd'hui.
+     Rien ne se choisit à l'écran : le client vient constater, à la lumière, la plaquette ajustée à sa voiture.
      ========================================================================= */
-  var hours = $('#ec-hours'), hourNote = $('#ec-hour-note'), visit = $('#ec-visit');
+  var hours = $('#ec-hours'), visit = $('#ec-visit');
   var rdv = $('#ec-rdv'), rdvWhen = $('#ec-rdv-when'), rdvWhere = $('#ec-rdv-where');
-  var rdvCal = $('#ec-rdv-cal'), rdvRef = $('#ec-rdv-ref'), rdvChip = $('#ec-rdv-chip');
+  var rdvCal = $('#ec-rdv-cal'), rdvChip = $('#ec-rdv-chip');
   var rdvCta = $('#ec-rdv-cta'), rdvCtaL = $('#ec-rdv-cta-l'), rdvCtaI = $('#ec-rdv-cta-i'), tBody = $('#ec-t-body');
   var RDV_CHIP0 = rdvChip.innerHTML;
   var hm = function (h, m) { return h + NB + 'h' + NB + m; };
-  var KEEP = 'Restitution inchangée' + NB + ': mardi 22' + NB + 'déc., à partir de ' + hm(17, 30) + '.';
-  /* 12 h 30 est le rendez-vous de référence ; une venue à 18 h 00 décale l'atelier et la restitution glisse.
-     La note ne donne que la date de restitution, jamais l'horaire d'une étape de l'atelier. */
-  var HOUR = {
-    '1230': { label: hm(12, 30), note: KEEP },
-    '1315': { label: hm(13, 15), note: KEEP },
-    '1800': { label: hm(18, '00'), late: true,
-      note: 'Une venue à 18' + NB + 'h décale la suite de l\'atelier' + NB + ': votre restitution passe à mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.' }
-  };
+  /* Trois créneaux, tous avant l'entrée en cabine : aucun ne décale la restitution (la note de l'écran le dit une fois
+     pour toutes, sans donner l'horaire d'une étape de l'atelier). */
+  var HOUR = { '1230': hm(12, 30), '1300': hm(13, '00'), '1330': hm(13, 30) };
   var st3 = { h: '1230', done: false };
+  /* l'heure confirmée suit le dossier : l'écran 4 la reprend */
+  var book = MO.state.client = MO.state.client || {};
 
   function apply3() {
-    var h = HOUR[st3.h];
     $$('.ec-hour', hours).forEach(function (b) {
       var is = b.getAttribute('data-h') === st3.h;
       b.classList.toggle('on', is);
       b.setAttribute('aria-checked', String(is));
     });
     roving(hours);
-    hourNote.classList.toggle('is-warn', !!h.late);
-    hourNote.innerHTML = icon(h.late ? 'i-alert' : 'i-check-circle') + '<span>' + h.note + '</span>';
-    rdvCtaL.textContent = 'Confirmer ma venue à ' + h.label;
+    rdvCtaL.textContent = 'Confirmer ma venue à ' + HOUR[st3.h];
   }
   function setCta(done, wait) {
     rdvCtaI.innerHTML = '<use href="#' + (done ? 'i-arrow-r' : 'i-calendar') + '"/>';
@@ -9050,15 +9086,12 @@ svg{display:block}
   function confirm3(wait) {
     var h = HOUR[st3.h];
     st3.done = true;
+    book.rdv = st3.h;
     visit.hidden = true;
     rdv.hidden = false;
-    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h.label + ' · avec Sofiane' + NB + 'A.';
-    rdvWhere.textContent = h.late
-      ? 'Modena Courbevoie, 17 rue Pierre Curie. Restitution mercredi 23' + NB + 'déc., à partir de ' + hm(12, '00') + '.'
-      : 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
-    /* hors référence (13 h 15, 18 h 00) : la suite de la démonstration garde 12 h 30 */
-    rdvRef.hidden = st3.h === '1230';
-    rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h.label;
+    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h + ' · avec Sofiane' + NB + 'A.';
+    rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h;
     setCta(true, wait);
     /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
     MO.later(function () {
@@ -9068,6 +9101,7 @@ svg{display:block}
   }
   function edit3() {
     st3.done = false;
+    book.rdv = null;
     rdv.hidden = true;
     visit.hidden = false;
     rdvChip.innerHTML = RDV_CHIP0;
@@ -9090,10 +9124,12 @@ svg{display:block}
     }
   });
   on(rdvCal, 'click', function () {
-    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h].label + ', Modena Courbevoie');
+    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h] + ', Modena Courbevoie');
   });
   MO.onEnter(P, 3, function () {
+    /* l'écran se rejoue : plus de venue confirmée tant qu'elle n'est pas confirmée de nouveau */
     st3 = { h: '1230', done: false };
+    book.rdv = null;
     rdv.hidden = true;
     visit.hidden = false;
     rdvChip.innerHTML = RDV_CHIP0;
@@ -9106,7 +9142,7 @@ svg{display:block}
      ========================================================================= */
   var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme'), seeit = $('#ec-seeit'), supAlt = $('#ec-sup-alt');
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
-  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.textContent;
+  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML, SEEIT0 = seeit.textContent;
   var accepted = false, drag = null;
 
   function slideMax() { return Math.max(0, slide.clientWidth - 56); }
@@ -9141,7 +9177,7 @@ svg{display:block}
       scrollTo(supBody, supBody.scrollHeight);
       MO.later(function () {
         $('.ec-bubble', r).innerHTML = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-          '<p>Merci, c\'est noté. La pièce arrive demain matin' + NB + '; votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
+          '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
         scrollTo(supBody, supBody.scrollHeight);
       }, 1000);
     }, 700);
@@ -9159,14 +9195,24 @@ svg{display:block}
     drag.x = Math.max(0, Math.min(slideMax(), dx));
     setX(drag.x);
   });
+  /* appui sans glisser : le curseur avance d'un rien puis revient, pour montrer le geste attendu */
+  function hint() {
+    slide.classList.remove('is-hint');
+    void slide.offsetWidth;   // relance l'animation si elle tournait encore
+    slide.classList.add('is-hint');
+    MO.later(function () { slide.classList.remove('is-hint'); }, 600);
+  }
   on(slide, 'pointerup', function () {
     unfocus(slide);
     if (!drag) return;
     var d = drag;
     drag = null;
     slide.classList.remove('is-drag');
-    /* un simple clic, ou un glissé au-delà de 60 % : accord donné */
-    if (!d.moved || d.x > slideMax() * 0.6) accept(); else setX(0);
+    /* l'accord ne se donne qu'en glissant au-delà de 60 % de la course : un appui seul, au doigt ou à la souris,
+       ne vaut pas accord (un pouce qui frôle le curseur en faisant défiler la page n'engage pas 186 €) */
+    if (d.x > slideMax() * 0.6) { accept(); return; }
+    setX(0);
+    if (!d.moved) hint();
   });
   on(slide, 'pointercancel', function () {
     unfocus(slide);
@@ -9180,14 +9226,20 @@ svg{display:block}
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); accept(); }
   });
   on(callme, 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim' + NB + 'B. vous appelle avant 10' + NB + 'h' + NB + '30.'); });
-  on(seeit, 'click', function () { MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support pendant votre rendez-vous de 12' + NB + 'h' + NB + '30.'); });
+  /* la venue confirmée sur l'écran 3 (MO.state.client.rdv) : « Le voir à 13 h 00 » ; sans venue confirmée, « Le voir à l'atelier » */
+  function rdvAt() { return book.rdv && HOUR[book.rdv] ? HOUR[book.rdv] : ''; }
+  on(seeit, 'click', function () {
+    var h = rdvAt();
+    MO.toast(icon('i-check') + 'C\'est noté. Karim' + NB + 'B. vous montre le support ' + (h ? 'pendant votre rendez-vous de ' + h + '.' : 'lors de votre venue à l\'atelier.'));
+  });
   MO.onEnter(P, 4, function () {
+    seeit.textContent = rdvAt() ? 'Le voir à ' + rdvAt() : SEEIT0;
     accepted = false;
     drag = null;
     slide.hidden = false;
-    slide.classList.remove('is-done', 'is-drag');
+    slide.classList.remove('is-done', 'is-drag', 'is-hint');
     setX(0);
-    slideL.textContent = LABEL0;
+    slideL.innerHTML = LABEL0;
     supAlt.hidden = false;
     supDone.hidden = true;
     supSigned.hidden = true;
@@ -9197,22 +9249,31 @@ svg{display:block}
   });
 
   /* =========================================================================
-     5 · Restitution : à l'atelier, en personne (pas de jockey) ; créneau, paiement
+     5 · Restitution, mardi 22 à 13 h 05 : la 911 est prête. À l'atelier, en personne (pas de jockey) ; créneau.
+     Le paiement en ligne est proposé, jamais demandé : « Sur place » confirme la venue sans rien régler.
      ========================================================================= */
   var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
-  var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
+  var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payI = $('#ec-paybtn-i'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
   var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
+  var RECU = { k: 'Paiement reçu', t: 'Reçu R-26-1248', ico: 'i-doc-check', btn: 'i-lock', busy: 'Paiement en cours…', wait: 1100 };
+  function pay(o) { for (var k in RECU) if (!(k in o)) o[k] = RECU[k]; return o; }
   var PAY = {
-    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
-      note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' },
-    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
-      note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' },
-    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
-      note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 21 janvier et le 21 février.' }
+    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+      note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' }),
+    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+      note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' }),
+    /* échéances comptées à partir du mardi 22 */
+    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
+      note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 22 janvier et le 22 février.' }),
+    /* rien n'est réglé en ligne : le bouton confirme la venue, le voile le dit */
+    place: pay({ amount: TOTAL, k: 'À régler sur place', t: 'Rien à payer en ligne', ico: 'i-card', btn: 'i-calendar', busy: 'Confirmation…', wait: 600,
+      sub: 'Vous réglez à l\'atelier, à la remise des clés',
+      note: 'Rien à régler maintenant. Vous payez à l\'atelier, à la remise des clés.' })
   };
   /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
+  function payLabel() { return st5.method === 'place' ? 'Confirmer ma venue à ' + st5.slot.textContent : PAY[st5.method].label; }
 
   function apply5() {
     pick(days, $('button[data-day="' + st5.day + '"]', days));
@@ -9222,7 +9283,8 @@ svg{display:block}
       b.classList.toggle('on', b === st5.slot);
       b.setAttribute('aria-pressed', String(b === st5.slot));
     });
-    payL.textContent = PAY[st5.method].label;
+    payL.textContent = payLabel();
+    payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
   }
   on(days, 'click', function (e) {
@@ -9245,10 +9307,13 @@ svg{display:block}
     if (st5.busy) return;
     st5.busy = true;
     payBtn.classList.add('is-busy');
-    payL.textContent = 'Paiement en cours…';
+    payL.textContent = PAY[st5.method].busy;
     MO.later(function () {
       var p = PAY[st5.method];
+      $('#ec-paid-k').textContent = p.k;
       $('#ec-paid-amount').textContent = p.amount;
+      $('#ec-paid-i').setAttribute('href', '#' + p.ico);
+      $('#ec-paid-t').textContent = p.t;
       $('#ec-paid-sub').textContent = p.sub;
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
       paid.classList.add('on');
@@ -9256,9 +9321,9 @@ svg{display:block}
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
       $('[data-go="next"]', paid).focus({ preventScroll: true });
       payBtn.classList.remove('is-busy');
-      payL.textContent = p.label;
+      payL.textContent = payLabel();
       st5.busy = false;
-    }, 1100);
+    }, PAY[st5.method].wait);
   });
   MO.onEnter(P, 5, function () {
     st5 = { mode: 'atelier', day: 'mar', slot: $('.ec-slot[data-day="mar"]', slots), method: 'mobile', busy: false };
@@ -9271,7 +9336,10 @@ svg{display:block}
      6 · Remise des clés : comparateur avant / après, signature du PV
      ========================================================================= */
   var ba = $('#ec-ba'), baHandle = $('#ec-ba-handle');
-  var baDrag = false, baTok = 0;
+  /* Le séparateur ne bouge qu'après BA_START px de mouvement horizontal (px réels, ceux du doigt) : un appui, ou un
+     défilement parti de l'image, le laisse où il est. Ensuite il vient sous le doigt et le suit. */
+  var BA_START = 6;
+  var baPt = null, baTok = 0;   // geste en cours { id, x0, y0, on }
 
   function setP(p) {
     p = Math.max(4, Math.min(96, p));
@@ -9283,14 +9351,27 @@ svg{display:block}
   function baStop() { baTok++; ba.classList.remove('is-auto'); }
   function baFrom(e) { var r = ba.getBoundingClientRect(); if (r.width) setP(100 * (e.clientX - r.left) / r.width); }
   on(ba, 'pointerdown', function (e) {
-    baStop();
-    baDrag = true;
-    baFrom(e);
-    try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    baPt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false };
   });
-  on(ba, 'pointermove', function (e) { if (baDrag) baFrom(e); });
-  on(ba, 'pointerup', function () { baDrag = false; unfocus(baHandle); });
-  on(ba, 'pointercancel', function () { baDrag = false; unfocus(baHandle); });
+  on(ba, 'pointermove', function (e) {
+    if (!baPt || e.pointerId !== baPt.id) return;
+    if (!baPt.on) {
+      var dx = Math.abs(e.clientX - baPt.x0), dy = Math.abs(e.clientY - baPt.y0);
+      if (dx < BA_START || dx <= dy) return;
+      baPt.on = true;
+      baStop();
+      try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
+    }
+    baFrom(e);
+  });
+  function baEnd(e) {
+    if (!baPt || e.pointerId !== baPt.id) return;
+    baPt = null;
+    unfocus(baHandle);
+  }
+  on(ba, 'pointerup', baEnd);
+  on(ba, 'pointercancel', baEnd);
   on(baHandle, 'keydown', function (e) {
     var d = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
     if (e.key === 'Home') { e.preventDefault(); baStop(); setP(4); }
@@ -9298,9 +9379,20 @@ svg{display:block}
     else if (d) { e.preventDefault(); baStop(); setP(getP() + d); }
   });
 
+  /* ---------- Signature du PV ----------
+     Le PV ne se signe pas tout seul : « Signer et récupérer mes clés » reste inactif tant que la zone ne porte pas
+     un vrai tracé : SIGN_MIN px de trait sur SIGN_WIDE px de large au moins (px de la maquette). Un trait droit et
+     vertical ne passe donc jamais pour une signature.
+     La zone garde touch-action:none, pour qu'une signature puisse partir dans n'importe quel sens. Un défilement parti
+     de la zone est reconnu à son geste : un doigt qui file droit vers le haut ou le bas (SIGN_FLEE px au moins) et sort
+     du cadre (de SIGN_OUT px). Son début de trait est alors retiré et la page suit le doigt, comme partout ailleurs.
+     Au clavier, où l'on ne trace pas : Entrée ou Espace sur la zone y appose la signature, sous les yeux. */
   var cv = $('#ec-sign'), signBox = $('#ec-sign-box'), pv = $('#ec-pv'), pvCta = $('#ec-pv-cta'), pvCtaL = $('#ec-pv-cta-l');
+  var pvBody = $('.m-body', scr(6));
   var CTA0 = pvCtaL.textContent;
-  var ctx = null, cvW = 0, cvH = 0, ink = false, signed = false, last = null, sigTok = 0, sigBusy = false;
+  var SIGN_MIN = 80, SIGN_WIDE = 40, SIGN_START = 6, SIGN_OUT = 4, SIGN_FLEE = 64;
+  var ctx = null, cvW = 0, cvH = 0, signed = false, sigTok = 0, sigBusy = false;
+  var strokes = [], cur = null;   // traits posés ; trait en cours { id, touch, pts, len, on, scroll, y0, s0, ly, lt, v }
   /* Signature type, en courbes de Bézier dans une boîte 300 × 90 : [départ, segments cubiques] */
   var SIG = [
     { m: [66, 28], c: [[58, 14, 36, 16, 32, 40], [29, 58, 44, 68, 60, 58], [70, 52, 76, 42, 82, 44], [74, 44, 72, 60, 80, 60],
@@ -9311,16 +9403,45 @@ svg{display:block}
     { m: [112, 76], c: [[150, 70, 212, 74, 270, 65]] }
   ];
 
+  /* un vrai tracé : assez de trait, et assez large pour ne pas être une marque de passage */
+  function realInk() {
+    var all = cur && cur.on ? strokes.concat([cur]) : strokes, n = 0, x0 = Infinity, x1 = -Infinity;
+    all.forEach(function (s) {
+      n += s.len;
+      s.pts.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; });
+    });
+    return n >= SIGN_MIN && x1 - x0 >= SIGN_WIDE;
+  }
+  /* le bouton suit le tracé : inactif (il ne signe rien) tant qu'il manque un vrai trait */
+  function refreshSign() {
+    var has = strokes.length > 0 || !!(cur && cur.on), ok = signed || realInk();
+    signBox.classList.toggle('has-ink', has);
+    pv.classList.toggle('has-ink', has);
+    if (ok) pvCta.removeAttribute('aria-disabled'); else pvCta.setAttribute('aria-disabled', 'true');
+  }
+  function drawStroke(s, from) {
+    var p = s.pts, i = Math.max(1, from || 1);
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0].x, p[0].y, 1.1, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.beginPath();
+    ctx.moveTo(p[i - 1].x, p[i - 1].y);
+    for (; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+    ctx.stroke();
+  }
+  function redraw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cvW, cvH);
+    strokes.forEach(function (s) { drawStroke(s); });
+  }
   function sizeCanvas() {
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
-    /* redimensionner vide le canevas : un tracé commencé est recopié à la nouvelle taille (rotation, fenêtre) */
-    var old = null;
-    if (ink && cv.width && cv.height) {
-      old = document.createElement('canvas');
-      old.width = cv.width;
-      old.height = cv.height;
-      old.getContext('2d').drawImage(cv, 0, 0);
+    /* redimensionner vide le canevas : les traits posés sont mis à la nouvelle taille, puis redessinés (rotation, fenêtre) */
+    if (cvW && cvH && (w !== cvW || h !== cvH)) {
+      var kx = w / cvW, ky = h / cvH;
+      strokes.forEach(function (s) {
+        s.pts.forEach(function (p) { p.x *= kx; p.y *= ky; });
+        s.len *= (kx + ky) / 2;
+      });
     }
     var k = Math.min(4, (window.devicePixelRatio || 1) * Math.max(1, scaleOf(cv)));
     cv.width = Math.round(w * k);
@@ -9329,65 +9450,80 @@ svg{display:block}
     cvH = h;
     ctx = cv.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (old) ctx.drawImage(old, 0, 0, w, h);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
     var col = window.getComputedStyle(cv).color || '#000';
     ctx.strokeStyle = col;
     ctx.fillStyle = col;
+    redraw();
     return true;
   }
   function resetSign() {
     sigTok++;
     sigBusy = false;
-    ink = false;
     signed = false;
-    last = null;
+    strokes = [];
+    cur = null;
     sizeCanvas();
-    signBox.classList.remove('has-ink');
-    pv.classList.remove('is-signed');
+    pv.classList.remove('is-signed', 'is-call');
     pvCta.removeAttribute('data-go');
     pvCtaL.textContent = CTA0;
+    refreshSign();
   }
-  function sigPoints() {
+  /* la signature type, en traits : [[{x, y}, …], …] à la taille du canevas */
+  function sigStrokes() {
     var s = Math.min(cvW / 300, cvH / 90), ox = (cvW - 300 * s) / 2, oy = (cvH - 90 * s) / 2, out = [];
     SIG.forEach(function (st) {
-      var p0 = st.m;
-      out.push([ox + p0[0] * s, oy + p0[1] * s, 1]);
+      var p0 = st.m, pts = [{ x: ox + p0[0] * s, y: oy + p0[1] * s }], len = 0;
       st.c.forEach(function (c) {
         for (var i = 1; i <= 10; i++) {
           var t = i / 10, u = 1 - t;
-          var x = u * u * u * p0[0] + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t * c[4];
-          var y = u * u * u * p0[1] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5];
-          out.push([ox + x * s, oy + y * s, 0]);
+          var x = ox + (u * u * u * p0[0] + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t * t * t * c[4]) * s;
+          var y = oy + (u * u * u * p0[1] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5]) * s;
+          var a = pts[pts.length - 1];
+          len += Math.sqrt((x - a.x) * (x - a.x) + (y - a.y) * (y - a.y));
+          pts.push({ x: x, y: y });
         }
         p0 = [c[4], c[5]];
       });
+      out.push({ pts: pts, len: len, on: true });
     });
     return out;
   }
-  function autoSign(done) {
-    if (!sizeCanvas()) { if (done) done(); return; }
-    var tok = ++sigTok, pts = sigPoints(), i = 0;
-    ink = true;
+  /* signature apposée au clavier : elle se trace sous les yeux, dans la zone, puis le bouton devient actif */
+  function autoSign() {
+    if (signed || sigBusy || !sizeCanvas()) return;
+    var tok = ++sigTok, all = sigStrokes(), si = 0, pi = 1;
+    strokes = [];
+    cur = null;
+    redraw();
+    sigBusy = true;
     signBox.classList.add('has-ink');
-    var draw = function (n) {
-      var end = Math.min(pts.length, i + n), j = i;
-      ctx.beginPath();
-      if (j > 0 && !pts[j][2]) ctx.moveTo(pts[j - 1][0], pts[j - 1][1]);
-      for (; j < end; j++) {
-        if (pts[j][2]) ctx.moveTo(pts[j][0], pts[j][1]); else ctx.lineTo(pts[j][0], pts[j][1]);
-      }
-      ctx.stroke();
-      i = end;
-    };
-    if (reduced()) { draw(pts.length); if (done) done(); return; }
+    pv.classList.add('has-ink');
+    var end = function () { strokes = all; sigBusy = false; redraw(); refreshSign(); };
+    if (reduced()) { end(); return; }
     var id = MO.every(function () {
       if (tok !== sigTok) { clearInterval(id); return; }
-      draw(5);
-      if (i >= pts.length) { clearInterval(id); if (done) done(); }
+      for (var n = 0; n < 5 && si < all.length; n++) {
+        var p = all[si].pts;
+        ctx.beginPath();
+        ctx.moveTo(p[pi - 1].x, p[pi - 1].y);
+        ctx.lineTo(p[pi].x, p[pi].y);
+        ctx.stroke();
+        if (++pi >= p.length) { si++; pi = 1; }
+      }
+      if (si >= all.length) { clearInterval(id); end(); }
     }, 16);
+  }
+  /* la zone de signature revient en entier dans la vue (sur un petit écran, elle est sous le pli à l'arrivée) */
+  function showSign() {
+    var b = pvBody.getBoundingClientRect(), r = pv.getBoundingClientRect(), k = scaleOf(pvBody);
+    /* down : ce qu'il faut remonter pour voir le bas de la carte du PV, fondu du bas compris ;
+       room : ce que l'on peut remonter sans cacher son titre */
+    var down = (r.bottom - b.bottom) / k + 34, room = (r.top - b.top) / k - 8;
+    if (down > 0) scrollTo(pvBody, pvBody.scrollTop + Math.min(down, Math.max(0, room)));
+    else if (room < 0) scrollTo(pvBody, pvBody.scrollTop + room);
   }
   function finalize(t0) {
     if (signed) return;
@@ -9395,9 +9531,10 @@ svg{display:block}
     sigBusy = false;
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
+    refreshSign();
     MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
     /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran.
-       t0 : l'heure du clic au pointeur ; sans tracé, la signature animée a déjà couvert ces 500 ms. Au clavier (t0 nul), 80 ms */
+       t0 : l'heure du clic au pointeur. Au clavier (t0 nul), pas de double clic à craindre : 80 ms */
     MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, t0 == null ? 80 : Math.max(80, 500 - (Date.now() - t0)));
   }
   var pt = function (e) {
@@ -9405,39 +9542,105 @@ svg{display:block}
     return { x: (e.clientX - r.left) * cvW / r.width, y: (e.clientY - r.top) * cvH / r.height };
   };
   on(cv, 'pointerdown', function (e) {
-    if (signed || sigBusy) return;
+    if (signed || sigBusy || cur) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!ctx || cv.clientWidth !== cvW) { if (!sizeCanvas()) return; }
-    e.preventDefault();
-    last = pt(e);
-    ink = true;
-    signBox.classList.add('has-ink');
-    ctx.beginPath();
-    ctx.arc(last.x, last.y, 1.1, 0, Math.PI * 2);
-    ctx.fill();
+    if (e.pointerType === 'mouse') e.preventDefault();   // pas de sélection de texte en traçant à la souris
+    cur = { id: e.pointerId, touch: e.pointerType === 'touch', pts: [pt(e)], len: 0, on: false, scroll: false,
+      y0: e.clientY, s0: pvBody.scrollTop, ly: e.clientY, lt: Date.now(), v: 0 };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
   });
+  /* défilement parti de la zone : la page suit le doigt depuis le début du geste */
+  function follow(e) {
+    var now = Date.now(), dt = now - cur.lt;
+    if (dt > 0) { cur.v = (e.clientY - cur.ly) / dt; cur.ly = e.clientY; cur.lt = now; }
+    pvBody.scrollTop = cur.s0 - (e.clientY - cur.y0) / scaleOf(pvBody);
+  }
   on(cv, 'pointermove', function (e) {
-    if (!last) return;
-    var p = pt(e);
-    ctx.beginPath();
-    ctx.moveTo(last.x, last.y);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-    last = p;
+    if (!cur || e.pointerId !== cur.id) return;
+    if (cur.scroll) { follow(e); return; }
+    var p = pt(e), a = cur.pts[cur.pts.length - 1];
+    var d = Math.sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y));
+    if (!d) return;
+    cur.pts.push(p);
+    cur.len += d;
+    /* au doigt, un geste qui file droit vers le haut ou le bas et sort du cadre est un défilement, pas une signature :
+       son début de trait est retiré, la page défile */
+    if (cur.touch && (p.y < -SIGN_OUT || p.y > cvH + SIGN_OUT)) {
+      var dx = Math.abs(p.x - cur.pts[0].x), dy = Math.abs(p.y - cur.pts[0].y);
+      if (dy >= SIGN_FLEE && dx <= dy * 0.5 && cur.len <= dy * 1.25) {
+        var was = cur.on;
+        cur.scroll = true;
+        cur.on = false;
+        if (was) redraw();
+        refreshSign();
+        follow(e);
+        return;
+      }
+    }
+    /* le trait n'apparaît qu'une fois le geste engagé : un doigt simplement posé ne laisse rien */
+    if (!cur.on) {
+      if (cur.len < SIGN_START) return;
+      cur.on = true;
+      drawStroke(cur);
+    } else {
+      drawStroke(cur, cur.pts.length - 1);
+    }
+    refreshSign();
   });
-  on(cv, 'pointerup', function () { last = null; });
-  on(cv, 'pointercancel', function () { last = null; });
-  on($('#ec-sign-clear'), 'click', function () { if (!signed) resetSign(); });
+  on(cv, 'pointerup', function (e) {
+    if (!cur || e.pointerId !== cur.id) return;
+    var s = cur;
+    cur = null;
+    if (s.scroll) {
+      /* doigt levé en plein élan : la page continue un peu, comme un défilement ordinaire */
+      var fl = Math.max(-320, Math.min(320, -s.v * 220 / scaleOf(pvBody)));
+      if (Math.abs(fl) > 24 && Date.now() - s.lt < 80) scrollTo(pvBody, pvBody.scrollTop + fl);
+      return;
+    }
+    if (s.on) strokes.push(s);
+    else if (strokes.length) {
+      /* appui bref pendant la signature : un point (sur un i, après une initiale). Sur une zone vierge, un appui ne laisse rien */
+      s = { pts: [s.pts[0]], len: 0, on: true };
+      strokes.push(s);
+      drawStroke(s);
+    }
+    refreshSign();
+  });
+  on(cv, 'pointercancel', function (e) {
+    if (!cur || e.pointerId !== cur.id) return;
+    var was = cur.on;
+    cur = null;
+    /* geste repris par le système : son début de trait est retiré */
+    if (was) redraw();
+    refreshSign();
+  });
+  on(cv, 'keydown', function (e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    if (!strokes.length) autoSign();
+  });
+  on($('#ec-sign-clear'), 'click', function (e) {
+    if (signed) return;
+    resetSign();
+    /* au clavier, le bouton disparaît avec le tracé : le focus revient sur la zone de signature */
+    if (e.detail === 0) cv.focus({ preventScroll: true });
+  });
   on(pvCta, 'click', function (e) {
     if (signed || sigBusy) return;
-    var t0 = e.detail === 0 ? null : Date.now();
-    if (ink) { finalize(t0); return; }
-    sigBusy = true;
-    autoSign(function () { finalize(t0); });
+    showSign();
+    if (realInk()) { finalize(e.detail === 0 ? null : Date.now()); return; }
+    /* pas encore de vrai tracé : le bouton ne signe rien, il ramène à la zone de signature et dit quoi faire */
+    pv.classList.remove('is-call');
+    void pv.offsetWidth;
+    pv.classList.add('is-call');
+    MO.later(function () { pv.classList.remove('is-call'); }, 1400);
+    MO.toast(icon('i-pen') + 'Signez d\'abord dans le cadre.');
+    if (e.detail === 0) cv.focus({ preventScroll: true });
   });
   MO.onEnter(P, 6, function () {
     baStop();
-    baDrag = false;
+    baPt = null;
     setP(36);
     resetSign();
     if (reduced()) return;
@@ -9453,31 +9656,47 @@ svg{display:block}
      7 · Avis, parrainage, rappel
      ========================================================================= */
   var stars = $('#ec-stars'), starsL = $('#ec-stars-l'), review = $('#ec-review'), pub = $('#ec-publish'), recall = $('#ec-recall');
-  var REVIEW0 = review.value, PUB0 = pub.innerHTML;
+  var reviewL = $('label[for="ec-review"]'), PUB0 = pub.innerHTML, HINT0 = review.placeholder, REVIEWL0 = reviewL.textContent;
   var NOTES = ['', 'Décevant', 'Moyen', 'Correct', 'Très bien', 'Parfait'];
-  var published = false;
+  var published = false, note = 0;
 
+  /* l'écran s'ouvre sans note : étoiles vides, champ vide, « Publier » inactif. La mention suit la note choisie. */
   function setStars(n) {
+    note = n;
     $$('button[data-star]', stars).forEach(function (b) {
       var k = +b.getAttribute('data-star');
       b.classList.toggle('on', k <= n);
       b.setAttribute('aria-checked', String(k === n));
     });
     starsL.textContent = NOTES[n] || '';
+    if (n) pub.removeAttribute('aria-disabled'); else pub.setAttribute('aria-disabled', 'true');
     roving(stars);
   }
   on(stars, 'click', function (e) {
     var b = e.target.closest('button[data-star]');
     if (b && !published) setStars(+b.getAttribute('data-star'));
   });
-  on(pub, 'click', function () {
+  on(pub, 'click', function (e) {
     if (published) return;
+    if (!note) {
+      /* pas encore de note : le bouton ne publie rien, il montre les étoiles */
+      stars.classList.remove('is-call');
+      void stars.offsetWidth;
+      stars.classList.add('is-call');
+      MO.later(function () { stars.classList.remove('is-call'); }, 900);
+      MO.toast(icon('i-star') + 'Choisissez d\'abord une note.');
+      if (e.detail === 0) { var s1 = $('[role="radio"][tabindex="0"]', stars); if (s1) s1.focus(); }
+      return;
+    }
     published = true;
     review.readOnly = true;
+    /* avis publié : le champ ne propose plus d'écrire */
+    reviewL.textContent = 'Votre commentaire';
+    review.placeholder = 'Aucun commentaire ajouté.';
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
     pub.setAttribute('aria-disabled', 'true');   // ni effet d'appui ni main (base.css), le focus reste
-    pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Camille.</span>';
+    pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Madame Laurent.</span>';
     MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
   on($('#ec-code'), 'click', function () {
@@ -9495,14 +9714,16 @@ svg{display:block}
   MO.onEnter(P, 7, function () {
     published = false;
     review.readOnly = false;
-    review.value = REVIEW0;
+    review.value = '';
+    review.placeholder = HINT0;
+    reviewL.textContent = REVIEWL0;
     pub.classList.add('btn--primary');
     pub.classList.remove('is-done');
-    pub.removeAttribute('aria-disabled');
     pub.innerHTML = PUB0;
     recall.classList.add('on');
     recall.setAttribute('aria-checked', 'true');
-    setStars(5);
+    stars.classList.remove('is-call');
+    setStars(0);
   });
 })();
 
