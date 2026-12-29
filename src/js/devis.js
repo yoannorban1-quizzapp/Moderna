@@ -44,6 +44,16 @@
   };
   S.mode = 'depot';
   S.contact = S.contact || Object.assign({}, WHO);
+  /* De l'accueil à l'écran 1, la démonstration repart de zéro : chaque écran inscrit ici ce qu'il remet en place
+     (zones, créneau, options, coordonnées). D'un autre produit ou par « retour », rien ne bouge : le Cockpit et
+     l'écran 7 gardent les choix faits. core.js pose data-view sur #app avant d'appeler les crochets d'entrée ;
+     l'observateur n'est servi qu'après eux : pendant le crochet de l'écran 1, fromHome dit encore d'où l'on vient. */
+  const resets = [];
+  const app = $('#app');
+  let fromHome = true; // au chargement, la maquette s'ouvre sur l'accueil
+  if (app && window.MutationObserver) {
+    new MutationObserver(() => { fromHome = app.dataset.view === 'home'; }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  }
   const digits = (v) => v.replace(/\D/g, '').length;
   /* amène un élément au-dessus du fondu bas de son écran : seul le corps défile, le bouton principal ne bouge pas.
      Dans le lecteur le téléphone est réduit : les mesures sont à l'échelle k, le défilement ne l'est pas */
@@ -121,6 +131,7 @@
       f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
     });
     MO.onEnter('devis', 1, reset);
+    resets.push(() => { nom.value = nom.defaultValue; tel.value = tel.defaultValue; });
   }
 
   /* ---------- 2 · plaque → véhicule reconnu : modèle, génération, date de première mise en circulation ; le code teinte n'est que proposé ---------- */
@@ -200,6 +211,13 @@
       if (b) press(b, !b.classList.contains('on'));
     });
     S.zones = picked().map((z) => z.dataset.zone); // zones déclarées, reprises par le Cockpit : la présélection avant tout clic
+    // remise à zéro : les deux zones et les deux types du scénario, tels que la page les présélectionne
+    const types = $$('#dv-types .dv-pick', s3), zones0 = picked(), types0 = types.filter((b) => b.classList.contains('on'));
+    resets.push(() => {
+      zones.forEach((z) => press(z, zones0.indexOf(z) > -1));
+      types.forEach((b) => press(b, types0.indexOf(b) > -1));
+      sync();
+    });
   }
 
   /* ---------- 4 · photos guidées ---------- */
@@ -434,6 +452,15 @@
     MO.onEnter('devis', 6, () => { paint(false); fill(); MO.every(tick, 30000); });
     paint(false);
     fill();
+    // remise à zéro : créneau de référence, aucune option, coordonnées de la démonstration (mêmes objets : le Cockpit les lit)
+    resets.push(() => {
+      S.day = REF.day;
+      S.slot = REF.slot;
+      Object.keys(S.opts).forEach((k) => { S.opts[k] = false; });
+      Object.assign(S.contact, WHO);
+      paint(false);
+      fill();
+    });
   }
 
   const s7 = screen(7);
@@ -459,4 +486,7 @@
       MO.every(tick, 30000);
     });
   }
+
+  /* De l'accueil à l'écran 1 : tout ce que les écrans ont inscrit plus haut reprend sa valeur de départ */
+  MO.onEnter('devis', 1, () => { if (fromHome) resets.forEach((f) => f()); });
 })();
