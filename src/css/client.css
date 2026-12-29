@@ -43,9 +43,20 @@
 .ec-sheet-grip{align-self:center;flex:none;width:38px;height:5px;border-radius:3px;background:var(--line-2)}
 .ec-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 
+/* ---------- Écrans à barre d'onglets (accueil, suivi) ----------
+   Le contenu s'arrête au bord haut de la barre et s'y fond : rien ne passe ni ne se lit dessous (base.css le laissait
+   filer sous le verre). Même place pour le contenu : 74 px de pied + 18 px = les 92 px d'avant. Le verre de la barre
+   est doublé, donc plus dense. */
+.m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:74px;padding-bottom:18px;scroll-padding-bottom:34px}
+.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:30px}
+.ec-home>.tabbar,.ec-suivi>.tabbar{background:linear-gradient(var(--float),var(--float)),var(--float)}
+
 /* =============================================================================
    1 · Accueil du dossier
    ============================================================================= */
+/* L'accueil mesure son propre écran (requêtes de conteneur, en proportions : elles ne dépendent pas de l'échelle du
+   téléphone). Sur un écran court, la carte de l'action attendue doit rester au-dessus de la barre à l'arrivée. */
+.ec-home{container:ec-home / size}
 .ec-home .m-top{padding-top:10px}
 .ec-emblem{width:34px;height:32px;flex:none;color:var(--text)}
 .ec-hello{font-size:23px;line-height:1.3}
@@ -73,6 +84,10 @@
 .ec-hero-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)),rgba(12,14,16,.25);color:#7CE8B4}
 .ec-hero-car{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 .ec-hero-car .car{width:auto;max-width:100%;height:76px}
+/* écran un peu court (390 × 681) : le dessin se tasse, les quatre cartes tiennent sans défiler */
+@container ec-home (min-aspect-ratio:39/70){.ec-hero-car .car{height:54px}}
+/* écran court (pliable couché, 360 × 640) : la carte de la voiture perd son dessin, « Un supplément à valider » remonte au-dessus de la barre */
+@container ec-home (min-aspect-ratio:39/64){.ec-hero-car{display:none}}
 .ec-prog-row{display:flex;align-items:center;gap:10px}
 .ec-prog{flex:1;display:flex;gap:4px}
 .ec-prog li{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
@@ -144,6 +159,10 @@
 .ec-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow)}
 .ec-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ec-nowphoto{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:var(--r-m);overflow:hidden;background-position:50% 22%;cursor:zoom-in}
+/* écran court (pliable couché, 360 × 640) : la photo d'étape devient un bandeau, pour que la carte de l'étape en cours
+   tienne à l'arrivée, bouton compris, au-dessus du fondu du bas */
+.ec-suivi{container:ec-suivi / size}
+@container ec-suivi (min-aspect-ratio:39/64){.ec-nowphoto{aspect-ratio:auto;height:80px}}
 .ec-now-note{display:flex;align-items:flex-start;gap:7px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-now-note .i{flex:none;margin-top:1px;color:var(--text)}
 
