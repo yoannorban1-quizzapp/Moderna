@@ -881,7 +881,10 @@
        Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail.
        Personne n'est attaché à une cabine : les peintres tournent d'un jour à l'autre, et le planning dit qui est où ce jour-là
        (aujourd'hui, Sofiane A. en cabine 1 avec la Roma et la Bentayga, Julien P. en cabine 2, comme dans « Vos états »).
-       Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()). */
+       Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()).
+       Un rôle par personne, le même que dans l'Atelier. Le chef d'atelier (devis après examen, remontages, contrôles signés)
+       et l'accueil (dépôts, restitutions, rendez-vous des comptes) ont leur ligne et leur charge : les dépôts, les restitutions,
+       la démo, la visite et le bilan sont ceux que citent « Vos états », les restitutions du bas et « Comptes ». */
     const ROWS = [
       ['Cabine 1', 'Peinture', '109 %', '100 %', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
       ['Cabine 2', 'Peinture', '110 %', '100 %', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
@@ -891,7 +894,9 @@
       ['Mehdi K.', 'Préparateur peinture', '92 %', '92 %', 'MK'],
       ['Sofiane A.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre, cabine du jour', '100 %', '100 % + 2 h', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
+      ['Karim B.', "Chef d'atelier", '91 %', '91 %', ['AMG GT|contrôle/2 contrôles', 'DB11, AMG GT/F-Type R|contrôle', '=Roma|remontage, contrôle', 'Macan GTS|remontage/4 contrôles', '-Libre/5 contrôles', '3 contrôles/-Repos']],
       ['Yanis T.', 'Préparateur esthétique', '94 %', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
+      ['Sarah D.', 'Responsable du garage', '98 %', '98 %', ['2 dépôts/3 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution']],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
@@ -984,7 +989,9 @@
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
-      h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small></div>' +
+      /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler sur l'organisation du garage */
+      h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
+        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
         DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, false) + '</div>').join('');
       plan.innerHTML = h;
 
