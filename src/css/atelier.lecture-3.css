@@ -1,0 +1,35 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 3 · Le code du compagnon
+   Blocs      la tête ; .at-lock : l'en-tête du verrou, les quatre points, le pavé (#at-pad), l'aide ; #at-hello : avant le
+              code, la phrase d'attente (#at-hello-off) ; après, le bonjour, la rotation des postes, les tâches du jour,
+              la note sur les temps et « Changer de compagnon » (#at-hello-on).
+   Ordre      celui du HTML : le pavé, puis ce que la tablette répond.
+              s     une colonne ; touches de 72 px de haut ; le code reconnu, le pavé se replie : le bonjour monte
+                    sous l'en-tête du verrou (« Changer de compagnon » le rouvre).
+              m, l  deux colonnes : le pavé | le bonjour ; touches de 72 px (m) ou 88 px (l).
+              Les tâches sont sur deux niveaux (l'heure et l'état, puis le texte) sous 880 px de zone.
+   Tient      le pavé ne déborde pas (touches de 44 px de large au moins jusqu'à 320 px), rien ne saute à la connexion
+              (le pavé reste calé en haut de son panneau).
+   Reste      le code se tape seul 1 s après l'arrivée : à 360×640 les touches 7 et 9 sont sous la ligne de flottaison ;
+              à 829×560 le pavé de 88 px dépasse la zone (hauteur des touches à régler sur la hauteur, pas la largeur) ;
+              le panneau du verrou, étiré à côté du bonjour en m et l, laisse un vide sous le pavé.
+   ============================================================================= */
+.player.is-read .at-login{flex:none}
+.player.is-read[data-read="s"] .at-login{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-login{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.player.is-read[data-read="l"] .at-login{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.player.is-read .at-lock,.player.is-read .at-hello{padding:var(--at-pad)}
+.player.is-read .at-pad{grid-template-columns:repeat(3,minmax(0,104px));justify-content:center;gap:10px;width:100%}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-key{height:72px}
+.player.is-read .at-dots{margin-top:4px}
+.player.is-read .at-pad-hint{margin-bottom:0;text-wrap:balance}
+.player.is-read[data-read="s"] .at-lock.is-ok .at-pad,.player.is-read[data-read="s"] .at-lock.is-ok .at-pad-hint{display:none}
+.player.is-read .at-hello-off{padding:22px 8px}
+.player.is-read .at-hello-on{flex:none}
+.player.is-read .at-logout{margin-top:2px}
+@container at (width < 848px){
+  .player.is-read .at-tasks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .player.is-read .at-task-t{width:auto}
+  .player.is-read .at-tasks li>div{grid-column:1 / -1;grid-row:2}
+  .player.is-read .at-tasks li>.at-st{grid-column:2;grid-row:1}
+}

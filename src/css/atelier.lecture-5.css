@@ -1,0 +1,29 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 5 · L'attente et la durée réelle
+   Blocs      la tête ; #at-track : quatre cartes de poste (.at-tc : la Mini, la Giulia #at-giulia avec « Terminer quand
+              même », la Taycan GTS, la Volvo XC90 en attente) ; .at-track-r : les deux références (durée réelle sur
+              90 jours, attente avant démarrage) et la note vers le Cockpit ; la fenêtre du motif (#at-modal-5,
+              habillée dans lecture-0).
+   Ordre      celui du HTML : les quatre cartes, puis les références.
+              s     une colonne.
+              m, l  les cartes en 2 × 2, les deux références côte à côte dessous, la note sur toute la largeur.
+   Tient      les en-têtes de carte passent à la ligne, aucun modèle coupé, « Terminer quand même » passe sous sa
+              mention quand la carte est étroite ; la fenêtre du motif reste dans la zone.
+   Reste      la colonne des libellés (116 px en s et m) fait passer les valeurs sur trois lignes à 600 px ; en l large
+              (plus de 880 px), revenir aux références à droite des cartes ? ; après la fin forcée, la carte terminée
+              revient sous le message (atelier.js, reveal) : à vérifier à chaque largeur ; le premier regard à 829×560.
+   ============================================================================= */
+.player.is-read .at-track{flex:none;grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-track-l{grid-template-rows:none}
+.player.is-read[data-read="s"] .at-track-l{grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-tc,.player.is-read .at-ref{padding:var(--at-pad)}
+.player.is-read .at-tc-h{flex-wrap:wrap;row-gap:6px}
+.player.is-read .at-tc-post{white-space:normal}
+.player.is-read .at-tc-m{flex-wrap:wrap;row-gap:4px}
+.player.is-read .at-tc-m b{overflow:visible;white-space:normal}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-tc-r{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read .at-tc-foot{flex-wrap:wrap}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-track-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-ref-foot{grid-column:1 / -1}
+.player.is-read .at-ref-foot{margin-top:0}
+.player.is-read .at-ref-v{flex-wrap:wrap}

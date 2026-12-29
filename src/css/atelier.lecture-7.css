@@ -1,0 +1,31 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 7 · La photo d'étape part au client
+   Blocs      la tête ; .at-subs : les six sous-étapes de la peinture (#at-sub) et la plaquette d'essai (.at-plaq) ;
+              .at-send : l'emplacement de la photo (#at-photo) et « Photo d'étape », la note sur la teinte, le message
+              à la cliente (#at-msg), « Envoyer » puis « Voir ce que reçoit la cliente ».
+   Ordre      s     la photo et le message d'abord (order:-1 : c'est là que l'on agit), puis les sous-étapes.
+              m, l  deux colonnes : les sous-étapes | la photo et le message.
+              Sous 880 px de zone, l'état d'une sous-étape passe sous son texte.
+   Tient      l'emplacement de la photo prend la hauteur de son contenu (vide, puis photo prise), sans rien rogner ;
+              les deux boutons passent l'un sous l'autre et leur libellé sur deux lignes quand la place manque.
+   Reste      l'emplacement grandit d'une quarantaine de pixels quand la photo est prise (lui donner la même hauteur
+              dans ses deux états) ; à 829×560, « Envoyer » est sous la ligne de flottaison ; le passage à l'Espace
+              Client (« Voir ce que reçoit la cliente ») quitte le mode lecture : à vérifier au doigt ; le surtitre,
+              long, prend trois lignes à 360 px.
+   ============================================================================= */
+.player.is-read .at-cab{flex:none}
+.player.is-read[data-read="s"] .at-cab{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .at-send{order:-1}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-cab{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.player.is-read .at-subs,.player.is-read .at-send{padding:var(--at-pad)}
+@container at (width < 848px){
+  .player.is-read .at-sub li{grid-template-columns:30px minmax(0,1fr);row-gap:4px;padding-top:8px;padding-bottom:8px}
+  .player.is-read .at-sub li>.at-st{grid-column:2;justify-self:start}
+}
+/* l'emplacement de la photo : la hauteur de son contenu, 200 px au moins ; la photo prise n'est plus posée par-dessus */
+.player.is-read .at-photo{display:grid;height:auto;min-height:200px}
+.player.is-read .at-photo-empty{height:auto;padding:16px 12px}
+.player.is-read .at-photo-done{position:relative;inset:auto;padding:46px 12px 14px}
+.player.is-read .at-msg-h{flex-wrap:wrap}
+.player.is-read .at-send-f{flex-wrap:wrap}
+.player.is-read .at-send-f .btn{flex:1 1 220px;min-width:0}

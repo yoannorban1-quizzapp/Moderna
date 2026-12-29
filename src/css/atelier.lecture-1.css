@@ -1,0 +1,40 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 1 · L'écran de l'entrée
+   Blocs      la tête (surtitre, titre, mention, filtre des prestations #at-fam) ; le tableau #at-board : quatre pistes
+              (.at-trk) qui portent six états (.at-col--att, --sur, --enc, --hors, --ter, --ren) et les départs du jour
+              (.at-dep) ; le tiroir du véhicule (#at-drawer-1, habillé dans lecture-0).
+   Ordre      celui du HTML : attendus, sur place, en cours, hors du garage, terminés, départs du jour, rendus.
+              s  une colonne, les cartes sur deux niveaux (la plaque et le modèle, puis le reste en ligne).
+              m  deux colonnes : arrivées | en cours sur une file ; dessous, hors et terminés | départs et rendus.
+              l  deux colonnes : arrivées | en cours sur deux files ; dessous, hors et terminés | départs et rendus.
+   Tient      aucun débordement, aucune troncature (les modèles et les lignes passent à la ligne), cartes à 8 px.
+   Reste      sur téléphone la page fait plus de quatre zones : dire d'en haut combien de voitures par état (un sommaire,
+              ou les compteurs en tête), garder le filtre à portée ; juger l'ordre « départs » avant « terminés » ; les
+              hauteurs inégales des deux colonnes en m ; l'entrée des cartes (at-in) quand la liste est longue.
+   ============================================================================= */
+.player.is-read[data-read="s"] #at-fam{flex:1 1 100%}
+.player.is-read[data-read="s"] #at-fam button{flex:1 1 auto;padding:0 8px}
+.player.is-read .at-board{flex:none}
+.player.is-read[data-read="s"] .at-board{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-board{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.player.is-read[data-read="l"] .at-board{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-col-b{grid-template-columns:minmax(0,1fr)}
+/* sur une file, la carte « en cours » n'a plus à se serrer : mêmes marges, même plaque que les autres */
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card{padding-inline:9px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-top{gap:6px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-k{font-size:12.5px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate{letter-spacing:.05em}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate>span{padding:0 6px}
+/* deux cartes voisines sont deux cibles : 8 px entre elles, comme entre deux départs */
+.player.is-read .at-col-b,.player.is-read .at-dep-l{gap:8px}
+/* aucune troncature : le modèle, la prestation et le poste passent à la ligne */
+.player.is-read .at-card-m{overflow:visible;white-space:normal;text-wrap:balance}
+.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{align-items:flex-start;white-space:normal}
+.player.is-read .at-card-p>span:first-child,.player.is-read .at-card-w>span:first-child{overflow:visible}
+.player.is-read .at-card-i .i,.player.is-read .at-card-d .i{margin-top:2px}
+.player.is-read .at-card-k{white-space:normal;text-align:right}
+/* carte large (une colonne en s, la file « en cours » en m, la dernière piste en l) : la plaque et le modèle, puis la
+   prestation, le poste, l'attente et l'échéance à la suite, sur une ou deux lignes */
+.player.is-read[data-read="s"] .at-card,.player.is-read[data-read="m"] .at-col--enc .at-card,.player.is-read[data-read="l"] .at-trk:last-child .at-card{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:3px 12px}
+.player.is-read[data-read="s"] .at-card-top,.player.is-read[data-read="s"] .at-card-m,.player.is-read[data-read="m"] .at-col--enc .at-card-top,.player.is-read[data-read="m"] .at-col--enc .at-card-m,.player.is-read[data-read="l"] .at-trk:last-child .at-card-top,.player.is-read[data-read="l"] .at-trk:last-child .at-card-m{flex:1 1 100%}
+.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{flex:0 1 auto}

@@ -1,0 +1,43 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 6 · Les produits de chaque étape
+   Blocs      la tête ; .at-prod-l : l'étape à confirmer (#at-pl1 : quantité, − et +, « Conforme »), l'étape en cours,
+              puis les étapes suivantes et leurs produits (#at-plist) ; .at-prod-r : le stock (#at-stock), puis la dictée
+              des quantités, réservée à la direction (#at-dict).
+   Ordre      celui du HTML : confirmer, la suite de la fiche, le stock, la dictée.
+              s     une colonne.
+              m, l  deux colonnes : les produits | le stock et la dictée.
+              La ligne du produit est sur deux niveaux à toutes les largeurs : son nom, puis la quantité et « Conforme ».
+              Une étape suivante tient sur deux niveaux à toutes les largeurs (l'étape, le produit dessous, la quantité
+              à droite) ; de l'en-tête de colonnes il reste « Étapes suivantes ».
+   Tient      − et + à 44 px, aucune ligne coupée ; le journal de la dictée prend sa hauteur et garde ses quatre phrases
+              (atelier.js, dict6 : hors du mode lecture il n'en garde que deux).
+   Reste      sur téléphone le stock réagit loin sous les boutons − et + (le remonter sous l'étape à confirmer, ou le
+              rappeler dans la carte) ; la dictée, réservée à la direction, pèse autant que le geste de l'équipe ;
+              le premier regard à 829×560 (« Conforme » doit se voir sans défiler).
+   ============================================================================= */
+.player.is-read .at-prod{flex:none}
+.player.is-read[data-read="s"] .at-prod{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-prod{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.player.is-read[data-read="l"] .at-prod{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.player.is-read .at-prod-l,.player.is-read .at-stock,.player.is-read .at-dict{padding:var(--at-pad)}
+.player.is-read .at-pl-h{flex-wrap:wrap;row-gap:6px}
+.player.is-read .at-pl-h>div{flex:1 1 170px}
+.player.is-read .at-pl-wip{white-space:normal}
+.player.is-read .at-pl-line{flex-wrap:wrap}
+/* la ligne du produit sur deux niveaux à toutes les largeurs du mode lecture : son nom, puis la quantité et « Conforme »
+   (sur un niveau, le nom n'aurait pas 60 px dans la colonne de gauche, même à 1030 px de zone) */
+.player.is-read .at-pl-name{flex:1 1 100%}
+.player.is-read .at-qty{flex:1 1 auto;justify-content:space-between}
+.player.is-read #at-conf{flex:1 1 130px}
+.player.is-read .at-plist-h{display:block;padding-top:6px}
+.player.is-read .at-plist-h span:not(:first-child){display:none}
+.player.is-read .at-plist{flex:none;justify-content:flex-start}
+.player.is-read .at-pr{grid-template-columns:minmax(0,1fr) auto;row-gap:1px;min-height:44px;padding:5px 12px}
+.player.is-read .at-pr-s{grid-column:1;grid-row:1;white-space:normal}
+.player.is-read .at-pr-s>span{overflow:visible}
+.player.is-read .at-pr-p{grid-column:1;grid-row:2;overflow:visible;padding-left:26px;white-space:normal}
+.player.is-read .at-pr-q{grid-column:2;grid-row:1 / 3;align-self:center}
+.player.is-read .at-stock-v{flex-wrap:wrap}
+.player.is-read .at-dict{flex:none}
+.player.is-read .at-dict-log{flex:none;overflow:visible}
+.player.is-read .at-lockchip{white-space:normal}

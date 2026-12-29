@@ -1,0 +1,32 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 2 · Une plaque, et la voiture est reconnue
+   Blocs      la tête ; .at-arr-l : la plaque (#at-platein) et « Rejouer », l'état de la recherche, le véhicule reconnu
+              (#at-veh), sa réservation (#at-resa), la note ; .at-arr-r : les quatre emplacements de photo (#at-photos),
+              l'état des lieux, les trois états de la Mini (#at-flow), le bouton « Enregistrer l'arrivée ».
+   Ordre      celui du HTML : la plaque, le véhicule, la réservation, puis les photos, les états, le bouton.
+              s, m  une colonne ; la plaque à 32 px, les trois états en lignes.
+              l     deux colonnes ; les trois états en lignes, en trois cases à partir de 880 px de zone.
+   Tient      la plaque ne se coupe pas (« Rejouer » passe dessous quand elle manque de place), les emplacements de photo
+              grandissent avec leur légende, le bouton passe sur deux lignes une fois l'arrivée enregistrée.
+   Reste      la démonstration se joue seule dès l'arrivée : sur téléphone les photos et le bouton s'allument sous la
+              ligne de flottaison (amener la vue, ou resserrer le haut) ; « Rejouer » seul sur sa ligne en l étroit ;
+              le premier regard à 829×560 (la plaque et le véhicule reconnu doivent tenir sans défiler).
+   ============================================================================= */
+.player.is-read .at-arr{flex:none}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-arr{grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-arr-l,.player.is-read .at-arr-r{padding:var(--at-pad)}
+.player.is-read .at-plate-row{flex-wrap:wrap}
+.player.is-read .at-platein{flex:1 1 250px}
+.player.is-read[data-read="l"] .at-platein{flex:1 1 310px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-platein-v{padding-left:14px;font-size:32px}
+.player.is-read #at-pl-replay{margin-left:auto}
+.player.is-read .at-pl-state{align-items:flex-start}
+.player.is-read .at-pl-state .i{flex:none;margin-top:2px}
+/* un emplacement de photo garde son format tant que sa légende y tient, et grandit avec elle sinon */
+.player.is-read .at-ph{overflow:visible;padding:8px 6px}
+/* les trois états de la Mini : en lignes, le libellé puis l'heure ; en trois cases quand la zone est large */
+@container at (width < 848px){
+  .player.is-read .at-flow{grid-template-columns:minmax(0,1fr)}
+  .player.is-read .at-flow li{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  .player.is-read .at-flow span{text-align:right}
+}

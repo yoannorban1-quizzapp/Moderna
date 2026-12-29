@@ -103,6 +103,8 @@
      reveal amène node en entier dans la partie visible, entre top px sous le haut de la vue et le bas fondu (44 px) ;
      s'il n'y tient pas, son haut passe avant : il s'aligne à top px. Sans effet hors du mode compact. */
   const compactVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-compact') ? vp : null; };
+  /* mode lecture du lecteur (.is-read, toujours avec .is-compact) : la page coule à taille réelle, les panneaux sont fixés dans la zone */
+  const readVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-read') ? vp : null; };
   function reveal(node, top) {
     const vp = compactVp();
     if (!vp) return;
@@ -110,6 +112,22 @@
     let d = Math.max(0, p.bottom - v.bottom + 52);
     if (p.top - d < v.top + top) d = p.top - v.top - top;
     if (d) vp.scrollBy({ top: d });
+  }
+
+  /* ---------- mode lecture : une plaque, un numéro de dossier ne se coupent pas à leurs traits d'union ----------
+     « GH-482-KD », « MP-26-1248 » : dans une colonne étroite, la ligne passerait à la ligne après un trait d'union.
+     Rien n'est posé hors du mode lecture : aux tailles figées les textes restent tels quels, sans élément de plus.
+     whole : dans un texte fabriqué ici, déjà échappé. plates : dans les surtitres écrits dans le HTML, à l'entrée de
+     l'écran et quand la fenêtre change de taille (le lecteur entre en mode lecture ou en sort sans changer d'écran). */
+  const WHOLE = /[A-Z]{2}-\d{2,3}-[A-Z0-9]{2,4}/g;
+  const whole = (html) => readVp() ? html.replace(WHOLE, '<span class="at-nw">$&</span>') : html;
+  function plates(el) {
+    const read = !!readVp();
+    $$('.at-head .eyebrow', el).forEach((p) => {
+      const done = $$('.at-nw', p);
+      if (read && !done.length && p.textContent.search(WHOLE) >= 0) p.innerHTML = p.innerHTML.replace(WHOLE, '<span class="at-nw">$&</span>');
+      else if (!read && done.length) { done.forEach((x) => x.replaceWith(x.textContent)); p.normalize(); }
+    });
   }
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
@@ -127,8 +145,9 @@
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
            bouton d'action compris ; plus haut que la vue (tiroir), il s'aligne en haut, bouton Fermer visible */
+        /* mode lecture : le panneau est fixé dans la zone (atelier.lecture-0.css), la page figée dessous ne bouge pas */
         const vp = compactVp();
-        if (vp) { back = vp.scrollTop; reveal(panel, 8); }
+        if (vp) { back = vp.scrollTop; if (!readVp()) reveal(panel, 8); }
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
@@ -145,7 +164,7 @@
         opener = null; moved = false;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
-      fit: () => { if (!panel.hidden) { moved = true; reveal(panel, 8); } },
+      fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -399,7 +418,9 @@
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
-      '<p class="at-dr-id" style="margin-top:6px">' + t(c.cl + ' · ' + c.sale) + '</p></div>' +
+      /* .at-dr-id est un conteneur flex : en mode lecture, où whole() pose un span sur le numéro de dossier, tout le texte
+         reste dans un seul bloc (sans quoi le numéro et la suite feraient trois blocs, dont un qui commence par « · ») */
+      '<p class="at-dr-id" style="margin-top:6px">' + (readVp() ? '<span>' + whole(t(c.cl + ' · ' + c.sale)) + '</span>' : t(c.cl + ' · ' + c.sale)) + '</p></div>' +
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r at-dr-r--two">' +
         '<div><dt>Durée atelier</dt><dd><b>' + t(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
         '<div><dt>Annoncée au client</dt><dd><b>' + t(c.annonce) + '</b></dd></div></dl>' +
@@ -575,10 +596,11 @@
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
     /* au clavier, la confirmation (« Code reconnu », le bonjour et les points) revient dans la partie visible du lecteur compact ;
-       au pointeur, la vue ne bouge pas */
+       au pointeur, la vue ne bouge pas. En mode lecture elle y revient aussi au doigt : le pavé peut être plus haut que la
+       zone, et la dernière touche tapée laisse alors le bonjour au-dessus de la vue */
     if (!auto || inPad) {
       const h = $('#at-hi', el), lh = $('.at-lock-h', el);
-      if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) { reveal(h, 8); if (lh) reveal(lh, 4); } }
+      if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible') || readVp()) { reveal(h, 8); if (lh) reveal(lh, 4); } }
     }
   }
   function press3(el, k, auto) {
@@ -625,6 +647,9 @@
       const first = $('#at-pad [data-k="1"]', el);
       if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
+      /* mode lecture : le pavé est plus haut dans la page que le bouton que l'on vient de toucher ; il revient dans la vue, sous le message */
+      const toast3 = readVp() && $('.device.is-on .toast');
+      if (toast3) reveal($('.at-lock', el), 12 + toast3.offsetHeight + 8);
     });
     MO.onEnter(P, 3, () => {
       lock3(el);
@@ -897,6 +922,10 @@
         reveal(card, 64);
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
         MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
+        /* mode lecture : le message, fixé en haut de la zone, prend deux ou trois lignes sur un téléphone ; le haut de la carte
+           se cale sous sa hauteur réelle (12 px au-dessus de lui, 8 px dessous) */
+        const toast5 = readVp() && $('.device.is-on .toast');
+        if (toast5) reveal(card, 12 + toast5.offsetHeight + 8);
       }
     });
     MO.onEnter(P, 5, () => {
@@ -990,7 +1019,9 @@
       const li = document.createElement('li');
       li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
       log.appendChild(li);
-      while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
+      /* les deux dernières phrases, avec ce qu'elles remplissent ; en mode lecture le journal n'a plus de hauteur imposée
+         (atelier.lecture-6.css) : les quatre phrases dictées restent, la dernière ligne peut bien dire « 4 quantités » */
+      while (log.children.length > (readVp() ? DICT.length : 2)) log.firstElementChild.remove();
       /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
          (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
       while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight) log.firstElementChild.remove();
@@ -1114,6 +1145,8 @@
       see.hidden = false;
       seeAt = Date.now();
       see.focus({ preventScroll: true });
+      /* mode lecture : la page défile, le bouton qui vient d'apparaître sous « Envoyé » peut tomber sous le bas de la vue ; il y revient en entier */
+      if (readVp()) reveal(see, 8);
       MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
     /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
@@ -1128,9 +1161,12 @@
     const b = $('[data-at-bar]', el);
     if (b && b.dataset.atBar !== 'lavage') setWho(el, (BARS[b.dataset.atBar] || {}).who || null);
     $$('[data-at-who]', el).forEach((h) => h.classList.remove('is-new'));
+    plates(el);
     tick(el);
     MO.every(() => tick(el), 1000);
   });
+  /* après le calcul du lecteur (d'où l'image suivante) : la fenêtre a pu faire entrer la tablette en mode lecture, ou l'en sortir */
+  window.addEventListener('resize', () => requestAnimationFrame(() => { const c = MO.current; if (c.view === 'player' && c.product === P) plates(scr(c.step)); }));
   /* le message de confirmation d'un écran ne déborde pas sur l'écran suivant de la tablette */
   MO.onLeave(P, '*', () => { $$('.device[data-product="atelier"] .toast').forEach((n) => n.remove()); });
 })();

@@ -1,0 +1,164 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · 0 · habillage commun aux sept écrans
+   Le mode lecture, c'est l'Atelier à taille réelle sur un écran étroit (téléphone, pliable, tablette tenue debout) :
+   ni zoom ni cadre, la page coule et défile, la mise en page se recompose. Le contrat est celui du lecteur
+   (src/js/core.js, en-tête ; src/css/base.css, « Mode lecture ») :
+     1. le produit se déclare prêt, sans condition : .device--tablet{--lecture:1} (première règle ci-dessous) ;
+     2. le lecteur pose alors #player.is-read, toujours avec .is-compact, dès que le compact réduirait sous 0,9
+        (fenêtre de 1047 px de large au plus, tailles n et m, jamais w) ;
+     3. #player[data-read] dit la largeur de la zone (#viewport) : "s" sous 600 px, "m" de 600 à 719 px, "l" à partir de 720 px ;
+     4. #viewport porte --view-w, --view-h (ce que l'on voit) et --view-x, --view-y (son coin dans la fenêtre), en px ;
+     5. ni zoom ni transform : l'appareil, la planche et l'écran actif coulent, à la largeur de la zone ;
+     6. un seul défilement, vertical, dans #viewport, remis en haut à chaque écran ; jamais de défilement horizontal ;
+     7. overflow:clip sur l'appareil et la planche : ce qui dépasse en largeur est coupé, donc rien ne doit dépasser ;
+     8. le message éphémère (MO.toast) est fixé en haut de la zone par base.css ;
+     9. un panneau flottant est en position:fixed, calé sur --view-* : aucun ancêtre ne porte transform, filter,
+        backdrop-filter, contain, will-change ni container-type (voir « Ce qui flotte ») ;
+    10. hors du mode lecture rien ne change : aux tailles figées, la maquette est identique au pixel.
+   RÈGLE : tout ici est sous .player.is-read (ou .player.is-read[data-read="…"]), après atelier.css, à spécificité égale ou
+   supérieure. On n'édite pas atelier.css. Seule exception, la déclaration --lecture:1.
+
+   CONVENTIONS DE L'ATELIER EN MODE LECTURE
+   Gouttières   --at-g : 12 px sur téléphone (s), 16 px au-delà (m, l). Entre deux blocs : --at-gap, 12 px.
+                Dans un panneau (.at-panel) : --at-pad, 14 px (s) ou 16 px (m, l).
+   Textes       ceux du plan de travail, à taille réelle : courant 13,5 à 15 px, jamais sous 12 px (surtitres 12 px).
+                Aucune troncature : ni nowrap qui coupe, ni points de suspension ; un libellé trop long passe à la ligne.
+   Cibles       44 px au moins (doigts gantés), 8 px entre deux cibles voisines. Les boutons d'un même segment
+                (.at-nav, .at-seg) se touchent par dessin.
+   Largeurs     trois paliers du lecteur (s, m, l), puis deux requêtes de conteneur posées en mode lecture seulement :
+                  at      sur .at-main : sa largeur utile, soit la zone moins deux gouttières (zone − 24 en s, − 32 en m et l).
+                          Seuil commun : @container at (min-width:848px), soit une zone d'au moins 880 px : les lignes à
+                          deux niveaux (tâches, produit, sous-étapes) reviennent sur un niveau.
+                  at-bar  sur .at-bar : même largeur utile. @container at-bar (min-width:748px), zone d'au moins 780 px :
+                          la barre tient sur une ligne.
+                Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants.
+   Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
+   Ordre        celui du HTML, sauf deux écrans sur téléphone où l'action passe devant la liste (order:-1, écrans 4 et 7) :
+                les blocs déplacés ne contiennent aucune commande, l'ordre de tabulation reste celui de l'affichage.
+   Fichiers     atelier.lecture-0.css : ce fichier, commun. atelier.lecture-1.css à -7.css : un par écran.
+   ============================================================================= */
+.device--tablet{--lecture:1}
+
+/* ---------- Gabarit : la page prend la hauteur de son contenu, au moins celle de la zone ---------- */
+.player.is-read .screen[data-product="atelier"]{--at-g:12px;--at-pad:14px;--at-gap:12px}
+.player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"]{--at-g:16px;--at-pad:16px}
+.player.is-read .at{height:auto;min-height:var(--view-h,100%)}
+.player.is-read .at-main{flex:1 0 auto;gap:var(--at-gap);padding:12px var(--at-g) 16px;container:at / inline-size}
+
+/* ---------- Barre de l'application ----------
+   Deux lignes par défaut : la marque et le site, puis qui est connecté et l'heure ; dessous, les trois onglets, puis le nom
+   de la tablette. .at-ctx s'efface (display:contents) pour que ses trois enfants se rangent avec les autres.
+   La pastille « qui » ne se coupe jamais : serrée, son rôle passe sur deux lignes. */
+.player.is-read .at-bar{height:auto;min-height:64px;flex-wrap:wrap;gap:8px 12px;padding:6px var(--at-g);container:at-bar / inline-size}
+.player.is-read .at-ctx{display:contents}
+.player.is-read .at-brand{order:1}
+.player.is-read .at-who-h{order:2;min-width:0;margin-left:auto}
+.player.is-read .at-clock{order:3;flex:none;min-width:0}
+.player.is-read .at-nav{order:4}
+.player.is-read .at-dev{order:5;margin-left:auto}
+.player.is-read .at-who{height:auto;min-height:44px;max-width:100%;padding-block:4px;white-space:normal}
+.player.is-read .at-who>span:last-child{min-width:0}
+.player.is-read .at-who b{white-space:nowrap}
+.player.is-read .at-who small{text-wrap:balance}
+/* téléphone : l'emblème, qui est connecté et l'heure ; dessous, les trois onglets sur toute la largeur.
+   Le mot « Modena Atelier », le site et le nom de la tablette ne s'affichent qu'à partir de 600 px : le surtitre de chaque
+   écran dit déjà le poste */
+.player.is-read[data-read="s"] .at-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}
+.player.is-read[data-read="s"] .at-brand{grid-area:1 / 1}
+.player.is-read[data-read="s"] .at-who-h{grid-area:1 / 2;justify-self:end;margin-left:0}
+.player.is-read[data-read="s"] .at-clock{grid-area:1 / 3}
+.player.is-read[data-read="s"] .at-nav{grid-area:2 / 1 / auto / -1}
+.player.is-read[data-read="s"] .at-brand-t,.player.is-read[data-read="s"] .at-site,.player.is-read[data-read="s"] .at-dev{display:none}
+.player.is-read[data-read="s"] .at-nav>*{flex:1 1 auto;justify-content:center;padding:0 8px}
+/* moins de 344 px de zone : les onglets gardent leur nom, pas leur icône */
+@container at-bar (max-width:319px){
+  .player.is-read[data-read="s"] .at-nav .i{display:none}
+}
+/* zone d'au moins 780 px (le pliable ouvert en paysage, 811 px, garde 31 px de marge) : une seule ligne, sans le site ni le
+   nom de la tablette. Une barre ne peut pas s'interroger elle-même : elle reste en flex-wrap, et c'est la pastille « qui »
+   qui l'empêche de passer à la ligne. Elle part d'une base nulle et prend ce qui reste : la somme des pièces ne dépasse
+   jamais la barre, même quand l'heure prend un chiffre de plus */
+@container at-bar (min-width:748px){
+  .player.is-read .at-site,.player.is-read .at-dev{display:none}
+  .player.is-read .at-nav{order:1}
+  .player.is-read .at-nav>*{padding:0 12px}
+  .player.is-read .at-who-h{flex:1 1 0;justify-content:flex-end}
+}
+/* téléphone en paysage : une barre de deux lignes prendrait le tiers de la hauteur. Une seule ligne : l'emblème, les
+   onglets sans icône, qui est connecté, l'heure */
+@media (max-height:479px) and (min-width:540px){
+  .player.is-read[data-read] .at-bar{display:flex;flex-wrap:nowrap;gap:10px}
+  .player.is-read[data-read] .at-brand-t,.player.is-read[data-read] .at-site,.player.is-read[data-read] .at-dev{display:none}
+  .player.is-read[data-read] .at-nav{order:1;flex:none}
+  .player.is-read[data-read] .at-nav>*{flex:none;padding:0 12px}
+  .player.is-read[data-read] .at-nav .i{display:none}
+  .player.is-read[data-read] .at-who-h{flex:0 1 auto;max-width:none;margin-left:auto}
+}
+
+/* ---------- Tête d'écran : surtitre et titre, puis la mention et les filtres ----------
+   La mention reste à droite du titre tant que les deux tiennent sur une ligne sans couper le titre (base auto : la largeur
+   du titre d'un seul tenant) ; sinon elle passe dessous, et le titre a toute la largeur */
+.player.is-read .at-head{flex-wrap:wrap;gap:10px 16px;min-height:0}
+.player.is-read .at-head-t{flex:1 1 auto}
+.player.is-read .at-head-r{flex:0 1 auto;flex-wrap:wrap;max-width:100%}
+.player.is-read .at-tag{max-width:100%}
+/* un surtitre sur deux lignes les équilibre : pas de mot seul en fin de surtitre */
+.player.is-read .at-head .eyebrow{text-wrap:balance}
+.player.is-read[data-read="s"] .at-title{font-size:24px}
+@media (max-height:479px){
+  .player.is-read .at-main{padding-top:8px}
+  .player.is-read .at-head{gap:6px 16px}
+  .player.is-read .at-head-t{gap:4px}
+  .player.is-read .at-title{font-size:24px}
+}
+
+/* ---------- Composants partagés ----------
+   Un bouton ne coupe jamais son libellé : trop long pour sa place, il passe sur deux lignes et grandit */
+.player.is-read .screen[data-product="atelier"] .btn{height:auto;min-height:46px;padding-block:6px;line-height:1.2;text-align:center;white-space:normal;text-wrap:balance}
+.player.is-read .screen[data-product="atelier"] .at-btn--lg{min-height:56px}
+.player.is-read .screen[data-product="atelier"] .btn .i{flex:none}
+/* une pastille d'état non plus */
+.player.is-read .at-st{height:auto;min-height:28px;max-width:100%;padding-block:4px;line-height:1.2;white-space:normal}
+.player.is-read .at-st .i{flex:none}
+/* les panneaux prennent la gouttière intérieure commune */
+.player.is-read .at-panel-h{flex-wrap:wrap}
+
+/* ---------- Ce qui flotte : voile, tiroir (écran 1), fenêtre du motif (écran 5) ----------
+   En position:fixed, calés sur la zone d'affichage (--view-x, --view-y, --view-w, --view-h) : ils restent dans ce que l'on
+   voit, où que la page ait défilé. Le voile couvre toute la zone, barre comprise. Tant qu'un voile est ouvert, la page ne
+   défile plus dessous et le fondu du bas de la zone est levé (il mangerait le bas du panneau). Le piège du focus, Échap et
+   le retour du focus sont dans atelier.js (overlay), inchangés.
+   Condition : aucun ancêtre du panneau ne crée de bloc conteneur (transform, filter, backdrop-filter, contain, will-change,
+   container-type). .at, .screen, .artboard et l'appareil n'en portent pas : n'en ajoutez pas. */
+.player.is-read .viewport:has(.screen.is-active .at-veil:not([hidden])){overflow-y:hidden;-webkit-mask-image:none;mask-image:none}
+.player.is-read .at-veil{position:fixed;inset:auto;left:var(--view-x,0px);top:var(--view-y,0px);width:var(--view-w,100%);height:var(--view-h,100%)}
+/* le tiroir : à droite de la zone, à sa hauteur au plus ; plus haut que la zone, c'est lui qui défile */
+.player.is-read .at-drawer{position:fixed;top:calc(var(--view-y,0px) + 8px);right:auto;bottom:auto;left:calc(var(--view-x,0px) + var(--view-w,100%) - 8px - min(428px,var(--view-w,100%) - 16px));width:min(428px,calc(var(--view-w,100%) - 16px));max-height:calc(var(--view-h,100%) - 16px);padding:0 var(--at-pad) var(--at-pad);overflow-y:auto;overscroll-behavior:contain}
+.player.is-read .at-dr-foot{margin-top:0}
+/* son en-tête (l'état et le bouton Fermer) reste en haut du tiroir quand son contenu défile : sur téléphone le tiroir couvre
+   presque toute la zone, le voile ne laisse plus de quoi le fermer d'un appui à côté. Le tiroir n'a plus de marge intérieure
+   en haut, c'est l'en-tête qui la porte : top:0 désigne alors le même bord dans tous les navigateurs */
+.player.is-read .at-dr-h{position:sticky;top:0;z-index:1;margin:0 calc(var(--at-pad)*-1) -6px;padding:var(--at-pad) var(--at-pad) 6px;border-radius:var(--r-l) var(--r-l) 0 0;background:rgba(38,38,44,.92);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+.player.is-read[data-read="s"] .at-dr-r>div{grid-template-columns:104px minmax(0,1fr)}
+.player.is-read[data-read="s"] .at-dr-t{font-size:24px}
+/* la fenêtre : au centre de la zone, jamais plus grande qu'elle */
+.player.is-read .at-modal{position:fixed;left:calc(var(--view-x,0px) + var(--view-w,100%)/2);top:calc(var(--view-y,0px) + var(--view-h,100%)/2);width:min(500px,calc(var(--view-w,100%) - 16px));max-height:calc(var(--view-h,100%) - 16px);overflow-y:auto;overscroll-behavior:contain;transform:translate(-50%,-50%)}
+.player.is-read .at-motifs{gap:8px}
+.player.is-read .at-motif{padding-block:6px;line-height:1.25}
+.player.is-read[data-read="s"] .at-modal{gap:12px;padding:var(--at-pad)}
+.player.is-read[data-read="s"] .at-modal-t{font-size:23px}
+.player.is-read[data-read="s"] .at-motifs{grid-template-columns:minmax(0,1fr)}
+/* téléphone : les deux boutons empilés sur toute la largeur, l'action en premier */
+.player.is-read[data-read="s"] .at-modal-f{flex-direction:column-reverse;gap:8px}
+.player.is-read[data-read="s"] .at-modal-f .btn{width:100%}
+/* téléphone en paysage : la fenêtre s'élargit, les motifs sont sur deux colonnes (règle compacte d'atelier.css) et ses deux
+   boutons restent au bas de la fenêtre quand son contenu défile. La marge du bas passe de la fenêtre à son pied, pour que
+   bottom:0 désigne le même bord dans tous les navigateurs */
+@media (max-height:479px){
+  .player.is-read[data-read] .at-modal{width:min(600px,calc(var(--view-w,100%) - 16px));gap:6px;padding:12px 16px 0}
+  .player.is-read[data-read] .at-modal-t{font-size:22px}
+  .player.is-read[data-read] .at-motifs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .player.is-read[data-read] .at-motif{gap:10px;padding-inline:10px;font-size:14.5px}
+  .player.is-read[data-read] .at-modal-f{position:sticky;bottom:0;flex-direction:row;gap:10px;margin:0 -16px;padding:8px 16px 12px;border-radius:0 0 var(--r-xl) var(--r-xl);background:rgba(40,40,46,.94);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+  .player.is-read[data-read] .at-modal-f .btn{width:auto}
+}
