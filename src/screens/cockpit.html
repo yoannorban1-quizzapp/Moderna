@@ -43,11 +43,11 @@
                 <span class="ck-dec-n display" aria-hidden="true">1</span>
                 <div class="ck-dec-body">
                   <h3 class="ck-dec-t">Cabines de peinture saturées jeudi</h3>
-                  <p class="ck-dec-p">Sans action, deux restitutions glissent d'un jour&nbsp;: la G63 de M.&nbsp;Ruiz et la MC20 de M.&nbsp;Darmon.</p>
-                  <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
+                  <p class="ck-dec-p">Sans action, deux restitutions glissent à la semaine suivante. La&nbsp;G63 de M.&nbsp;Ruiz peut passer en cabine le soir&nbsp;; la MC20 de M.&nbsp;Darmon attend l'accord de son client.</p>
+                  <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad" id="ck-thu-chip"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
                 </div>
                 <div class="ck-dec-act">
-                  <button class="btn ck-btn btn--primary" type="button" data-act="slot">Ouvrir un créneau 19&nbsp;h–21&nbsp;h</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="slot">Proposer un créneau du soir jeudi</button>
                   <button class="btn ck-btn btn--ghost" type="button" data-act="shift">Prévenir M.&nbsp;Ruiz et M.&nbsp;Darmon</button>
                 </div>
                 <div class="ck-dec-done" aria-live="polite"></div>
@@ -201,7 +201,7 @@
           </div>
           <div class="ck-gains">
             <div class="ck-gain"><b><span id="ck-sim-v">+1</span> <small>véhicule par mois, au plus</small></b><span class="ck-gain-w" id="ck-sim-vs">Temps d'atelier libéré par&nbsp;: accord client en ligne.</span></div>
-            <p class="ck-sim-cap"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Cabines à 109&nbsp;% cette semaine&nbsp;:</b> le gain se prend d'abord en délai. <button type="button" class="ck-link" data-go="cockpit-5">Voir le planning<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button></span></p>
+            <p class="ck-sim-cap" id="ck-sim-cap"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b id="ck-sim-capt">Cabines à 109&nbsp;% cette semaine&nbsp;:</b> le gain se prend d'abord en délai. <button type="button" class="ck-link" data-go="cockpit-5">Voir le planning<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button></span></p>
           </div>
         </section>
       </div>
@@ -297,8 +297,8 @@
       </header>
       <div class="ck-sug" id="ck-sug">
         <svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>
-        <p id="ck-sug-t"><b>Créneau proposé&nbsp;: jeudi de 19&nbsp;h à 21&nbsp;h, dans les deux cabines.</b> La G63 et la MC20 passent le soir même et sortent vendredi, comme promis.</p>
-        <button class="btn ck-btn btn--primary" type="button" id="ck-sug-go">Ouvrir le créneau</button>
+        <p id="ck-sug-t"><b>Créneau possible&nbsp;: jeudi de 18&nbsp;h à 21&nbsp;h&nbsp;30, en cabine&nbsp;1, pour la G63.</b> Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien&nbsp;: elle passe à la semaine suivante.</p>
+        <button class="btn ck-btn btn--primary" type="button" id="ck-sug-go">Proposer aux peintres</button>
       </div>
       <div class="ck-plan" id="ck-plan"></div>
     </main>
