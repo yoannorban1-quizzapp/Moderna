@@ -73,6 +73,10 @@ node build.cjs                           # réassemble index.html (--out=chemin 
 node tools/shots.cjs all                 # captures de contrôle de l'accueil et des 28 écrans, dans .work/shots (Playwright requis)
 node tools/shots.cjs atelier --w=1366 --h=768   # un seul produit (home, devis, cockpit, atelier, client), à une taille donnée
 node tools/shots.cjs home --mobile       # sur téléphone (390 × 760 par défaut) ; --file=… et --out=… pour un autre fichier ou dossier
+node tools/planche.cjs .work/shots .work/planche.png   # toutes les captures d'un dossier sur une seule image
+node tools/lisibilite.cjs 690 700        # taille réelle des caractères du Cockpit et de l'Atelier à cette taille de fenêtre (--detail pour la liste)
+node tools/regress.cjs ref               # avant une modification : captures et géométrie de référence, dans .work/ref
+node tools/regress.cjs cmp               # après : ce qui a bougé, élément par élément, aux tailles qui ne doivent pas changer
 ```
 
 - `src/css/base.css` : couleurs, matière verre, typographie et composants communs. Le mode d'emploi du verre et la liste des jetons sont en tête de fichier ; les couleurs se changent dans les blocs `[data-skin]`.
