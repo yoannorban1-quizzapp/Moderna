@@ -35,8 +35,8 @@
   /* Créneau de référence : celui que gardent l'Atelier et l'Espace Client ; le Cockpit, lui, suit le créneau choisi.
      Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
   const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
-  /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche que
-     l'Arcep réserve aux œuvres de fiction, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
+  /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche 06 39 98
+     que l'Arcep réserve aux œuvres audiovisuelles, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
   /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
