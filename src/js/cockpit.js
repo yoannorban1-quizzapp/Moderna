@@ -489,7 +489,7 @@
       cars: [
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
-        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244],
+        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
         [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
         [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 57, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
@@ -619,10 +619,12 @@
       const mg = c[13] != null ? c[13] : 54 + (i * 5) % 11;
       return [hv, hp, mg];
     }
-    /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution) */
-    /* Fin réelle quand la règle de la veille ouvrée ne tient pas : la M3 est peinte samedi matin, puis remontée lundi ;
-       la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
-    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance sur l'annonce"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
+    /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution).
+       La règle de la date prudente : une demi-journée d'avance au moins sur l'heure annoncée (la 911 du fil rouge :
+       prête vers 13 h, annoncée à partir de 17 h 30). Une fin prévue la veille vers 16 h la tient largement. */
+    /* Fin réelle quand la veille ne tient pas : la M3 est peinte samedi matin, puis remontée lundi, et n'a que 1 h 30
+       d'avance (sa fiche le dit) ; la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
+    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance seulement"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
     function twoDur(c) {
       if (READY[c[10]]) return READY[c[10]];
       const last = c[0] === flow.stages.length - 1;
@@ -631,7 +633,7 @@
       if (!/^J-/.test(c[6])) return ["Aujourd'hui, vers 16 h", c[7] === 'warn' ? "30 min d'avance seulement" : "en avance sur l'heure annoncée"];
       const i = OPEN.indexOf(c[8]);
       if (c[7] === 'warn') return [c[8] + ', vers 17 h', "30 min d'avance seulement"];
-      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "un jour d'avance sur l'annonce"];
+      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "une demi-journée d'avance au moins sur l'annonce"];
     }
     function sheet(c, from) {
       const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
@@ -1078,7 +1080,7 @@
 
       /* Les deux durées de la 911 : la fin prévue par l'atelier, et la date annoncée à la cliente, plus prudente */
       $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
-      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 15 h');
+      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 13 h');
       $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
     }
 
