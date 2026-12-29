@@ -689,10 +689,24 @@ svg{display:block}
 /* taille m : l'appareil n'a plus de bord, c'est la zone qui porte le liseré et l'arrondi (ils ne défilent pas) */
 #app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
 #app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
+/* taille m : les notes passent dans la fiche du dock à toutes les hauteurs (en bandeau elles prenaient jusqu'au tiers de la
+   hauteur d'un pliable tenu debout) ; le libellé du dock, qui ouvre la fiche, s'affiche donc à toutes les hauteurs. Deux lignes
+   de titre tiennent dans sa hauteur : d'un écran à l'autre le dock, donc la zone, ne bouge pas */
+#app[data-size="m"] .player.is-read .stage{row-gap:0}
+#app[data-size="m"] .player.is-read .notes{display:none}
+#app[data-size="m"] .player.is-read .dock-label{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;max-width:340px;height:44px;padding:0 6px;text-align:left}
+#app[data-size="m"] .player.is-read .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+#app[data-size="m"] .player.is-read .dots{display:none}
+/* les sept points lui laissent la place, et reviennent à côté de lui dès que le dock loge les deux sans couper un seul des
+   quatorze titres (deux lignes au plus) : mesuré, à partir de 815 px de fenêtre quand les onglets sont sans numéro (fenêtre de
+   moins de 620 px de haut), de 890 px quand ils les portent */
+@media (min-width:820px) and (max-height:619px),(min-width:896px){
+  #app[data-size="m"] .player.is-read .dots{display:flex}
+}
 
-/* Le Cockpit se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
+/* Tant qu'un produit n'est pas en mode lecture, il se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
 @media (orientation:portrait){
-  #app[data-size="n"] .player[data-kind="desk"] .rotate-hint,#app[data-size="m"] .player[data-kind="desk"] .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
+  #app[data-size="n"] .player[data-kind="desk"]:not(.is-read) .rotate-hint,#app[data-size="m"] .player[data-kind="desk"]:not(.is-read) .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
 }
 @keyframes hint{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
 /* sans mouvement : la bulle apparaît puis disparaît d'un coup, sans fondu (#app l'emporte sur la règle * !important) */
