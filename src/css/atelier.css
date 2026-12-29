@@ -105,6 +105,12 @@
 .at-trk>:last-child{flex:1}
 .at-col--enc .at-col-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 .at-col--enc .at-col-none{grid-column:1 / -1}
+/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte, la plaque et le libellé se resserrent de quelques pixels */
+.at-col--enc .at-card{padding-inline:7px}
+.at-col--enc .at-card-top{gap:5px}
+.at-col--enc .at-card-k{font-size:12px}
+.at-col--enc .at-plate{letter-spacing:.03em}
+.at-col--enc .at-plate>span{padding:0 4px}
 .at-col{--c:var(--text-2);min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:8px 7px 8px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-col--att{--c:var(--at-att)}
 .at-col--sur{--c:var(--at-sur)}
