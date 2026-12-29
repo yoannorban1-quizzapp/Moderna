@@ -133,6 +133,7 @@
 .ck-kpi-l{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-kpi-l .i{width:14px;height:14px;color:var(--text-2)}
 .ck-kpi-v{font:500 26px/1.150 var(--f-ui);letter-spacing:-.02em;white-space:nowrap}
+.ck-nb{white-space:nowrap}
 .ck-kpi-v small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--text-2)}
 .ck-kpi-s{font-size:11.500px;line-height:1.4;color:var(--text-2);white-space:nowrap}
 /* Barres horizontales (une teinte, valeur au bout) */
@@ -400,16 +401,16 @@
 .ck-seg>span:first-child{border-radius:5px 3px 3px 5px}
 .ck-seg>span:last-child{border-radius:3px 5px 5px 3px}
 .ck-seg .w{background:var(--ck-ghost);color:var(--text)}
-.ck-seg .a{background:var(--ck-ink);color:var(--bg)}
-.ck-seg .g{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok);font-weight:600}
-.ck-seg .g .i{width:12px;height:12px;stroke-width:2.200}
-.ck-seg .g.is-zero{display:none}
+.ck-seg .a{position:relative;background:var(--ck-ink);color:var(--bg)}
+/* La part que le levier allumé retirerait (simulé), posée sur l'attente mesurée : la barre, elle, ne change pas de longueur */
+.ck-seg .a i{position:absolute;top:0;right:0;bottom:0;width:0;background:var(--ok);transition:width .6s var(--ease)}
+.ck-seg .a b{position:relative;font-weight:600}
 .ck-legend{display:flex;align-items:center;gap:14px;margin-top:9px;font-size:11.500px;color:var(--text-2);white-space:nowrap}
 .ck-legend span{display:inline-flex;align-items:center;gap:6px}
 .ck-legend i{width:10px;height:10px;border-radius:2px}
 .ck-legend .w{background:var(--ck-ghost)}
 .ck-legend .a{background:var(--ck-ink)}
-.ck-legend .g{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok)}
+.ck-legend .g{background:var(--ok)}
 /* Durée réelle face à la référence, par prestation */
 .ck-dur{width:100%;border-collapse:collapse;font-size:12.500px;font-variant-numeric:tabular-nums}
 .ck-dur th,.ck-dur td{padding:3px 0 3px 10px;text-align:right;white-space:nowrap}
@@ -430,9 +431,8 @@
 .ck-simc .ck-gains{margin-top:auto}
 .ck-sim-l{font-size:12px;color:var(--text-2);margin-bottom:4px}
 .ck-sim-d{display:flex;align-items:flex-end;gap:16px}
-/* Le délai d'avant, barré, et sous lui le gain dit en toutes lettres : « 1,6 jour de moins par véhicule » */
-.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-3);white-space:nowrap}
-.ck-sim-was s{text-decoration-thickness:1px}
+/* À côté du délai simulé, la mesure à laquelle il se compare, puis le gain dit en toutes lettres : « 1,6 jour de moins par véhicule » */
+.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-gains{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .ck-gain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}
 .ck-gain b{font:500 23px/1.15 var(--f-ui);letter-spacing:-.02em}
@@ -458,7 +458,7 @@
 .ck-gauge-t--r{transform:translateX(-100%);padding-right:0;margin-left:1px}
 .ck-gauge-t--l{left:0;transform:none;color:var(--text-3)}
 /* Six attentes, six leviers */
-.ck-lev-head,.ck-lev-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 232px 50px;column-gap:12px;align-items:center}
+.ck-lev-head,.ck-lev-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 208px 62px;column-gap:12px;align-items:center}
 .ck-lev-head{flex:none;padding-bottom:6px;font-size:11px;color:var(--text-3);white-space:nowrap}
 .ck-lev-head span:last-child{text-align:right}
 .ck-lev-rows{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -466,9 +466,12 @@
 .ck-lev-n{min-width:0}
 .ck-lev-n b{display:block;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
 .ck-lev-n span{font-size:11.500px;color:var(--text-2);white-space:nowrap}
+/* L'en-tête du gain est plus large que ses chiffres : il s'aligne sur eux à droite et déborde à gauche */
+.ck-lev-head span:last-child{justify-self:end}
+/* Par véhicule : la mesure, puis dessous, levier allumé, la valeur simulée */
 .ck-ba-v{font-size:12.500px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ck-ba-v s{margin-right:6px;color:var(--text-3);text-decoration-thickness:1px}
-.ck-ba-v b{font-weight:600}
+.ck-ba-v b{display:block;font-weight:600}
+.ck-ba-v span{font-size:11.500px;color:var(--ok)}
 .ck-lever{display:flex;align-items:center;gap:9px;min-width:0;width:calc(100% + 6px);padding:5px 6px;margin-left:-6px;border-radius:var(--r-m);text-align:left;transition:background .15s}
 .ck-lever:hover{background:var(--surface-2)}
 .ck-lever .switch{flex:none;width:34px;height:20px}

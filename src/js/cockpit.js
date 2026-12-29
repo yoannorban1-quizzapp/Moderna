@@ -14,7 +14,7 @@
   /* Même format que MO.fmt, avec une espace insécable pleine : l'espace fine (U+202F) est presque invisible en Outfit. */
   const fmt = (n, d) => MO.fmt(n, d).replace(/\u202f/g, '\u00a0');
   const N = '\u00a0';
-  const DELAI = 7.2;     // délai moyen d'avant les leviers, en jours
+  const DELAI = 7.2;     // délai moyen mesuré sur 90 jours, en jours (« Goulots »)
 
   const screen = (n) => $('.screen[data-product="cockpit"][data-step="' + n + '"]');
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -763,16 +763,19 @@
     /* gain : jours d'attente en moins par véhicule. veh : véhicules par mois que le levier libère vraiment, en temps d'atelier
        (un poste ou des mains qui n'attendent plus). Zéro quand l'attente raccourcie est hors de l'atelier : avant l'arrivée,
        ou sur le parc. Le total reste un plafond, borné par la cabine : la carte du résultat renvoie au Planning.
-       Le Cockpit se lit après 90 jours d'usage : les accès client sont en service (scénario d'ouverture), « before » est la
-       valeur d'avant. L'attente du devis n'a qu'une valeur dans tout le Cockpit : 1,2 j avant, 1 h 52 aujourd'hui (« now »,
-       le temps de réponse moyen de « Ventes »). Les quatre accès client rendent ensemble 1,6 jour, les six leviers 2,6. */
+       Deux natures de chiffres, et deux seulement, chacune étiquetée à l'écran. « mesure » : l'attente relevée sur les 90 derniers
+       jours, 204 dossiers, tous canaux ; elle ne bouge jamais. « gain » : ce que le levier retirerait s'il servait à tous les
+       dossiers. Un interrupteur est une hypothèse qu'on allume, pas une chose en service : à 90 jours d'usage, Devis Express ne
+       porte que 13 % des devis (« Ventes », transformation par canal). Il y répond en 1 h 52 (« simule »), les autres canaux en
+       1,4 j : la moyenne de tous les canaux est la mesure, 1,2 j. Les quatre accès client retireraient ensemble 1,6 jour, les six
+       leviers 2,6. */
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, now: '1 h 52' },
-      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
-      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
+      { k: 'Sur place', name: 'Attente sur place', why: 'Arrivée sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", mesure: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', mesure: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', mesure: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
@@ -785,39 +788,43 @@
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
       '<div class="ck-lev-g" title="' + esc(fr(w.veh
-        ? "Libère du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
-        : "Raccourcit l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
+        ? "Libérerait du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
+        : "Raccourcirait l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
     seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
-      WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
+      WAITS.map((w, i) => '<span class="a" tabindex="0" style="--f:' + w.mesure + '" data-seg="' + i + '"><i></i><b></b></span>').join('');
 
+    /* La barre reste celle de la mesure, quels que soient les leviers : dans chaque attente, la part verte est ce que
+       son levier retirerait. Seuls le vert, la colonne « simulé » et la carte du résultat suivent les interrupteurs. */
     function sim(animate) {
       let gain = 0, veh = 0;
       segW = segNow();
-      const px1 = (segW - 2 * (WAITS.length + 1)) / DELAI;
+      const px1 = (segW - 2 * WAITS.length) / DELAI;
       /* Le travail effectif : son libellé entier s'il tient, sinon sa durée seule (barre étroite) */
       $('.w', seg).textContent = WORK * px1 >= 128 ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
       WAITS.forEach((w, i) => {
-        const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
-        const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
+        const lu = dec(w.mesure) + N + 'j', vu = w.simule ? fr(w.simule) : dec(w.mesure - w.gain) + N + 'j';
         if (on[i]) { gain += w.gain; veh += w.veh; }
         const row = $('[data-row="' + i + '"]', rowsEl);
         row.classList.toggle('is-on', on[i]);
         const sw = $('.ck-lever', row);
         sw.setAttribute('aria-checked', on[i]);
         $('.switch', sw).classList.toggle('on', on[i]);
-        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + afterT + '</b>' : '<b>' + dec(w.before) + N + 'j</b>';
-        const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
-        s.style.setProperty('--f', after);
-        s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
-        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? N + '· ' + dec(w.before) + N + 'j avant le levier' : '');
+        $('[data-bav]', row).innerHTML = '<b>' + lu + '</b>' + (on[i] ? '<span>simulé' + N + ': ' + vu + '</span>' : '');
+        const s = $('[data-seg="' + i + '"]', seg), px = w.mesure * px1;
+        $('b', s).textContent = px >= 62 ? w.k + ' ' + lu : px >= 28 ? lu : '';
+        $('i', s).style.width = on[i] ? (w.gain / w.mesure * 100).toFixed(1) + '%' : 0;
+        s.dataset.tv = lu + ' · mesuré'; s.dataset.tl = w.name + (on[i] ? ' ; simulé : ' + vu : '').replace(/ ([;:])/g, N + '$1');
       });
       gain = +gain.toFixed(1);
-      const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
-      g.classList.toggle('is-zero', !gain);
-      g.style.setProperty('--f', gain);
-      g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
-      g.dataset.tv = dec(gain) + N + 'j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
+      const d = +(DELAI - gain).toFixed(1), n = on.filter(Boolean).length;
+      $('#ck-seg-g span').textContent = fr(gain ? 'Simulé : ' + dec(gain) + ' j de moins avec ' + (n > 1 ? 'ces leviers' : 'ce levier') : 'Simulé : aucun levier activé');
       gauge.style.setProperty('--a', pos(d));
+      gauge.setAttribute('aria-label', fr('Délai simulé ' + dec(d) + ' jours, mesuré ' + dec(DELAI) + ' jours, objectif 5,5 jours'));
+      /* L'hypothèse se dit en toutes lettres au-dessus de son résultat */
+      $('#ck-sim-l').textContent = fr(!n ? "Aucun levier activé : c'est le délai mesuré."
+        : n === WAITS.length ? 'Et si les six leviers servaient à tous les dossiers ?'
+        : WAITS.every((w, i) => !!w.client === on[i]) ? 'Et si les quatre accès client servaient à tous les dossiers ?'
+        : n > 1 ? 'Et si ces ' + n + ' leviers servaient à tous les dossiers ?' : 'Et si ce levier servait à tous les dossiers ?');
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
       /* Le résultat se dit d'abord en délai. Les véhicules en plus ne comptent que ce que les leviers actifs libèrent
@@ -831,13 +838,14 @@
       } });
       last = { d: d, v: veh };
       const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
-      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier actif.'
+      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier activé.'
         : free.length ? "Temps d'atelier libéré par : " + free.join(', ') + '.'
-        : (n > 1 ? 'Ces leviers raccourcissent' : 'Ce levier raccourcit') + " l'attente du client, pas le temps d'atelier.");
+        : (n > 1 ? 'Ces leviers raccourciraient' : 'Ce levier raccourcirait') + " l'attente du client, pas le temps d'atelier.");
       const chip = $('#ck-sim-dd');
+      chip.previousElementSibling.textContent = fr(gain ? 'au lieu de ' + dec(DELAI) + ' j mesurés' : 'mesuré sur 90 jours');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
-      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>aucun levier actif</span>';
-      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur ' + WAITS.length;
+      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>rien de simulé</span>';
+      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's activés' : ' activé') + ' sur ' + WAITS.length;
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
