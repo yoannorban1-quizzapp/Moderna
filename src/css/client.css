@@ -220,16 +220,24 @@
 .ec-lines .ec-total{font-size:15px;font-weight:600;color:var(--text)}
 .ec-signed{display:flex;align-items:center;gap:6px;font-size:12.500px;font-weight:500;color:var(--ok)}
 
-.ec-accept{gap:6px}
-.ec-slide{position:relative;height:58px;border-radius:999px;border:1px solid var(--edge);background:var(--surface-3);box-shadow:inset 0 1px 3px rgba(12,14,20,.1),var(--shadow-s);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;--x:0px}
+/* 15 px entre le curseur et les deux boutons du dessous (12 px réels au moins quand le téléphone est réduit à 85 %) : un appui à côté de l'un ne tombe pas sur l'autre */
+.ec-accept{gap:15px}
+/* pan-y : un doigt qui part du curseur vers le haut ou le bas fait défiler la page (le navigateur annule le geste, le curseur revient à zéro) */
+.ec-slide{position:relative;height:58px;border-radius:999px;border:1px solid var(--edge);background:var(--surface-3);box-shadow:inset 0 1px 3px rgba(12,14,20,.1),var(--shadow-s);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;--x:0px}
 .ec-slide-fill{position:absolute;left:0;top:0;bottom:0;width:calc(56px + var(--x));border-radius:999px;background:var(--text);opacity:.12}
-.ec-slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:44px;font-size:15px;font-weight:600;opacity:calc(1 - var(--k,0)*1.7);pointer-events:none}
+/* le geste dit ce qu'il engage : le nouveau total est dans son libellé, jamais sous le pli */
+.ec-slide-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-left:44px;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;opacity:calc(1 - var(--k,0)*1.7);pointer-events:none}
+.ec-slide-label b{font-weight:600}
+.ec-slide-label span{font-size:12.500px;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums}
 .ec-slide-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--cta-fill,var(--cta));color:var(--on-cta);transform:translateX(var(--x));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -4px rgba(0,0,0,.55);pointer-events:none}
 .ec-slide:not(.is-drag) .ec-slide-knob{transition:transform .35s var(--ease)}
 .ec-slide:not(.is-drag) .ec-slide-fill{transition:width .35s var(--ease)}
 /* invite du curseur : quatre allers-retours à l'entrée de l'écran, puis plus rien ne bouge au repos */
 .ec-slide:not(.is-drag):not(.is-done) .ec-slide-knob .i{animation:ec-nudge 1.600s ease-in-out 4}
 @keyframes ec-nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+/* appui sans glisser : le curseur avance d'un rien et revient, pour montrer le geste attendu */
+.ec-slide.is-hint .ec-slide-knob{animation:ec-hint .5s var(--ease)}
+@keyframes ec-hint{40%{transform:translateX(24px)}}
 .ec-slide.is-drag{cursor:grabbing}
 .ec-slide.is-done{border-color:transparent;background:var(--ok);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 24px -14px rgba(21,127,82,.7);cursor:default}
 .ec-slide.is-done .ec-slide-fill{opacity:0}

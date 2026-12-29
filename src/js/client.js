@@ -331,7 +331,7 @@
      ========================================================================= */
   var slide = $('#ec-slide'), slideL = $('#ec-slide-label'), callme = $('#ec-callme'), seeit = $('#ec-seeit'), supAlt = $('#ec-sup-alt');
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
-  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.textContent;
+  var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML;
   var accepted = false, drag = null;
 
   function slideMax() { return Math.max(0, slide.clientWidth - 56); }
@@ -384,14 +384,24 @@
     drag.x = Math.max(0, Math.min(slideMax(), dx));
     setX(drag.x);
   });
+  /* appui sans glisser : le curseur avance d'un rien puis revient, pour montrer le geste attendu */
+  function hint() {
+    slide.classList.remove('is-hint');
+    void slide.offsetWidth;   // relance l'animation si elle tournait encore
+    slide.classList.add('is-hint');
+    MO.later(function () { slide.classList.remove('is-hint'); }, 600);
+  }
   on(slide, 'pointerup', function () {
     unfocus(slide);
     if (!drag) return;
     var d = drag;
     drag = null;
     slide.classList.remove('is-drag');
-    /* un simple clic, ou un glissé au-delà de 60 % : accord donné */
-    if (!d.moved || d.x > slideMax() * 0.6) accept(); else setX(0);
+    /* l'accord ne se donne qu'en glissant au-delà de 60 % de la course : un appui seul, au doigt ou à la souris,
+       ne vaut pas accord (un pouce qui frôle le curseur en faisant défiler la page n'engage pas 186 €) */
+    if (d.x > slideMax() * 0.6) { accept(); return; }
+    setX(0);
+    if (!d.moved) hint();
   });
   on(slide, 'pointercancel', function () {
     unfocus(slide);
@@ -410,9 +420,9 @@
     accepted = false;
     drag = null;
     slide.hidden = false;
-    slide.classList.remove('is-done', 'is-drag');
+    slide.classList.remove('is-done', 'is-drag', 'is-hint');
     setX(0);
-    slideL.textContent = LABEL0;
+    slideL.innerHTML = LABEL0;
     supAlt.hidden = false;
     supDone.hidden = true;
     supSigned.hidden = true;
