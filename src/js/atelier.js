@@ -394,6 +394,8 @@
     /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul viendra de son outil.
        Tout ce qui s'affiche ici est un exemple : rien de fictif n'est dit « repris de votre outil » */
     const foot = c.pr === 'Lavage essentiel' ? 'Exemple d\'état, d\'étapes et de durées.' : 'Exemple d\'état.';
+    /* la seconde phrase ne se coupe pas : sur deux lignes, le pied passe à la ligne entre les deux phrases, sans laisser deux mots seuls */
+    const noEuro = ' Aucun\u00A0chiffre\u00A0financier\u00A0côté\u00A0équipe.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
@@ -406,7 +408,7 @@
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t(done) + '</p>' +
         (c.k[1] ? '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' : '') +
         '<p style="font-size:14.5px;font-weight:500">' + t(c.now) + '</p><p style="font-size:14px;color:var(--text-2)">' + t(c.next) + '</p></section>' +
-      '<p class="at-dr-foot">' + ico('layers') + t(foot + ' Aucun chiffre financier côté équipe.') + '</p>';
+      '<p class="at-dr-foot">' + ico('layers') + t(foot + noEuro) + '</p>';
   }
   safe('entree', () => {
     const el = scr(1);
