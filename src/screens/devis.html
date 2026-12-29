@@ -393,11 +393,13 @@
         <p class="dv-refnote" id="dv-zref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la démonstration, l'estimation reprend les 2 zones du scénario.</span></p>
       </div>
 
-      <!-- l'alternative humaine : montrer la voiture plutôt que des photos -->
-      <div class="row dv-place dv-visit">
+      <!-- l'alternative humaine : montrer la voiture plutôt que des photos. La phrase invite à agir : c'est un vrai bouton,
+           qui répond par le téléphone et les horaires de l'atelier (devis.js) -->
+      <button class="card dv-visit" type="button" id="dv-visit">
         <svg class="i"><use href="#i-building"/></svg>
-        <p><b>Vous préférez montrer la voiture&nbsp;?</b><span>Prenez rendez-vous à l'atelier, nous la regardons ensemble&nbsp;:<br>17&nbsp;rue Pierre&nbsp;Curie, Courbevoie.</span></p>
-      </div>
+        <span class="dv-visit-main"><b>Vous préférez montrer la voiture&nbsp;?</b><span>Prenez rendez-vous à l'atelier.</span></span>
+        <svg class="i i--s" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
 
       <details class="card dv-detail" id="dv-detail">
         <summary><span>Détail du chiffrage</span><svg class="i"><use href="#i-chev-d"/></svg></summary>

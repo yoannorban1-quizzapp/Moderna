@@ -300,6 +300,9 @@
       MO.later(done, 1500);
     });
     MO.onLeave('devis', 5, done);
+    // « Prenez rendez-vous à l'atelier » répond : le téléphone et les horaires, ceux du site public
+    $('#dv-visit', s5).addEventListener('click', () => MO.toast(
+      icon('phone', 'i--s') + '<span class="dv-toast">Rendez-vous au 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);
