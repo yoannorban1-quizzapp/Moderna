@@ -488,7 +488,8 @@
           <li class="row">
             <span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span>
             <div class="row-main"><p class="row-title">Dossier pour mon assureur</p><p class="row-sub">Devis détaillé et photos prêts à transmettre à votre assureur</p></div>
-            <button class="switch on" type="button" role="switch" aria-checked="true" data-opt="assureur" aria-label="Dossier pour mon assureur"></button>
+            <!-- proposé, jamais présumé : décoché à l'arrivée, la part des dossiers d'assurance n'est pas connue -->
+            <button class="switch" type="button" role="switch" aria-checked="false" data-opt="assureur" aria-label="Dossier pour mon assureur"></button>
           </li>
           <li class="row">
             <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
@@ -542,7 +543,7 @@
             <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
           </dl>
           <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Restitution dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h</b></span></p>
-          <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
+          <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span></p>
         </div>
       </article>
       <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->

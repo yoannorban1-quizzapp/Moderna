@@ -40,7 +40,7 @@
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
   /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
-    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
+    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: false, courtoisie: false }, // options proposées, aucune cochée d'avance
   };
   S.mode = 'depot';
   S.contact = S.contact || Object.assign({}, WHO);
