@@ -370,6 +370,6 @@
 .dv-todo li>b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
 .dv-todo li+li::before{content:"";position:absolute;left:11.500px;top:-10px;width:1px;height:10px;background:var(--line-2)}
 .dv-todo p{display:flex;flex-direction:column;min-width:0;padding-top:2px;font-size:13.500px;line-height:1.3}
-.dv-todo strong{font-weight:600}
+.dv-todo strong{font-weight:600;text-wrap:balance} /* à 360 px de large, un intitulé qui passe sur deux lignes se coupe en deux moitiés, pas en laissant un mot seul */
 .dv-todo span{color:var(--text-2);font-size:12.500px}
 .dv-s6 .m-title{margin-bottom:-4px}
