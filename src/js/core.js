@@ -21,6 +21,24 @@
                                                 « Confirmée en rendez-vous », « Revue après le rendez-vous », « À valider avec vous »
      data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
      data-clock="9:42"                          heure affichée par le téléphone sur cet écran
+
+   Mode lecture : le Cockpit et l'Atelier à taille réelle sur un écran étroit (contrat entre fit() et les feuilles des produits)
+     Quand        l'appareil actif est celui du Cockpit ou de l'Atelier, le lecteur est en taille n ou m (jamais w), le compact
+                  réduirait l'écran sous 0,9, soit (largeur de #viewport − 2) / largeur compacte < 0,9 (Cockpit 1028 px :
+                  fenêtre de 943 px au plus en taille m ; Atelier 1144 px : 1047 px au plus), et le produit s'y est déclaré prêt.
+                  Décidé sur la largeur seule.
+     Déclaration  dans la feuille du produit, sans condition : .device--desk{--lecture:1} pour le Cockpit,
+                  .device--tablet{--lecture:1} pour l'Atelier. Sans elle, fit() garde le compact réduit.
+     Classe       #player.is-read, toujours avec .is-compact : les règles et les branches « compact » des produits valent encore.
+     Largeur      #player[data-read="s"] zone de moins de 600 px, "m" de 600 à 719 px, "l" à partir de 720 px.
+                  La zone est #viewport (bord compris, offsetWidth).
+     Mesures      sur #viewport, en px, posées par fit() et retirées hors du mode lecture :
+                  --view-w, --view-h   sa boîte intérieure, ce que l'on voit de l'écran (hauteur minimale d'un gabarit)
+                  --view-x, --view-y   son coin haut gauche dans la fenêtre (pour caler un panneau en position:fixed)
+     Rendu        ni zoom ni transform sur l'appareil, qui prend la largeur de la zone et la hauteur de son contenu (au moins
+                  celle de la zone) ; la planche et l'écran actif coulent ; un seul défilement, vertical, dans #viewport, remis
+                  en haut à chaque écran et quand le mode change ; jamais de défilement horizontal de la zone.
+                  Les règles sont dans src/css/base.css, « Mode lecture ».
 */
 (function () {
   'use strict';
@@ -155,6 +173,7 @@
       cur = { view: 'home', product: null, step: 0 };
       heroCraie();
       app.dataset.view = 'home';
+      fit(); // le lecteur est quitté : le mode lecture et ses mesures ne restent pas derrière lui
       cutAll();
       setTimeout(cutAll, 700);
       setHash('accueil');
@@ -279,7 +298,8 @@
        w  grand écran : appareil encadré, notes autour du téléphone, en bandeau sous le Cockpit et l'Atelier
      Quand le cadre complet serait trop réduit pour être lu, le téléphone passe à taille réelle
      sans cadre (.is-fluid) ; le Cockpit perd sa barre latérale et la tablette de l'Atelier son cadre,
-     pour prendre la largeur (.is-compact). */
+     pour prendre la largeur (.is-compact). Si le compact les réduisait encore sous 0,9, ils passent en mode lecture
+     (.is-read, contrat en tête de fichier) : taille réelle, mise en page étroite du produit, défilement vertical. */
   const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
   const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
@@ -288,16 +308,38 @@
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
     return w < 600 ? 'n' : (w < 900 || h < 700) ? 'm' : 'w';
   }
+  /* la boîte de la zone d'affichage, donnée aux feuilles des produits en mode lecture (contrat en tête de fichier) */
+  const VIEW = ['--view-w', '--view-h', '--view-x', '--view-y'];
+  function measure() {
+    const r = viewport.getBoundingClientRect();
+    const v = [viewport.clientWidth, viewport.clientHeight, r.left + viewport.clientLeft, r.top + viewport.clientTop];
+    VIEW.forEach((p, i) => { const s = v[i] + 'px'; if (viewport.style.getPropertyValue(p) !== s) viewport.style.setProperty(p, s); });
+  }
   function fit() {
+    const was = player.classList.contains('is-read');
+    place();
+    // entrée ou sortie du mode lecture : la page n'a plus la même hauteur, la zone repart du haut
+    // (le navigateur lui rendrait sinon le défilement d'avant, qui ne désigne plus rien)
+    if (was !== player.classList.contains('is-read')) viewport.scrollTop = 0;
+  }
+  function place() {
     const size = sizeOf();
     if (app.dataset.size !== size) app.dataset.size = size;
-    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme
+    const dev = cur.view === 'player' ? $('.device.is-on') : null;
+    const phone = !!dev && dev.dataset.kind === 'phone';
+    const tab = !!dev && dev.classList.contains('device--tablet'), BIG = tab ? TABLET : DESK, SMALL = tab ? TABLET_COMPACT : DESK_COMPACT;
+    // Mode lecture : décidé d'abord, sur la seule largeur de la zone d'affichage. Cette largeur ne dépend ni du mode, ni du
+    // contenu, ni d'une barre de défilement (offsetWidth) : la décision ne peut pas osciller. La hauteur n'y entre pas, elle
+    // dépend de la place des notes, donc du mode. Le produit s'y déclare prêt dans sa feuille (--lecture:1 sur son appareil)
+    const zone = dev && !phone && size !== 'w' ? viewport.offsetWidth : 0;
+    const read = zone > 0 && (zone - 2) / SMALL.w < 0.9 && getComputedStyle(dev).getPropertyValue('--lecture').trim() === '1';
+    player.classList.toggle('is-read', read);
+    if (read) player.dataset.read = zone < 600 ? 's' : zone < 720 ? 'm' : 'l';
+    else { delete player.dataset.read; VIEW.forEach((p) => viewport.style.removeProperty(p)); }
+    // fiche ouverte dont le bouton a disparu (rotation, dépliage, fenêtre agrandie) : elle se referme.
+    // Après la décision de mode : en mode lecture le libellé du dock reste affiché à toutes les hauteurs
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
-    if (cur.view !== 'player') return;
-    const dev = $('.device.is-on');
     if (!dev) return;
-    const phone = dev.dataset.kind === 'phone';
-    const tab = dev.classList.contains('device--tablet'), BIG = tab ? TABLET : DESK, SMALL = tab ? TABLET_COMPACT : DESK_COMPACT;
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
     // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
     player.classList.toggle('is-fluid', phone && size !== 'w');
@@ -324,6 +366,11 @@
     }
     W = viewport.clientWidth; H = viewport.clientHeight;
     if (!W || !H) return;
+    if (read) { // taille réelle : ni zoom ni transform, la feuille de style fait le reste
+      measure();
+      $$('.toast').forEach((o) => o.style.removeProperty('top')); // un message posé en compact passe sous la règle du mode lecture
+      return;
+    }
     const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
     // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
@@ -387,9 +434,10 @@
     t.setAttribute('role', 'status');
     t.innerHTML = html;
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
-    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran
+    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran.
+    // En mode lecture la feuille de style le fixe en haut de la zone d'affichage : il y reste si la page défile sous lui
     const hr = host.getBoundingClientRect(), k = hr.height / host.offsetHeight || 1, hid = (viewport.getBoundingClientRect().top - hr.top) / k;
-    if (hid > 0) t.style.top = Math.round(hid + 12) + 'px';
+    if (hid > 0 && !player.classList.contains('is-read')) t.style.top = Math.round(hid + 12) + 'px';
     host.appendChild(t);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
@@ -525,6 +573,8 @@
     window.addEventListener('resize', () => { fit(); cutAll(); });
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // mode lecture : si la zone d'affichage change de boîte sans que la fenêtre change de taille, ses mesures suivent
+    if (window.ResizeObserver) new ResizeObserver(() => { if (player.classList.contains('is-read')) measure(); }).observe(viewport);
   }
 
   window.MO = {
