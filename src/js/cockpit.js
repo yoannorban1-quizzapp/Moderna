@@ -477,7 +477,7 @@
   const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', SD: 'Sarah D.' };
   /* Blocage : [étiquette, titre, détail, action, message] */
   const BLOCK = {
-    devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
+    devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin, dès 8 h. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
     pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
     accord: ['Attente client', 'Supplément de 380 € à valider', "Jante arrière à reprendre. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
   };
@@ -535,7 +535,7 @@
   const SITU = {
     1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
     1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
-    1222: ['wait', 'Pas commencé', 'Sur place depuis 8 h 05. Décontamination à 9 h 00.'],
+    1222: ['wait', 'Pas commencé', "Sur place depuis 8 h 05, remis à l'équipe. Décontamination à 9 h 00."],
     1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
   };
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
