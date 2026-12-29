@@ -50,6 +50,38 @@ const seuil = +(opt.seuil || 11);
         }
         return parts.join(' > ');
       };
+      // échelle exacte d'un élément : produit des zoom et des transform de ses ancêtres. Le rapport
+      // « boîte rendue / offsetWidth » est faux de 1 % dès que la largeur réelle est fractionnaire
+      // (78,53 px rendus pour 79 px arrondis) : il faisait passer 11 px pour 10,9.
+      const memo = new Map();
+      const scaleOf = (el) => {
+        if (!el || el.nodeType !== 1) return 1;
+        if (memo.has(el)) return memo.get(el);
+        const cs = getComputedStyle(el);
+        let k = 1;
+        const z = parseFloat(cs.zoom);
+        if (isFinite(z) && z > 0) k *= z;
+        if (cs.transform && cs.transform !== 'none') {
+          const m = new DOMMatrixReadOnly(cs.transform);
+          const d = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+          if (isFinite(d) && d > 0) k *= d;
+        }
+        k *= scaleOf(el.parentElement);
+        memo.set(el, k);
+        return k;
+      };
+      // texte réservé aux lecteurs d'écran (boîte de 1 px rognée) : présent dans la page, jamais affiché
+      const vu = new Map();
+      const masque = (el) => {
+        if (!el || el === root || el.nodeType !== 1) return false;
+        if (vu.has(el)) return vu.get(el);
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const m = /inset\(50%/.test(cs.clipPath) || /rect\(0px,? 0px,? 0px,? 0px\)/.test(cs.clip)
+          || (r.width <= 2 && r.height <= 2 && cs.overflow !== 'visible') || masque(el.parentElement);
+        vu.set(el, m);
+        return m;
+      };
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let n, tot = 0, sous = 0, sous9 = 0, min = 999;
       const petits = [];
@@ -57,16 +89,15 @@ const seuil = +(opt.seuil || 11);
         const txt = n.nodeValue.replace(/\s+/g, ' ').trim();
         if (!txt) continue;
         const el = n.parentElement;
-        if (!el || (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))) continue;
+        if (!el || (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) || masque(el)) continue;
         const rg = document.createRange(); rg.selectNodeContents(n);
         const rc = rg.getBoundingClientRect();
         if (!rc.width || !rc.height) continue;
         const cs = getComputedStyle(el);
-        // échelle effective : boîte rendue rapportée à la boîte de mise en page (zoom et transform compris) ;
-        // dans un SVG, la matrice vers l'écran
+        // dans un SVG, la matrice vers l'écran (elle porte déjà le viewBox, les zoom et les transform)
         let k = 1;
         if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); }
-        else if (el.offsetWidth) k = el.getBoundingClientRect().width / el.offsetWidth;
+        else k = scaleOf(el);
         if (!isFinite(k) || k <= 0) k = 1;
         const fs = parseFloat(cs.fontSize) * k;
         const len = txt.replace(/\s/g, '').length;
