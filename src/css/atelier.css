@@ -507,10 +507,9 @@
 .at-stock-s{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--text-2)}
 .at-stock-s span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--at-sur)}
 .at-stock-s .i{width:14px;height:14px}
-.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13.5px;color:var(--text-3);transition:background .3s,color .3s}
+/* le branchement sur son application de stock reste à faire : une mention, pas un envoi réussi (pas d'état vert) */
+.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;border:1px dashed var(--line-2);font-size:13.5px;line-height:1.35;color:var(--text-2)}
 .at-stock-app .i{width:16px;height:16px;flex:none}
-.at-stock.is-ok .at-stock-app{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--text)}
-.at-stock.is-ok .at-stock-app .i{color:var(--ok)}
 .at-dict{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:14px 16px}
 .at-lockchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
 .at-lockchip .i{width:13px;height:13px}

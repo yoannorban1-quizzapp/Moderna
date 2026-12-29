@@ -95,8 +95,8 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.screen[data-product="atelier"] [data-at-nav]');
     if (!b) return;
-    /* le nom de l'onglet, puis « écran … » : l'accord ne dépend pas de l'onglet */
-    MO.toast(t(b.dataset.atNav + ' : écran repris de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
+    /* le nom de l'onglet, puis « écran … » : l'accord ne dépend pas de l'onglet. L'écran reste celui de son outil : rien n'en est montré ici */
+    MO.toast(t(b.dataset.atNav + ' : écran de votre outil, non montré dans cette démonstration. L\'équipe ne voit que l\'Atelier, l\'Agenda et les Réservations.'), 3600);
   });
 
   /* ---------- lecteur compact : la vue défile ----------
@@ -190,7 +190,8 @@
   }, true);
 
   /* =====================================================================
-     Les véhicules du lundi 21 décembre, à 8 h 30 (états repris de son outil)
+     Les véhicules du lundi 21 décembre, à 8 h 30 : un exemple, les états seront ceux de son outil.
+     L'équipe est à l'atelier dès 8 h, l'accueil du public ouvre à 9 h : aucune heure avant 8 h.
      ===================================================================== */
   const STATES = [
     ['att', "Attendus aujourd'hui", 'calendar', 'Attendu'],
@@ -258,7 +259,7 @@
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
       cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', '7 h 50'], ['Jantes parties', '8 h 10, retour vers 15 h']],
+      arr: [['Arrivée', '8 h 02'], ['Jantes parties', '8 h 22, retour vers 15 h']],
       now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage avant restitution avec Yanis T.' },
     { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
@@ -388,8 +389,9 @@
       : t(r[1])) + '</dd></div>').join('');
     /* sans total (déchromage) : l'avancement seul, sans segments */
     const done = c.k[1] ? 'Étapes : ' + c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1] : 'Avancement : ' + (c.k[0] ? c.k[0] + ' étapes faites' : 'pas commencé');
-    /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul vient de votre outil */
-    const foot = c.pr === 'Lavage essentiel' ? 'État, étapes et durées repris de votre outil.' : 'État repris de votre outil.';
+    /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul viendra de son outil.
+       Tout ce qui s'affiche ici est un exemple : rien de fictif n'est dit « repris de votre outil » */
+    const foot = c.pr === 'Lavage essentiel' ? 'Exemple d\'état, d\'étapes et de durées.' : 'Exemple d\'état.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
@@ -645,7 +647,7 @@
     key: '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
   };
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
-  /* la fiche Lavage essentiel de son outil : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
+  /* exemple de fiche Lavage essentiel (la sienne sera reprise telle quelle) : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
   const SHEET = [
     ['foam', 'Pré-lavage en 3 phases', 30, 'Mousse active pH neutre'],
     ['wheel', 'Jantes et passages de roue', 10, 'Nettoyant jantes'],
@@ -961,7 +963,7 @@
     const box = $('#at-stock', el);
     box.classList.toggle('is-ok', s6.ok);
     $('#at-stock-st', el).textContent = s6.ok ? fr('mis à jour à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'à la confirmation';
-    $('#at-stock-app', el).lastElementChild.textContent = s6.ok ? fr('Envoyé à votre application de stock à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'Envoyé à votre application de stock, une fois confirmé';
+    /* l'envoi vers son application de stock reste un branchement à faire : la ligne ne change pas à la confirmation */
   }
   function dict6(el) {
     const btn = $('#at-dict-go', el), log = $('#at-dict-log', el);
@@ -1016,7 +1018,7 @@
         const d = $('#at-dict-go', el);
         /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
         if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
-        MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + ', envoyé à votre application de stock.'), 3600);
+        MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + '.'), 3600);
         return;
       }
       if (e.target.closest('#at-dict-go')) dict6(el);
