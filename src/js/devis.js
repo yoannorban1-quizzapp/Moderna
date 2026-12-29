@@ -223,19 +223,14 @@
   /* ---------- 4 · photos guidées ---------- */
   const s4 = screen(4);
   if (s4) {
-    const cam = $('#dv-cam', s4), photos = $$('#dv-cam > .dv-photo', s4), thumbs = $$('.dv-thumb', s4);
+    const cam = $('#dv-cam', s4), thumbs = $$('.dv-thumb', s4);
     const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4);
     const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Compteur'];
+    /* Ni flux d'appareil ni photo fabriquée : le viseur et les vignettes sont des emplacements vides.
+       La légende du viseur dit ce que la photo montrera ; les dégâts sont ceux du scénario, sur le côté droit. */
+    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le compteur kilométrique'];
     const run = sequence();
     let cur = 1, playing = false;
-
-    // Chaque vignette reçoit une copie réduite de sa photo
-    thumbs.forEach((t, k) => {
-      const copy = photos[k].cloneNode(true);
-      copy.classList.remove('on');
-      copy.removeAttribute('data-k');
-      $('.dv-thumb-img', t).prepend(copy);
-    });
 
     const sync = () => {
       const n = thumbs.filter((t) => t.classList.contains('done')).length;
@@ -249,10 +244,10 @@
     const select = (k) => {
       cur = k;
       cam.dataset.k = k;
-      photos.forEach((p, i) => p.classList.toggle('on', i === k));
       thumbs.forEach((t, i) => t.classList.toggle('sel', i === k));
       $('#dv-cam-n', s4).textContent = (k + 1) + '/4';
       $('#dv-cam-l', s4).textContent = LABELS[k];
+      $('#dv-cam-what', s4).textContent = WHAT[k];
       sync();
     };
     const shoot = (k) => {

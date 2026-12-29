@@ -4,17 +4,6 @@
 <section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous recontactez le client plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-&#8288;vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de le recontacter.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
-    <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
-    <symbol id="dv-dmg" viewBox="0 0 400 128">
-      <ellipse cx="141" cy="75" rx="13" ry="10" fill="rgba(0,0,0,.2)"/>
-      <ellipse cx="138.500" cy="72.500" rx="6.500" ry="4" fill="rgba(255,255,255,.3)"/>
-      <g fill="none" stroke-linecap="round">
-        <path d="M98 60.500C114 57.500 136 57.500 156 61M129 68.500C137 66.500 147 66.500 156 69M132 80C139 78 147 78 155 80" stroke="rgba(34,34,36,.62)" stroke-width="1.700"/>
-        <path d="M98 59.500C114 56.500 136 56.500 156 60M129 67.500C137 65.500 147 65.500 156 68" stroke="rgba(255,255,255,.9)" stroke-width=".8"/>
-        <path d="M16 82c8-3 18-4 30-3M19 88c9-2 17-3 26-2M23 93.500c6-1.500 12-2 19-1.500" stroke="rgba(34,34,36,.6)" stroke-width="1.500"/>
-        <path d="M16 81c8-3 18-4 30-3" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
-      </g>
-    </symbol>
     <symbol id="dv-eu" viewBox="0 0 34 70">
       <rect width="34" height="70" fill="#1D4FB8"/>
       <g fill="#fff" opacity=".9"><circle cx="25" cy="20" r="1.200"/><circle cx="23.930" cy="24" r="1.200"/><circle cx="21" cy="26.930" r="1.200"/><circle cx="17" cy="28" r="1.200"/><circle cx="13" cy="26.930" r="1.200"/><circle cx="10.070" cy="24" r="1.200"/><circle cx="9" cy="20" r="1.200"/><circle cx="10.070" cy="16" r="1.200"/><circle cx="13" cy="13.070" r="1.200"/><circle cx="17" cy="12" r="1.200"/><circle cx="21" cy="13.070" r="1.200"/><circle cx="23.930" cy="16" r="1.200"/></g>
@@ -267,38 +256,19 @@
         <p class="m-lead">Suivez le gabarit. La netteté est vérifiée à chaque prise.</p>
       </div>
 
+      <!-- aucun faux flux d'appareil : le viseur est un emplacement de photo qui se dit tel (trait pointillé, appareil photo,
+           légende de ce que la photo montrera). Le gabarit de cadrage reste : les coins, la silhouette pour la vue d'ensemble,
+           le repère pour les vues de près. « Photo nette » est le retour de l'application. -->
       <div class="dv-cam is-done" id="dv-cam" data-k="1">
-        <div class="dv-photo dv-ph-wide" data-k="0">
-          <div class="dv-ph-car">
-            <svg class="car dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD"><use href="#car-paint"/></svg>
-            <svg class="dv-ov" viewBox="0 0 400 128"><use href="#dv-dmg"/></svg>
-          </div>
-        </div>
-        <div class="dv-photo on" data-k="1">
-          <div class="shot dv-fill"><svg class="fx"><use href="#fx-dent"/></svg><svg class="fx"><use href="#fx-scratch"/></svg></div>
-        </div>
-        <div class="dv-photo" data-k="2">
-          <div class="shot dv-fill dv-macro"><svg class="fx"><use href="#fx-scratch"/></svg></div>
-        </div>
-        <div class="dv-photo" data-k="3">
-          <svg class="dv-odo" viewBox="0 0 350 236" preserveAspectRatio="xMidYMid slice">
-            <rect width="350" height="236" fill="#0A0B0D"/>
-            <circle cx="175" cy="126" r="150" fill="#101216"/>
-            <circle cx="175" cy="126" r="97" fill="#14171B" stroke="#2C3037" stroke-width="3"/>
-            <circle cx="175" cy="126" r="83" fill="none" stroke="#D5D8DC" stroke-width="8" stroke-dasharray="1.800 15.584" transform="rotate(-90 175 126)"/>
-            <path d="M175 126 121 86" stroke="#E5383B" stroke-width="3.400" stroke-linecap="round"/>
-            <circle cx="175" cy="126" r="9" fill="#2C3037" stroke="#D5D8DC" stroke-width="1.500"/>
-            <text x="175" y="76" text-anchor="middle" font-size="10" fill="#8B9098" letter-spacing="2">TR/MIN x 1000</text>
-            <rect x="121" y="152" width="108" height="34" rx="7" fill="#050607" stroke="#2C3037" stroke-width="1.500"/>
-            <text x="175" y="175" text-anchor="middle" font-size="17" font-weight="600" fill="#F2F0EB" letter-spacing="1">23 480 km</text>
+        <div class="dv-cam-empty" data-skin="ink">
+          <svg class="dv-guide" viewBox="0 0 350 236" aria-hidden="true">
+            <path class="dv-guide-c" d="M30 66V44h22M298 44h22v22M320 170v22h-22M52 192H30v-22"/>
+            <!-- la silhouette s'arrête avant le déclencheur, à droite : le gabarit se lit en entier pendant la prise -->
+            <svg class="dv-guide-car" x="71" y="62" width="208" height="66.560" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
+            <circle class="dv-guide-ret" cx="175" cy="104" r="34"/>
           </svg>
+          <p class="dv-cam-what"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span id="dv-cam-what">L'aile arrière droite, de près</span></p>
         </div>
-
-        <svg class="dv-guide" viewBox="0 0 350 236" aria-hidden="true">
-          <path class="dv-guide-c" d="M30 66V44h22M298 44h22v22M320 170v22h-22M52 192H30v-22"/>
-          <svg class="dv-guide-car" x="36" y="72" width="278" height="88.960" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
-          <circle class="dv-guide-ret" cx="175" cy="118" r="34"/>
-        </svg>
         <i class="dv-cam-flash"></i>
         <span class="shot-tag dv-cam-cap"><b id="dv-cam-n">2/4</b><span id="dv-cam-l">Zone du choc</span></span>
         <span class="dv-cam-ok"><svg class="i"><use href="#i-check"/></svg>Photo nette</span>
@@ -306,6 +276,7 @@
         <button class="glass--float dv-cam-redo" type="button" id="dv-redo"><svg class="i i--s"><use href="#i-refresh"/></svg>Reprendre</button>
       </div>
 
+      <!-- quatre emplacements de photo, nommés d'après ce que chaque photo montrera ; la coche dit que la prise est faite -->
       <ol class="dv-thumbs" id="dv-thumbs">
         <li><button class="dv-thumb done" type="button" data-k="0" aria-label="Photo 1&nbsp;: vue d'ensemble"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Ensemble</span></button></li>
         <li><button class="dv-thumb done sel" type="button" data-k="1" aria-label="Photo 2&nbsp;: zone du choc"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Zone du choc</span></button></li>
