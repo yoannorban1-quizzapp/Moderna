@@ -29,7 +29,7 @@
     .replace(/(cabine|[Éé]tape) (?=\d)/g, '$1' + NB)
     .replace(/(^|[\s(«\u00A0])(M\.|Mme) (?=[A-ZÉ])/g, '$1$2' + NB)
     .replace(/\b([A-ZÉ][a-zéèëï]+) ([A-Z]\.)/g, '$1' + NB + '$2')
-    .replace(/\b(Cooper|Carrera|Classe|Continental|Taycan) (S|G|GT|GTS|4S)\b/g, '$1' + NB + '$2')
+    .replace(/\b(Cooper|Carrera|Classe|Taycan) (S|G|GTS|4S)\b/g, '$1' + NB + '$2')
     .replace(/ ·/g, NB + '·');
   const t = (s) => esc(fr(s));
   const ico = (id, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -220,12 +220,14 @@
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
       cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique du Range Rover Sport' },
-    { id: 'rrs', st: 'sur', fam: 'est', mk: 'Range Rover', md: 'Sport', pl: 'GL-472-SX', pr: 'Céramique',
+      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
+    /* la céramique déposée à 8 h 05 pour un poste pris jusqu'à 15 h : ce n'est pas un raté de l'écran, c'est l'attente qu'il met au jour
+       (au Cockpit : « Sur place avant démarrage », arrivée sans créneau planifié) */
+    { id: 'xc90', st: 'sur', fam: 'est', mk: 'Volvo', md: 'XC90', pl: 'GL-472-SX', pr: 'Céramique',
       w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
-      arr: [['Arrivée', '8 h 05, déposée par la cliente'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Le poste films est pris par le PPF de la Taycan GTS' },
+      arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
+      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
@@ -237,21 +239,21 @@
       arr: [['Arrivée', 'lundi 14 déc. à 9 h 00, examinée le lendemain matin'], ['Faites', 'réception, démontage']],
       now: 'En cours : tôlerie, avec Lucas M.', next: 'Ensuite : préparation' },
     { id: 'm3', st: 'enc', fam: 'car', mk: 'BMW', md: 'M3', pl: 'GA-655-LD', pr: 'Carrosserie-peinture',
-      w: 'Remontage · Karim B.', due: 'prête à 17 h 30', k: [5, 8, 6],
+      w: 'Remontage · Thomas R.', due: 'prête à 17 h 30', k: [5, 8, 6],
       cl: 'Client : M. Benali · dossier MP-26-1244', sale: 'devis accepté', atelier: '26 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'lundi 14 déc.'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'samedi 19 déc. au matin, en cabine 1']],
-      now: 'En cours : remontage, avec Karim B.', next: 'Ensuite : finition et contrôle, avant la restitution de 17 h 30' },
+      now: 'En cours : remontage, avec Thomas R.', next: 'Ensuite : finition, puis contrôle par Karim B., avant la restitution de 17 h 30' },
     { id: 'taycan4s', st: 'enc', fam: 'car', mk: 'Porsche', md: 'Taycan\u00A04S', pl: 'GK-207-RM', pr: 'Carrosserie-peinture',
       w: 'Remontage · vers 14 h', due: 'prête mar. 22, 17 h 30', k: [5, 8, 6],
       cl: 'Cliente : Mme Aubry · dossier MP-26-1247', sale: 'devis accepté', atelier: '12 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'lundi 14 déc. à 17 h 40'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'vendredi 18 déc. après-midi, en cabine 2']],
-      now: 'À faire : remontage, avec Karim B., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
+      now: 'À faire : remontage, avec Thomas R., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
-      w: 'Poste films · Thomas R.', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
+      w: 'Poste films', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
-      now: 'En cours : décontamination, avec Thomas R.', next: 'Ensuite : découpe des films' },
-    { id: 'bentley', st: 'enc', fam: 'est', mk: 'Bentley', md: 'Continental\u00A0GT', pl: 'GE-829-HM', pr: 'Lavage essentiel',
+      now: 'En cours : décontamination, au poste films', next: 'Ensuite : découpe des films' },
+    { id: 'giulia', st: 'enc', fam: 'est', mk: 'Alfa Romeo', md: 'Giulia', pl: 'GE-829-HM', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
@@ -290,7 +292,7 @@
   let drawer1 = null, fam1 = 'all';
   /* départs du jour, à l'heure annoncée au client */
   const DEPARTS = [
-    ['12 h', 'bentley', 'étape 12 encore ouverte', 'warn'],
+    ['12 h', 'giulia', 'étape 12 encore ouverte', 'warn'],
     ['17 h 30', 'm3', 'remontage en cours'],
     ['17 h 30', 'urus', "terminée · clés à l'accueil"],
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
@@ -803,11 +805,12 @@
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30, 'réel', 'fiche') + '</div>' +
       '</section>' +
-      /* la Bentley : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
-      '<section class="at-panel at-tc at-in" id="at-bentley" style="--i:1" aria-label="Bentley Continental GT, poste lavage">' + bentley5(false) + '</section>' +
-      /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue */
+      /* la Giulia : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
+      '<section class="at-panel at-tc at-in" id="at-giulia" style="--i:1" aria-label="Alfa Romeo Giulia, poste lavage">' + giulia5(false) + '</section>' +
+      /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue.
+         Pas de nom au poste films : le Cockpit n'a qu'un préparateur esthétique, Yanis T., et il est au lavage ce matin */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Thomas R.') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
         '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -817,24 +820,24 @@
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(now() - START_GTS, 420, 'écoulé', 'catalogue') + '</div>' +
       '</section>' +
-      /* le Range Rover, sur place sans démarrage */
-      '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Range Rover Sport, sur place, pas commencé">' +
+      /* la Volvo XC90, sur place sans démarrage : l'attente que l'écran met au jour, comptée dès la plaque */
+      '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Volvo XC90, sur place, pas commencé">' +
         '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking') + '</span>' + stChip('sur') + '</div>' +
-        '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Range Rover Sport</b></div>' +
+        '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Volvo XC90</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Le poste films est pris par le PPF de la Taycan GTS jusqu\'à 15 h environ.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer : cette attente, l\'écran la fait voir.') + '</span></p>' +
       '</section>';
   }
-  function bentley5(closed) {
+  function giulia5(closed) {
     const row = (a, b) => '<div class="at-tc-r"><dt>' + t(a) + '</dt><dd>' + b + '</dd></div>';
     const head = '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + 'Poste lavage</span>' +
       (closed ? stChip('ter', 'Terminé') : stChip('enc', '11 étapes sur 12')) + '</div>' +
-      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Bentley Continental GT') + '</b></div>' +
+      '<div class="at-tc-m">' + plate('GE-829-HM') + '<b>' + t('Alfa Romeo Giulia') + '</b></div>' +
       '<p class="at-tc-p">' + t('Lavage essentiel · réservé en ligne · prête à 12 h') + '</p>';
     if (closed) {
       return head + '<dl class="at-tc-rows">' +
@@ -855,7 +858,7 @@
   }
   function modal5Html() {
     return '<div class="at-modal-h"><div><h2 class="at-modal-t" id="at-m5-t">Terminer quand même</h2>' +
-      '<p class="at-modal-s">' + t('Bentley Continental GT · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
+      '<p class="at-modal-s">' + t('Alfa Romeo Giulia · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
       '<button type="button" class="at-x" data-close aria-label="Fermer sans terminer">' + ico('x') + '</button></div>' +
       '<p class="at-modal-p">' + t('L\'étape 12, « ') + '<b>' + t('contrôle final') + '</b>' + t(' », n\'a pas été validée. Choisissez le motif : il reste tracé dans l\'historique du véhicule.') + '</p>' +
       '<div class="at-motifs" role="radiogroup" aria-labelledby="at-m5-t">' +
@@ -881,17 +884,17 @@
         const at = now();
         const motif = motif5;
         modal5.close();
-        const card = $('#at-bentley', el);
-        card.innerHTML = bentley5({ at: at, motif: motif });
+        const card = $('#at-giulia', el);
+        card.innerHTML = giulia5({ at: at, motif: motif });
         card.classList.remove('is-closed'); void card.offsetWidth; card.classList.add('is-closed');
-        card.setAttribute('aria-label', 'Bentley Continental GT, terminée');
+        card.setAttribute('aria-label', 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
         /* lecteur compact : la carte terminée, qui a le focus, se lit en entier ; son haut reste sous le message,
            qui se pose en haut de la partie visible (d'où l'appel avant MO.toast) */
         reveal(card, 64);
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
-        MO.toast(t('Bentley Continental GT : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
+        MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
       }
     });
     MO.onEnter(P, 5, () => {
