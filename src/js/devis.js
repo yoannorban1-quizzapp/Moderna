@@ -468,7 +468,10 @@
       $('#dv-t-opts', s7).innerHTML = '<span class="chip">' + icon('pin') + 'Modena Courbevoie</span>'
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
-      $('#dv-n1-tel', s7).textContent = S.contact.mobile.replace(/ /g, NB); // le mobile saisi à l'écran 6 : c'est là que la confirmation arrive
+      /* le mobile saisi à l'écran 6 : c'est là que la confirmation arrive. Le lecteur peut passer à l'écran 7 sans le bouton
+         « Confirmer » (flèches, barre du bas) : un numéro laissé incomplet ne s'affiche pas, la phrase reste entière */
+      $('#dv-n1-tel', s7).textContent = S.contact.mobile.replace(/ /g, NB);
+      $('#dv-n1-au', s7).hidden = digits(S.contact.mobile) < 10;
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
         + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : l'Atelier et l'Espace Client gardent celui de référence, le Cockpit suit le choix
