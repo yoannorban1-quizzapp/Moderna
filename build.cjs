@@ -57,6 +57,8 @@ const parts = {
   '/*__JS__*/': js,
   '<!--__ICONS__-->': read('icons.svg'),
   '<!--__HOME__-->': read('screens/home.html'),
+  // emblème Modena, 180 × 180 : icône d'onglet et d'écran d'accueil du téléphone
+  __ICONE__: 'data:image/png;base64,' + fs.readFileSync(path.join(src, 'icone.png')).toString('base64'),
 };
 for (const p of PRODUCTS) parts[`<!--__SCREENS:${p}__-->`] = read(`screens/${p}.html`) || placeholder(p);
 
