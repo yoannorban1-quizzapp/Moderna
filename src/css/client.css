@@ -59,7 +59,9 @@
 .ec-home{container:ec-home / size}
 .ec-home .m-top{padding-top:10px}
 .ec-emblem{width:34px;height:32px;flex:none;color:var(--text)}
-.ec-hello{font-size:23px;line-height:1.3}
+/* « Bonjour Madame Laurent » tient sur une ligne à toutes les largeurs : 23 px dès 390 px, un peu moins en dessous
+   (130 px = emblème, cloche et marges ; 10,9 = largeur du salut rapportée à son corps) */
+.ec-hello{font-size:min(23px,calc((100cqw - 130px)/10.9));line-height:1.3;white-space:nowrap}
 .ec-sub{font-size:12.500px;line-height:1.3;color:var(--text-2)}
 .ec-bell{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
 .ec-bell>i{position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
@@ -272,7 +274,6 @@
    5 · Restitution et paiement
    ============================================================================= */
 .ec-resti .m-body{gap:14px}
-.ec-chip-cd{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 /* restitution à l'atelier, en personne : qui accueille, qui présente le travail */
 .ec-welcome{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .ec-duo{display:flex;flex:none}
@@ -291,8 +292,12 @@
 .ec-pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ec-pay-total{margin-top:3px;font:600 30px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .ec-pay-detail{font-size:12px;line-height:1.45;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
+/* le paiement est proposé, pas demandé : la phrase le dit avant les moyens, « Sur place » en fait partie */
+.ec-pay-lead{font-size:13.500px;line-height:1.4;text-wrap:pretty}
 .ec-methods{display:flex}
-.ec-methods button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.ec-methods button{flex:1 1 0;min-width:0;height:42px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3px;line-height:1.2}
+/* le paiement en 3 fois n'est pas acquis : il porte sa mention */
+.ec-methods small{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
 .ec-paybtn.is-busy{pointer-events:none;opacity:.82}
 .ec-paybtn.is-busy>svg{display:none}
 .ec-paybtn.is-busy::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}

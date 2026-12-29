@@ -1,8 +1,8 @@
 <!-- =====================================================================
-     ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026, 9 h 42
+     ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026 à 9 h 42, puis mardi 22
      Ce qui se passe après le dépôt : suivi en photos, teinte vue à l'atelier avant
-     la mise en peinture, supplément ; puis mardi 22 : restitution et paiement,
-     remise des clés, avis.
+     la mise en peinture, supplément (lundi, 9 h 42) ; puis mardi 22 : la 911 est prête,
+     restitution et paiement (13 h 05), remise des clés (17 h 32), avis (17 h 45).
      Le client ne voit qu'une date de restitution prudente, jamais les horaires internes.
      ===================================================================== -->
 
@@ -18,7 +18,7 @@
   <header class="m-top">
     <svg class="ec-emblem" role="img" aria-label="Modena"><use href="#logo-emblem"/></svg>
     <div class="row-main">
-      <p class="ec-hello display">Bonjour Camille</p>
+      <p class="ec-hello display">Bonjour Madame Laurent</p>
       <p class="ec-sub">Lundi 21 décembre · dossier MP-26-1248</p>
     </div>
     <button class="ec-bell" data-ec-open="ec-sheet-notifs" aria-label="Notifications, 2 nouvelles"><svg class="i"><use href="#i-bell"/></svg><i></i></button>
@@ -119,11 +119,11 @@
   <div class="ec-sheet" id="ec-sheet-sarah" role="dialog" aria-modal="true" aria-label="Sarah&nbsp;D., responsable du garage">
     <i class="ec-sheet-grip"></i>
     <div class="ec-sheet-head">
-      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · répond en 4&nbsp;min en moyenne</p></div></div>
+      <div class="row"><span class="avatar ec-av-sarah">SD</span><div class="row-main"><p class="row-title">Sarah&nbsp;D., responsable du garage</p><p class="row-sub"><i class="live ec-live-inline"></i>En ligne · à l'accueil de 9&nbsp;h à 19&nbsp;h</p></div></div>
       <button class="back" data-ec-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="ec-chat" id="ec-chat" aria-live="polite">
-      <p class="ec-chat-b">Bonjour Camille. Votre 911 est masquée, prête à entrer en cabine, et votre plaquette de teinte vous attend. Une question&#8239;?</p>
+      <p class="ec-chat-b">Bonjour Madame Laurent. Votre 911 est masquée, prête à entrer en cabine, et votre plaquette de teinte vous attend. Une question&#8239;?</p>
     </div>
     <div class="ec-chat-quick" id="ec-chat-quick">
       <button class="chip" data-q="visite">Puis-je passer voir la voiture&#8239;?</button>
@@ -384,22 +384,25 @@
     </div>
     <div class="ec-done" id="ec-sup-done" hidden>
       <p class="ec-done-msg"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Accord enregistré à 9&nbsp;h&nbsp;42.</b> L'atelier continue.</span></p>
-      <button class="btn btn--primary btn--lg btn--block" data-go="next">Planifier la restitution<svg class="i"><use href="#i-arrow-r"/></svg></button>
+      <button class="btn btn--primary btn--lg btn--block" data-go="next">Mardi 22&nbsp;: la restitution<svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
 </div>
 </section>
 
-<!-- 5 · Restitution et paiement : à l'atelier, en personne, le paiement déjà réglé -->
-<section class="screen" data-product="client" data-step="5" data-clock="9:42" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; la restitution se fait à l'atelier, en personne." data-title="Une restitution en personne, le paiement déjà réglé" data-goulot="Le jour de la restitution, facture et terminal de paiement prennent le temps qui devrait aller à la voiture et au client." data-effet="Le paiement se règle d'avance, en ligne. À l'atelier, Sarah&nbsp;D. accueille le client et Karim&nbsp;B. lui présente le travail.">
+<!-- 5 · Restitution et paiement · mardi 22 déc., 13 h 05 : la 911 est prête (contrôle qualité signé à 12 h 50).
+     La restitution se fait à l'atelier, en personne. Le paiement en ligne est proposé, jamais demandé : il peut se faire sur place. -->
+<section class="screen" data-product="client" data-step="5" data-clock="13:05" data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; la restitution se fait à l'atelier, en personne. Le paiement en ligne et le 3&nbsp;fois restent à valider." data-title="Une restitution en personne, le paiement au choix" data-goulot="Le jour de la restitution, facture et terminal de paiement prennent le temps qui devrait aller à la voiture et au client." data-effet="Une fois la voiture prête, le client peut régler en ligne s'il le souhaite. À l'atelier, Sarah&nbsp;D. l'accueille et Karim&nbsp;B. lui présente le travail.">
 <div class="m ec-resti">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
     <h1 class="ec-top-title">Restitution</h1>
-    <span class="chip"><svg class="i"><use href="#i-clock"/></svg>dans <b class="ec-chip-cd" data-countdown="114480"><span data-cd="d">1</span>&nbsp;j <span data-cd="h">07</span>&nbsp;h</b></span>
+    <span class="chip">mar. 22 · 13&nbsp;h&nbsp;05</span>
   </header>
 
   <div class="m-body">
+    <p class="ec-done-msg ec-isready"><span class="ec-done-ico"><svg class="i"><use href="#i-check"/></svg></span><span><b>Votre 911 est prête.</b> Contrôle qualité signé à 12&nbsp;h&nbsp;50 par Karim&nbsp;B.</span></p>
+
     <div class="card ec-welcome">
       <span class="ec-duo" aria-hidden="true"><span class="avatar ec-av-sarah">SD</span><span class="avatar ec-av-dark">KB</span></span>
       <div class="row-main">
@@ -424,7 +427,7 @@
         <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>10&nbsp;h&nbsp;30</button>
         <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>12&nbsp;h&nbsp;00</button>
       </div>
-      <p class="ec-ready"><svg class="i i--s"><use href="#i-key"/></svg>Votre 911 vous attend à partir de mardi, 17&nbsp;h&nbsp;30.</p>
+      <p class="ec-ready"><svg class="i i--s"><use href="#i-key"/></svg>À partir de 17&nbsp;h&nbsp;30 aujourd'hui, comme annoncé.</p>
     </div>
 
     <div class="ec-place">
@@ -443,10 +446,12 @@
         </div>
         <p class="ec-pay-detail">Devis 1&#8239;965,00&nbsp;€<br>+ supplément 186,00&nbsp;€</p>
       </div>
-      <div class="seg ec-methods" id="ec-methods" role="group" aria-label="Moyen de paiement">
-        <button class="on" data-method="mobile" aria-pressed="true"><svg class="i i--s"><use href="#ec-pay"/></svg>Mobile</button>
-        <button data-method="carte" aria-pressed="false"><svg class="i i--s"><use href="#i-card"/></svg>Carte</button>
-        <button data-method="x3" aria-pressed="false">En 3 fois</button>
+      <p class="ec-pay-lead">Réglez en ligne si vous le souhaitez, ou sur place à la restitution.</p>
+      <div class="seg ec-methods" id="ec-methods" role="group" aria-label="Règlement">
+        <button class="on" data-method="mobile" aria-pressed="true">Mobile</button>
+        <button data-method="carte" aria-pressed="false">Carte</button>
+        <button data-method="x3" aria-pressed="false">En 3&nbsp;fois <small>à valider</small></button>
+        <button data-method="place" aria-pressed="false">Sur place</button>
       </div>
       <p class="row-sub" id="ec-pay-note">Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.</p>
       <p class="ec-imprint"><svg class="i i--s"><use href="#i-shield"/></svg>L'empreinte bancaire de votre réservation est libérée dès le paiement.</p>
@@ -454,17 +459,17 @@
   </div>
 
   <div class="m-cta">
-    <button class="btn btn--primary btn--lg btn--block ec-paybtn" id="ec-paybtn"><svg class="i"><use href="#i-lock"/></svg><span id="ec-paybtn-l">Payer 2&#8239;151,00&nbsp;€</span></button>
+    <button class="btn btn--primary btn--lg btn--block ec-paybtn" id="ec-paybtn"><svg class="i"><use id="ec-paybtn-i" href="#i-lock"/></svg><span id="ec-paybtn-l">Payer 2&#8239;151,00&nbsp;€</span></button>
   </div>
 
   <div class="ec-paid" id="ec-paid" role="status">
     <svg class="ec-check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" pathLength="1"/><path d="M26 43.500 37.500 55 59 31.500" pathLength="1"/></svg>
     <div>
-      <p class="ec-k">Paiement reçu</p>
+      <p class="ec-k" id="ec-paid-k">Paiement reçu</p>
       <p class="ec-paid-amount" id="ec-paid-amount">2&#8239;151,00&nbsp;€</p>
     </div>
     <ul class="card ec-paid-recap">
-      <li class="row"><span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title">Reçu R-26-1248</p><p class="row-sub" id="ec-paid-sub">Facture dans vos documents · empreinte bancaire libérée</p></div></li>
+      <li class="row"><span class="ico"><svg class="i"><use id="ec-paid-i" href="#i-doc-check"/></svg></span><div class="row-main"><p class="row-title" id="ec-paid-t">Reçu R-26-1248</p><p class="row-sub" id="ec-paid-sub">Facture dans vos documents · empreinte bancaire libérée</p></div></li>
       <li class="row"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title" id="ec-paid-when">Mardi 22 déc. à 17&nbsp;h&nbsp;30</p><p class="row-sub">Sarah&nbsp;D. vous accueille au 17 rue Pierre Curie.</p></div></li>
     </ul>
     <button class="btn btn--primary btn--lg btn--block" data-go="next">Continuer<svg class="i"><use href="#i-arrow-r"/></svg></button>
@@ -523,7 +528,7 @@
       <span class="ico ec-qc-ico"><svg class="i"><use href="#i-shield"/></svg></span>
       <span class="row-main">
         <span class="row-title">Contrôle qualité&nbsp;: 12 points sur 12</span>
-        <span class="row-sub">Validé par Karim&nbsp;B. · mar. 22, 16&nbsp;h&nbsp;05</span>
+        <span class="row-sub">Validé par Karim&nbsp;B. · mar. 22, 12&nbsp;h&nbsp;50</span>
         <span class="ec-qc-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="ec-qc-incl"><svg class="i i--s"><use href="#i-sparkle"/></svg>Nettoyage du véhicule avant restitution&nbsp;: inclus</span>
       </span>
@@ -568,7 +573,7 @@
       <li>Polissage de finition</li>
       <li>Nettoyage du véhicule avant restitution</li>
     </ol>
-    <p class="row-sub">Contrôle signé par Karim&nbsp;B., chef d'atelier, le mardi 22 déc. à 16&nbsp;h&nbsp;05.</p>
+    <p class="row-sub">Contrôle signé par Karim&nbsp;B., chef d'atelier, le mardi 22 déc. à 12&nbsp;h&nbsp;50.</p>
   </div>
 </div>
 </section>

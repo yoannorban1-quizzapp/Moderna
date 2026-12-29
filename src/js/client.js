@@ -141,8 +141,8 @@
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
     visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de 9 h à 19 h.',
-    paiement: 'Quand vous voulez : en ligne dès maintenant, ou à la restitution. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    report: 'Oui, jusqu\'à la veille au soir, dans l\'onglet Restitution. Votre 911 vous attend à l\'atelier à partir de mardi, 17 h 30.'
+    paiement: 'Aucun débit avant la restitution. Mardi, une fois votre 911 prête, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
+    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi à partir de 17 h 30, ou mercredi matin.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -433,22 +433,31 @@
   });
 
   /* =========================================================================
-     5 · Restitution : à l'atelier, en personne (pas de jockey) ; créneau, paiement
+     5 · Restitution, mardi 22 à 13 h 05 : la 911 est prête. À l'atelier, en personne (pas de jockey) ; créneau.
+     Le paiement en ligne est proposé, jamais demandé : « Sur place » confirme la venue sans rien régler.
      ========================================================================= */
   var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
-  var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
+  var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payI = $('#ec-paybtn-i'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
   var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
+  var RECU = { k: 'Paiement reçu', t: 'Reçu R-26-1248', ico: 'i-doc-check', btn: 'i-lock', busy: 'Paiement en cours…', wait: 1100 };
+  function pay(o) { for (var k in RECU) if (!(k in o)) o[k] = RECU[k]; return o; }
   var PAY = {
-    mobile: { label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
-      note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' },
-    carte: { label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
-      note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' },
-    x3: { label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
-      note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 21 janvier et le 21 février.' }
+    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+      note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' }),
+    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+      note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' }),
+    /* échéances comptées à partir du mardi 22 */
+    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
+      note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 22 janvier et le 22 février.' }),
+    /* rien n'est réglé en ligne : le bouton confirme la venue, le voile le dit */
+    place: pay({ amount: TOTAL, k: 'À régler sur place', t: 'Rien à payer en ligne', ico: 'i-card', btn: 'i-calendar', busy: 'Confirmation…', wait: 600,
+      sub: 'Vous réglez à l\'atelier, à la remise des clés',
+      note: 'Rien à régler maintenant. Vous payez à l\'atelier, à la remise des clés.' })
   };
   /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
+  function payLabel() { return st5.method === 'place' ? 'Confirmer ma venue à ' + st5.slot.textContent : PAY[st5.method].label; }
 
   function apply5() {
     pick(days, $('button[data-day="' + st5.day + '"]', days));
@@ -458,7 +467,8 @@
       b.classList.toggle('on', b === st5.slot);
       b.setAttribute('aria-pressed', String(b === st5.slot));
     });
-    payL.textContent = PAY[st5.method].label;
+    payL.textContent = payLabel();
+    payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
   }
   on(days, 'click', function (e) {
@@ -481,10 +491,13 @@
     if (st5.busy) return;
     st5.busy = true;
     payBtn.classList.add('is-busy');
-    payL.textContent = 'Paiement en cours…';
+    payL.textContent = PAY[st5.method].busy;
     MO.later(function () {
       var p = PAY[st5.method];
+      $('#ec-paid-k').textContent = p.k;
       $('#ec-paid-amount').textContent = p.amount;
+      $('#ec-paid-i').setAttribute('href', '#' + p.ico);
+      $('#ec-paid-t').textContent = p.t;
       $('#ec-paid-sub').textContent = p.sub;
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
       paid.classList.add('on');
@@ -492,9 +505,9 @@
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
       $('[data-go="next"]', paid).focus({ preventScroll: true });
       payBtn.classList.remove('is-busy');
-      payL.textContent = p.label;
+      payL.textContent = payLabel();
       st5.busy = false;
-    }, 1100);
+    }, PAY[st5.method].wait);
   });
   MO.onEnter(P, 5, function () {
     st5 = { mode: 'atelier', day: 'mar', slot: $('.ec-slot[data-day="mar"]', slots), method: 'mobile', busy: false };
