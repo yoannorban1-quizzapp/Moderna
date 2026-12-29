@@ -762,12 +762,25 @@ svg{display:block}
 .dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);white-space:nowrap}
 .dv-stepn b{font-weight:600;color:var(--text)}
 .dv-head{display:flex;flex-direction:column;gap:4px}
-.dv-flip{transform:scaleX(-1)}
-.dv-ov{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;pointer-events:none}
 /* message éphémère : deux lignes nettes au lieu d'un retour à la ligne subi */
 .dv-toast{display:block;width:max-content;max-width:262px;line-height:1.35}
 .dv-num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
 .dv-spin{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--text);animation:dv-spin .7s linear infinite}
+/* champs de saisie (rendez-vous de l'écran 1, coordonnées de l'écran 6) : une pièce claire au liseré net, pour qu'on voie
+   qu'elle se modifie ; 16 px dans le champ, sinon le téléphone zoome à la prise de focus */
+.dv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dv-field{display:flex;flex-direction:column;gap:1px;min-width:0;padding:6px 11px 7px;border-radius:var(--r-m);border:1px solid var(--line-2);background:var(--raised);box-shadow:var(--shadow-s);cursor:text}
+.dv-field--wide{grid-column:1/-1}
+.dv-field>span{font-size:11.500px;line-height:1.25;color:var(--text-2)}
+.dv-field input{display:block;width:100%;min-width:0;height:21px;padding:0;border:0;border-radius:0;outline:0;background:none;color:var(--text);font:500 16px/21px var(--f-ui);caret-color:var(--text);-webkit-appearance:none;appearance:none}
+/* le focus se lit sur toute la pièce, pas sur le seul texte */
+.dv-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+/* remplissage automatique du navigateur : la pièce reste claire, le texte noir */
+.dv-field input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:inset 0 0 0 30px #fff}
+.dv-field:has(input[aria-invalid="true"]){border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad),var(--shadow-s)}
+/* champ à compléter : le message sur une pièce claire, le rouge y reste lisible quel que soit le décor */
+.dv-err{display:flex;align-items:flex-start;gap:7px;padding:7px 11px;border-radius:var(--r-s);background:var(--raised);font-size:12.500px;line-height:1.35;color:var(--bad)}
+.dv-err .i{flex:none;margin-top:1px}
 @keyframes dv-spin{to{transform:rotate(360deg)}}
 @keyframes dv-blink{50%{opacity:0}}
 @keyframes dv-flash{from{opacity:.95}to{opacity:0}}
@@ -839,22 +852,24 @@ svg{display:block}
 .dv-idcard{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
 /* silhouette au trait, sans teinte : un rendu à l'écran n'est jamais fidèle à la peinture réelle */
 .dv-car-line{color:rgba(0,0,0,.74)}
-/* petit téléphone (360 × 640, 375 × 667) : la silhouette s'efface pour que l'année, la génération et le code teinte restent sous les yeux */
+/* petit téléphone (360 × 640, 375 × 667) : la silhouette s'efface pour que la mise en circulation, la génération et la teinte proposée restent sous les yeux */
 @media (max-height:680px){#app[data-size="n"] .dv-s2 .dv-studio{display:none}}
 .dv-id-main{display:flex;flex-direction:column}
 .dv-id-name{font:400 25px/1.2 var(--f-display)}
-/* fiche : année exacte et génération mises en avant (ce qui manque aux outils gratuits), la valeur au-dessus de son libellé */
+/* fiche : mise en circulation et génération mises en avant (l'année exacte manque aux outils gratuits), la valeur au-dessus de son libellé */
 .dv-specs{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
 .dv-spec{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:1px;min-width:0;padding:7px 11px 8px;border-radius:var(--r-s);background:var(--surface-3)}
 .dv-spec dt{font-size:11.500px;line-height:1.25;color:var(--text-2);white-space:nowrap}
 .dv-spec dd{font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dv-spec--key{background:var(--raised);box-shadow:inset 0 0 0 1.500px var(--text)}
-.dv-paint{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
-.dv-paint-pill{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:30px;padding:4px 13px 4px 10px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;font-weight:600;line-height:1.25}
-.dv-paint-pill .mono{font-size:13px;font-weight:600}
-.dv-paint-note{display:flex;align-items:center;gap:7px;padding-left:10px;font-size:12.500px;line-height:1.35;color:var(--text-2)}
-.dv-paint-note .i{color:var(--text)}
-/* Séquence : 0 saisie · 1 recherche · 2 fiche + trait · 3 année, génération et code teinte (sans attribut = état final) */
+/* teinte : une ligne sobre, sans pastille. Le code n'est qu'une proposition tirée de la plaque, vérifiée sur le véhicule à la réception */
+.dv-paint{display:flex;align-items:flex-start;gap:9px;padding:2px 2px 0}
+.dv-paint>.i{margin-top:1px;color:var(--text)}
+.dv-paint p{flex:1;min-width:0;display:flex;flex-direction:column}
+.dv-paint b{font-size:14px;font-weight:600;line-height:1.3}
+.dv-paint .mono{font-size:13px}
+.dv-paint p>span{font-size:12.500px;line-height:1.35;color:var(--text-2);text-wrap:pretty}
+/* Séquence : 0 saisie · 1 recherche · 2 fiche + trait · 3 mise en circulation, génération et teinte proposée (sans attribut = état final) */
 .dv-s2[data-s="0"] .dv-idcard,.dv-s2[data-s="1"] .dv-idcard{opacity:0;transform:translateY(12px);transition:none}
 .dv-s2[data-s="2"] .dv-car-line{stroke-dasharray:1;animation:draw .7s var(--ease) both}
 .dv-s2 .dv-specs,.dv-s2 .dv-paint{transition:opacity .45s ease}
@@ -895,9 +910,9 @@ svg{display:block}
 .dv-types{display:flex;flex-direction:column;gap:8px}
 .dv-chips{display:flex;flex-wrap:wrap;gap:8px}
 .dv-pick{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;font-weight:500;white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
-.dv-pick:active,.dv-day:active,.dv-slot:active{transform:scale(.965)}
+.dv-pick:active,.dv-day:active,.dv-slot:active,.dv-civ-b:active{transform:scale(.965)}
 .dv-pick .i{display:none;width:15px;height:15px;stroke-width:2.200}
-.dv-pick.on,.dv-day.on,.dv-slot.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
+.dv-pick.on,.dv-day.on,.dv-slot.on,.dv-civ-b.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
 .dv-pick.on .i{display:block}
 
 /* petit téléphone (360 × 640, 375 × 667) : schéma resserré, les deux rangées « Type de dégât » restent au-dessus du bouton */
@@ -911,19 +926,15 @@ svg{display:block}
 }
 
 /* ---------- 4 · photos guidées ---------- */
+/* Le viseur n'affiche aucun faux flux d'appareil : c'est un emplacement de photo qui se dit tel (trait pointillé,
+   appareil photo, légende de ce que la photo montrera), comme la photo d'étape de l'Atelier avant la prise de vue.
+   Le gabarit de cadrage reste : les coins, la silhouette pour la vue d'ensemble, le repère pour les vues de près. */
 .dv-cam{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);aspect-ratio:350/236;background:#0A0B0D;box-shadow:var(--shadow)}
-.dv-photo{position:absolute;inset:0;display:none}
-.dv-photo.on{display:block}
-.dv-fill{position:absolute;inset:0;border-radius:0;aspect-ratio:auto}
-.dv-macro .fx{transform:scale(2.300) translate(-6%,-3%)}
-.dv-ph-wide{background:linear-gradient(180deg,#C6CED4 0%,#E3E6E8 42%,#8E9296 42.400%,#6E7275 100%)}
-.dv-ph-wide::before{content:"";position:absolute;left:0;right:0;top:0;height:42.400%;background:repeating-linear-gradient(90deg,rgba(60,70,80,0) 0 18%,rgba(60,70,80,.2) 18% 18.400%),linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0))}
-.dv-ph-wide::after{content:"";position:absolute;left:0;right:0;top:42.400%;height:1.200%;background:rgba(255,255,255,.55)}
-.dv-ph-car{position:absolute;z-index:1;left:12%;width:76%;top:32%}
-.dv-ph-car .car{display:block}
-.dv-odo{position:absolute;inset:0;width:100%;height:100%}
-.dv-odo text{font-family:var(--f-mono)}
-.dv-guide{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.dv-cam-empty{position:absolute;inset:0;border-radius:inherit;border:1.500px dashed var(--line-2)}
+.dv-cam-what{position:absolute;left:0;right:0;top:66%;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;line-height:1.3;color:var(--text-2)}
+.dv-cam-what .i{width:16px;height:16px}
+.dv-cam[data-k="3"] .dv-cam-what{top:50%;transform:translateY(-50%)} /* le compteur n'a pas de gabarit : la légende se centre */
+.dv-guide{position:absolute;inset:-1.500px;z-index:2;width:calc(100% + 3px);height:calc(100% + 3px);pointer-events:none}
 .dv-guide-c{fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
 .dv-guide-car{color:rgba(255,255,255,.85);display:none}
 .dv-guide-ret{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.400;stroke-dasharray:5 5;display:none}
@@ -943,13 +954,13 @@ svg{display:block}
 .dv-cam.is-done .dv-shutter{display:none}
 .dv-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .dv-thumb{display:flex;flex-direction:column;gap:6px;width:100%}
+/* vignettes : quatre emplacements de photo, nommés d'après ce que chaque photo montrera. Prise faite, la pièce
+   s'éclaircit et la coche verte s'ajoute ; le trait pointillé et l'appareil photo restent : aucune image ne joue la photo */
 .dv-thumb-img{position:relative;display:block;overflow:hidden;isolation:isolate;aspect-ratio:350/236;border-radius:var(--r-s);border:1.500px dashed var(--line-2);background:var(--surface-3)}
-.dv-thumb.done .dv-thumb-img{border:0}
+.dv-thumb.done .dv-thumb-img{background:var(--raised)}
 .dv-thumb.sel .dv-thumb-img{outline:2px solid var(--text);outline-offset:2px}
-.dv-thumb-img .dv-photo{display:none}
-.dv-thumb.done .dv-thumb-img .dv-photo{display:block}
 .dv-thumb-cam{position:absolute;left:50%;top:50%;margin:-9px 0 0 -9px;width:18px;height:18px;color:var(--text-3)}
-.dv-thumb.done .dv-thumb-cam{display:none}
+.dv-thumb.done .dv-thumb-cam{color:var(--text-2)}
 .dv-thumb-ok{position:absolute;right:4px;top:4px;z-index:2;width:16px;height:16px;border-radius:50%;display:none;place-items:center;background:var(--ok);color:var(--on-accent)}
 .dv-thumb-ok .i{width:10px;height:10px;stroke-width:3}
 .dv-thumb.done .dv-thumb-ok{display:grid}
@@ -969,7 +980,7 @@ svg{display:block}
 .dv-range{display:flex;align-items:baseline;gap:8px;white-space:nowrap;font:500 36px/1.15 var(--f-ui);letter-spacing:-.02em}
 .dv-range i{font-style:normal;font-weight:400;color:var(--text-3)}
 .dv-range small{font:500 13px/1 var(--f-ui);letter-spacing:0;color:var(--text-2)}
-.dv-firm{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-firm{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2);text-wrap:balance}
 .dv-firm .i{flex:none;margin-top:1px;color:var(--text)}
 .dv-firm b{font-weight:600;color:var(--text)}
 .dv-price-wait{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500}
@@ -1008,8 +1019,14 @@ svg{display:block}
 .dv-s5[data-s="scan"] .dv-mz.on{fill:var(--raised);transition:none}
 .dv-s5[data-s="scan"] .dv-mini-n{opacity:0;transform:scale(.5);transition:none}
 .dv-s5[data-s="scan"] .dv-sum-list li{opacity:.25;transition:none}
-/* l'alternative atelier : la phrase se coupe à la virgule plutôt que de laisser « ensemble » seul ; l'adresse garde sa ligne */
-.dv-visit span{text-wrap:balance}
+/* l'alternative humaine est une action : une carte qui se presse, comme « Détail du chiffrage » juste dessous */
+.dv-visit{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px 11px;text-align:left;transition:transform .3s var(--spring)}
+.dv-visit:active{transform:scale(.985)}
+.dv-visit>.i{color:var(--text)}
+.dv-visit>.i--s{color:var(--text-2)}
+.dv-visit-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.dv-visit-main b{font-size:14px;font-weight:600;line-height:1.3}
+.dv-visit-main span{font-size:13px;line-height:1.35;color:var(--text-2)} /* 13 px, comme avant d'en faire un bouton : la phrase reste au-dessus de 11 px sur le téléphone réduit du pliable */
 
 .dv-detail{padding:0}
 .dv-detail summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;font-size:14px;font-weight:600;list-style:none;cursor:pointer}
@@ -1050,6 +1067,13 @@ svg{display:block}
 .dv-ready .i{margin-top:1px;color:var(--text)}
 .dv-ready b{font-weight:600;color:var(--text);white-space:nowrap}
 .dv-pay{margin-top:-4px}
+/* coordonnées : un titre de section et son lien, puis la grille des champs (civilité et prénom, nom et mobile, e-mail) */
+.dv-id{display:flex;flex-direction:column;gap:8px}
+.dv-id-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* lien « Déjà client ? » : la ligne reste basse, la zone d'appui déborde jusqu'à 46 px de haut */
+.dv-link{flex:none;margin:-14px -8px;padding:14px 8px;border-radius:var(--r-s);font-size:13px;font-weight:600;line-height:1.4;color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.dv-civ{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dv-civ-b{min-width:0;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow-s);font-size:14px;font-weight:500;text-align:center;white-space:nowrap;transition:transform .3s var(--spring),color .15s,border-color .15s}
 .dv-optsbox{display:flex;flex-direction:column;gap:8px}
 .dv-opts{display:flex;flex-direction:column;padding:2px 14px}
 .dv-opts li{padding:10px 0}
@@ -1092,7 +1116,7 @@ svg{display:block}
 .dv-todo li>b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
 .dv-todo li+li::before{content:"";position:absolute;left:11.500px;top:-10px;width:1px;height:10px;background:var(--line-2)}
 .dv-todo p{display:flex;flex-direction:column;min-width:0;padding-top:2px;font-size:13.500px;line-height:1.3}
-.dv-todo strong{font-weight:600}
+.dv-todo strong{font-weight:600;text-wrap:balance} /* à 360 px de large, un intitulé qui passe sur deux lignes se coupe en deux moitiés, pas en laissant un mot seul */
 .dv-todo span{color:var(--text-2);font-size:12.500px}
 .dv-s6 .m-title{margin-bottom:-4px}
 
@@ -3059,17 +3083,6 @@ svg{display:block}
 <section class="screen" data-product="devis" data-step="1" data-clock="8:07" data-title="Chaque prestation a son mode de vente" data-goulot="Aujourd'hui, une demande sans prix passe par votre portable&nbsp;: vous demandez une photo sur WhatsApp et vous recontactez le client plus tard." data-effet="Ce qui ne se chiffre pas sans voir se chiffre sur photos guidées. Le reste se réserve en ligne ou sur rendez-&#8288;vous, comme vous l'avez réglé." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: un client appelle pour un déchromage&nbsp;; vous lui demandez une photo sur WhatsApp et promettez de le recontacter.">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <symbol id="dv-menu" viewBox="0 0 24 24"><path d="M4 8.500h16M4 15.500h16"/></symbol>
-    <!-- Dégâts sur le flanc droit (voiture affichée avant à droite) : aile arrière + pare-chocs arrière -->
-    <symbol id="dv-dmg" viewBox="0 0 400 128">
-      <ellipse cx="141" cy="75" rx="13" ry="10" fill="rgba(0,0,0,.2)"/>
-      <ellipse cx="138.500" cy="72.500" rx="6.500" ry="4" fill="rgba(255,255,255,.3)"/>
-      <g fill="none" stroke-linecap="round">
-        <path d="M98 60.500C114 57.500 136 57.500 156 61M129 68.500C137 66.500 147 66.500 156 69M132 80C139 78 147 78 155 80" stroke="rgba(34,34,36,.62)" stroke-width="1.700"/>
-        <path d="M98 59.500C114 56.500 136 56.500 156 60M129 67.500C137 65.500 147 65.500 156 68" stroke="rgba(255,255,255,.9)" stroke-width=".8"/>
-        <path d="M16 82c8-3 18-4 30-3M19 88c9-2 17-3 26-2M23 93.500c6-1.500 12-2 19-1.500" stroke="rgba(34,34,36,.6)" stroke-width="1.500"/>
-        <path d="M16 81c8-3 18-4 30-3" stroke="rgba(255,255,255,.85)" stroke-width=".7"/>
-      </g>
-    </symbol>
     <symbol id="dv-eu" viewBox="0 0 34 70">
       <rect width="34" height="70" fill="#1D4FB8"/>
       <g fill="#fff" opacity=".9"><circle cx="25" cy="20" r="1.200"/><circle cx="23.930" cy="24" r="1.200"/><circle cx="21" cy="26.930" r="1.200"/><circle cx="17" cy="28" r="1.200"/><circle cx="13" cy="26.930" r="1.200"/><circle cx="10.070" cy="24" r="1.200"/><circle cx="9" cy="20" r="1.200"/><circle cx="10.070" cy="16" r="1.200"/><circle cx="13" cy="13.070" r="1.200"/><circle cx="17" cy="12" r="1.200"/><circle cx="21" cy="13.070" r="1.200"/><circle cx="23.930" cy="16" r="1.200"/></g>
@@ -3099,14 +3112,18 @@ svg{display:block}
 
       <!-- les trois modes de vente, réglés par le dirigeant pour chaque prestation de son catalogue :
            le prix en ligne renvoie à sa réservation actuelle, le PPF se vend en face à face,
-           l'estimation sur photos (la suite de la démonstration) chiffre ce qui ne se chiffre pas sans voir -->
+           l'estimation sur photos (la suite de la démonstration) chiffre ce qui ne se chiffre pas sans voir.
+           Les intitulés sont ceux que le site public liste parmi ses sept prestations (lavage intégral, céramique,
+           PPF et covering, carrosserie et peinture, jantes) ; polissage et vitres teintées ne sont rangés nulle part,
+           faute de savoir comment ils se vendent -->
+
       <ul class="dv-modes" aria-label="Trois façons d'obtenir votre prix">
         <li class="glass dv-card rise" style="--i:2">
           <button class="dv-mode" type="button" id="dv-book">
             <span class="ico"><svg class="i"><use href="#i-calendar"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Prix en ligne</span><span class="dv-mode-act">Réserver<svg class="i i--s" aria-hidden="true"><use href="#i-chev-r"/></svg></span></span>
-              <b class="dv-mode-t">Lavage, céramique</b>
+              <b class="dv-mode-t">Lavage intégral, céramique</b>
               <span class="dv-mode-s">Prix fixe ou «&nbsp;à partir de&nbsp;», selon le gabarit.</span>
             </span>
           </button>
@@ -3116,7 +3133,7 @@ svg{display:block}
             <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Sur rendez-vous</span><span class="dv-mode-act">Venir voir<svg class="i i--s dv-mode-chev" aria-hidden="true"><use href="#i-chev-d"/></svg></span></span>
-              <b class="dv-mode-t">Films de protection (PPF)</b>
+              <b class="dv-mode-t">PPF et covering</b>
               <span class="dv-mode-s">Face avant ou intégral&nbsp;: venez voir et toucher les films.</span>
             </span>
           </button>
@@ -3129,9 +3146,15 @@ svg{display:block}
                 <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à&nbsp;12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
                 <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à&nbsp;10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
               </div>
+              <!-- nom et mobile : sans eux, l'atelier ne peut ni confirmer ni rappeler ; préremplis pour la démonstration, ils se modifient -->
+              <div class="dv-fields">
+                <label class="dv-field"><span>Votre nom</span><input type="text" id="dv-ppf-nom" name="nom" value="Camille Laurent" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" required></label>
+                <label class="dv-field"><span>Mobile</span><input type="tel" id="dv-ppf-tel" name="mobile" value="06 39 98 00 38" autocomplete="tel" inputmode="tel" enterkeyhint="send" required></label>
+              </div>
+              <p class="dv-err" id="dv-ppf-err" role="alert" hidden></p>
               <button class="btn btn--primary btn--sm btn--block" type="button" id="dv-ppf-go">Demander ce rendez-vous</button>
             </div>
-            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS.</span></p>
+            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS au <b class="nowrap" id="dv-ppf-num">06&nbsp;39&nbsp;98&nbsp;00&nbsp;38</b>.</span></p>
           </div>
         </li>
         <li class="glass--dark dv-card dv-card--photo rise" data-skin="ink" style="--i:4">
@@ -3139,7 +3162,7 @@ svg{display:block}
             <span class="ico"><svg class="i"><use href="#i-camera"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Estimation sur photos</span><svg class="i i--s dv-mode-go" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
-              <b class="dv-mode-t">Carrosserie, déchromage, jantes</b>
+              <b class="dv-mode-t">Carrosserie et peinture, jantes</b>
               <span class="dv-mode-s">Une plaque, 4 photos&nbsp;: une fourchette en 3&nbsp;minutes, 24&nbsp;h/24.</span>
             </span>
           </button>
@@ -3158,8 +3181,8 @@ svg{display:block}
   </div>
 </section>
 
-<!-- ===================== 2/7 · Véhicule : la plaque suffit, modèle, année exacte et code teinte retrouvés ===================== -->
-<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture est reconnue" data-goulot="Le véhicule se saisit à la main&nbsp;; l'année exacte manque parfois." data-effet="La plaque suffit&nbsp;: modèle, année exacte et code teinte constructeur en deux secondes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: l'outil gratuit que vous utilisez ne donne pas l'année exacte, et la teinte se vérifie à l'atelier, pas à l'écran.">
+<!-- ===================== 2/7 · Véhicule : la plaque donne le modèle et la date de première mise en circulation ; le code teinte n'est que proposé, il se vérifie sur le véhicule à la réception ===================== -->
+<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture est reconnue" data-goulot="Le véhicule se saisit à la main&nbsp;; l'année exacte manque parfois." data-effet="La plaque donne le modèle et la date de première mise en circulation. Le code teinte est proposé d'après la plaque, puis vérifié sur le véhicule à la réception." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: l'outil gratuit que vous utilisez ne donne pas l'année exacte, et la teinte se vérifie à l'atelier, pas à l'écran.">
   <div class="m dv-s2">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3170,7 +3193,7 @@ svg{display:block}
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Votre immatriculation</h1>
-        <p class="m-lead">Nous retrouvons modèle, année et code teinte.</p>
+        <p class="m-lead">Elle donne le modèle et sa mise en circulation.</p>
       </div>
 
       <div class="dv-platebox">
@@ -3195,13 +3218,14 @@ svg{display:block}
           <h2 class="dv-id-name">911 Carrera&nbsp;S</h2>
         </div>
         <dl class="dv-specs">
-          <div class="dv-spec dv-spec--key"><dt>Année exacte</dt><dd>2021</dd></div>
+          <div class="dv-spec dv-spec--key"><dt>Mise en circulation</dt><dd>2021</dd></div>
           <div class="dv-spec dv-spec--key"><dt>Génération</dt><dd>992</dd></div>
           <div class="dv-spec"><dt>Carrosserie</dt><dd>Coupé</dd></div>
         </dl>
+        <!-- le code teinte n'est pas un acquis de la plaque : une proposition, que l'atelier vérifie sur le véhicule à la réception -->
         <div class="dv-paint">
-          <p class="dv-paint-pill"><svg class="i i--s"><use href="#i-spray"/></svg><span>Craie · code <b class="mono">M9A</b> (constructeur)</span></p>
-          <p class="dv-paint-note"><svg class="i i--s"><use href="#i-eye"/></svg><span>La teinte se vérifie sur plaquette, à l'atelier.</span></p>
+          <svg class="i"><use href="#i-spray"/></svg>
+          <p><b>Teinte Craie · code <span class="mono">M9A</span></b><span>Code proposé d'après la plaque, vérifié sur le véhicule à la réception.</span></p>
         </div>
       </article>
     </div>
@@ -3214,7 +3238,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 3/7 · Véhicule : zones de dégâts sur le schéma ===================== -->
-<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: une description imprécise, à reprendre à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable.">
+<section class="screen" data-product="devis" data-step="3" data-clock="8:08" data-title="Le client montre où est le dégât" data-goulot="Au téléphone, les dégâts se décrivent à l'oral&nbsp;: une description imprécise, à reprendre à l'atelier." data-effet="Le client localise lui-même. L'atelier reçoit un schéma exploitable." data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous. Ces zones et ces types de dégât sont-ils ceux qu'il vous faut pour chiffrer&nbsp;?">
   <div class="m dv-s3">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3297,7 +3321,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 4/7 · Photos guidées ===================== -->
-<section class="screen" data-product="devis" data-step="4" data-clock="8:09" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent par WhatsApp, sans cadrage imposé&nbsp;: angle, distance et netteté varient, d'où des allers-retours." data-effet="Cadrage guidé et contrôle de netteté immédiat." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: aujourd'hui, la photo se demande sur WhatsApp, sans cadrage ni contrôle.">
+<section class="screen" data-product="devis" data-step="4" data-clock="8:09" data-title="Des photos guidées, exploitables du premier coup" data-goulot="Les photos arrivent par WhatsApp, sans cadrage imposé ni contrôle de netteté." data-effet="Cadrage guidé et contrôle de netteté immédiat." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: aujourd'hui, la photo se demande sur WhatsApp, sans cadrage ni contrôle.">
   <div class="m dv-s4">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3311,38 +3335,19 @@ svg{display:block}
         <p class="m-lead">Suivez le gabarit. La netteté est vérifiée à chaque prise.</p>
       </div>
 
+      <!-- aucun faux flux d'appareil : le viseur est un emplacement de photo qui se dit tel (trait pointillé, appareil photo,
+           légende de ce que la photo montrera). Le gabarit de cadrage reste : les coins, la silhouette pour la vue d'ensemble,
+           le repère pour les vues de près. « Photo nette » est le retour de l'application. -->
       <div class="dv-cam is-done" id="dv-cam" data-k="1">
-        <div class="dv-photo dv-ph-wide" data-k="0">
-          <div class="dv-ph-car">
-            <svg class="car dv-flip" viewBox="0 0 400 128" style="--paint:#C9C6BD"><use href="#car-paint"/></svg>
-            <svg class="dv-ov" viewBox="0 0 400 128"><use href="#dv-dmg"/></svg>
-          </div>
-        </div>
-        <div class="dv-photo on" data-k="1">
-          <div class="shot dv-fill"><svg class="fx"><use href="#fx-dent"/></svg><svg class="fx"><use href="#fx-scratch"/></svg></div>
-        </div>
-        <div class="dv-photo" data-k="2">
-          <div class="shot dv-fill dv-macro"><svg class="fx"><use href="#fx-scratch"/></svg></div>
-        </div>
-        <div class="dv-photo" data-k="3">
-          <svg class="dv-odo" viewBox="0 0 350 236" preserveAspectRatio="xMidYMid slice">
-            <rect width="350" height="236" fill="#0A0B0D"/>
-            <circle cx="175" cy="126" r="150" fill="#101216"/>
-            <circle cx="175" cy="126" r="97" fill="#14171B" stroke="#2C3037" stroke-width="3"/>
-            <circle cx="175" cy="126" r="83" fill="none" stroke="#D5D8DC" stroke-width="8" stroke-dasharray="1.800 15.584" transform="rotate(-90 175 126)"/>
-            <path d="M175 126 121 86" stroke="#E5383B" stroke-width="3.400" stroke-linecap="round"/>
-            <circle cx="175" cy="126" r="9" fill="#2C3037" stroke="#D5D8DC" stroke-width="1.500"/>
-            <text x="175" y="76" text-anchor="middle" font-size="10" fill="#8B9098" letter-spacing="2">TR/MIN x 1000</text>
-            <rect x="121" y="152" width="108" height="34" rx="7" fill="#050607" stroke="#2C3037" stroke-width="1.500"/>
-            <text x="175" y="175" text-anchor="middle" font-size="17" font-weight="600" fill="#F2F0EB" letter-spacing="1">23 480 km</text>
+        <div class="dv-cam-empty" data-skin="ink">
+          <svg class="dv-guide" viewBox="0 0 350 236" aria-hidden="true">
+            <path class="dv-guide-c" d="M30 66V44h22M298 44h22v22M320 170v22h-22M52 192H30v-22"/>
+            <!-- la silhouette s'arrête avant le déclencheur, à droite : le gabarit se lit en entier pendant la prise -->
+            <svg class="dv-guide-car" x="77" y="65.600" width="196" height="62.720" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
+            <circle class="dv-guide-ret" cx="175" cy="104" r="34"/>
           </svg>
+          <p class="dv-cam-what"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span id="dv-cam-what">L'aile arrière droite, de près</span></p>
         </div>
-
-        <svg class="dv-guide" viewBox="0 0 350 236" aria-hidden="true">
-          <path class="dv-guide-c" d="M30 66V44h22M298 44h22v22M320 170v22h-22M52 192H30v-22"/>
-          <svg class="dv-guide-car" x="36" y="72" width="278" height="88.960" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
-          <circle class="dv-guide-ret" cx="175" cy="118" r="34"/>
-        </svg>
         <i class="dv-cam-flash"></i>
         <span class="shot-tag dv-cam-cap"><b id="dv-cam-n">2/4</b><span id="dv-cam-l">Zone du choc</span></span>
         <span class="dv-cam-ok"><svg class="i"><use href="#i-check"/></svg>Photo nette</span>
@@ -3350,6 +3355,7 @@ svg{display:block}
         <button class="glass--float dv-cam-redo" type="button" id="dv-redo"><svg class="i i--s"><use href="#i-refresh"/></svg>Reprendre</button>
       </div>
 
+      <!-- quatre emplacements de photo, nommés d'après ce que chaque photo montrera ; la coche dit que la prise est faite -->
       <ol class="dv-thumbs" id="dv-thumbs">
         <li><button class="dv-thumb done" type="button" data-k="0" aria-label="Photo 1&nbsp;: vue d'ensemble"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Ensemble</span></button></li>
         <li><button class="dv-thumb done sel" type="button" data-k="1" aria-label="Photo 2&nbsp;: zone du choc"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Zone du choc</span></button></li>
@@ -3366,9 +3372,9 @@ svg{display:block}
   </div>
 </section>
 
-<!-- ===================== 5/7 · Devis : la fourchette sur photos, le devis ferme confirmé par Sarah D. ===================== -->
+<!-- ===================== 5/7 · Devis : la fourchette sur photos, confirmée par l'atelier dans la journée ; le devis ferme se fait à l'état des lieux, voiture devant nous ===================== -->
 <!-- pas de rendu « après » ni de teinte à l'écran : un résumé des zones à reprendre et la fourchette ; la teinte se juge à l'atelier -->
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, tout de suite. Sarah&nbsp;D. confirme le devis ferme&nbsp;; rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, confirmée par l'atelier dans la journée. Le&nbsp;devis ferme se fait à l'état des lieux, voiture devant nous&nbsp;: rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3386,7 +3392,7 @@ svg{display:block}
         <div class="dv-price-in">
           <p class="eyebrow">Fourchette sur photos</p>
           <p class="dv-range"><span id="dv-lo">1&nbsp;850</span><i>–</i><span id="dv-hi">2&nbsp;150</span><small>€&nbsp;TTC</small></p>
-          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span><b>Sarah D., responsable du garage</b>, confirme le devis ferme sous 2&nbsp;h ouvrées.</span></p>
+          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span><b>Fourchette confirmée par l'atelier dans la journée</b>&nbsp;; devis ferme à l'état des lieux, voiture devant nous.</span></p>
         </div>
         <p class="dv-price-wait" aria-hidden="true"><span class="dv-spin"></span>Analyse de vos 4 photos…</p>
       </div>
@@ -3437,11 +3443,13 @@ svg{display:block}
         <p class="dv-refnote" id="dv-zref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la démonstration, l'estimation reprend les 2 zones du scénario.</span></p>
       </div>
 
-      <!-- l'alternative humaine : montrer la voiture plutôt que des photos -->
-      <div class="row dv-place dv-visit">
+      <!-- l'alternative humaine : montrer la voiture plutôt que des photos. La phrase invite à agir : c'est un vrai bouton,
+           qui répond par le téléphone et les horaires de l'atelier (devis.js) -->
+      <button class="card dv-visit" type="button" id="dv-visit">
         <svg class="i"><use href="#i-building"/></svg>
-        <p><b>Vous préférez montrer la voiture&nbsp;?</b><span>Prenez rendez-vous à l'atelier, nous la regardons ensemble&nbsp;:<br>17&nbsp;rue Pierre&nbsp;Curie, Courbevoie.</span></p>
-      </div>
+        <span class="dv-visit-main"><b>Vous préférez montrer la voiture&nbsp;?</b><span>Prenez rendez-vous à l'atelier.</span></span>
+        <svg class="i i--s" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </button>
 
       <details class="card dv-detail" id="dv-detail">
         <summary><span>Détail du chiffrage</span><svg class="i"><use href="#i-chev-d"/></svg></summary>
@@ -3465,7 +3473,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== 6/7 · Créneau de dépôt, date de restitution prudente, empreinte, options ===================== -->
-<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant sa fourchette de prix et une date de restitution prudente. Le créneau s'inscrit au planning de l'atelier." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
+<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant sa fourchette de prix et une date de restitution prudente. Le&nbsp;créneau rejoindrait votre planning, si votre outil peut le recevoir." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -3481,11 +3489,6 @@ svg{display:block}
         <div class="row dv-place">
           <svg class="i"><use href="#i-building"/></svg>
           <p><b>Dépôt à l'atelier · 17&nbsp;rue Pierre&nbsp;Curie</b><span>Sarah D. vous accueille pour l'état des lieux.</span></p>
-        </div>
-        <!-- coordonnées de la cliente, reprises de son compte : d'où viennent le prénom, le SMS et l'e-mail de l'écran 7 (DV-10, CT7) -->
-        <div class="row dv-place">
-          <svg class="i"><use href="#i-user"/></svg>
-          <p><b>Camille Laurent</b><span>06&nbsp;••&nbsp;••&nbsp;••&nbsp;38 · e-mail de votre compte</span></p>
         </div>
         <div class="dv-days" id="dv-days" role="radiogroup" aria-label="Jour du dépôt">
           <button class="dv-day on" type="button" role="radio" aria-checked="true" data-d="2026-12-17"><span>jeu.</span><b>17</b><span>déc.</span></button>
@@ -3514,13 +3517,35 @@ svg{display:block}
         <p><b>Empreinte bancaire</b><span>Aucun débit avant la restitution.</span></p>
       </div>
 
+      <!-- coordonnées : de vrais champs, préremplis pour la démonstration et modifiables. Le parcours part du site, sans compte :
+           c'est ici que la cliente dit qui elle est, d'où viennent le « Madame Laurent », le SMS et l'e-mail de l'écran 7.
+           La demande ne part pas sans nom, mobile ni e-mail (devis.js) -->
+      <form class="dv-id" id="dv-id" novalidate aria-labelledby="dv-id-t">
+        <div class="dv-id-top">
+          <p class="eyebrow" id="dv-id-t">Vos coordonnées</p>
+          <button class="dv-link" type="button" id="dv-known">Déjà client&nbsp;?</button>
+        </div>
+        <div class="dv-fields">
+          <div class="dv-civ" role="radiogroup" aria-label="Civilité">
+            <button class="dv-civ-b on" type="button" role="radio" aria-checked="true">Madame</button>
+            <button class="dv-civ-b" type="button" role="radio" aria-checked="false" tabindex="-1">Monsieur</button>
+          </div>
+          <label class="dv-field"><span>Prénom</span><input type="text" id="dv-f-prenom" name="prenom" value="Camille" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+          <label class="dv-field"><span>Nom</span><input type="text" id="dv-f-nom" name="nom" value="Laurent" autocomplete="family-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" required></label>
+          <label class="dv-field"><span>Mobile</span><input type="tel" id="dv-f-mobile" name="mobile" value="06 39 98 00 38" autocomplete="tel" inputmode="tel" enterkeyhint="next" required></label>
+          <label class="dv-field dv-field--wide"><span>E-mail</span><input type="email" id="dv-f-email" name="email" value="camille.laurent@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" required></label>
+        </div>
+        <p class="dv-err" id="dv-id-err" role="alert" hidden></p>
+      </form>
+
       <div class="dv-optsbox">
         <p class="eyebrow">Options</p>
         <ul class="card dv-opts">
           <li class="row">
             <span class="ico"><svg class="i"><use href="#i-doc-check"/></svg></span>
             <div class="row-main"><p class="row-title">Dossier pour mon assureur</p><p class="row-sub">Devis détaillé et photos prêts à transmettre à votre assureur</p></div>
-            <button class="switch on" type="button" role="switch" aria-checked="true" data-opt="assureur" aria-label="Dossier pour mon assureur"></button>
+            <!-- proposé, jamais présumé : décoché à l'arrivée, la part des dossiers d'assurance n'est pas connue -->
+            <button class="switch" type="button" role="switch" aria-checked="false" data-opt="assureur" aria-label="Dossier pour mon assureur"></button>
           </li>
           <li class="row">
             <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
@@ -3532,13 +3557,13 @@ svg{display:block}
     </div>
 
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next">Confirmer ma demande <svg class="i"><use href="#i-arrow-r"/></svg></button>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next" id="dv-confirm">Confirmer ma demande <svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- ===================== 7/7 · Confirmation : le dossier arrive dans le planning et les réservations de l'atelier ===================== -->
-<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Le dossier rejoint votre planning et vos réservations" data-goulot="Entre le portable, WhatsApp et les e-&#8288;mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans votre outil et dans le Cockpit&nbsp;: véhicule, photos, chiffrage et créneau." data-verdict="a-valider" data-verdict-note="Comment votre outil reçoit-il le dossier (export, API), sans ressaisie&nbsp;?">
+<!-- ===================== 7/7 · Confirmation : le dossier est complet ; son passage dans l'outil en place reste à brancher, et se dit au conditionnel ===================== -->
+<section class="screen" data-product="devis" data-step="7" data-clock="8:10" data-title="Un seul dossier complet, à brancher sur votre outil" data-goulot="Entre le portable, WhatsApp et les e-&#8288;mails, une même demande se ressaisit à la main dans l'outil." data-effet="Le dossier arrive complet dans le Cockpit&nbsp;: véhicule, photos, fourchette et créneau. Il&nbsp;rejoindrait votre outil sans ressaisie, si celui-ci peut le recevoir." data-verdict="a-valider" data-verdict-note="À voir avec vous&nbsp;: votre outil peut-il recevoir ce dossier tel quel, pour que personne ne le ressaisisse&nbsp;?">
   <div class="m dv-s7">
     <header class="m-top dv-sitebar">
       <div class="dv-logo" role="img" aria-label="Modena"><svg class="logo-emblem" aria-hidden="true"><use href="#logo-emblem"/></svg><svg class="logo-word" aria-hidden="true"><use href="#logo-word"/></svg></div>
@@ -3549,7 +3574,8 @@ svg{display:block}
       <div class="dv-done">
         <svg class="dv-tick" viewBox="0 0 64 64" aria-hidden="true"><circle class="dv-tick-bg" cx="32" cy="32" r="30"/><circle class="dv-tick-ring" pathLength="1" cx="32" cy="32" r="29"/><path class="dv-tick-ok" pathLength="1" d="M19.500 33.500 28 42 45.500 23.500"/></svg>
         <div>
-          <p class="eyebrow">Confirmation · merci, Camille</p>
+          <!-- on s'adresse à la cliente par sa civilité et son nom, ceux qu'elle a donnés à l'écran 6 (devis.js) -->
+          <p class="eyebrow" id="dv-thanks">Merci, Madame Laurent</p>
           <h1 class="m-title">Votre dossier est créé</h1>
         </div>
       </div>
@@ -3574,25 +3600,28 @@ svg{display:block}
             <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
           </dl>
           <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Restitution dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h</b></span></p>
-          <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span><span class="chip">Dossier assureur</span></p>
+          <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span></p>
         </div>
       </article>
       <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
       <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
+      <!-- affichée par devis.js quand la civilité, le prénom ou le nom saisis ne sont pas ceux du fil rouge -->
+      <p class="dv-refnote" id="dv-ref-who" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, le dossier reste au nom de Camille Laurent.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
         <ol class="dv-todo">
-          <li><b>1</b><p><strong>Sarah D., responsable du garage, confirme votre devis ferme</strong><span>Sous 2&nbsp;h ouvrées, par SMS et e-mail.</span></p></li>
-          <li><b>2</b><p><strong>Vous déposez votre 911 à l'atelier</strong><span id="dv-n2-s">Jeudi 17 déc. à 9&nbsp;h&nbsp;00, 17&nbsp;rue Pierre&nbsp;Curie.</span></p></li>
+          <li><b>1</b><p><strong>L'atelier confirme votre fourchette dans la journée</strong><span>Par SMS<span id="dv-n1-au"> au <span class="nowrap" id="dv-n1-tel">06&nbsp;39&nbsp;98&nbsp;00&nbsp;38</span></span> et par e-mail.</span></p></li>
+          <li><b>2</b><p><strong>Vous déposez votre 911 à l'atelier</strong><span><span id="dv-n2-s">Jeudi 17 déc. à 9&nbsp;h&nbsp;00, 17&nbsp;rue Pierre&nbsp;Curie.</span> Devis ferme à l'état des lieux, voiture devant nous.</span></p></li>
           <li><b>3</b><p><strong>Vous suivez chaque étape</strong><span>Photos dans votre Espace Client&nbsp;; la teinte se valide à l'atelier, à la lumière.</span></p></li>
         </ol>
       </div>
     </div>
 
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="cockpit-1">Voir le dossier dans le Cockpit <svg class="i"><use href="#i-arrow-r"/></svg></button>
-      <button class="btn btn--ghost btn--block" type="button" data-go="client-1">Ouvrir mon Espace Client</button>
+      <!-- le bouton principal est celui de la cliente ; le Cockpit, côté direction, reste à portée en second (le dock y mène aussi) -->
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="client-1">Ouvrir mon Espace Client <svg class="i"><use href="#i-arrow-r"/></svg></button>
+      <button class="btn btn--ghost btn--block" type="button" data-go="cockpit-1">Voir le dossier dans le Cockpit</button>
     </div>
   </div>
 </section>
@@ -5713,7 +5742,8 @@ svg{display:block}
    (libellés de l'écran 3), arrivee (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier »)
    et livraison (« Mardi 22 déc., 17 h 30 », l'heure à partir de laquelle la
    voiture est rendue), en espaces ordinaires, la typographie étant posée à
-   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot'.
+   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
+   contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
   'use strict';
@@ -5741,17 +5771,51 @@ svg{display:block}
   /* Créneau de référence : celui que gardent l'Atelier et l'Espace Client ; le Cockpit, lui, suit le créneau choisi.
      Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
   const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
-  /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
+  /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche 06 39 98
+     que l'Arcep réserve aux œuvres audiovisuelles, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
+  const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
+  /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
-    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
+    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: false, courtoisie: false }, // options proposées, aucune cochée d'avance
   };
   S.mode = 'depot';
+  S.contact = S.contact || Object.assign({}, WHO);
+  /* De l'accueil à l'écran 1, la démonstration repart de zéro : chaque écran inscrit ici ce qu'il remet en place
+     (zones, créneau, options, coordonnées). D'un autre produit ou par « retour », rien ne bouge : le Cockpit et
+     l'écran 7 gardent les choix faits. core.js pose data-view sur #app avant d'appeler les crochets d'entrée ;
+     l'observateur n'est servi qu'après eux : pendant le crochet de l'écran 1, fromHome dit encore d'où l'on vient. */
+  const resets = [];
+  const app = $('#app');
+  let fromHome = true; // au chargement, la maquette s'ouvre sur l'accueil
+  if (app && window.MutationObserver) {
+    new MutationObserver(() => { fromHome = app.dataset.view === 'home'; }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  }
+  const digits = (v) => v.replace(/\D/g, '').length;
+  /* amène un élément au-dessus du fondu bas de son écran : seul le corps défile, le bouton principal ne bouge pas.
+     Dans le lecteur le téléphone est réduit : les mesures sont à l'échelle k, le défilement ne l'est pas */
+  const above = (el) => {
+    const body = el.closest('.m-body');
+    if (!body) return;
+    const r = body.getBoundingClientRect(), k = r.height / body.offsetHeight || 1;
+    const over = (el.getBoundingClientRect().bottom - r.bottom) / k + 30;
+    if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
+  };
+  /* champ à compléter : le message s'affiche sous les champs, le champ est désigné et reçoit le focus */
+  const refuse = (err, field, msg) => {
+    field.setAttribute('aria-invalid', 'true');
+    err.innerHTML = icon('alert', 'i--s') + '<span>' + msg + '</span>';
+    err.hidden = false;
+    field.focus();
+    above(err);
+  };
+  const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = true; };
 
   /* ---------- 1 · le site : prix en ligne, rendez-vous PPF, estimation sur photos ---------- */
   const s1 = screen(1);
   if (s1) {
     const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
     const slots = $$('.dv-ppf-slot', s1);
+    const nom = $('#dv-ppf-nom', s1), tel = $('#dv-ppf-tel', s1), err = $('#dv-ppf-err', s1);
     const pick = (b) => slots.forEach((x) => radio(x, x === b));
     // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
     const reveal = () => {
@@ -5765,7 +5829,7 @@ svg{display:block}
       box.hidden = !on;
       if (on) MO.later(reveal, 40);
     };
-    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); };
+    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); accept(err, [nom, tel]); };
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
@@ -5782,18 +5846,31 @@ svg{display:block}
        un second appui rapide (double toucher, double clic) n'ouvre pas l'estimation */
     let askedAt = 0;
     s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
-    $('#dv-ppf-go', s1).addEventListener('click', () => {
+    /* la demande ne part pas sans un nom et un mobile : c'est par SMS que l'atelier confirme */
+    const no = (field, msg) => { refuse(err, field, msg); MO.later(reveal, 40); }; // l'encart a grandi d'un message : le bouton reste au-dessus du fondu
+    const send = () => {
+      accept(err, [nom, tel]);
+      if (!nom.value.trim()) return no(nom, 'Indiquez votre nom, pour que l\'atelier sache qui attendre.');
+      if (digits(tel.value) < 10) return no(tel, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le rendez-vous par SMS.');
       askedAt = Date.now();
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
+      $('#dv-ppf-num', s1).textContent = tel.value.trim().replace(/ /g, NB);
       ask.hidden = true;
       ok.hidden = false;
       ok.focus();
+    };
+    $('#dv-ppf-go', s1).addEventListener('click', send);
+    [nom, tel].forEach((f) => {
+      f.addEventListener('input', () => accept(err, [f]));
+      // Entrée dans un champ envoie la demande, comme le bouton
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
     });
     MO.onEnter('devis', 1, reset);
+    resets.push(() => { nom.value = nom.defaultValue; tel.value = tel.defaultValue; });
   }
 
-  /* ---------- 2 · plaque → véhicule reconnu : modèle, année exacte, génération, code teinte constructeur ---------- */
+  /* ---------- 2 · plaque → véhicule reconnu : modèle, génération, date de première mise en circulation ; le code teinte n'est que proposé ---------- */
   const s2 = screen(2);
   if (s2) {
     const box = $('.dv-s2', s2), txt = $('#dv-plate-txt', s2), st = $('#dv-plate-state', s2);
@@ -5870,24 +5947,26 @@ svg{display:block}
       if (b) press(b, !b.classList.contains('on'));
     });
     S.zones = picked().map((z) => z.dataset.zone); // zones déclarées, reprises par le Cockpit : la présélection avant tout clic
+    // remise à zéro : les deux zones et les deux types du scénario, tels que la page les présélectionne
+    const types = $$('#dv-types .dv-pick', s3), zones0 = picked(), types0 = types.filter((b) => b.classList.contains('on'));
+    resets.push(() => {
+      zones.forEach((z) => press(z, zones0.indexOf(z) > -1));
+      types.forEach((b) => press(b, types0.indexOf(b) > -1));
+      sync();
+    });
   }
 
   /* ---------- 4 · photos guidées ---------- */
   const s4 = screen(4);
   if (s4) {
-    const cam = $('#dv-cam', s4), photos = $$('#dv-cam > .dv-photo', s4), thumbs = $$('.dv-thumb', s4);
+    const cam = $('#dv-cam', s4), thumbs = $$('.dv-thumb', s4);
     const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4);
     const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Compteur'];
+    /* Ni flux d'appareil ni photo fabriquée : le viseur et les vignettes sont des emplacements vides.
+       La légende du viseur dit ce que la photo montrera ; les dégâts sont ceux du scénario, sur le côté droit. */
+    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le compteur kilométrique'];
     const run = sequence();
     let cur = 1, playing = false;
-
-    // Chaque vignette reçoit une copie réduite de sa photo
-    thumbs.forEach((t, k) => {
-      const copy = photos[k].cloneNode(true);
-      copy.classList.remove('on');
-      copy.removeAttribute('data-k');
-      $('.dv-thumb-img', t).prepend(copy);
-    });
 
     const sync = () => {
       const n = thumbs.filter((t) => t.classList.contains('done')).length;
@@ -5901,10 +5980,10 @@ svg{display:block}
     const select = (k) => {
       cur = k;
       cam.dataset.k = k;
-      photos.forEach((p, i) => p.classList.toggle('on', i === k));
       thumbs.forEach((t, i) => t.classList.toggle('sel', i === k));
       $('#dv-cam-n', s4).textContent = (k + 1) + '/4';
       $('#dv-cam-l', s4).textContent = LABELS[k];
+      $('#dv-cam-what', s4).textContent = WHAT[k];
       sync();
     };
     const shoot = (k) => {
@@ -5955,26 +6034,10 @@ svg{display:block}
   const s5 = screen(5);
   if (s5) {
     const box = $('.dv-s5', s5), detail = $('#dv-detail', s5), zref = $('#dv-zref', s5);
-    const lo = $('#dv-lo', s5), hi = $('#dv-hi', s5);
     const ZONES = ['Aile arrière droite', 'Pare-chocs arrière']; // les zones du scénario, celles de l'estimation
-    // Montants avec une espace insécable normale : l'espace fine de Intl (U+202F) est presque invisible en Outfit
-    const euro = (n) => MO.fmt(Math.round(n)).replace(/\u202F/g, NB);
-    let turn = 0;
-    const climb = (el, from, to, dur) => {
-      const mine = turn, t0 = performance.now();
-      (function step(t) {
-        if (mine !== turn) return;
-        const k = Math.min(1, Math.max(0, (t - t0) / dur));
-        el.textContent = euro(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    };
-    const done = () => {
-      turn++;
-      box.removeAttribute('data-s');
-      lo.textContent = euro(1850);
-      hi.textContent = euro(2150);
-    };
+    /* La fourchette est écrite dans la page à sa valeur finale et n'en bouge pas : un prix qui grimpe
+       sous les yeux du client inquiète. L'analyse la voile un instant, puis la découvre telle quelle. */
+    const done = () => box.removeAttribute('data-s');
     MO.onEnter('devis', 5, () => {
       detail.open = false;
       // zones changées à l'écran 3 : l'estimation reste celle des 2 zones du scénario, et le dit
@@ -5983,13 +6046,12 @@ svg{display:block}
       done();
       if (reduced()) return;
       box.dataset.s = 'scan';
-      MO.later(() => {
-        box.removeAttribute('data-s');
-        climb(lo, 1200, 1850, 850);
-        climb(hi, 1500, 2150, 850);
-      }, 1500);
+      MO.later(done, 1500);
     });
     MO.onLeave('devis', 5, done);
+    // « Prenez rendez-vous à l'atelier » répond : le téléphone et les horaires, ceux du site public
+    $('#dv-visit', s5).addEventListener('click', () => MO.toast(
+      icon('phone', 'i--s') + '<span class="dv-toast">Rendez-vous au 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);
@@ -6086,8 +6148,50 @@ svg{display:block}
       S.opts[sw.dataset.opt] = !S.opts[sw.dataset.opt];
       paint(false);
     }));
-    MO.onEnter('devis', 6, () => { paint(false); MO.every(tick, 30000); });
+
+    /* coordonnées : les champs écrivent dans S.contact, que l'écran 7 relit */
+    const form = $('#dv-id', s6), err = $('#dv-id-err', s6), civ = $$('.dv-civ-b', s6);
+    const F = { prenom: $('#dv-f-prenom', s6), nom: $('#dv-f-nom', s6), mobile: $('#dv-f-mobile', s6), email: $('#dv-f-email', s6) };
+    const keys = Object.keys(F), fields = keys.map((k) => F[k]);
+    const fill = () => {
+      civ.forEach((b) => radio(b, b.textContent === S.contact.civilite));
+      keys.forEach((k) => { F[k].value = S.contact[k]; });
+      accept(err, fields);
+    };
+    keys.forEach((k) => F[k].addEventListener('input', () => { S.contact[k] = F[k].value.trim(); accept(err, [F[k]]); }));
+    $('.dv-civ', s6).addEventListener('click', (e) => {
+      const b = e.target.closest('.dv-civ-b');
+      if (b) { S.contact.civilite = b.textContent; civ.forEach((x) => radio(x, x === b)); }
+    });
+    form.addEventListener('submit', (e) => e.preventDefault()); // aucun envoi : la maquette ne sort pas de la page
+    $('#dv-known', s6).addEventListener('click', () => MO.toast(
+      icon('user', 'i--s') + '<span class="dv-toast">Déjà client' + NB + ': connectez-vous,<br>vos coordonnées se remplissent seules.</span>', 3200));
+    /* la demande ne part pas sans nom, mobile ni e-mail : le clic s'arrête ici, core.js ne change pas d'écran */
+    $('#dv-confirm', s6).addEventListener('click', (e) => {
+      const c = S.contact;
+      const bad = !c.nom ? [F.nom, 'Indiquez votre nom, pour que l\'atelier ouvre votre dossier.']
+        : digits(c.mobile) < 10 ? [F.mobile, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le créneau par SMS.']
+        : !/^\S+@\S+\.\S+$/.test(c.email) ? [F.email, 'Indiquez une adresse e-mail valide' + NB + ': votre estimation vous y est envoyée.']
+        : null;
+      accept(err, fields);
+      if (!bad) return;
+      e.preventDefault();
+      e.stopPropagation();
+      refuse(err, bad[0], bad[1]);
+    });
+
+    MO.onEnter('devis', 6, () => { paint(false); fill(); MO.every(tick, 30000); });
     paint(false);
+    fill();
+    // remise à zéro : créneau de référence, aucune option, coordonnées de la démonstration (mêmes objets : le Cockpit les lit)
+    resets.push(() => {
+      S.day = REF.day;
+      S.slot = REF.slot;
+      Object.keys(S.opts).forEach((k) => { S.opts[k] = false; });
+      Object.assign(S.contact, WHO);
+      paint(false);
+      fill();
+    });
   }
 
   const s7 = screen(7);
@@ -6100,14 +6204,25 @@ svg{display:block}
       $('#dv-t-opts', s7).innerHTML = '<span class="chip">' + icon('pin') + 'Modena Courbevoie</span>'
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
+      /* le mobile saisi à l'écran 6 : c'est là que la confirmation arrive. Le lecteur peut passer à l'écran 7 sans le bouton
+         « Confirmer » (flèches, barre du bas) : un numéro laissé incomplet ne s'affiche pas, la phrase reste entière */
+      $('#dv-n1-tel', s7).textContent = S.contact.mobile.replace(/ /g, NB);
+      $('#dv-n1-au', s7).hidden = digits(S.contact.mobile) < 10;
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
         + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : l'Atelier et l'Espace Client gardent celui de référence, le Cockpit suit le choix
+      /* on s'adresse à la cliente par sa civilité et son nom, tels que saisis ; autre nom que celui du fil rouge : la suite garde Camille Laurent, et le dit */
+      const c = S.contact;
+      $('#dv-thanks', s7).textContent = c.nom ? 'Merci, ' + c.civilite + ' ' + c.nom : 'Merci';
+      $('#dv-ref-who', s7).hidden = ['civilite', 'prenom', 'nom'].every((k) => c[k] === WHO[k]);
       const tick = () => { cd.textContent = left(P.outAt); };
       tick();
       MO.every(tick, 30000);
     });
   }
+
+  /* De l'accueil à l'écran 1 : tout ce que les écrans ont inscrit plus haut reprend sa valeur de départ */
+  MO.onEnter('devis', 1, () => { if (fromHome) resets.forEach((f) => f()); });
 })();
 
 ;
