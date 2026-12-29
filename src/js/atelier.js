@@ -993,7 +993,7 @@
       while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
       /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
          (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
-      while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight + 1) log.firstElementChild.remove();
+      while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight) log.firstElementChild.remove();
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
