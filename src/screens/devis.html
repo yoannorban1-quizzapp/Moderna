@@ -109,8 +109,8 @@
   </div>
 </section>
 
-<!-- ===================== 2/7 · Véhicule : la plaque suffit, modèle, année exacte et code teinte retrouvés ===================== -->
-<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture est reconnue" data-goulot="Le véhicule se saisit à la main&nbsp;; l'année exacte manque parfois." data-effet="La plaque suffit&nbsp;: modèle, année exacte et code teinte constructeur en deux secondes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: l'outil gratuit que vous utilisez ne donne pas l'année exacte, et la teinte se vérifie à l'atelier, pas à l'écran.">
+<!-- ===================== 2/7 · Véhicule : la plaque donne le modèle et la date de première mise en circulation ; le code teinte n'est que proposé, il se vérifie sur le véhicule à la réception ===================== -->
+<section class="screen" data-product="devis" data-step="2" data-clock="8:08" data-title="Une plaque, et la voiture est reconnue" data-goulot="Le véhicule se saisit à la main&nbsp;; l'année exacte manque parfois." data-effet="La plaque donne le modèle et la date de première mise en circulation. Le code teinte est proposé d'après la plaque, puis vérifié sur le véhicule à la réception." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: l'outil gratuit que vous utilisez ne donne pas l'année exacte, et la teinte se vérifie à l'atelier, pas à l'écran.">
   <div class="m dv-s2">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -121,7 +121,7 @@
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Votre immatriculation</h1>
-        <p class="m-lead">Nous retrouvons modèle, année et code teinte.</p>
+        <p class="m-lead">Elle donne le modèle et sa mise en circulation.</p>
       </div>
 
       <div class="dv-platebox">
@@ -146,13 +146,14 @@
           <h2 class="dv-id-name">911 Carrera&nbsp;S</h2>
         </div>
         <dl class="dv-specs">
-          <div class="dv-spec dv-spec--key"><dt>Année exacte</dt><dd>2021</dd></div>
+          <div class="dv-spec dv-spec--key"><dt>Mise en circulation</dt><dd>2021</dd></div>
           <div class="dv-spec dv-spec--key"><dt>Génération</dt><dd>992</dd></div>
           <div class="dv-spec"><dt>Carrosserie</dt><dd>Coupé</dd></div>
         </dl>
+        <!-- le code teinte n'est pas un acquis de la plaque : une proposition, que l'atelier vérifie sur le véhicule à la réception -->
         <div class="dv-paint">
-          <p class="dv-paint-pill"><svg class="i i--s"><use href="#i-spray"/></svg><span>Craie · code <b class="mono">M9A</b> (constructeur)</span></p>
-          <p class="dv-paint-note"><svg class="i i--s"><use href="#i-eye"/></svg><span>La teinte se vérifie sur plaquette, à l'atelier.</span></p>
+          <svg class="i"><use href="#i-spray"/></svg>
+          <p><b>Teinte Craie · code <span class="mono">M9A</span></b><span>Code proposé d'après la plaque, vérifié sur le véhicule à la réception.</span></p>
         </div>
       </article>
     </div>

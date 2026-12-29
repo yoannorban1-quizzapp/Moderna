@@ -123,7 +123,7 @@
     MO.onEnter('devis', 1, reset);
   }
 
-  /* ---------- 2 · plaque → véhicule reconnu : modèle, année exacte, génération, code teinte constructeur ---------- */
+  /* ---------- 2 · plaque → véhicule reconnu : modèle, génération, date de première mise en circulation ; le code teinte n'est que proposé ---------- */
   const s2 = screen(2);
   if (s2) {
     const box = $('.dv-s2', s2), txt = $('#dv-plate-txt', s2), st = $('#dv-plate-state', s2);
