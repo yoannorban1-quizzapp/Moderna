@@ -361,7 +361,7 @@
       scrollTo(supBody, supBody.scrollHeight);
       MO.later(function () {
         $('.ec-bubble', r).innerHTML = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-          '<p>Merci, c\'est noté. La pièce arrive demain matin' + NB + '; votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
+          '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
         scrollTo(supBody, supBody.scrollHeight);
       }, 1000);
     }, 700);

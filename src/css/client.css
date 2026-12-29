@@ -230,6 +230,8 @@
 .ec-bill-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ec-amount{font:600 24px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ec-chip-wide{align-self:flex-start;height:28px}
+/* pourquoi la date ne bouge pas : la pièce est en stock, livrée avant le remontage */
+.ec-bill-why{margin-top:-6px;text-wrap:pretty}
 .ec-lines{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line);font-size:13.500px;color:var(--text-2)}
 .ec-lines p{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 .ec-lines .ec-total{font-size:15px;font-weight:600;color:var(--text)}
