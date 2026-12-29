@@ -44,14 +44,18 @@
 
       <!-- les trois modes de vente, réglés par le dirigeant pour chaque prestation de son catalogue :
            le prix en ligne renvoie à sa réservation actuelle, le PPF se vend en face à face,
-           l'estimation sur photos (la suite de la démonstration) chiffre ce qui ne se chiffre pas sans voir -->
+           l'estimation sur photos (la suite de la démonstration) chiffre ce qui ne se chiffre pas sans voir.
+           Les intitulés sont ceux que le site public liste parmi ses sept prestations (lavage intégral, céramique,
+           PPF et covering, carrosserie et peinture, jantes) ; polissage et vitres teintées ne sont rangés nulle part,
+           faute de savoir comment ils se vendent -->
+
       <ul class="dv-modes" aria-label="Trois façons d'obtenir votre prix">
         <li class="glass dv-card rise" style="--i:2">
           <button class="dv-mode" type="button" id="dv-book">
             <span class="ico"><svg class="i"><use href="#i-calendar"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Prix en ligne</span><span class="dv-mode-act">Réserver<svg class="i i--s" aria-hidden="true"><use href="#i-chev-r"/></svg></span></span>
-              <b class="dv-mode-t">Lavage, céramique</b>
+              <b class="dv-mode-t">Lavage intégral, céramique</b>
               <span class="dv-mode-s">Prix fixe ou «&nbsp;à partir de&nbsp;», selon le gabarit.</span>
             </span>
           </button>
@@ -61,7 +65,7 @@
             <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Sur rendez-vous</span><span class="dv-mode-act">Venir voir<svg class="i i--s dv-mode-chev" aria-hidden="true"><use href="#i-chev-d"/></svg></span></span>
-              <b class="dv-mode-t">Films de protection (PPF)</b>
+              <b class="dv-mode-t">PPF et covering</b>
               <span class="dv-mode-s">Face avant ou intégral&nbsp;: venez voir et toucher les films.</span>
             </span>
           </button>
@@ -90,7 +94,7 @@
             <span class="ico"><svg class="i"><use href="#i-camera"/></svg></span>
             <span class="dv-mode-main">
               <span class="dv-mode-top"><span class="dv-mode-k">Estimation sur photos</span><svg class="i i--s dv-mode-go" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
-              <b class="dv-mode-t">Carrosserie, déchromage, jantes</b>
+              <b class="dv-mode-t">Carrosserie et peinture, jantes</b>
               <span class="dv-mode-s">Une plaque, 4 photos&nbsp;: une fourchette en 3&nbsp;minutes, 24&nbsp;h/24.</span>
             </span>
           </button>
