@@ -6,7 +6,8 @@
    (libellés de l'écran 3), arrivee (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier »)
    et livraison (« Mardi 22 déc., 17 h 30 », l'heure à partir de laquelle la
    voiture est rendue), en espaces ordinaires, la typographie étant posée à
-   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot'.
+   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
+   contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
   'use strict';
@@ -34,17 +35,41 @@
   /* Créneau de référence : celui que gardent l'Atelier et l'Espace Client ; le Cockpit, lui, suit le créneau choisi.
      Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
   const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
-  /* Choix partagés entre l'écran 6 (créneau) et l'écran 7 (récapitulatif) */
+  /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche que
+     l'Arcep réserve aux œuvres de fiction, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
+  const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
+  /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
     mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: true, courtoisie: false },
   };
   S.mode = 'depot';
+  S.contact = S.contact || Object.assign({}, WHO);
+  const digits = (v) => v.replace(/\D/g, '').length;
+  /* amène un élément au-dessus du fondu bas de son écran : seul le corps défile, le bouton principal ne bouge pas.
+     Dans le lecteur le téléphone est réduit : les mesures sont à l'échelle k, le défilement ne l'est pas */
+  const above = (el) => {
+    const body = el.closest('.m-body');
+    if (!body) return;
+    const r = body.getBoundingClientRect(), k = r.height / body.offsetHeight || 1;
+    const over = (el.getBoundingClientRect().bottom - r.bottom) / k + 30;
+    if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
+  };
+  /* champ à compléter : le message s'affiche sous les champs, le champ est désigné et reçoit le focus */
+  const refuse = (err, field, msg) => {
+    field.setAttribute('aria-invalid', 'true');
+    err.innerHTML = icon('alert', 'i--s') + '<span>' + msg + '</span>';
+    err.hidden = false;
+    field.focus();
+    above(err);
+  };
+  const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = true; };
 
   /* ---------- 1 · le site : prix en ligne, rendez-vous PPF, estimation sur photos ---------- */
   const s1 = screen(1);
   if (s1) {
     const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
     const slots = $$('.dv-ppf-slot', s1);
+    const nom = $('#dv-ppf-nom', s1), tel = $('#dv-ppf-tel', s1), err = $('#dv-ppf-err', s1);
     const pick = (b) => slots.forEach((x) => radio(x, x === b));
     // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
     const reveal = () => {
@@ -58,7 +83,7 @@
       box.hidden = !on;
       if (on) MO.later(reveal, 40);
     };
-    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); };
+    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); accept(err, [nom, tel]); };
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
@@ -75,13 +100,25 @@
        un second appui rapide (double toucher, double clic) n'ouvre pas l'estimation */
     let askedAt = 0;
     s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
-    $('#dv-ppf-go', s1).addEventListener('click', () => {
+    /* la demande ne part pas sans un nom et un mobile : c'est par SMS que l'atelier confirme */
+    const no = (field, msg) => { refuse(err, field, msg); MO.later(reveal, 40); }; // l'encart a grandi d'un message : le bouton reste au-dessus du fondu
+    const send = () => {
+      accept(err, [nom, tel]);
+      if (!nom.value.trim()) return no(nom, 'Indiquez votre nom, pour que l\'atelier sache qui attendre.');
+      if (digits(tel.value) < 10) return no(tel, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le rendez-vous par SMS.');
       askedAt = Date.now();
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
+      $('#dv-ppf-num', s1).textContent = tel.value.trim().replace(/ /g, NB);
       ask.hidden = true;
       ok.hidden = false;
       ok.focus();
+    };
+    $('#dv-ppf-go', s1).addEventListener('click', send);
+    [nom, tel].forEach((f) => {
+      f.addEventListener('input', () => accept(err, [f]));
+      // Entrée dans un champ envoie la demande, comme le bouton
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
     });
     MO.onEnter('devis', 1, reset);
   }
@@ -379,8 +416,41 @@
       S.opts[sw.dataset.opt] = !S.opts[sw.dataset.opt];
       paint(false);
     }));
-    MO.onEnter('devis', 6, () => { paint(false); MO.every(tick, 30000); });
+
+    /* coordonnées : les champs écrivent dans S.contact, que l'écran 7 relit */
+    const form = $('#dv-id', s6), err = $('#dv-id-err', s6), civ = $$('.dv-civ-b', s6);
+    const F = { prenom: $('#dv-f-prenom', s6), nom: $('#dv-f-nom', s6), mobile: $('#dv-f-mobile', s6), email: $('#dv-f-email', s6) };
+    const keys = Object.keys(F), fields = keys.map((k) => F[k]);
+    const fill = () => {
+      civ.forEach((b) => radio(b, b.textContent === S.contact.civilite));
+      keys.forEach((k) => { F[k].value = S.contact[k]; });
+      accept(err, fields);
+    };
+    keys.forEach((k) => F[k].addEventListener('input', () => { S.contact[k] = F[k].value.trim(); accept(err, [F[k]]); }));
+    $('.dv-civ', s6).addEventListener('click', (e) => {
+      const b = e.target.closest('.dv-civ-b');
+      if (b) { S.contact.civilite = b.textContent; civ.forEach((x) => radio(x, x === b)); }
+    });
+    form.addEventListener('submit', (e) => e.preventDefault()); // aucun envoi : la maquette ne sort pas de la page
+    $('#dv-known', s6).addEventListener('click', () => MO.toast(
+      icon('user', 'i--s') + '<span class="dv-toast">Déjà client' + NB + ': connectez-vous,<br>vos coordonnées se remplissent seules.</span>', 3200));
+    /* la demande ne part pas sans nom, mobile ni e-mail : le clic s'arrête ici, core.js ne change pas d'écran */
+    $('#dv-confirm', s6).addEventListener('click', (e) => {
+      const c = S.contact;
+      const bad = !c.nom ? [F.nom, 'Indiquez votre nom, pour que l\'atelier ouvre votre dossier.']
+        : digits(c.mobile) < 10 ? [F.mobile, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le créneau par SMS.']
+        : !/^\S+@\S+\.\S+$/.test(c.email) ? [F.email, 'Indiquez une adresse e-mail valide' + NB + ': votre estimation vous y est envoyée.']
+        : null;
+      accept(err, fields);
+      if (!bad) return;
+      e.preventDefault();
+      e.stopPropagation();
+      refuse(err, bad[0], bad[1]);
+    });
+
+    MO.onEnter('devis', 6, () => { paint(false); fill(); MO.every(tick, 30000); });
     paint(false);
+    fill();
   }
 
   const s7 = screen(7);

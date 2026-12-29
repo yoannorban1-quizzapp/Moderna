@@ -74,9 +74,15 @@
                 <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="jeudi 17 déc. à&nbsp;12&nbsp;h&nbsp;30"><span>jeu. 17 déc.</span><b>12&nbsp;h&nbsp;30</b></button>
                 <button class="dv-ppf-slot" type="button" role="radio" aria-checked="false" tabindex="-1" data-when="samedi 19 déc. à&nbsp;10&nbsp;h&nbsp;00"><span>sam. 19 déc.</span><b>10&nbsp;h&nbsp;00</b></button>
               </div>
+              <!-- nom et mobile : sans eux, l'atelier ne peut ni confirmer ni rappeler ; préremplis pour la démonstration, ils se modifient -->
+              <div class="dv-fields">
+                <label class="dv-field"><span>Votre nom</span><input type="text" id="dv-ppf-nom" name="nom" value="Camille Laurent" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" required></label>
+                <label class="dv-field"><span>Mobile</span><input type="tel" id="dv-ppf-tel" name="mobile" value="06 39 98 00 38" autocomplete="tel" inputmode="tel" enterkeyhint="send" required></label>
+              </div>
+              <p class="dv-err" id="dv-ppf-err" role="alert" hidden></p>
               <button class="btn btn--primary btn--sm btn--block" type="button" id="dv-ppf-go">Demander ce rendez-vous</button>
             </div>
-            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS.</span></p>
+            <p class="dv-ppf-ok" id="dv-ppf-ok" hidden tabindex="-1"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>Demande envoyée pour <b id="dv-ppf-when">mercredi 16 déc. à&nbsp;18&nbsp;h&nbsp;00</b>. Nous vous confirmerons le <span class="nowrap">rendez-vous</span> par SMS au <b class="nowrap" id="dv-ppf-num">06&nbsp;39&nbsp;98&nbsp;00&nbsp;38</b>.</span></p>
           </div>
         </li>
         <li class="glass--dark dv-card dv-card--photo rise" data-skin="ink" style="--i:4">
@@ -427,11 +433,6 @@
           <svg class="i"><use href="#i-building"/></svg>
           <p><b>Dépôt à l'atelier · 17&nbsp;rue Pierre&nbsp;Curie</b><span>Sarah D. vous accueille pour l'état des lieux.</span></p>
         </div>
-        <!-- coordonnées de la cliente, reprises de son compte : d'où viennent le prénom, le SMS et l'e-mail de l'écran 7 (DV-10, CT7) -->
-        <div class="row dv-place">
-          <svg class="i"><use href="#i-user"/></svg>
-          <p><b>Camille Laurent</b><span>06&nbsp;••&nbsp;••&nbsp;••&nbsp;38 · e-mail de votre compte</span></p>
-        </div>
         <div class="dv-days" id="dv-days" role="radiogroup" aria-label="Jour du dépôt">
           <button class="dv-day on" type="button" role="radio" aria-checked="true" data-d="2026-12-17"><span>jeu.</span><b>17</b><span>déc.</span></button>
           <button class="dv-day" type="button" role="radio" aria-checked="false" tabindex="-1" data-d="2026-12-18"><span>ven.</span><b>18</b><span>déc.</span></button>
@@ -459,6 +460,27 @@
         <p><b>Empreinte bancaire</b><span>Aucun débit avant la restitution.</span></p>
       </div>
 
+      <!-- coordonnées : de vrais champs, préremplis pour la démonstration et modifiables. Le parcours part du site, sans compte :
+           c'est ici que la cliente dit qui elle est, d'où viennent le « Madame Laurent », le SMS et l'e-mail de l'écran 7.
+           La demande ne part pas sans nom, mobile ni e-mail (devis.js) -->
+      <form class="dv-id" id="dv-id" novalidate aria-labelledby="dv-id-t">
+        <div class="dv-id-top">
+          <p class="eyebrow" id="dv-id-t">Vos coordonnées</p>
+          <button class="dv-link" type="button" id="dv-known">Déjà client&nbsp;?</button>
+        </div>
+        <div class="dv-fields">
+          <div class="dv-civ" role="radiogroup" aria-label="Civilité">
+            <button class="dv-civ-b on" type="button" role="radio" aria-checked="true">Madame</button>
+            <button class="dv-civ-b" type="button" role="radio" aria-checked="false" tabindex="-1">Monsieur</button>
+          </div>
+          <label class="dv-field"><span>Prénom</span><input type="text" id="dv-f-prenom" name="prenom" value="Camille" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+          <label class="dv-field"><span>Nom</span><input type="text" id="dv-f-nom" name="nom" value="Laurent" autocomplete="family-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" required></label>
+          <label class="dv-field"><span>Mobile</span><input type="tel" id="dv-f-mobile" name="mobile" value="06 39 98 00 38" autocomplete="tel" inputmode="tel" enterkeyhint="next" required></label>
+          <label class="dv-field dv-field--wide"><span>E-mail</span><input type="email" id="dv-f-email" name="email" value="camille.laurent@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="done" required></label>
+        </div>
+        <p class="dv-err" id="dv-id-err" role="alert" hidden></p>
+      </form>
+
       <div class="dv-optsbox">
         <p class="eyebrow">Options</p>
         <ul class="card dv-opts">
@@ -477,7 +499,7 @@
     </div>
 
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next">Confirmer ma demande <svg class="i"><use href="#i-arrow-r"/></svg></button>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next" id="dv-confirm">Confirmer ma demande <svg class="i"><use href="#i-arrow-r"/></svg></button>
     </div>
   </div>
 </section>
