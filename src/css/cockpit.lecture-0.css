@@ -1,0 +1,230 @@
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 0 : l'habillage commun aux sept écrans.
+   Les écrans ont chacun leur feuille : cockpit.lecture-1.css … cockpit.lecture-7.css.
+
+   Ce qu'est le mode lecture. Sur une fenêtre étroite (943 px de large au plus), le lecteur ne réduit plus le
+   Cockpit : il l'affiche à taille réelle, à la largeur de la zone d'affichage, et l'écran coule en hauteur.
+   Cette feuille et les sept suivantes en font une mise en page étroite : une colonne, un sujet par vue.
+
+   Le contrat (src/js/core.js, en-tête ; règles du lecteur dans src/css/base.css, « Mode lecture »)
+     1. Le produit se déclare prêt, sans condition : .device--desk{--lecture:1} (première règle ci-dessous).
+     2. Le lecteur pose alors #player.is-read, toujours avec .is-compact : les règles « compact » valent encore.
+     3. #player[data-read] dit la largeur de la zone : "s" moins de 600 px (téléphone), "m" de 600 à 719 px
+        (pliable tenu debout), "l" à partir de 720 px (pliable couché, tablette debout, jusqu'à 925 px).
+     4. Ni zoom ni transform : un pixel de la feuille est un pixel de l'écran.
+     5. Un seul défilement, vertical, dans #viewport ; jamais de défilement horizontal de la zone.
+     6. #viewport porte --view-x, --view-y, --view-w, --view-h (px) : la boîte visible, pour ce qui flotte.
+     7. L'appareil, la planche et l'écran actif prennent la hauteur du contenu, au moins celle de la zone.
+     8. La zone repart du haut à chaque écran et quand le mode change.
+     9. Le message éphémère (.toast) est fixé en haut de la zone par le lecteur.
+    10. Hors du mode lecture rien ne change : aux tailles de bureau, l'écran est identique au pixel.
+
+   LA RÈGLE : tout sélecteur de ces feuilles commence par .player.is-read (ou .player.is-read[data-read="…"]),
+   à l'exception de la déclaration --lecture (et du rayon du voile, qui suit la taille du lecteur). Chaque sélecteur
+   nomme aussi le Cockpit (.ck-…, #ck-…, .device--desk ou .screen[data-product="cockpit"]) : l'Atelier a son propre
+   mode lecture, et partage .chip, .seg, .btn, .eyebrow. Rien n'est retiré de cockpit.css : on redéfinit après, à
+   spécificité au moins égale. Le style en ligne d'un écran (gap de l'écran 5) se reprend avec !important.
+
+   Conventions du Cockpit en mode lecture
+     Gouttière    --ck-g : 12 px en "s", 16 px en "m" et "l". C'est la marge de la page et l'écart entre deux
+                  blocs (cartes, bandes, rangées de cartes). L'intérieur d'une carte garde 14 px.
+     Rayons       ceux de la fondation : carte --r-l, panneau dans une carte --r-m, pastille et bouton 999 px.
+     Textes       corps 13 px, texte secondaire 12 px, libellés (sur-titres, têtes de colonnes, pastilles,
+                  axes des graphiques) 11 à 12 px, titre de carte 15 px, titre d'écran 25 px (23 px en "s").
+                  Rien sous 11 px. Les textes passent à la ligne : ni « … », ni coupe.
+     Cibles       --ck-tap : 40 px de haut au moins pour tout ce qui se touche (bouton, segment, onglet,
+                  interrupteur, lien, fermeture), 44 px pour un champ et pour le pied d'un tiroir.
+                  8 px au moins entre deux cibles voisines ; les segments d'un même sélecteur (.seg) se
+                  touchent, c'est une seule commande. Les marques de graphique ([data-tv]) ne sont pas des commandes.
+     Largeurs     "s", "m", "l" par l'attribut data-read ; aucune requête de conteneur. Sous 360 px de fenêtre
+                  (zone = fenêtre en "s") : @media (max-width:359px). Téléphone couché : @media (max-height:479px).
+     Listes       une rangée prend la hauteur de son contenu (flex:none) ; un tableau dont les colonnes ne
+                  tiennent plus devient une liste de fiches étiquetées (libellés en ::before).
+     Ce qui flotte  voile, tiroir, fenêtre, notification : position:fixed, calés sur --view-* (voir plus bas).
+     Variables    posées sur .device--desk : --ck-g (gouttière), --ck-tap (cible), --ck-roles (largeur du choix de la
+                  vue en "m" et "l", 300 px).
+
+   Ce que fait cockpit.js en mode lecture, et seulement là (rien ne change aux tailles de bureau)
+     - les calculs qui dépendent de la largeur sont refaits quand elle change (rotation comprise) : libellés de la
+       barre du temps (écran 3), fenêtre de jours du planning (écran 5), tracé de l'histogramme (écran 6) ;
+     - l'infobulle d'une marque de graphique passe sous la marque quand la place manque au-dessus, dans la partie
+       visible de la zone ;
+     - écran 1 : les cases du point du jour portent data-k (l1 à l4, v1 à v4, t1 à t4, lc) pour se placer en grille ;
+     - écran 3 : un message rappelle le résultat simulé quand un levier change et que la carte du résultat est hors
+       de la vue ;
+     - écran 5 : #ck-plan porte data-de (premier jour montré) et la bande des jours (.seg.ck-days) est créée ;
+     - écran 6 : l'histogramme suit la largeur de sa carte et la hauteur --ck-chart-h.
+   ============================================================================= */
+
+/* Le Cockpit est prêt pour le mode lecture (lu par fit(), src/js/core.js) */
+.device--desk{--lecture:1}
+
+.player.is-read .device--desk{--ck-g:16px;--ck-tap:40px}
+.player.is-read[data-read="s"] .device--desk{--ck-g:12px}
+
+/* ---------- Gabarit : une colonne qui coule, gouttières régulières ---------- */
+.player.is-read .screen[data-product="cockpit"] .d-main{gap:var(--ck-g);padding:var(--ck-g) var(--ck-g) calc(var(--ck-g) + 8px)}
+/* les grands blocs gardent la hauteur de leur contenu : plus de hauteur fixe à se partager */
+.player.is-read :is(.ck-today,.ck-board,.ck-goul,.ck-sales,.ck-plan,.ck-acc,.ck-fin){flex:none}
+.player.is-read :is(.ck-today,.ck-goul,.ck-sales,.ck-acc,.ck-fin,.ck-col,.ck-kpis){gap:var(--ck-g)}
+/* Dans le dépôt ces rangées sont en flex:1 (base 0) pour se partager une hauteur fixe. À hauteur libre elles
+   resteraient égalisées : la plus haute sortirait de sa rangée et recouvrirait la suivante. */
+.player.is-read :is(.ck-dec-row,.ck-lev-row,.ck-q,.ck-stp,.ck-op,.ck-pay-r){flex:none}
+/* quelques cartes portent un flex en ligne (style="flex:1.180") : en colonne, elles reprennent la hauteur de leur contenu */
+.player.is-read .ck-col>.ck-card{flex:none!important}
+
+/* ---------- Barre de l'application et tête d'écran ----------
+   La barre latérale est masquée (la navigation entre les sept écrans est dans le dock du lecteur) : il reste le
+   choix de la vue, .ck-roles-c, dernier enfant de .d-main, que cockpit.js y ajoute. Rien de collant : la tête
+   défile avec la page, il n'y a donc rien à retirer sur un téléphone couché.
+     s      le choix de la vue est la première ligne de l'écran, sur toute la largeur ; dessous le sur-titre, le
+            titre, puis les commandes de la tête (.ck-head-r) sur leur propre ligne.
+     m, l   le choix de la vue est posé en haut à droite (--ck-roles de large) ; la tête est une grille de deux
+            colonnes : sur-titre et titre à gauche, en haut ; les commandes à droite, sous le choix de la vue.
+            La colonne de droite prend la largeur de ses commandes tant que celle du titre garde son plancher :
+            288 px dès que la zone le permet (un sur-titre y tient en deux lignes, coupées après un « · »),
+            jamais moins de 240 px. Les commandes qui ne tiennent plus passent à la ligne, alignées à droite. */
+.player.is-read .device--desk{--ck-roles:300px}
+.player.is-read .ck-roles-c{z-index:auto;justify-content:space-between;gap:12px}
+.player.is-read .ck-roles-c .seg{flex:1 1 auto;display:flex;padding:3px}
+.player.is-read .ck-roles-c .seg button{flex:1 1 auto}
+.player.is-read[data-read="s"] .ck-roles-c{position:static;order:-2;align-self:stretch}
+.player.is-read:not([data-read="s"]) .ck-roles-c{top:var(--ck-g);right:var(--ck-g);width:var(--ck-roles)}
+.player.is-read .ck-head{gap:10px 16px;min-height:0}
+.player.is-read .ck-head>div:first-child{min-width:0}
+.player.is-read .ck-head .eyebrow{margin-bottom:4px;line-height:1.45;white-space:normal;text-wrap:balance}
+.player.is-read .ck-head .d-title{white-space:normal;text-wrap:balance}
+.player.is-read .ck-head-r{flex-wrap:wrap;min-width:0}
+/* s : une colonne */
+.player.is-read[data-read="s"] .ck-head{flex-direction:column;align-items:stretch}
+.player.is-read[data-read="s"] .ck-head .d-title{font-size:23px}
+.player.is-read[data-read="s"] .ck-head-r .seg{flex:1 1 100%}
+/* compact : la carte du fil rouge descendait sous le choix de la vue */
+.player.is-read[data-read="s"] .ck-head-r:has(.ck-fil){padding-top:0}
+/* m, l : deux colonnes, 46 px (la hauteur du choix de la vue) et 8 px réservés en haut de celle de droite */
+.player.is-read:not([data-read="s"]) .ck-head{display:grid;grid-template-columns:minmax(clamp(240px,calc(100% - 356px),288px),1fr) minmax(var(--ck-roles),auto);align-items:start}
+.player.is-read:not([data-read="s"]) .ck-head-r{align-self:stretch;align-content:flex-end;justify-content:flex-end;padding-top:54px}
+
+/* ---------- Commandes : 40 px au moins ---------- */
+.player.is-read .ck-btn{height:var(--ck-tap);padding:0 14px;gap:7px;font-size:13.500px}
+.player.is-read .screen[data-product="cockpit"] .seg{padding:3px}
+.player.is-read .screen[data-product="cockpit"] .seg button{height:var(--ck-tap);padding:0 13px;font-size:13px}
+.player.is-read .screen[data-product="cockpit"] .seg button b{font-size:11.500px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg{display:flex}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{flex:1 1 auto;padding:0 8px;text-align:center}
+.player.is-read .ck-x{width:var(--ck-tap);height:var(--ck-tap)}
+.player.is-read .ck-x .i{width:18px;height:18px}
+/* lien dans une phrase : la zone sensible fait 40 px, la ligne garde sa hauteur */
+.player.is-read .ck-link{margin:-12px 0;padding:12px 0;font-size:13px}
+/* téléphone très étroit (moins de 360 px) : un libellé de segment passe sur deux lignes plutôt que de sortir du sélecteur */
+@media (max-width:359px){
+  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{padding:0 6px;font-size:12.500px;line-height:1.15;white-space:normal}
+}
+
+/* ---------- Pastilles et états ---------- */
+.player.is-read .screen[data-product="cockpit"] .chip{height:24px;padding:0 9px;font-size:12px}
+/* dans une tête d'écran, une longue pastille passe à la ligne au lieu de sortir de l'écran */
+.player.is-read .screen[data-product="cockpit"] .ck-head-r .chip{height:auto;min-height:24px;padding:3px 9px;border-radius:13px;line-height:1.3;white-space:normal}
+.player.is-read .ck-st{font-size:12px}
+.player.is-read .ck-eta{height:24px;padding:0 9px 0 7px;font-size:12px}
+.player.is-read .ck-eta--l{height:28px;padding:0 12px 0 9px;font-size:13px}
+.player.is-read .ck-fin-m{height:24px;font-size:12px}
+
+/* ---------- Cartes ---------- */
+.player.is-read .ck-card-h{flex-wrap:wrap;gap:4px 10px;min-height:0}
+.player.is-read .ck-h{font-size:15px;white-space:normal}
+.player.is-read .ck-hs{white-space:normal}
+/* Chiffres clés : quatre de front, deux par deux sur téléphone ; libellés et précisions passent à la ligne */
+.player.is-read[data-read="s"] .ck-kpis--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-kpi{padding:11px 14px 12px}
+.player.is-read .ck-kpi-l{align-items:flex-start;line-height:1.3;white-space:normal}
+.player.is-read .ck-kpi-l .i{flex:none;margin-top:1px}
+.player.is-read .ck-kpi-s{font-size:12px;white-space:normal}
+.player.is-read .ck-kpi .ck-st{align-items:flex-start;line-height:1.35;white-space:normal}
+.player.is-read .ck-kpi .ck-st .i{flex:none;margin-top:2px}
+.player.is-read .ck-kpi .ck-fin-m{height:auto;min-height:22px;padding-top:2px;padding-bottom:2px;border-radius:12px;line-height:1.25;white-space:normal}
+/* Barres horizontales */
+.player.is-read .ck-hbar>b{font-size:13px}
+.player.is-read .ck-hbar>span{font-size:12px}
+
+/* ---------- Infobulle : à sa largeur, bornée à l'écran, elle passe à la ligne plutôt que d'en sortir ---------- */
+.player.is-read .ck-tip{width:max-content;max-width:calc(100% - 16px);font-size:12px;white-space:normal}
+
+/* ---------- Ce qui flotte : voile, tiroir, fenêtre, notification ----------
+   Calés en position:fixed sur la boîte visible de la zone (--view-x, --view-y, --view-w, --view-h), ils ne
+   dépendent ni de la hauteur de la page ni de son défilement. Aucun ancêtre ne doit porter transform, filter,
+   backdrop-filter, contain ou will-change : le panneau se calerait sur lui (ne pas animer .screen ni .d-main).
+   cockpit.js n'a rien à poser : son calage du compact s'arrête seul (le panneau n'a plus d'offsetParent). */
+/* la page ne défile pas sous le voile */
+.player.is-read .viewport:has(.screen.is-active .ck-veil:not([hidden])){overflow-y:hidden}
+.player.is-read .ck-veil{position:fixed;inset:auto;left:var(--view-x);top:var(--view-y);width:var(--view-w);height:var(--view-h)}
+/* la zone a des coins arrondis que le voile, sorti du flux, doit reprendre. Ils tiennent à la taille du lecteur
+   (#app[data-size]), pas à la largeur de la zone : seules règles qui ne commencent pas par .player.is-read. */
+#app[data-size="m"] .player.is-read .ck-veil{border-radius:17px}
+#app[data-size="n"] .player.is-read .ck-veil{border-radius:0 0 26px 26px}
+/* Tiroir : à droite de la zone, sur toute sa hauteur moins 8 px ; sur téléphone il en prend la largeur.
+   Son en-tête (avec Fermer) et son pied restent en place, le corps défile entre les deux (règles du compact). */
+.player.is-read .ck-drawer{position:fixed;top:calc(var(--view-y) + 8px);right:auto;bottom:auto;left:calc(var(--view-x) + var(--view-w) - 8px - min(400px,var(--view-w) - 16px));width:min(400px,calc(var(--view-w) - 16px));height:calc(var(--view-h) - 16px)}
+.player.is-read .ck-dr-f{flex-wrap:wrap}
+.player.is-read .ck-dr-f .btn{flex:1 1 150px;height:44px}
+/* Fenêtre : centrée dans la zone, jamais plus haute qu'elle */
+.player.is-read .ck-modal{position:fixed;left:calc(var(--view-x) + var(--view-w)/2);top:calc(var(--view-y) + var(--view-h)/2);width:min(480px,calc(var(--view-w) - 16px));max-height:calc(var(--view-h) - 16px)}
+.player.is-read[data-read="s"] .ck-modal{padding:16px}
+/* Contenu d'un tiroir : textes à la taille de lecture, rien de coupé */
+/* le sur-titre d'un panneau passe à la ligne (après un « · » : cockpit.js lie les mots qui vont ensemble) ; son titre
+   se coupe en lignes équilibrées */
+.player.is-read :is(.ck-dr-h,.ck-modal) .eyebrow{white-space:normal;line-height:1.45}
+/* un numéro de dossier ou une heure ne se coupent pas (cockpit.js les pose dans un .nocaps) */
+.player.is-read .ck-dr-h .eyebrow .nocaps{white-space:nowrap}
+.player.is-read .ck-dr-t{text-wrap:balance}
+.player.is-read .ck-dr-id{flex-wrap:wrap;gap:6px 10px;font-size:13px;white-space:normal}
+.player.is-read .ck-dr-id>span:last-child{overflow:visible}
+/* sur téléphone la ligne d'identité ne tient pas toujours : plaque et client d'abord, le reste dessous, sans le « · »
+   qui les séparait (il resterait seul en bout de ligne) */
+.player.is-read[data-read="s"] .ck-dr-id>span:nth-child(3){display:none}
+.player.is-read[data-read="s"] .ck-dr-id>span:last-child{flex:1 1 100%}
+.player.is-read .ck-dr-k{font-size:12px}
+.player.is-read .ck-dr-k b{font-size:13px}
+.player.is-read .ck-dr-k>.ck-dr-m{font-size:13px}
+.player.is-read .ck-dr-sub{font-size:12px}
+.player.is-read .ck-dr-lock{font-size:13px}
+.player.is-read .ck-dr-eta{flex-wrap:wrap}
+.player.is-read .ck-dr-eta b{font-size:14px}
+.player.is-read .ck-dr-eta>div>span{font-size:12px}
+.player.is-read .ck-steps li{min-height:26px;font-size:13px}
+.player.is-read .ck-steps li::after{top:-8px;height:16px}
+.player.is-read .ck-steps li span{font-size:12px}
+.player.is-read .ck-dr-wait{font-size:13px}
+.player.is-read .ck-dr-wait b{font-size:13.500px}
+/* Champs de la fenêtre : 44 px de haut. Sur téléphone, un champ par ligne et 16 px de corps (un champ plus petit fait
+   zoomer le téléphone à la saisie) ; au-delà, ville et e-mail côte à côte, à 14 px : les valeurs proposées y tiennent entières. */
+.player.is-read .ck-field{font-size:12px}
+.player.is-read .ck-field input{height:44px;font-size:14px}
+.player.is-read .ck-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.900fr)}
+.player.is-read[data-read="s"] .ck-fields{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .ck-field input{font-size:16px}
+@media (max-width:359px){
+  .player.is-read[data-read="s"] .ck-field input{padding:0 10px;font-size:14.500px}
+}
+.player.is-read .ck-incl{font-size:13px}
+.player.is-read .ck-incl li{align-items:flex-start}
+.player.is-read .ck-incl .i{flex:none;margin-top:2px}
+
+/* Notification (écran 1) : à la place du message éphémère, en haut de la zone, sur le choix de la vue (au centre sur
+   téléphone, à droite au-delà). Les deux ne s'affichent jamais ensemble (cockpit.js). Version courte, comme en compact :
+   le prix et l'heure sont dans la première ligne du fil « En direct ». */
+.player.is-read .ck-notif-host{position:fixed;left:calc(var(--view-x) + var(--ck-g));right:auto;top:calc(var(--view-y) + var(--ck-g) - 4px);width:calc(var(--view-w) - 2*var(--ck-g));display:flex;justify-content:flex-end;pointer-events:none}
+.player.is-read[data-read="s"] .ck-notif-host{justify-content:center}
+.player.is-read .ck-notif{height:auto;min-height:54px;max-width:100%;padding:5px 18px 5px 8px;gap:4px 9px;flex-wrap:wrap;font-size:13.500px;line-height:1.25;white-space:normal;pointer-events:auto}
+.player.is-read .ck-notif .ck-fi{width:30px;height:30px}
+.player.is-read .ck-notif .ck-fi .i{width:16px;height:16px}
+
+/* ---------- Faibles hauteurs : téléphone couché (zone de 312 px de haut à 760 × 390) ----------
+   Rien de collant ne reste : l'en-tête et le pied d'un tiroir défilent avec son contenu, sans quoi ils en
+   prendraient la moitié de la hauteur. */
+@media (max-height:479px){
+  .player.is-read .ck-drawer .ck-dr-h,.player.is-read .ck-drawer .ck-dr-f{position:static}
+  /* la fenêtre d'invitation : comme sur téléphone debout */
+  .player.is-read .ck-fields{grid-template-columns:minmax(0,1fr)}
+  .player.is-read .ck-field input{font-size:16px}
+}

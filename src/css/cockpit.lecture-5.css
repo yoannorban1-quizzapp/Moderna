@@ -1,0 +1,116 @@
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 5 · Planning : la charge se lit par poste.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, la carte du fil rouge (#ck-fil : les trois dates de la 911), l'alerte du jeudi (#ck-plan-chip)
+     créneau     .ck-sug : le créneau du soir proposé pour la G63, et son bouton (« Proposer aux peintres », puis « Annuler »)
+     jours       .ck-days : les six jours de la semaine, ceux qu'on voit sont allumés (créé par cockpit.js, en mode lecture seulement)
+     planning    #ck-plan : une grille de 7 colonnes (les postes, puis lundi à samedi) et 13 rangées
+                 (têtes des jours, onze postes, restitutions). 91 enfants directs, sept par rangée.
+
+   Ordre de lecture voulu : tête et alerte, le créneau proposé, les jours, puis le planning, poste par poste.
+
+   Ce qu'on voit du planning : les postes, et une fenêtre de jours qui se suivent.
+     s   un jour par vue.
+     m   trois jours.
+     l   quatre jours.
+   cockpit.js pose data-de="1" à "6" sur #ck-plan (premier jour de la fenêtre : 1 lundi, 6 samedi). Les règles ci-dessous
+   masquent les autres colonnes, et retiennent la fenêtre en fin de semaine (en "m", data-de 4, 5 ou 6 montrent jeudi à
+   samedi). cockpit.js compte les têtes de jour visibles pour connaître la taille de la fenêtre : changer ici le nombre de
+   jours par largeur suffit, à condition de changer ensemble grid-template-columns et les règles [data-de].
+   À l'entrée : d'aujourd'hui à jeudi si la fenêtre les contient (m, l), sinon jeudi, le jour de l'alerte (s).
+   « Proposer aux peintres » ramène le jeudi dans la fenêtre avant de déplacer la G63.
+
+   Reste à finir (agent de l'écran 5) : la bande des jours (dessin de l'état « vu », rappel de l'alerte du jeudi),
+   la hauteur des rangées sur téléphone (onze postes : la page est longue), la colonne des postes à 320 px,
+   la case du soir des cabines le jeudi, le premier regard à 829 × 560 (la première rangée du planning s'y voit à peine).
+   ============================================================================= */
+
+/* l'écran 5 porte un gap en ligne (12 px) sur .d-main : il reprend la gouttière commune */
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{gap:var(--ck-g)!important}
+
+/* ---------- Fil rouge, alerte ---------- */
+.player.is-read .ck-fil{padding:8px 12px}
+.player.is-read .ck-fil dl{gap:3px 12px;font-size:12px;white-space:normal}
+.player.is-read .ck-fil-car{white-space:nowrap}
+.player.is-read[data-read="s"] .ck-fil{flex:1 1 100%}
+.player.is-read[data-read="s"] .ck-fil dl{grid-template-columns:auto minmax(0,1fr)}
+/* m, l : la carte du fil rouge et l'alerte passent sous le titre, sur toute la largeur de la tête ; sous le choix de la
+   vue elles laissaient la moitié gauche vide et prenaient 22 px de plus */
+.player.is-read:not([data-read="s"]) .ck-head-r:has(.ck-fil){grid-column:1/-1;justify-content:flex-start;padding-top:0}
+
+/* ---------- Créneau proposé ---------- */
+.player.is-read .ck-sug{flex-wrap:wrap;gap:10px 12px;padding:12px 14px}
+.player.is-read .ck-sug p{flex:1 1 0;font-size:13px;line-height:1.45}
+.player.is-read[data-read="s"] .ck-sug .btn{flex:1 1 100%}
+
+/* ---------- Les jours : six boutons, ceux de la fenêtre sont allumés ----------
+   La bande porte aussi .seg : mêmes pastilles que les autres choix du Cockpit. Les sélecteurs reprennent ceux de
+   cockpit.lecture-0.css (.screen[data-product="cockpit"] .seg button), un cran plus précis. */
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days{flex:none;display:flex;align-self:stretch}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button b{font-size:13px;font-weight:600}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;flex-direction:column;gap:2px;height:46px;padding:0 2px;font-size:12px;line-height:1.1}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button b{font-size:14px}
+/* plusieurs jours allumés : une seule plage */
+.player.is-read .seg.ck-days button.on:has(+ button.on){border-top-right-radius:0;border-bottom-right-radius:0}
+.player.is-read .seg.ck-days button.on + button.on{border-top-left-radius:0;border-bottom-left-radius:0}
+/* aujourd'hui : souligné ; jeudi, tant que la décision reste à prendre : un point d'alerte */
+.player.is-read .seg.ck-days button.is-today b{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:3px}
+.player.is-read .seg.ck-days button.is-alert::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.player.is-read[data-read="s"] .seg.ck-days button.is-alert{position:relative}
+.player.is-read[data-read="s"] .seg.ck-days button.is-alert::after{position:absolute;top:6px;right:6px}
+
+/* ---------- Le planning ---------- */
+.player.is-read .ck-plan{flex:none;grid-template-rows:none;grid-auto-rows:auto;gap:4px}
+.player.is-read[data-read="s"] .ck-plan{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read[data-read="m"] .ck-plan{grid-template-columns:132px repeat(3,minmax(0,1fr))}
+.player.is-read[data-read="l"] .ck-plan{grid-template-columns:146px repeat(4,minmax(0,1fr))}
+/* La fenêtre de jours. Enfant 7n+1 : le poste ; 7n+2 lundi … 7n+6 vendredi ; 7n samedi. */
+.player.is-read[data-read="s"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2)),
+.player.is-read[data-read="s"] .ck-plan[data-de="2"]>:not(:nth-child(7n+1),:nth-child(7n+3)),
+.player.is-read[data-read="s"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4)),
+.player.is-read[data-read="s"] .ck-plan:is([data-de="4"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+5)),
+.player.is-read[data-read="s"] .ck-plan[data-de="5"]>:not(:nth-child(7n+1),:nth-child(7n+6)),
+.player.is-read[data-read="s"] .ck-plan[data-de="6"]>:not(:nth-child(7n+1),:nth-child(7n)),
+.player.is-read[data-read="m"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4)),
+.player.is-read[data-read="m"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
+.player.is-read[data-read="m"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
+.player.is-read[data-read="m"] .ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)),
+.player.is-read[data-read="l"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
+.player.is-read[data-read="l"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
+.player.is-read[data-read="l"] .ck-plan:is([data-de="3"],[data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)){display:none}
+
+/* Têtes des jours */
+.player.is-read .ck-day{flex-wrap:wrap;gap:2px 8px;min-height:36px;padding:5px 10px;font-size:13px;white-space:normal}
+.player.is-read .ck-day small{font-size:12px}
+.player.is-read .ck-day .ck-st{font-size:12px}
+/* Postes : le nom et la charge, le rôle, la jauge */
+.player.is-read .ck-res{gap:2px;padding:7px 9px}
+.player.is-read .ck-res-t{flex-wrap:wrap;gap:0 6px;font-size:13px;line-height:1.25;white-space:normal}
+.player.is-read .ck-res-t span{font-size:12px}
+.player.is-read .ck-res small{font-size:12px;line-height:1.25;white-space:normal}
+.player.is-read .ck-res .meter{height:4px;margin-top:4px}
+/* Cases : deux demi-journées l'une sous l'autre, le détail passe à la ligne */
+.player.is-read .ck-cell{grid-template-rows:repeat(2,minmax(26px,auto));gap:3px;padding:4px}
+.player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-wrap:wrap;gap:1px 5px;min-height:26px;padding:4px 7px;font-size:12.500px;line-height:1.2;white-space:normal;overflow:visible}
+.player.is-read .ck-b small{font-size:12px;letter-spacing:0}
+.player.is-read .ck-b .i{width:13px;height:13px}
+.player.is-read .ck-b--full{align-content:center}
+/* Jeudi des cabines : trois passages à gauche, la case du soir à droite */
+.player.is-read .ck-cell--eve{grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:repeat(3,minmax(26px,auto))}
+.player.is-read .ck-cell--eve.is-moved{grid-template-rows:repeat(2,minmax(26px,auto))}
+.player.is-read .ck-eve{padding:4px 2px;font-size:12px;white-space:normal}
+.player.is-read .ck-b--moved{flex:none;padding:4px 2px}
+/* Restitutions */
+.player.is-read .ck-lane-l{justify-content:flex-start;padding:9px;font-size:13px}
+.player.is-read .ck-lane-l small{font-size:12px;line-height:1.3}
+.player.is-read .ck-plan-n{font-size:12px;line-height:1.3}
+.player.is-read .ck-plan-n .i{width:13px;height:13px}
+.player.is-read .ck-lane{gap:5px;padding:9px 10px;font-size:12.500px}
+.player.is-read .ck-lane b{font-size:13px;white-space:normal}
+.player.is-read .ck-lane ul{gap:4px}
+.player.is-read .ck-lane li{align-items:flex-start;white-space:normal}
+.player.is-read .ck-lane li .i{width:13px;height:13px;margin-top:1px}
+.player.is-read .ck-lane li.hot{padding:3px 9px}

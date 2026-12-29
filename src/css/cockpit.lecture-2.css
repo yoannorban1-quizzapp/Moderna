@@ -1,0 +1,71 @@
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 2 · Atelier : vos états, puis le flux, véhicule par véhicule.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, légende « Temps avant restitution » (#ck-legend : trois pastilles)
+     états       #ck-states : six compteurs pour tout le site (attendus, sur place, en cours, hors du garage, terminés, rendus)
+     barre       .ck-bar : onglets des prestations (#ck-flows), filtre (#ck-filter), mention de la source
+     flux        #ck-board : une étape par panneau (.ck-colm : nom, « Goulot », occupation), ses véhicules (.ck-car, des
+                 boutons qui ouvrent la fiche), la file d'attente (.ck-queue) et « Aucun véhicule » (.ck-none)
+     fiche       #ck-drawer-2 : tiroir, calé sur la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu : tête, états, onglets, filtre, puis les étapes dans l'ordre du flux, de haut en bas.
+     s   états deux par deux ; onglets deux par deux, filtre sur toute la largeur ; une étape par panneau, en-tête
+         au-dessus, deux véhicules de front.
+     m   états trois par trois ; onglets sur une rangée, mention et filtre dessous ; une étape par bande : son nom à
+         gauche, ses véhicules à droite, trois de front.
+     l   comme m, quatre véhicules de front.
+
+   Reste à finir (agent de l'écran 2) : hauteur avant le flux en "l" (à 829 × 560 la première bande commence vers 360 px
+   sur 482), longueur de la page sur téléphone (vingt-trois véhicules, quatre zones de haut : il n'y a pas de sélecteur
+   d'étape, il demanderait du JavaScript), rythme des bandes vides, fiche du véhicule relue à 360 px de large et sur
+   téléphone couché.
+   ============================================================================= */
+
+/* ---------- Vos états : six compteurs ---------- */
+.player.is-read .ck-states{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;padding:12px 4px}
+.player.is-read[data-read="s"] .ck-states{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-state{justify-content:flex-start;gap:3px;padding:0 12px}
+.player.is-read .ck-states .ck-state{border-left:1px solid var(--line)}
+.player.is-read:not([data-read="s"]) .ck-states .ck-state:nth-child(3n+1),.player.is-read[data-read="s"] .ck-states .ck-state:nth-child(2n+1){border-left:0}
+.player.is-read .ck-state-l{align-items:flex-start;font-size:12px;line-height:1.3;white-space:normal}
+.player.is-read .ck-state-l .i{margin-top:1px}
+.player.is-read .ck-state-v{flex-wrap:wrap;gap:0 7px}
+.player.is-read .ck-state-v span{font-size:12px;line-height:1.3;white-space:normal}
+
+/* ---------- Onglets, filtre, source ---------- */
+.player.is-read .ck-bar{flex-wrap:wrap;gap:10px 12px}
+.player.is-read .ck-tabs{flex:1 1 100%;flex-wrap:wrap;gap:8px}
+.player.is-read[data-read="s"] .ck-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-tab{height:var(--ck-tap);justify-content:center;padding:0 14px;font-size:13px}
+.player.is-read .ck-tab b{font-size:11.500px}
+.player.is-read .ck-src-note{flex:1 1 200px;justify-content:flex-start;font-size:12px;line-height:1.35;white-space:normal}
+.player.is-read[data-read="s"] .ck-src-note{order:3;flex-basis:100%}
+.player.is-read[data-read="s"] #ck-filter{flex:1 1 100%}
+
+/* ---------- Le flux : une étape par panneau, dans l'ordre, de haut en bas ---------- */
+.player.is-read .ck-board{display:flex;flex-direction:column;gap:8px}
+.player.is-read .ck-colm{--n:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:start;gap:8px;padding:10px}
+.player.is-read .ck-colm-h{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 2px}
+.player.is-read .ck-colm-t{flex:1;flex-wrap:wrap;justify-content:flex-start;gap:2px 10px;font-size:14px;white-space:normal}
+.player.is-read .ck-jam{font-size:12px}
+.player.is-read .ck-colm-c{flex:0 0 116px;margin-top:0;font-size:11.500px}
+.player.is-read .ck-queue,.player.is-read .ck-none{grid-column:1/-1;font-size:12px}
+.player.is-read .ck-none{place-items:center start;min-height:22px;padding:0 2px}
+/* m, l : une bande par étape. Le nom, « Goulot » et l'occupation à gauche, les véhicules à droite */
+.player.is-read:not([data-read="s"]) .ck-colm{--n:3;position:relative;min-height:84px;padding-left:176px}
+.player.is-read[data-read="l"] .ck-colm{--n:4}
+/* (grid-column:auto : un enfant en position absolue d'une grille se cale sinon sur sa zone de grille, pas sur le panneau) */
+.player.is-read:not([data-read="s"]) .ck-colm-h{position:absolute;left:14px;top:12px;grid-column:auto;width:146px;display:block;padding:0}
+.player.is-read:not([data-read="s"]) .ck-colm-c{margin-top:8px}
+.player.is-read:not([data-read="s"]) .ck-none{min-height:60px}
+/* Véhicule : noms entiers (plus de points de suspension sur le modèle ni sur le client), textes à la taille de lecture */
+.player.is-read .ck-car,.player.is-read .ck-board--wide .ck-car{gap:5px;padding:9px 10px 10px}
+.player.is-read .ck-car-m,.player.is-read .ck-board--wide .ck-car-m{font-size:13.500px;white-space:normal;overflow:visible}
+.player.is-read .ck-car-c{align-items:flex-start;gap:6px;font-size:12px;line-height:1.3}
+.player.is-read .ck-car-c>span:first-child{padding-top:2px;white-space:normal;overflow:visible}
+.player.is-read .ck-car-e{flex-wrap:wrap;gap:4px 6px;margin-top:auto}
+.player.is-read .ck-car .ck-eta{height:24px;font-size:12px}
+.player.is-read .ck-due{font-size:12px}
+.player.is-read .ck-lock{margin:1px 0 0;padding:4px 8px;font-size:12px;line-height:1.25}

@@ -1,0 +1,63 @@
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 4 · Ventes : aucun devis ne dort.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête            sur-titre, titre, deux pastilles (relances automatiques, PPF sur rendez-vous)
+     chiffres clés   .ck-kpis : quatre tuiles (devis en attente, temps de réponse, devis transformés, relances)
+     devis ouverts   .ck-quotes : sept rangées (#ck-quotes : véhicule, client, prestation ; montant, canal ; âge, suite ;
+                     un bouton : « Ouvrir », « Relancer » ou « Inviter »), puis les deux règles de relance (.ck-seq-foot)
+     entonnoir       « Du contact au devis accepté » : quatre barres (.ck-fun)
+     canaux          « Transformation par canal » : six barres, le repère de la moyenne (.ck-src-ref), la phrase de synthèse
+     dossier         #ck-drawer-4 : tiroir du devis reçu par le site web, calé sur la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu : tête, chiffres clés, devis ouverts (ce qui se décide), puis l'entonnoir et les canaux.
+     s   chiffres deux par deux ; un devis par fiche de deux lignes (véhicule et montant, puis suite et bouton) ;
+         entonnoir puis canaux, l'un sous l'autre.
+     m   chiffres quatre de front ; devis en tableau ; entonnoir et canaux côte à côte.
+     l   comme m.
+
+   Reste à finir (agent de l'écran 4) : densité des fiches de devis sur téléphone (la ligne « Camille Laurent ·
+   Carrosserie-peinture » de la première fiche se coupe au trait d'union, à côté de la fourchette de prix), pied des
+   règles de relance (deux phrases longues), équilibre de l'entonnoir et des canaux en "m", tiroir du dossier relu sur
+   téléphone couché.
+   ============================================================================= */
+
+.player.is-read .ck-sales{grid-template-columns:minmax(0,1fr)}
+.player.is-read .ck-quotes{order:-1}
+.player.is-read:not([data-read="s"]) .ck-sales>.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---------- Devis ouverts ---------- */
+.player.is-read .ck-tbl-h,.player.is-read .ck-q{grid-template-columns:minmax(0,1fr) 122px 124px 118px}
+.player.is-read .ck-q{padding:9px 0;font-size:13px}
+.player.is-read .ck-q.is-lead{padding:9px 8px}
+.player.is-read .ck-q-v b{flex-wrap:wrap;gap:3px 7px;font-size:13.500px;white-space:normal}
+.player.is-read .ck-q-v>span{font-size:12px;line-height:1.35;white-space:normal}
+.player.is-read .ck-q-a span{font-size:12px}
+.player.is-read .ck-q-s b{font-size:13px}
+.player.is-read .ck-seq{font-size:12px}
+.player.is-read .ck-seq-foot{gap:8px;padding-top:12px;font-size:12px;line-height:1.4}
+/* chaque règle redevient un paragraphe : son icône en tête, le texte passe à la ligne sous lui-même */
+.player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal}
+.player.is-read .ck-seq-foot p .i{display:inline-block;vertical-align:-2px}
+.player.is-read .ck-seq-foot p>.i:first-child{margin-right:8px}
+/* s : une fiche par devis, sur deux lignes */
+.player.is-read[data-read="s"] .ck-tbl-h{display:none}
+.player.is-read[data-read="s"] .ck-q{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"v a" "s b";row-gap:10px;padding:12px 0}
+.player.is-read[data-read="s"] .ck-q.is-lead{padding:12px 8px}
+.player.is-read[data-read="s"] .ck-q-v{grid-area:v}
+.player.is-read[data-read="s"] .ck-q-a{grid-area:a;text-align:right}
+.player.is-read[data-read="s"] .ck-q-s{grid-area:s}
+.player.is-read[data-read="s"] .ck-q .btn{grid-area:b;width:auto;min-width:122px}
+
+/* ---------- Du contact au devis accepté, transformation par canal ---------- */
+.player.is-read .ck-fun-r{grid-template-columns:100px minmax(0,1fr);font-size:13px}
+/* la précision à droite de la barre (« 41 % des devis envoyés ») passe à la ligne plutôt que de sortir de la carte */
+.player.is-read .ck-fun .ck-hbar>span{min-width:0;line-height:1.2;white-space:normal}
+.player.is-read .ck-src{max-height:none;gap:10px}
+.player.is-read .ck-src-r{grid-template-columns:112px minmax(0,1fr);font-size:13px}
+.player.is-read .ck-src-r small{font-size:12px}
+/* le repère de la moyenne suit la colonne des libellés, élargie de 8 px */
+.player.is-read .ck-src-ref{left:calc(122px + (100% - 122px - 64px)*var(--k))}
+.player.is-read .ck-src-ref span{font-size:11.500px}
+.player.is-read .ck-fun-note{margin-top:12px;font-size:12.500px;line-height:1.45}

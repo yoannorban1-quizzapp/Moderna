@@ -25,7 +25,8 @@
     .replace(/(\d) (?=\d{3}(\D|$))/g, '$1' + N)
     .replace(/(\d) (h|j|min|jours?|fois)(?![a-zà-ÿ])/g, '$1' + N + '$2')
     .replace(/(\d\u00a0h) (\d\d)(?!\d)/g, '$1' + N + '$2')
-    .replace(/(M\.|Mme) /g, '$1' + N);
+    .replace(/(M\.|Mme) /g, '$1' + N)
+    .replace(/ · /g, N + '· ');   // une ligne ne commence jamais par « · »
   const t = (s) => esc(fr(s));
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
@@ -59,6 +60,15 @@
     ico(ETA[st][0]) + '<span>' + t(label) + '</span>' + (ETA[st][1] ? '<span class="ck-sr"> · ' + ETA[st][1] + '</span>' : '') + '</span>';
   const state = (st, label, icon) => '<span class="ck-st ck-st--' + st + '">' + ico(icon || ETA[st][0]) + t(label) + '</span>';
 
+  /* ---------- Mode lecture (core.js : #player.is-read) ----------
+     L'écran y coule dans la largeur de la zone au lieu d'être réduit. Ce qui se calcule en pixels (libellés de la barre
+     des goulots, histogramme des comptes, fenêtre de jours du planning) part alors de la largeur réelle, et se refait
+     quand elle change : onWidth(écran, fn). Aux tailles figées rien de ceci ne s'exécute : reading() est faux et la clé
+     de largeur reste à 0. */
+  const reading = () => { const p = document.getElementById('player'); return !!p && p.classList.contains('is-read'); };
+  const wide = [];
+  const onWidth = (step, fn) => wide.push([step, fn]);
+
   /* ---------- Infobulle : une par écran, texte posé en textContent ---------- */
   function tipper(root) {
     const tip = document.createElement('div');
@@ -69,11 +79,19 @@
     root.appendChild(tip);
     const scale = () => (root.getBoundingClientRect().width / root.offsetWidth) || 1;
     const fromClient = (cx, cy) => { const r = root.getBoundingClientRect(), k = scale(); return [(cx - r.left) / k, (cy - r.top) / k]; };
-    function show(v, l, x, y) {
+    /* yb : le bas de la marque (au focus). Mode lecture : l'écran défile dans la zone ; sans place au-dessus de la marque
+       dans la partie visible, l'infobulle passe dessous plutôt que de sortir par le haut. */
+    function show(v, l, x, y, yb) {
       b.textContent = v; s.textContent = l || ''; s.hidden = !l;
       const w = tip.offsetWidth, h = tip.offsetHeight, W = root.offsetWidth;
       tip.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2))) + 'px';
-      tip.style.top = Math.round(Math.max(8, y - h - 12)) + 'px';
+      let top = Math.max(8, y - h - 12);
+      if (reading()) {
+        const vp = document.getElementById('viewport');
+        const edge = vp ? fromClient(0, vp.getBoundingClientRect().top)[1] + 8 : 8;
+        if (y - h - 12 < edge) top = (yb === undefined ? y : yb) + 14;
+      }
+      tip.style.top = Math.round(top) + 'px';
       tip.classList.add('on');
     }
     const hide = () => tip.classList.remove('on');
@@ -89,7 +107,7 @@
       if (!el) return;
       if (el === e.target) name(el);
       const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
-      show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
+      show(el.dataset.tv, el.dataset.tl, p[0], p[1], fromClient(0, q.bottom)[1]);
     });
     root.addEventListener('focusout', hide);
     return { show: show, hide: hide, fromClient: fromClient, scale: scale };
@@ -100,6 +118,19 @@
   /* ---------- Voiles, tiroirs, fenêtres : Échap ferme le panneau avant de quitter l'écran ---------- */
   const overlays = [];
   const here = (step) => MO.current.product === 'cockpit' && MO.current.step === step;
+  /* La largeur du Cockpit, observée sur son appareil : en mode lecture, l'écran affiché refait ses calculs quand elle change
+     (rotation d'un pliable, fenêtre redimensionnée), et une dernière fois quand le mode lecture s'arrête. */
+  safe('largeur', () => {
+    const dev = screen(1).closest('.device');
+    if (!dev || !window.ResizeObserver) return;
+    let key = 0;
+    new ResizeObserver(() => {
+      const k = reading() ? dev.clientWidth : 0;
+      if (k === key) return;
+      key = k;
+      wide.forEach((h) => { if (here(h[0])) safe('largeur ' + h[0], h[1]); });
+    }).observe(dev);
+  });
   function overlay(step, veil, panel) {
     let opener = null;
     /* Cockpit compact : l'écran défile dans #viewport et le panneau tient dans la partie visible. Le tiroir en prend
@@ -332,19 +363,21 @@
         return;
       }
       const max = CANAL[0][1];
+      /* data-k nomme chaque case (l : libellé, v : hier, t : aujourd'hui, 1 à 4 : la grandeur, lc : libellé du canal) :
+         le mode lecture les range en tuiles sans compter les enfants (cockpit.lecture-1.css) */
       pdj.innerHTML = '<div class="ck-pdj-g">' +
-        '<span></span><span class="ck-pdj-l">Demandes</span><span class="ck-pdj-l">Clients venus</span><span class="ck-pdj-l">Panier moyen</span><span class="ck-pdj-l">Prestations faites</span>' +
-        '<span class="ck-pdj-l">' + t("Canal des 14 demandes d'hier") + '</span>' +
+        '<span></span><span class="ck-pdj-l" data-k="l1">Demandes</span><span class="ck-pdj-l" data-k="l2">Clients venus</span><span class="ck-pdj-l" data-k="l3">Panier moyen</span><span class="ck-pdj-l" data-k="l4">Prestations faites</span>' +
+        '<span class="ck-pdj-l" data-k="lc">' + t("Canal des 14 demandes d'hier") + '</span>' +
         '<span class="ck-pdj-k">Hier</span>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
-        '<div class="ck-pdj-v"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="11">11</b><span>dont 5 en esthétique</span><span>9 encaissées</span></div>' +
+        '<div class="ck-pdj-v" data-k="v1"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
+        '<div class="ck-pdj-v" data-k="v2"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
+        '<div class="ck-pdj-v" data-k="v3"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
+        '<div class="ck-pdj-v" data-k="v4"><b data-pdj-n="11">11</b><span>dont 5 en esthétique</span><span>9 encaissées</span></div>' +
         '<ul class="ck-canal" aria-label="' + esc(CANAL.map((c) => c[0] + ' ' + c[1]).join(', ')) + '">' + CANAL.map((c, i) =>
           '<li><span>' + esc(c[0]) + '</span><i style="--k:' + (c[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + c[1] + '</b></li>').join('') + '</ul>' +
         '<span class="ck-pdj-k ck-pdj-k--t">' + t("Aujourd'hui") + '</span>' +
-        '<span class="ck-pdj-t">3 depuis minuit</span><span class="ck-pdj-t">7 attendus</span>' +
-        '<span class="ck-pdj-t">' + fin(t('3 180 €, 1 paiement')) + '</span><span class="ck-pdj-t">4 restitutions prévues</span>' +
+        '<span class="ck-pdj-t" data-k="t1">3 depuis minuit</span><span class="ck-pdj-t" data-k="t2">7 attendus</span>' +
+        '<span class="ck-pdj-t" data-k="t3">' + fin(t('3 180 €, 1' + N + 'paiement')) + '</span><span class="ck-pdj-t" data-k="t4">4 restitutions prévues</span>' +
         '</div>';
       $$('[data-pdj-n]', pdj).forEach((n) => count(n, parseFloat(n.dataset.pdjN), {}));
     }
@@ -596,7 +629,7 @@
           (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + cars.length + '/' + s[1] + '</span>' +
           '<div class="meter"><i style="--v:' + Math.min(100, cars.length / s[1] * 100) + '%"></i></div></div></div>';
         cars.forEach((c, j) => {
-          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente · " + (cars.length - s[1]) + '</div>';
+          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (cars.length - s[1]) + '</div>';
           h += card(c, k);
         });
         if (!cars.length) h += '<div class="ck-none">Aucun véhicule</div>';
@@ -644,7 +677,7 @@
       open = c;
       const done = sent2.has(c[10]);
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + N + '· dossier <span class="nocaps">MP-26-' + c[10] + '</span></p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>' + c[3] + '</span></span><span>' + t(c[4]) + '</span><span>·</span><span>' + esc(flow.full) + '</span></div>' +
         '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Annoncée au client</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
@@ -653,7 +686,7 @@
         '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente avant démarrage') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
         '<p class="ck-dr-k ck-dr-k--note"><span>' + t(note) + '</span></p></div>' +
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
-          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + (B ? ' · bloqué' : S && S[0] === 'out' ? ' · partenaire' : ' · en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + N + (B ? '· bloqué' : S && S[0] === 'out' ? '· partenaire' : '· en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
         '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
@@ -706,7 +739,10 @@
      ===================================================================== */
   safe('goulots', () => {
     const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge'), durEl = $('#ck-dur tbody');
-    const WORK = 2.6, SEG_W = 442;   // largeur utile de la barre, en pixels
+    const WORK = 2.6, SEG_W = 442;   // largeur utile de la barre, en pixels (tailles figées)
+    /* Mode lecture : la barre prend la largeur de sa carte, les libellés se choisissent d'après elle */
+    const segNow = () => (reading() && seg.clientWidth) || SEG_W;
+    let segW = SEG_W;
     const hm = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
     /* Durée réelle face à la durée atelier de référence, et attente sur place avant le démarrage, en minutes.
        Réel et attente : démarrages et fins d'étapes saisis sur les tablettes de l'Atelier. */
@@ -756,7 +792,10 @@
 
     function sim(animate) {
       let gain = 0, veh = 0;
-      const px1 = (SEG_W - 2 * (WAITS.length + 1)) / DELAI;
+      segW = segNow();
+      const px1 = (segW - 2 * (WAITS.length + 1)) / DELAI;
+      /* Le travail effectif : son libellé entier s'il tient, sinon sa durée seule (barre étroite) */
+      $('.w', seg).textContent = WORK * px1 >= 128 ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
       WAITS.forEach((w, i) => {
         const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
         const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
@@ -770,7 +809,7 @@
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
         s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
-        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
+        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? N + '· ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
       const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
@@ -805,12 +844,22 @@
       });
       names(root);
     }
+    /* Mode lecture : les leviers sont plus bas que la carte du résultat. Si le délai simulé n'est pas dans la partie
+       visible quand un levier bascule, un message le rappelle. */
+    const recall = () => {
+      const vp = document.getElementById('viewport');
+      if (!reading() || !vp) return;
+      const v = vp.getBoundingClientRect(), c = $('#ck-sim-d').getBoundingClientRect();
+      if (c.bottom > v.top && c.top < v.bottom - 52) return;
+      MO.toast(ico('chart') + '<span>' + t('Résultat simulé : ' + jours(last.d) + ' par véhicule') + '</span>');
+    };
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
-      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); return; }
+      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); recall(); return; }
       const p = e.target.closest('[data-preset]');
-      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); }
+      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
+    onWidth(3, () => { if (segNow() !== segW) sim(false); });
     /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
        proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
     const capThu = (v) => {
@@ -871,7 +920,7 @@
       const D = MO.state.devis || {};
       const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
@@ -1039,6 +1088,51 @@
       return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
+    /* Mode lecture : le planning montre les postes et une fenêtre de jours qui se suivent (un seul sur téléphone, trois ou
+       quatre au-delà). data-de, sur #ck-plan, est le premier jour de la fenêtre (1 lundi … 6 samedi) : cockpit.lecture-5.css
+       masque les autres colonnes, et décide de la taille de la fenêtre, lue ici dans la page (têtes de jour visibles).
+       La bande des jours (.ck-days) n'existe qu'en mode lecture : six boutons, ceux de la fenêtre allumés ; un appui
+       amène le jour dans la fenêtre. Le dernier jour demandé (« vu ») y reste quand la fenêtre change de taille : à la
+       rotation, on ne perd pas le jour qu'on regardait. Aux tailles figées data-de ne sert à rien, et la bande n'est
+       jamais créée. */
+    let de = 2, vu = 4, strip = null;
+    const span = () => $$('.ck-day', plan).filter((d) => d.offsetWidth).length || 1;
+    function win(want) {
+      plan.dataset.de = de;
+      if (!reading() || !here(5)) {
+        if (strip && !reading()) { strip.remove(); strip = null; }
+        return;
+      }
+      const n = span();
+      if (want) vu = want;
+      de = vu < de ? vu : vu > de + n - 1 ? vu - n + 1 : de;
+      de = Math.max(1, Math.min(de, 7 - n));
+      plan.dataset.de = de;
+      if (!strip) {
+        strip = document.createElement('div');
+        strip.className = 'seg ck-days';
+        strip.setAttribute('role', 'group');
+        strip.setAttribute('aria-label', 'Jours affichés');
+        strip.innerHTML = DAYS.map((d, i) => {
+          const p = d[0].split(' ');
+          return '<button type="button" data-jour="' + (i + 1) + '"' + (d[2] === 'today' ? ' class="is-today" aria-current="date"' : '') + '><span>' + esc(p[0]) + '</span> <b>' + esc(p[1]) + '</b></button>';
+        }).join('');
+        plan.parentNode.insertBefore(strip, plan);
+      }
+      $$('button', strip).forEach((b, i) => {
+        const on = i + 1 >= de && i + 1 < de + n;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+        /* jeudi, tant que la décision reste à prendre : un point d'alerte */
+        if (i === 3) b.classList.toggle('is-alert', !thuOf());
+      });
+    }
+    /* À l'entrée : d'aujourd'hui à jeudi si la fenêtre les contient, sinon jeudi, le jour de l'alerte */
+    function seat() {
+      de = 2; vu = 4;
+      plan.dataset.de = de;
+      if (reading() && here(5)) { const n = span(); de = n >= 3 ? 2 : 5 - n; }
+      win();
+    }
     /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. */
     function build() {
       F = fil();
@@ -1155,10 +1249,17 @@
       setThu(thuOf() ? '' : 'soir');
       if (thuOf()) MO.toast(ico('send') + '<span>' + t(THU_SENT) + '</span>');
     });
-    thuHooks.push((v) => { if (here(5)) apply(v, true); });
+    /* (mode lecture : le jeudi revient d'abord dans la fenêtre, pour que la G63 se déplace sous les yeux) */
+    thuHooks.push((v) => { if (here(5)) { win(4); apply(v, true); } });
+    root.addEventListener('click', (e) => {
+      const j = e.target.closest('[data-jour]');
+      if (j) win(+j.dataset.jour);
+    });
+    onWidth(5, () => win());
     build();
     apply(thuOf(), false);
-    MO.onEnter('cockpit', 5, () => { build(); apply(thuOf(), false); });
+    plan.dataset.de = de;
+    MO.onEnter('cockpit', 5, () => { build(); apply(thuOf(), false); seat(); });
   });
 
   /* =====================================================================
@@ -1173,7 +1274,7 @@
        Son prénom ne figure que là où une décision l'attend : la signature d'un contrat. */
     const SETS = {
       garages: {
-        eye: 'Comptes · garages partenaires : exemple, à brancher sur votre outil',
+        eye: 'Comptes' + N + '· garages partenaires : exemple, à brancher sur votre outil',
         kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
@@ -1196,7 +1297,7 @@
           ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
-        eye: 'Comptes · clients pros : concessions, loueurs, flottes',
+        eye: 'Comptes' + N + '· clients pros : concessions, loueurs, flottes',
         /* [libellé, valeur, état, sous-titre, icône, icône d'état, finances : masquées en vue responsable] */
         kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
@@ -1223,6 +1324,25 @@
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider */
     let key = 'pros', extra = null;
+    /* Mode lecture : l'histogramme est tracé à la largeur réelle de sa carte (un pixel du tracé pour un pixel d'écran,
+       les libellés gardent leur taille) et à la hauteur que donne --ck-chart-h sur #ck-acc-cols (cockpit.lecture-6.css ;
+       132 sans elle) ; aux tailles figées, 412 × 132. */
+    const CHART_W = 412, CHART_H = 132;
+    const chartNow = () => {
+      const h = $('#ck-acc-cols');
+      if (!reading() || !h || !h.clientWidth) return [CHART_W, CHART_H];
+      return [h.clientWidth, parseInt(getComputedStyle(h).getPropertyValue('--ck-chart-h'), 10) || CHART_H];
+    };
+    let chartW = CHART_W, chartH = CHART_H;
+    const chartMoved = () => { const n = chartNow(); return n[0] !== chartW || n[1] !== chartH; };
+    function chart() {
+      const d = SETS[key], n = chartNow();
+      chartW = n[0]; chartH = n[1];
+      colChart($('#ck-acc-cols'), {
+        w: chartW, h: chartH, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
+      });
+    }
     /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
        'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
        Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
@@ -1256,10 +1376,7 @@
             '<span class="ck-stp-t">' + (i ? '<i style="--k:' + (s[2] / tmax).toFixed(3) + '"></i>' + s[2] + N + 'j' : '') + '</span></div>';
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
-      colChart($('#ck-acc-cols'), {
-        w: 412, h: 132, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
-        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
-      });
+      chart();
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
         rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
@@ -1316,6 +1433,7 @@
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
+    onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
     MO.onEnter('cockpit', 6, () => {
       ov.close();
