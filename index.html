@@ -1845,6 +1845,846 @@ svg{display:block}
 .player.is-compact .ck-lockp{justify-content:flex-start;padding-top:64px}
 
 /* =============================================================================
+   COCKPIT · MODE LECTURE · 0 : l'habillage commun aux sept écrans.
+   Les écrans ont chacun leur feuille : cockpit.lecture-1.css … cockpit.lecture-7.css.
+
+   Ce qu'est le mode lecture. Sur une fenêtre étroite (943 px de large au plus), le lecteur ne réduit plus le
+   Cockpit : il l'affiche à taille réelle, à la largeur de la zone d'affichage, et l'écran coule en hauteur.
+   Cette feuille et les sept suivantes en font une mise en page étroite : une colonne, un sujet par vue.
+
+   Le contrat (src/js/core.js, en-tête ; règles du lecteur dans src/css/base.css, « Mode lecture »)
+     1. Le produit se déclare prêt, sans condition : .device--desk{--lecture:1} (première règle ci-dessous).
+     2. Le lecteur pose alors #player.is-read, toujours avec .is-compact : les règles « compact » valent encore.
+     3. #player[data-read] dit la largeur de la zone : "s" moins de 600 px (téléphone), "m" de 600 à 719 px
+        (pliable tenu debout), "l" à partir de 720 px (pliable couché, tablette debout, jusqu'à 925 px).
+     4. Ni zoom ni transform : un pixel de la feuille est un pixel de l'écran.
+     5. Un seul défilement, vertical, dans #viewport ; jamais de défilement horizontal de la zone.
+     6. #viewport porte --view-x, --view-y, --view-w, --view-h (px) : la boîte visible, pour ce qui flotte.
+     7. L'appareil, la planche et l'écran actif prennent la hauteur du contenu, au moins celle de la zone.
+     8. La zone repart du haut à chaque écran et quand le mode change.
+     9. Le message éphémère (.toast) est fixé en haut de la zone par le lecteur.
+    10. Hors du mode lecture rien ne change : aux tailles de bureau, l'écran est identique au pixel.
+
+   LA RÈGLE : tout sélecteur de ces feuilles commence par .player.is-read (ou .player.is-read[data-read="…"]),
+   à l'exception de la déclaration --lecture (et du rayon du voile, qui suit la taille du lecteur). Chaque sélecteur
+   nomme aussi le Cockpit (.ck-…, #ck-…, .device--desk ou .screen[data-product="cockpit"]) : l'Atelier a son propre
+   mode lecture, et partage .chip, .seg, .btn, .eyebrow. Rien n'est retiré de cockpit.css : on redéfinit après, à
+   spécificité au moins égale. Le style en ligne d'un écran (gap de l'écran 5) se reprend avec !important.
+
+   Conventions du Cockpit en mode lecture
+     Gouttière    --ck-g : 12 px en "s", 16 px en "m" et "l". C'est la marge de la page et l'écart entre deux
+                  blocs (cartes, bandes, rangées de cartes). L'intérieur d'une carte garde 14 px.
+     Rayons       ceux de la fondation : carte --r-l, panneau dans une carte --r-m, pastille et bouton 999 px.
+     Textes       corps 13 px, texte secondaire 12 px, libellés (sur-titres, têtes de colonnes, pastilles,
+                  axes des graphiques) 11 à 12 px, titre de carte 15 px, titre d'écran 25 px (23 px en "s").
+                  Rien sous 11 px. Les textes passent à la ligne : ni « … », ni coupe.
+     Cibles       --ck-tap : 40 px de haut au moins pour tout ce qui se touche (bouton, segment, onglet,
+                  interrupteur, lien, fermeture), 44 px pour un champ et pour le pied d'un tiroir.
+                  8 px au moins entre deux cibles voisines ; les segments d'un même sélecteur (.seg) se
+                  touchent, c'est une seule commande. Les marques de graphique ([data-tv]) ne sont pas des commandes.
+     Largeurs     "s", "m", "l" par l'attribut data-read ; aucune requête de conteneur. Sous 360 px de fenêtre
+                  (zone = fenêtre en "s") : @media (max-width:359px). Téléphone couché : @media (max-height:479px).
+     Listes       une rangée prend la hauteur de son contenu (flex:none) ; un tableau dont les colonnes ne
+                  tiennent plus devient une liste de fiches étiquetées (libellés en ::before).
+     Ce qui flotte  voile, tiroir, fenêtre, notification : position:fixed, calés sur --view-* (voir plus bas).
+     Variables    posées sur .device--desk : --ck-g (gouttière), --ck-tap (cible), --ck-roles (largeur du choix de la
+                  vue en "m" et "l", 300 px).
+
+   Ce que fait cockpit.js en mode lecture, et seulement là (rien ne change aux tailles de bureau)
+     - les calculs qui dépendent de la largeur sont refaits quand elle change (rotation comprise) : libellés de la
+       barre du temps (écran 3), fenêtre de jours du planning (écran 5), tracé de l'histogramme (écran 6) ;
+     - l'infobulle d'une marque de graphique passe sous la marque quand la place manque au-dessus, dans la partie
+       visible de la zone ;
+     - écran 1 : les cases du point du jour portent data-k (l1 à l4, v1 à v4, t1 à t4, lc) pour se placer en grille ;
+     - écran 3 : un message rappelle le résultat simulé quand un levier change et que la carte du résultat est hors
+       de la vue ;
+     - écran 5 : #ck-plan porte data-de (premier jour montré) et la bande des jours (.seg.ck-days) est créée ;
+     - écran 6 : l'histogramme suit la largeur de sa carte et la hauteur --ck-chart-h.
+   ============================================================================= */
+
+/* Le Cockpit est prêt pour le mode lecture (lu par fit(), src/js/core.js) */
+.device--desk{--lecture:1}
+
+.player.is-read .device--desk{--ck-g:16px;--ck-tap:40px}
+.player.is-read[data-read="s"] .device--desk{--ck-g:12px}
+
+/* ---------- Gabarit : une colonne qui coule, gouttières régulières ---------- */
+.player.is-read .screen[data-product="cockpit"] .d-main{gap:var(--ck-g);padding:var(--ck-g) var(--ck-g) calc(var(--ck-g) + 8px)}
+/* les grands blocs gardent la hauteur de leur contenu : plus de hauteur fixe à se partager */
+.player.is-read :is(.ck-today,.ck-board,.ck-goul,.ck-sales,.ck-plan,.ck-acc,.ck-fin){flex:none}
+.player.is-read :is(.ck-today,.ck-goul,.ck-sales,.ck-acc,.ck-fin,.ck-col,.ck-kpis){gap:var(--ck-g)}
+/* Dans le dépôt ces rangées sont en flex:1 (base 0) pour se partager une hauteur fixe. À hauteur libre elles
+   resteraient égalisées : la plus haute sortirait de sa rangée et recouvrirait la suivante. */
+.player.is-read :is(.ck-dec-row,.ck-lev-row,.ck-q,.ck-stp,.ck-op,.ck-pay-r){flex:none}
+/* quelques cartes portent un flex en ligne (style="flex:1.180") : en colonne, elles reprennent la hauteur de leur contenu */
+.player.is-read .ck-col>.ck-card{flex:none!important}
+
+/* ---------- Barre de l'application et tête d'écran ----------
+   La barre latérale est masquée (la navigation entre les sept écrans est dans le dock du lecteur) : il reste le
+   choix de la vue, .ck-roles-c, dernier enfant de .d-main, que cockpit.js y ajoute. Rien de collant : la tête
+   défile avec la page, il n'y a donc rien à retirer sur un téléphone couché.
+     s      le choix de la vue est la première ligne de l'écran, sur toute la largeur ; dessous le sur-titre, le
+            titre, puis les commandes de la tête (.ck-head-r) sur leur propre ligne.
+     m, l   le choix de la vue est posé en haut à droite (--ck-roles de large) ; la tête est une grille de deux
+            colonnes : sur-titre et titre à gauche, en haut ; les commandes à droite, sous le choix de la vue.
+            La colonne de droite prend la largeur de ses commandes tant que celle du titre garde son plancher :
+            288 px dès que la zone le permet (un sur-titre y tient en deux lignes, coupées après un « · »),
+            jamais moins de 240 px. Les commandes qui ne tiennent plus passent à la ligne, alignées à droite. */
+.player.is-read .device--desk{--ck-roles:300px}
+.player.is-read .ck-roles-c{z-index:auto;justify-content:space-between;gap:12px}
+.player.is-read .ck-roles-c .seg{flex:1 1 auto;display:flex;padding:3px}
+.player.is-read .ck-roles-c .seg button{flex:1 1 auto}
+.player.is-read[data-read="s"] .ck-roles-c{position:static;order:-2;align-self:stretch}
+.player.is-read:not([data-read="s"]) .ck-roles-c{top:var(--ck-g);right:var(--ck-g);width:var(--ck-roles)}
+.player.is-read .ck-head{gap:10px 16px;min-height:0}
+.player.is-read .ck-head>div:first-child{min-width:0}
+.player.is-read .ck-head .eyebrow{margin-bottom:4px;line-height:1.45;white-space:normal;text-wrap:balance}
+.player.is-read .ck-head .d-title{white-space:normal;text-wrap:balance}
+.player.is-read .ck-head-r{flex-wrap:wrap;min-width:0}
+/* s : une colonne */
+.player.is-read[data-read="s"] .ck-head{flex-direction:column;align-items:stretch}
+.player.is-read[data-read="s"] .ck-head .d-title{font-size:23px}
+.player.is-read[data-read="s"] .ck-head-r .seg{flex:1 1 100%}
+/* compact : la carte du fil rouge descendait sous le choix de la vue */
+.player.is-read[data-read="s"] .ck-head-r:has(.ck-fil){padding-top:0}
+/* m, l : deux colonnes, 46 px (la hauteur du choix de la vue) et 8 px réservés en haut de celle de droite */
+.player.is-read:not([data-read="s"]) .ck-head{display:grid;grid-template-columns:minmax(clamp(240px,calc(100% - 356px),288px),1fr) minmax(var(--ck-roles),auto);align-items:start}
+.player.is-read:not([data-read="s"]) .ck-head-r{align-self:stretch;align-content:flex-end;justify-content:flex-end;padding-top:54px}
+
+/* ---------- Commandes : 40 px au moins ---------- */
+.player.is-read .ck-btn{height:var(--ck-tap);padding:0 14px;gap:7px;font-size:13.500px}
+.player.is-read .screen[data-product="cockpit"] .seg{padding:3px}
+.player.is-read .screen[data-product="cockpit"] .seg button{height:var(--ck-tap);padding:0 13px;font-size:13px}
+.player.is-read .screen[data-product="cockpit"] .seg button b{font-size:11.500px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg{display:flex}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{flex:1 1 auto;padding:0 8px;text-align:center}
+.player.is-read .ck-x{width:var(--ck-tap);height:var(--ck-tap)}
+.player.is-read .ck-x .i{width:18px;height:18px}
+/* lien dans une phrase : la zone sensible fait 40 px, la ligne garde sa hauteur */
+.player.is-read .ck-link{margin:-12px 0;padding:12px 0;font-size:13px}
+/* téléphone très étroit (moins de 360 px) : un libellé de segment passe sur deux lignes plutôt que de sortir du sélecteur */
+@media (max-width:359px){
+  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{padding:0 6px;font-size:12.500px;line-height:1.15;white-space:normal}
+}
+
+/* ---------- Pastilles et états ---------- */
+.player.is-read .screen[data-product="cockpit"] .chip{height:24px;padding:0 9px;font-size:12px}
+/* dans une tête d'écran, une longue pastille passe à la ligne au lieu de sortir de l'écran */
+.player.is-read .screen[data-product="cockpit"] .ck-head-r .chip{height:auto;min-height:24px;padding:3px 9px;border-radius:13px;line-height:1.3;white-space:normal}
+.player.is-read .ck-st{font-size:12px}
+.player.is-read .ck-eta{height:24px;padding:0 9px 0 7px;font-size:12px}
+.player.is-read .ck-eta--l{height:28px;padding:0 12px 0 9px;font-size:13px}
+.player.is-read .ck-fin-m{height:24px;font-size:12px}
+
+/* ---------- Cartes ---------- */
+.player.is-read .ck-card-h{flex-wrap:wrap;gap:4px 10px;min-height:0}
+.player.is-read .ck-h{font-size:15px;white-space:normal}
+.player.is-read .ck-hs{white-space:normal}
+/* Chiffres clés : quatre de front, deux par deux sur téléphone ; libellés et précisions passent à la ligne */
+.player.is-read[data-read="s"] .ck-kpis--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-kpi{padding:11px 14px 12px}
+.player.is-read .ck-kpi-l{align-items:flex-start;line-height:1.3;white-space:normal}
+.player.is-read .ck-kpi-l .i{flex:none;margin-top:1px}
+.player.is-read .ck-kpi-s{font-size:12px;white-space:normal}
+.player.is-read .ck-kpi .ck-st{align-items:flex-start;line-height:1.35;white-space:normal}
+.player.is-read .ck-kpi .ck-st .i{flex:none;margin-top:2px}
+.player.is-read .ck-kpi .ck-fin-m{height:auto;min-height:22px;padding-top:2px;padding-bottom:2px;border-radius:12px;line-height:1.25;white-space:normal}
+/* Barres horizontales */
+.player.is-read .ck-hbar>b{font-size:13px}
+.player.is-read .ck-hbar>span{font-size:12px}
+
+/* ---------- Infobulle : à sa largeur, bornée à l'écran, elle passe à la ligne plutôt que d'en sortir ---------- */
+.player.is-read .ck-tip{width:max-content;max-width:calc(100% - 16px);font-size:12px;white-space:normal}
+
+/* ---------- Ce qui flotte : voile, tiroir, fenêtre, notification ----------
+   Calés en position:fixed sur la boîte visible de la zone (--view-x, --view-y, --view-w, --view-h), ils ne
+   dépendent ni de la hauteur de la page ni de son défilement. Aucun ancêtre ne doit porter transform, filter,
+   backdrop-filter, contain ou will-change : le panneau se calerait sur lui (ne pas animer .screen ni .d-main).
+   cockpit.js n'a rien à poser : son calage du compact s'arrête seul (le panneau n'a plus d'offsetParent). */
+/* la page ne défile pas sous le voile */
+.player.is-read .viewport:has(.screen.is-active .ck-veil:not([hidden])){overflow-y:hidden}
+.player.is-read .ck-veil{position:fixed;inset:auto;left:var(--view-x);top:var(--view-y);width:var(--view-w);height:var(--view-h)}
+/* la zone a des coins arrondis que le voile, sorti du flux, doit reprendre. Ils tiennent à la taille du lecteur
+   (#app[data-size]), pas à la largeur de la zone : seules règles qui ne commencent pas par .player.is-read. */
+#app[data-size="m"] .player.is-read .ck-veil{border-radius:17px}
+#app[data-size="n"] .player.is-read .ck-veil{border-radius:0 0 26px 26px}
+/* Tiroir : à droite de la zone, sur toute sa hauteur moins 8 px ; sur téléphone il en prend la largeur.
+   Son en-tête (avec Fermer) et son pied restent en place, le corps défile entre les deux (règles du compact). */
+.player.is-read .ck-drawer{position:fixed;top:calc(var(--view-y) + 8px);right:auto;bottom:auto;left:calc(var(--view-x) + var(--view-w) - 8px - min(400px,var(--view-w) - 16px));width:min(400px,calc(var(--view-w) - 16px));height:calc(var(--view-h) - 16px)}
+.player.is-read .ck-dr-f{flex-wrap:wrap}
+.player.is-read .ck-dr-f .btn{flex:1 1 150px;height:44px}
+/* Fenêtre : centrée dans la zone, jamais plus haute qu'elle */
+.player.is-read .ck-modal{position:fixed;left:calc(var(--view-x) + var(--view-w)/2);top:calc(var(--view-y) + var(--view-h)/2);width:min(480px,calc(var(--view-w) - 16px));max-height:calc(var(--view-h) - 16px)}
+.player.is-read[data-read="s"] .ck-modal{padding:16px}
+/* Contenu d'un tiroir : textes à la taille de lecture, rien de coupé */
+/* le sur-titre d'un panneau passe à la ligne (après un « · » : cockpit.js lie les mots qui vont ensemble) ; son titre
+   se coupe en lignes équilibrées */
+.player.is-read :is(.ck-dr-h,.ck-modal) .eyebrow{white-space:normal;line-height:1.45}
+/* un numéro de dossier ou une heure ne se coupent pas (cockpit.js les pose dans un .nocaps) */
+.player.is-read .ck-dr-h .eyebrow .nocaps{white-space:nowrap}
+.player.is-read .ck-dr-t{text-wrap:balance}
+.player.is-read .ck-dr-id{flex-wrap:wrap;gap:6px 10px;font-size:13px;white-space:normal}
+.player.is-read .ck-dr-id>span:last-child{overflow:visible}
+/* sur téléphone la ligne d'identité ne tient pas toujours : plaque et client d'abord, le reste dessous, sans le « · »
+   qui les séparait (il resterait seul en bout de ligne) */
+.player.is-read[data-read="s"] .ck-dr-id>span:nth-child(3){display:none}
+.player.is-read[data-read="s"] .ck-dr-id>span:last-child{flex:1 1 100%}
+.player.is-read .ck-dr-k{font-size:12px}
+.player.is-read .ck-dr-k b{font-size:13px}
+.player.is-read .ck-dr-k>.ck-dr-m{font-size:13px}
+.player.is-read .ck-dr-sub{font-size:12px}
+.player.is-read .ck-dr-lock{font-size:13px}
+.player.is-read .ck-dr-eta{flex-wrap:wrap}
+.player.is-read .ck-dr-eta b{font-size:14px}
+.player.is-read .ck-dr-eta>div>span{font-size:12px}
+.player.is-read .ck-steps li{min-height:26px;font-size:13px}
+.player.is-read .ck-steps li::after{top:-8px;height:16px}
+.player.is-read .ck-steps li span{font-size:12px}
+.player.is-read .ck-dr-wait{font-size:13px}
+.player.is-read .ck-dr-wait b{font-size:13.500px}
+/* Champs de la fenêtre : 44 px de haut. Sur téléphone, un champ par ligne et 16 px de corps (un champ plus petit fait
+   zoomer le téléphone à la saisie) ; au-delà, ville et e-mail côte à côte, à 14 px : les valeurs proposées y tiennent entières. */
+.player.is-read .ck-field{font-size:12px}
+.player.is-read .ck-field input{height:44px;font-size:14px}
+.player.is-read .ck-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.900fr)}
+.player.is-read[data-read="s"] .ck-fields{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .ck-field input{font-size:16px}
+@media (max-width:359px){
+  .player.is-read[data-read="s"] .ck-field input{padding:0 10px;font-size:14.500px}
+}
+.player.is-read .ck-incl{font-size:13px}
+.player.is-read .ck-incl li{align-items:flex-start}
+.player.is-read .ck-incl .i{flex:none;margin-top:2px}
+
+/* Notification (écran 1) : à la place du message éphémère, en haut de la zone, sur le choix de la vue (au centre sur
+   téléphone, à droite au-delà). Les deux ne s'affichent jamais ensemble (cockpit.js). Version courte, comme en compact :
+   le prix et l'heure sont dans la première ligne du fil « En direct ». */
+.player.is-read .ck-notif-host{position:fixed;left:calc(var(--view-x) + var(--ck-g));right:auto;top:calc(var(--view-y) + var(--ck-g) - 4px);width:calc(var(--view-w) - 2*var(--ck-g));display:flex;justify-content:flex-end;pointer-events:none}
+.player.is-read[data-read="s"] .ck-notif-host{justify-content:center}
+.player.is-read .ck-notif{height:auto;min-height:54px;max-width:100%;padding:5px 18px 5px 8px;gap:4px 9px;flex-wrap:wrap;font-size:13.500px;line-height:1.25;white-space:normal;pointer-events:auto}
+.player.is-read .ck-notif .ck-fi{width:30px;height:30px}
+.player.is-read .ck-notif .ck-fi .i{width:16px;height:16px}
+
+/* ---------- Faibles hauteurs : téléphone couché (zone de 312 px de haut à 760 × 390) ----------
+   Rien de collant ne reste : l'en-tête et le pied d'un tiroir défilent avec son contenu, sans quoi ils en
+   prendraient la moitié de la hauteur. */
+@media (max-height:479px){
+  .player.is-read .ck-drawer .ck-dr-h,.player.is-read .ck-drawer .ck-dr-f{position:static}
+  /* la fenêtre d'invitation : comme sur téléphone debout */
+  .player.is-read .ck-fields{grid-template-columns:minmax(0,1fr)}
+  .player.is-read .ck-field input{font-size:16px}
+}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 1 · Aujourd'hui : le point du jour, puis trois décisions.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête            date, « Bonjour … », pastille « Atelier en direct », bouton « Voir l'atelier »
+     point du jour   .ck-pdj : sélecteur de site ; quatre grandeurs d'hier, leur valeur du jour, le canal des demandes
+                     (#ck-pdj, rendu par cockpit.js : chaque case porte data-k, l1…l4 libellés, v1…v4 valeurs d'hier,
+                     t1…t4 valeurs du jour, lc et la liste .ck-canal pour le canal) ; ou la projection sur cinq sites
+     décisions       .ck-dec : trois rangées (numéro, texte, pastilles, un ou deux boutons ; une fois prise : état et « Annuler »)
+     restitutions    .ck-deliv : quatre rangées, compte à rebours vivant
+     en direct       .ck-feed : quatre rangées, la première ouvre « Ventes »
+     notification    #ck-notif-host : fixée en haut de la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu : tête, point du jour, décisions, restitutions, en direct.
+     s   quatre tuiles deux par deux (libellé, hier, aujourd'hui), le canal dessous ; décisions en pleine largeur,
+         boutons sous le texte ; restitutions puis en direct. La projection devient cinq fiches étiquetées.
+     m   les quatre grandeurs sur une rangée, le canal dessous sur deux colonnes ; boutons d'une décision côte à côte
+         sous le texte ; restitutions et en direct côte à côte.
+     l   comme m, le canal sur trois colonnes ; les boutons d'une décision en colonne à droite du texte.
+
+   Reste à finir (agent de l'écran 1) : densité des tuiles sur téléphone (le canal est loin sous le pli à 360 × 640, et
+   « Aujourd'hui : 3 depuis minuit » y passe sur deux lignes), rythme vertical de la carte des décisions, équilibre des
+   deux cartes du bas en "m", projection en "m" (têtes sur deux lignes).
+   ============================================================================= */
+
+/* ---------- Le point du jour ---------- */
+.player.is-read .ck-pdj{padding:14px}
+.player.is-read .ck-pdj .ck-card-h{margin-bottom:10px}
+.player.is-read .ck-pdj-h{flex-wrap:wrap;gap:2px 12px}
+.player.is-read .ck-pdj-r{flex-wrap:wrap}
+.player.is-read[data-read="s"] .ck-pdj-r,.player.is-read[data-read="s"] .ck-pdj-r .seg{flex:1 1 100%}
+.player.is-read .ck-pdj-b{height:auto}
+.player.is-read .ck-pdj-g{height:auto;grid-template-rows:none}
+.player.is-read .ck-pdj-v>span{font-size:12px;line-height:1.3;white-space:normal}
+.player.is-read .ck-pdj-v>span+span{margin-top:0;line-height:1.3}
+.player.is-read .ck-pdj-t{font-size:12.500px;line-height:1.3;white-space:normal}
+.player.is-read .ck-canal li{grid-template-columns:106px minmax(0,1fr) 16px;font-size:12px}
+/* m, l : les quatre grandeurs sur une rangée (hier, puis aujourd'hui), le canal dessous sur toute la largeur */
+.player.is-read:not([data-read="s"]) .ck-pdj-g{grid-template-columns:auto repeat(4,minmax(0,1fr));row-gap:6px}
+.player.is-read:not([data-read="s"]) .ck-pdj-g>[data-k="lc"]{order:1;grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.player.is-read:not([data-read="s"]) .ck-canal{order:2;grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 28px;padding-left:0;border-left:0}
+.player.is-read[data-read="l"] .ck-canal{grid-template-columns:repeat(3,minmax(0,1fr))}
+.player.is-read:not([data-read="s"]) .ck-pdj-k--t,.player.is-read:not([data-read="s"]) .ck-pdj-t{min-height:28px;padding-top:6px}
+/* s : quatre tuiles sur deux colonnes (libellé, valeur d'hier, valeur du jour), le canal dessous */
+.player.is-read[data-read="s"] .ck-pdj-g{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:2px}
+.player.is-read[data-read="s"] .ck-pdj-g>:first-child,.player.is-read[data-read="s"] .ck-pdj-k{display:none}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l1"]{grid-area:1/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l2"]{grid-area:1/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v1"]{grid-area:2/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v2"]{grid-area:2/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t1"]{grid-area:3/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]{grid-area:3/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l3"]{grid-area:4/1;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l4"]{grid-area:4/2;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v3"]{grid-area:5/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v4"]{grid-area:5/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t3"]{grid-area:6/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t4"]{grid-area:6/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="lc"]{grid-area:7/1/8/3;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.player.is-read[data-read="s"] .ck-canal{grid-area:8/1/9/3;gap:7px;padding-left:0;border-left:0}
+/* la valeur du jour, sous celle d'hier : « Aujourd'hui : 3 depuis minuit » */
+.player.is-read[data-read="s"] .ck-pdj-t{display:block;align-self:start;min-height:0;margin-top:4px;padding-top:5px}
+.player.is-read[data-read="s"] .ck-pdj-t::before{content:"Aujourd'hui\00a0: ";font-weight:400;color:var(--text-2)}
+/* Projection : cinq sites. m, l : le tableau, têtes de colonnes sur deux lignes au besoin */
+.player.is-read .ck-proj{font-size:13px}
+.player.is-read .ck-proj th,.player.is-read .ck-proj td{height:26px}
+.player.is-read .ck-proj thead th{padding-bottom:5px;line-height:1.25;white-space:normal;vertical-align:bottom}
+/* s : une fiche par site, six ou sept valeurs étiquetées (les têtes de colonnes sont reprises en ::before) */
+.player.is-read[data-read="s"] .ck-proj,.player.is-read[data-read="s"] .ck-proj tbody{display:block}
+.player.is-read[data-read="s"] .ck-proj thead{display:none}
+.player.is-read[data-read="s"] .ck-proj tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:end;padding:10px 0}
+.player.is-read[data-read="s"] .ck-proj tbody tr:first-child{border-top:0;padding-top:0}
+.player.is-read[data-read="s"] .ck-proj tbody th{grid-column:1/-1;height:auto;font-size:13.500px}
+.player.is-read[data-read="s"] .ck-proj td{height:auto;padding:0;text-align:left;white-space:normal}
+.player.is-read[data-read="s"] .ck-proj td:last-child{grid-column:span 2}
+.player.is-read[data-read="s"] .ck-proj td::before{display:block;margin-bottom:1px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(2)::before{content:"Demandes"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(3)::before{content:"dont curieux"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(4)::before{content:"Clients venus"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(5)::before{content:"Panier moyen"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(6)::before{content:"Prestations faites"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(7)::before{content:"encaissées"}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(8)::before{content:"Canal principal"}
+
+/* ---------- Trois décisions, puis restitutions et fil en direct ---------- */
+.player.is-read .ck-today{grid-template-columns:minmax(0,1fr)}
+.player.is-read .ck-today .ck-card{padding:14px}
+.player.is-read:not([data-read="s"]) .ck-today>aside.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-dec-row{grid-template-columns:30px minmax(0,1fr);row-gap:12px;align-items:start;padding:14px 0}
+.player.is-read .ck-dec-row:last-child{padding-bottom:2px}
+.player.is-read .ck-dec-n{margin-top:-4px}
+.player.is-read .ck-dec-t{font-size:15px;white-space:normal;text-wrap:balance}
+.player.is-read .ck-dec-p{margin-top:4px;font-size:13px;line-height:1.45}
+.player.is-read .ck-dec-m{flex-wrap:wrap;margin-top:10px}
+.player.is-read .ck-dec-act,.player.is-read .ck-dec-done{grid-column:2}
+.player.is-read .ck-dec-act{gap:8px}
+.player.is-read .ck-dec-done{font-size:13px}
+.player.is-read .ck-dec-done .ck-st{font-size:14px}
+/* m : les deux boutons côte à côte sous le texte */
+.player.is-read[data-read="m"] .ck-dec-act{flex-direction:row;flex-wrap:wrap}
+.player.is-read[data-read="m"] .ck-dec-act .btn{flex:1 1 200px;width:auto}
+/* l : les boutons en colonne, à droite du texte */
+.player.is-read[data-read="l"] .ck-dec-row{grid-template-columns:30px minmax(0,1fr) 256px;column-gap:16px}
+.player.is-read[data-read="l"] .ck-dec-act,.player.is-read[data-read="l"] .ck-dec-done{grid-column:3;align-self:center}
+/* Restitutions du jour, En direct */
+.player.is-read .ck-deliv li{grid-template-columns:52px minmax(0,1fr) auto;padding:8px 0}
+.player.is-read .ck-time{font-size:13px}
+.player.is-read .ck-deliv small,.player.is-read .ck-feed small{font-size:12px;line-height:1.4;white-space:normal}
+.player.is-read .ck-feed li{padding:8px 0}
+.player.is-read .ck-feed b{white-space:normal}
+.player.is-read .ck-feed time{font-size:12px}
+.player.is-read .ck-feed li.is-new{padding:9px 8px}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 2 · Atelier : vos états, puis le flux, véhicule par véhicule.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, légende « Temps avant restitution » (#ck-legend : trois pastilles)
+     états       #ck-states : six compteurs pour tout le site (attendus, sur place, en cours, hors du garage, terminés, rendus)
+     barre       .ck-bar : onglets des prestations (#ck-flows), filtre (#ck-filter), mention de la source
+     flux        #ck-board : une étape par panneau (.ck-colm : nom, « Goulot », occupation), ses véhicules (.ck-car, des
+                 boutons qui ouvrent la fiche), la file d'attente (.ck-queue) et « Aucun véhicule » (.ck-none)
+     fiche       #ck-drawer-2 : tiroir, calé sur la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu : tête, états, onglets, filtre, puis les étapes dans l'ordre du flux, de haut en bas.
+     s   états deux par deux ; onglets deux par deux, filtre sur toute la largeur ; une étape par panneau, en-tête
+         au-dessus, deux véhicules de front.
+     m   états trois par trois ; onglets sur une rangée, mention et filtre dessous ; une étape par bande : son nom à
+         gauche, ses véhicules à droite, trois de front.
+     l   comme m, quatre véhicules de front.
+
+   Reste à finir (agent de l'écran 2) : hauteur avant le flux en "l" (à 829 × 560 la première bande commence vers 360 px
+   sur 482), longueur de la page sur téléphone (vingt-trois véhicules, quatre zones de haut : il n'y a pas de sélecteur
+   d'étape, il demanderait du JavaScript), rythme des bandes vides, fiche du véhicule relue à 360 px de large et sur
+   téléphone couché.
+   ============================================================================= */
+
+/* ---------- Vos états : six compteurs ---------- */
+.player.is-read .ck-states{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;padding:12px 4px}
+.player.is-read[data-read="s"] .ck-states{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-state{justify-content:flex-start;gap:3px;padding:0 12px}
+.player.is-read .ck-states .ck-state{border-left:1px solid var(--line)}
+.player.is-read:not([data-read="s"]) .ck-states .ck-state:nth-child(3n+1),.player.is-read[data-read="s"] .ck-states .ck-state:nth-child(2n+1){border-left:0}
+.player.is-read .ck-state-l{align-items:flex-start;font-size:12px;line-height:1.3;white-space:normal}
+.player.is-read .ck-state-l .i{margin-top:1px}
+.player.is-read .ck-state-v{flex-wrap:wrap;gap:0 7px}
+.player.is-read .ck-state-v span{font-size:12px;line-height:1.3;white-space:normal}
+
+/* ---------- Onglets, filtre, source ---------- */
+.player.is-read .ck-bar{flex-wrap:wrap;gap:10px 12px}
+.player.is-read .ck-tabs{flex:1 1 100%;flex-wrap:wrap;gap:8px}
+.player.is-read[data-read="s"] .ck-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read .ck-tab{height:var(--ck-tap);justify-content:center;padding:0 14px;font-size:13px}
+.player.is-read .ck-tab b{font-size:11.500px}
+.player.is-read .ck-src-note{flex:1 1 200px;justify-content:flex-start;font-size:12px;line-height:1.35;white-space:normal}
+.player.is-read[data-read="s"] .ck-src-note{order:3;flex-basis:100%}
+.player.is-read[data-read="s"] #ck-filter{flex:1 1 100%}
+
+/* ---------- Le flux : une étape par panneau, dans l'ordre, de haut en bas ---------- */
+.player.is-read .ck-board{display:flex;flex-direction:column;gap:8px}
+.player.is-read .ck-colm{--n:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:start;gap:8px;padding:10px}
+.player.is-read .ck-colm-h{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 2px}
+.player.is-read .ck-colm-t{flex:1;flex-wrap:wrap;justify-content:flex-start;gap:2px 10px;font-size:14px;white-space:normal}
+.player.is-read .ck-jam{font-size:12px}
+.player.is-read .ck-colm-c{flex:0 0 116px;margin-top:0;font-size:11.500px}
+.player.is-read .ck-queue,.player.is-read .ck-none{grid-column:1/-1;font-size:12px}
+.player.is-read .ck-none{place-items:center start;min-height:22px;padding:0 2px}
+/* m, l : une bande par étape. Le nom, « Goulot » et l'occupation à gauche, les véhicules à droite */
+.player.is-read:not([data-read="s"]) .ck-colm{--n:3;position:relative;min-height:84px;padding-left:176px}
+.player.is-read[data-read="l"] .ck-colm{--n:4}
+/* (grid-column:auto : un enfant en position absolue d'une grille se cale sinon sur sa zone de grille, pas sur le panneau) */
+.player.is-read:not([data-read="s"]) .ck-colm-h{position:absolute;left:14px;top:12px;grid-column:auto;width:146px;display:block;padding:0}
+.player.is-read:not([data-read="s"]) .ck-colm-c{margin-top:8px}
+.player.is-read:not([data-read="s"]) .ck-none{min-height:60px}
+/* Véhicule : noms entiers (plus de points de suspension sur le modèle ni sur le client), textes à la taille de lecture */
+.player.is-read .ck-car,.player.is-read .ck-board--wide .ck-car{gap:5px;padding:9px 10px 10px}
+.player.is-read .ck-car-m,.player.is-read .ck-board--wide .ck-car-m{font-size:13.500px;white-space:normal;overflow:visible}
+.player.is-read .ck-car-c{align-items:flex-start;gap:6px;font-size:12px;line-height:1.3}
+.player.is-read .ck-car-c>span:first-child{padding-top:2px;white-space:normal;overflow:visible}
+.player.is-read .ck-car-e{flex-wrap:wrap;gap:4px 6px;margin-top:auto}
+.player.is-read .ck-car .ck-eta{height:24px;font-size:12px}
+.player.is-read .ck-due{font-size:12px}
+.player.is-read .ck-lock{margin:1px 0 0;padding:4px 8px;font-size:12px;line-height:1.25}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 3 · Goulots : où part le temps, et ce qu'on y gagne.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, « Scénario » et ses trois préréglages (#ck-presets)
+     temps       .ck-g-time : le délai moyen (7,2 j), sa phrase, la barre décomposée (#ck-seg) et sa légende
+     résultat    .ck-simc : délai simulé (#ck-sim-d), gain en toutes lettres, jauge, véhicules en plus, plafond des cabines
+     leviers     .ck-lev : six rangées (attente mesurée, valeur avant et après, interrupteur du levier, gain)
+     durées      .ck-g-dur : tableau de cinq prestations (référence, réel, écart, attente avant démarrage), moyenne, source
+
+   Ordre de lecture voulu : tête et scénario, le temps, le résultat, les leviers, les durées.
+     s   une colonne ; un levier tient sur deux lignes (l'attente et sa valeur, puis l'interrupteur et le gain) ;
+         les durées deviennent cinq fiches de quatre valeurs étiquetées.
+     m   une colonne ; le résultat sur deux colonnes (délai et jauge à gauche, véhicules et plafond à droite) ;
+         leviers et durées en tableaux.
+     l   le temps et le résultat côte à côte, puis les leviers, puis les durées.
+
+   JavaScript (cockpit.js) : les libellés de la barre sont choisis d'après sa largeur réelle, et recalculés quand elle
+   change ; un levier basculé alors que le résultat est hors de la zone le rappelle dans un message.
+
+   Reste à finir (agent de l'écran 3) : hiérarchie de la carte du résultat sur téléphone, respiration de la barre à
+   320 px, alignement des colonnes des leviers en "m", hauteur du premier regard en "l" (le scénario prend une ligne),
+   le vide au-dessus du « 7,2 j » en "l" (la carte du temps prend la hauteur de celle du résultat).
+   ============================================================================= */
+
+.player.is-read .ck-goul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"time" "sim" "lev" "dur"}
+.player.is-read[data-read="l"] .ck-goul{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"time sim" "lev lev" "dur dur"}
+
+/* ---------- Où part le temps ---------- */
+.player.is-read .ck-g-time .ck-time-top{margin:0 0 14px}
+.player.is-read[data-read="l"] .ck-g-time .ck-time-top{margin:auto 0}
+.player.is-read .ck-time-top{flex-wrap:wrap;gap:8px 16px}
+.player.is-read .ck-time-top p{flex:1 1 220px;font-size:13px}
+.player.is-read .ck-seg{height:30px}
+.player.is-read[data-read="l"] .ck-seg{margin-top:14px}
+.player.is-read .ck-legend{flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;white-space:normal}
+
+/* ---------- Résultat simulé ---------- */
+.player.is-read .ck-sim-l{font-size:12.500px}
+.player.is-read .ck-sim-d{flex-wrap:wrap;gap:6px 16px}
+.player.is-read .ck-sim-was{font-size:13px}
+.player.is-read .ck-gauge{height:36px}
+.player.is-read .ck-gauge-t{font-size:11.500px}
+.player.is-read .ck-gain{white-space:normal}
+.player.is-read .ck-gain b small{font-size:13px}
+.player.is-read .ck-gain>span{font-size:12px}
+.player.is-read .ck-sim-cap{font-size:12.500px}
+.player.is-read .ck-sim-cap .ck-link{font-size:12.500px}
+/* m : délai et jauge à gauche, véhicules en plus et plafond à droite */
+.player.is-read[data-read="m"] .ck-simc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
+.player.is-read[data-read="m"] .ck-simc>.ck-card-h{grid-column:1/-1}
+.player.is-read[data-read="m"] .ck-simc>.ck-gauge{grid-column:1;margin-bottom:4px}
+.player.is-read[data-read="m"] .ck-simc>.ck-gains{grid-column:2;grid-row:2/4;margin-top:0;padding-top:0;border-top:0}
+
+/* ---------- Six attentes, six leviers ---------- */
+.player.is-read .ck-lev-head,.player.is-read .ck-lev-row{grid-template-columns:minmax(0,1fr) 88px 244px 54px}
+.player.is-read .ck-lev-row{padding:6px 0}
+.player.is-read .ck-lev-n b{font-size:13.500px;white-space:normal}
+.player.is-read .ck-lev-n span{font-size:12px;white-space:normal}
+.player.is-read .ck-ba-v{font-size:13px}
+.player.is-read .ck-lever{min-height:44px}
+.player.is-read .ck-lever-t b{font-size:13.500px;white-space:normal}
+.player.is-read .ck-lever-t span{font-size:12px;white-space:normal}
+.player.is-read .ck-lev-g{font-size:13.500px}
+.player.is-read .ck-lev-foot{padding-top:10px;font-size:12px}
+/* s : chaque levier sur deux lignes */
+.player.is-read[data-read="s"] .ck-lev-head{display:none}
+.player.is-read[data-read="s"] .ck-lev-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "lever g";row-gap:4px;padding:10px 0}
+.player.is-read[data-read="s"] .ck-lev-n{grid-area:n}
+.player.is-read[data-read="s"] .ck-ba-v{grid-area:v;align-self:start;padding-top:1px;text-align:right}
+.player.is-read[data-read="s"] .ck-lever{grid-area:lever}
+.player.is-read[data-read="s"] .ck-lev-g{grid-area:g}
+
+/* ---------- Durée réelle et attente, par prestation ---------- */
+.player.is-read .ck-dur{font-size:13px}
+.player.is-read .ck-dur th,.player.is-read .ck-dur td{padding-top:7px;padding-bottom:7px}
+.player.is-read .ck-dur thead th{padding-top:0;padding-bottom:6px;white-space:normal}
+.player.is-read .ck-dur tbody th{white-space:normal}
+.player.is-read .ck-dur-src{margin-top:0;padding-top:10px;font-size:12px}
+/* s : une fiche par prestation, quatre valeurs étiquetées (les têtes de colonnes sont reprises en ::before) */
+.player.is-read[data-read="s"] .ck-dur,.player.is-read[data-read="s"] .ck-dur tbody,.player.is-read[data-read="s"] .ck-dur tfoot{display:block}
+.player.is-read[data-read="s"] .ck-dur thead{display:none}
+.player.is-read[data-read="s"] .ck-dur tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:4px 8px;align-items:end;padding:10px 0}
+.player.is-read[data-read="s"] .ck-dur tbody tr:first-child{border-top:0;padding-top:0}
+.player.is-read[data-read="s"] .ck-dur tbody th{grid-column:1/-1;padding:0;font-size:13.500px;font-weight:600}
+.player.is-read[data-read="s"] .ck-dur tbody td{padding:0;text-align:left;white-space:normal}
+.player.is-read[data-read="s"] .ck-dur tbody td::before{display:block;margin-bottom:1px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-3)}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(2)::before{content:"Référence"}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(3)::before{content:"Réel"}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(4)::before{content:"Écart"}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Avant démarrage"}
+.player.is-read[data-read="s"] .ck-dur tfoot tr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.player.is-read[data-read="s"] .ck-dur tfoot th,.player.is-read[data-read="s"] .ck-dur tfoot td{padding:10px 0 0;white-space:normal}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 4 · Ventes : aucun devis ne dort.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête            sur-titre, titre, deux pastilles (relances automatiques, PPF sur rendez-vous)
+     chiffres clés   .ck-kpis : quatre tuiles (devis en attente, temps de réponse, devis transformés, relances)
+     devis ouverts   .ck-quotes : sept rangées (#ck-quotes : véhicule, client, prestation ; montant, canal ; âge, suite ;
+                     un bouton : « Ouvrir », « Relancer » ou « Inviter »), puis les deux règles de relance (.ck-seq-foot)
+     entonnoir       « Du contact au devis accepté » : quatre barres (.ck-fun)
+     canaux          « Transformation par canal » : six barres, le repère de la moyenne (.ck-src-ref), la phrase de synthèse
+     dossier         #ck-drawer-4 : tiroir du devis reçu par le site web, calé sur la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu : tête, chiffres clés, devis ouverts (ce qui se décide), puis l'entonnoir et les canaux.
+     s   chiffres deux par deux ; un devis par fiche de deux lignes (véhicule et montant, puis suite et bouton) ;
+         entonnoir puis canaux, l'un sous l'autre.
+     m   chiffres quatre de front ; devis en tableau ; entonnoir et canaux côte à côte.
+     l   comme m.
+
+   Reste à finir (agent de l'écran 4) : densité des fiches de devis sur téléphone (la ligne « Camille Laurent ·
+   Carrosserie-peinture » de la première fiche se coupe au trait d'union, à côté de la fourchette de prix), pied des
+   règles de relance (deux phrases longues), équilibre de l'entonnoir et des canaux en "m", tiroir du dossier relu sur
+   téléphone couché.
+   ============================================================================= */
+
+.player.is-read .ck-sales{grid-template-columns:minmax(0,1fr)}
+.player.is-read .ck-quotes{order:-1}
+.player.is-read:not([data-read="s"]) .ck-sales>.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---------- Devis ouverts ---------- */
+.player.is-read .ck-tbl-h,.player.is-read .ck-q{grid-template-columns:minmax(0,1fr) 122px 124px 118px}
+.player.is-read .ck-q{padding:9px 0;font-size:13px}
+.player.is-read .ck-q.is-lead{padding:9px 8px}
+.player.is-read .ck-q-v b{flex-wrap:wrap;gap:3px 7px;font-size:13.500px;white-space:normal}
+.player.is-read .ck-q-v>span{font-size:12px;line-height:1.35;white-space:normal}
+.player.is-read .ck-q-a span{font-size:12px}
+.player.is-read .ck-q-s b{font-size:13px}
+.player.is-read .ck-seq{font-size:12px}
+.player.is-read .ck-seq-foot{gap:8px;padding-top:12px;font-size:12px;line-height:1.4}
+/* chaque règle redevient un paragraphe : son icône en tête, le texte passe à la ligne sous lui-même */
+.player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal}
+.player.is-read .ck-seq-foot p .i{display:inline-block;vertical-align:-2px}
+.player.is-read .ck-seq-foot p>.i:first-child{margin-right:8px}
+/* s : une fiche par devis, sur deux lignes */
+.player.is-read[data-read="s"] .ck-tbl-h{display:none}
+.player.is-read[data-read="s"] .ck-q{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"v a" "s b";row-gap:10px;padding:12px 0}
+.player.is-read[data-read="s"] .ck-q.is-lead{padding:12px 8px}
+.player.is-read[data-read="s"] .ck-q-v{grid-area:v}
+.player.is-read[data-read="s"] .ck-q-a{grid-area:a;text-align:right}
+.player.is-read[data-read="s"] .ck-q-s{grid-area:s}
+.player.is-read[data-read="s"] .ck-q .btn{grid-area:b;width:auto;min-width:122px}
+
+/* ---------- Du contact au devis accepté, transformation par canal ---------- */
+.player.is-read .ck-fun-r{grid-template-columns:100px minmax(0,1fr);font-size:13px}
+/* la précision à droite de la barre (« 41 % des devis envoyés ») passe à la ligne plutôt que de sortir de la carte */
+.player.is-read .ck-fun .ck-hbar>span{min-width:0;line-height:1.2;white-space:normal}
+.player.is-read .ck-src{max-height:none;gap:10px}
+.player.is-read .ck-src-r{grid-template-columns:112px minmax(0,1fr);font-size:13px}
+.player.is-read .ck-src-r small{font-size:12px}
+/* le repère de la moyenne suit la colonne des libellés, élargie de 8 px */
+.player.is-read .ck-src-ref{left:calc(122px + (100% - 122px - 64px)*var(--k))}
+.player.is-read .ck-src-ref span{font-size:11.500px}
+.player.is-read .ck-fun-note{margin-top:12px;font-size:12.500px;line-height:1.45}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 5 · Planning : la charge se lit par poste.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, la carte du fil rouge (#ck-fil : les trois dates de la 911), l'alerte du jeudi (#ck-plan-chip)
+     créneau     .ck-sug : le créneau du soir proposé pour la G63, et son bouton (« Proposer aux peintres », puis « Annuler »)
+     jours       .ck-days : les six jours de la semaine, ceux qu'on voit sont allumés (créé par cockpit.js, en mode lecture seulement)
+     planning    #ck-plan : une grille de 7 colonnes (les postes, puis lundi à samedi) et 13 rangées
+                 (têtes des jours, onze postes, restitutions). 91 enfants directs, sept par rangée.
+
+   Ordre de lecture voulu : tête et alerte, le créneau proposé, les jours, puis le planning, poste par poste.
+
+   Ce qu'on voit du planning : les postes, et une fenêtre de jours qui se suivent.
+     s   un jour par vue.
+     m   trois jours.
+     l   quatre jours.
+   cockpit.js pose data-de="1" à "6" sur #ck-plan (premier jour de la fenêtre : 1 lundi, 6 samedi). Les règles ci-dessous
+   masquent les autres colonnes, et retiennent la fenêtre en fin de semaine (en "m", data-de 4, 5 ou 6 montrent jeudi à
+   samedi). cockpit.js compte les têtes de jour visibles pour connaître la taille de la fenêtre : changer ici le nombre de
+   jours par largeur suffit, à condition de changer ensemble grid-template-columns et les règles [data-de].
+   À l'entrée : d'aujourd'hui à jeudi si la fenêtre les contient (m, l), sinon jeudi, le jour de l'alerte (s).
+   « Proposer aux peintres » ramène le jeudi dans la fenêtre avant de déplacer la G63.
+
+   Reste à finir (agent de l'écran 5) : la bande des jours (dessin de l'état « vu », rappel de l'alerte du jeudi),
+   la hauteur des rangées sur téléphone (onze postes : la page est longue), la colonne des postes à 320 px,
+   la case du soir des cabines le jeudi, le premier regard à 829 × 560 (la première rangée du planning s'y voit à peine).
+   ============================================================================= */
+
+/* l'écran 5 porte un gap en ligne (12 px) sur .d-main : il reprend la gouttière commune */
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{gap:var(--ck-g)!important}
+
+/* ---------- Fil rouge, alerte ---------- */
+.player.is-read .ck-fil{padding:8px 12px}
+.player.is-read .ck-fil dl{gap:3px 12px;font-size:12px;white-space:normal}
+.player.is-read .ck-fil-car{white-space:nowrap}
+.player.is-read[data-read="s"] .ck-fil{flex:1 1 100%}
+.player.is-read[data-read="s"] .ck-fil dl{grid-template-columns:auto minmax(0,1fr)}
+/* m, l : la carte du fil rouge et l'alerte passent sous le titre, sur toute la largeur de la tête ; sous le choix de la
+   vue elles laissaient la moitié gauche vide et prenaient 22 px de plus */
+.player.is-read:not([data-read="s"]) .ck-head-r:has(.ck-fil){grid-column:1/-1;justify-content:flex-start;padding-top:0}
+
+/* ---------- Créneau proposé ---------- */
+.player.is-read .ck-sug{flex-wrap:wrap;gap:10px 12px;padding:12px 14px}
+.player.is-read .ck-sug p{flex:1 1 0;font-size:13px;line-height:1.45}
+.player.is-read[data-read="s"] .ck-sug .btn{flex:1 1 100%}
+
+/* ---------- Les jours : six boutons, ceux de la fenêtre sont allumés ----------
+   La bande porte aussi .seg : mêmes pastilles que les autres choix du Cockpit. Les sélecteurs reprennent ceux de
+   cockpit.lecture-0.css (.screen[data-product="cockpit"] .seg button), un cran plus précis. */
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days{flex:none;display:flex;align-self:stretch}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button b{font-size:13px;font-weight:600}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;flex-direction:column;gap:2px;height:46px;padding:0 2px;font-size:12px;line-height:1.1}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button b{font-size:14px}
+/* plusieurs jours allumés : une seule plage */
+.player.is-read .seg.ck-days button.on:has(+ button.on){border-top-right-radius:0;border-bottom-right-radius:0}
+.player.is-read .seg.ck-days button.on + button.on{border-top-left-radius:0;border-bottom-left-radius:0}
+/* aujourd'hui : souligné ; jeudi, tant que la décision reste à prendre : un point d'alerte */
+.player.is-read .seg.ck-days button.is-today b{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:3px}
+.player.is-read .seg.ck-days button.is-alert::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.player.is-read[data-read="s"] .seg.ck-days button.is-alert{position:relative}
+.player.is-read[data-read="s"] .seg.ck-days button.is-alert::after{position:absolute;top:6px;right:6px}
+
+/* ---------- Le planning ---------- */
+.player.is-read .ck-plan{flex:none;grid-template-rows:none;grid-auto-rows:auto;gap:4px}
+.player.is-read[data-read="s"] .ck-plan{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read[data-read="m"] .ck-plan{grid-template-columns:132px repeat(3,minmax(0,1fr))}
+.player.is-read[data-read="l"] .ck-plan{grid-template-columns:146px repeat(4,minmax(0,1fr))}
+/* La fenêtre de jours. Enfant 7n+1 : le poste ; 7n+2 lundi … 7n+6 vendredi ; 7n samedi. */
+.player.is-read[data-read="s"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2)),
+.player.is-read[data-read="s"] .ck-plan[data-de="2"]>:not(:nth-child(7n+1),:nth-child(7n+3)),
+.player.is-read[data-read="s"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4)),
+.player.is-read[data-read="s"] .ck-plan:is([data-de="4"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+5)),
+.player.is-read[data-read="s"] .ck-plan[data-de="5"]>:not(:nth-child(7n+1),:nth-child(7n+6)),
+.player.is-read[data-read="s"] .ck-plan[data-de="6"]>:not(:nth-child(7n+1),:nth-child(7n)),
+.player.is-read[data-read="m"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4)),
+.player.is-read[data-read="m"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
+.player.is-read[data-read="m"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
+.player.is-read[data-read="m"] .ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)),
+.player.is-read[data-read="l"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
+.player.is-read[data-read="l"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
+.player.is-read[data-read="l"] .ck-plan:is([data-de="3"],[data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)){display:none}
+
+/* Têtes des jours */
+.player.is-read .ck-day{flex-wrap:wrap;gap:2px 8px;min-height:36px;padding:5px 10px;font-size:13px;white-space:normal}
+.player.is-read .ck-day small{font-size:12px}
+.player.is-read .ck-day .ck-st{font-size:12px}
+/* Postes : le nom et la charge, le rôle, la jauge */
+.player.is-read .ck-res{gap:2px;padding:7px 9px}
+.player.is-read .ck-res-t{flex-wrap:wrap;gap:0 6px;font-size:13px;line-height:1.25;white-space:normal}
+.player.is-read .ck-res-t span{font-size:12px}
+.player.is-read .ck-res small{font-size:12px;line-height:1.25;white-space:normal}
+.player.is-read .ck-res .meter{height:4px;margin-top:4px}
+/* Cases : deux demi-journées l'une sous l'autre, le détail passe à la ligne */
+.player.is-read .ck-cell{grid-template-rows:repeat(2,minmax(26px,auto));gap:3px;padding:4px}
+.player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-wrap:wrap;gap:1px 5px;min-height:26px;padding:4px 7px;font-size:12.500px;line-height:1.2;white-space:normal;overflow:visible}
+.player.is-read .ck-b small{font-size:12px;letter-spacing:0}
+.player.is-read .ck-b .i{width:13px;height:13px}
+.player.is-read .ck-b--full{align-content:center}
+/* Jeudi des cabines : trois passages à gauche, la case du soir à droite */
+.player.is-read .ck-cell--eve{grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:repeat(3,minmax(26px,auto))}
+.player.is-read .ck-cell--eve.is-moved{grid-template-rows:repeat(2,minmax(26px,auto))}
+.player.is-read .ck-eve{padding:4px 2px;font-size:12px;white-space:normal}
+.player.is-read .ck-b--moved{flex:none;padding:4px 2px}
+/* Restitutions */
+.player.is-read .ck-lane-l{justify-content:flex-start;padding:9px;font-size:13px}
+.player.is-read .ck-lane-l small{font-size:12px;line-height:1.3}
+.player.is-read .ck-plan-n{font-size:12px;line-height:1.3}
+.player.is-read .ck-plan-n .i{width:13px;height:13px}
+.player.is-read .ck-lane{gap:5px;padding:9px 10px;font-size:12.500px}
+.player.is-read .ck-lane b{font-size:13px;white-space:normal}
+.player.is-read .ck-lane ul{gap:4px}
+.player.is-read .ck-lane li{align-items:flex-start;white-space:normal}
+.player.is-read .ck-lane li .i{width:13px;height:13px;margin-top:1px}
+.player.is-read .ck-lane li.hot{padding:3px 9px}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 6 · Comptes : les ouvertures, marche par marche.
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête            sur-titre (#ck-acc-eye), titre, le type de compte (#ck-acc-seg : clients pros, garages partenaires),
+                     « Inviter un compte » (#ck-invite)
+     chiffres clés   #ck-acc-kpis : quatre tuiles
+     vos sites       .ck-sites : une bande de trois mentions, à reprendre de l'outil du dirigeant
+     marches         #ck-acc-steps : six marches (nom, comptes arrivés en barre, passage, temps médian), la marche qui bloque
+     par semaine     #ck-acc-chart : histogramme de seize semaines (#ck-acc-cols), ligne d'objectif
+     en cours        #ck-acc-open : huit comptes (nom et type, état, marche, prochaine action, responsable, un bouton)
+     invitation      #ck-modal-6 : fenêtre, calée sur la zone (cockpit.lecture-0.css)
+
+   Ordre de lecture voulu, celui du document (le clavier suit) : tête, chiffres clés, vos sites, marches, histogramme,
+   comptes en cours.
+     s   une colonne ; le tableau des marches garde ses quatre colonnes, resserrées ; un compte par fiche,
+         le bouton à droite de la prochaine action.
+     m   une colonne ; chiffres quatre de front ; comptes en rangées de deux lignes.
+     l   les marches et l'histogramme côte à côte, les comptes dessous sur toute la largeur.
+
+   JavaScript (cockpit.js) : l'histogramme est tracé à la largeur réelle de #ck-acc-cols et à la hauteur que donne
+   --ck-chart-h (un nombre de pixels, sans unité, posé sur #ck-acc-cols ou un ancêtre ; 132 sans elle). Il est retracé
+   quand l'une ou l'autre change avec la largeur.
+
+   Reste à finir (agent de l'écran 6) : remonter les comptes en cours avant l'histogramme si l'écran y gagne (attention :
+   l'ordre du clavier suit le document, et les seize colonnes de l'histogramme sont focalisables), la bande « Vos sites »
+   (l'adresse se coupe avant « Curie » en "l" ; trois lignes sur téléphone), la hauteur des fiches de comptes, les barres
+   fines de l'histogramme en "l", la fenêtre d'invitation sur téléphone couché.
+   ============================================================================= */
+
+/* ---------- Vos sites ---------- */
+.player.is-read .ck-sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px 18px;padding:12px 14px;font-size:12.500px;line-height:1.35;white-space:normal}
+.player.is-read .ck-sites-h{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px}
+.player.is-read .ck-sites-h small{font-size:12px}
+.player.is-read .ck-sites-i{align-items:flex-start}
+.player.is-read .ck-sites-i .i{margin-top:2px}
+.player.is-read[data-read="s"] .ck-sites{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .ck-sites-i+.ck-sites-i{padding-left:0;border-left:0}
+
+/* ---------- Les trois cartes ---------- */
+.player.is-read .ck-acc{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="l"] .ck-acc>.ck-col{display:grid;grid-template-columns:minmax(0,1.500fr) minmax(0,1fr)}
+/* l : l'histogramme prend la hauteur de la carte des marches, sa voisine (356 px au moins) ; à 132 px il laissait
+   150 px de vide sous lui */
+.player.is-read[data-read="l"] #ck-acc-cols{--ck-chart-h:264}
+
+/* Marches */
+.player.is-read .ck-steps-h,.player.is-read .ck-stp{grid-template-columns:132px minmax(0,1fr) 48px 96px}
+.player.is-read .ck-steps-h{align-items:end;font-size:11.500px;line-height:1.25;white-space:normal}
+.player.is-read .ck-stp{flex:none;min-height:38px;padding:6px 0;font-size:13px;line-height:1.25;white-space:normal}
+.player.is-read .ck-stp.is-jam{padding:6px 8px}
+.player.is-read .ck-stp-p,.player.is-read .ck-stp-t{font-size:12.500px;white-space:nowrap}
+.player.is-read .ck-stp-note{flex-wrap:wrap;gap:3px 7px;padding-top:10px;font-size:12.500px;line-height:1.35;white-space:normal}
+/* s, et l (carte étroite, à côté de l'histogramme) : colonnes resserrées, la petite barre du temps médian laisse sa place au nombre */
+.player.is-read:not([data-read="m"]) .ck-steps-h,.player.is-read:not([data-read="m"]) .ck-stp{grid-template-columns:96px minmax(0,1fr) 40px 52px;column-gap:8px}
+.player.is-read:not([data-read="m"]) .ck-stp-t i{display:none}
+.player.is-read:not([data-read="m"]) .ck-steps-h span:nth-child(n+3),.player.is-read:not([data-read="m"]) .ck-stp-p,.player.is-read:not([data-read="m"]) .ck-stp-t{justify-content:flex-end;text-align:right}
+
+/* Histogramme : tracé à la largeur réelle (cockpit.js), les libellés restent à leur taille */
+.player.is-read .ck-chart text{font-size:12px}
+.player.is-read .ck-chart .ck-ref-t{font-size:12px}
+
+/* Comptes en cours d'ouverture */
+.player.is-read .ck-op{flex:none;grid-template-columns:minmax(0,1fr) auto 112px;row-gap:6px;padding:10px 0;font-size:12.500px}
+.player.is-read .ck-op-n{margin:0;padding:0;white-space:normal;overflow:visible}
+.player.is-read .ck-op-n b{font-size:13.500px}
+.player.is-read .ck-op-n span{font-size:12px}
+.player.is-read .ck-op-a{flex-wrap:wrap;gap:4px 7px;font-size:12.500px;line-height:1.3;white-space:normal}
+.player.is-read .ck-op-a b{overflow:visible}
+/* s : la fiche du compte, sur trois lignes. Le nom et l'état ; la marche et le responsable ; la prochaine action,
+   avec son bouton à droite (le bouton est posé sur la dernière ligne du bloc, qui lui réserve sa place). */
+.player.is-read[data-read="s"] .ck-op{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:8px;padding:12px 0}
+.player.is-read[data-read="s"] .ck-op-a{grid-column:1/-1;grid-row:2;gap:6px 7px}
+.player.is-read[data-read="s"] .ck-op-a b{order:1;flex:1 1 100%;display:flex;align-items:center;min-height:var(--ck-tap);padding-right:124px}
+.player.is-read[data-read="s"] .ck-op>.btn{position:relative;z-index:1;grid-column:2;grid-row:2;align-self:end;width:112px}
+
+/* =============================================================================
+   COCKPIT · MODE LECTURE · 7 · Rentabilité approchée, par prestation (réservée à la direction).
+   Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête            sur-titre, titre, la mention « Estimation · le suivi mensuel reste celui de vos cabinets »
+     chiffres clés   .ck-kpis : quatre tuiles (encaissé aujourd'hui, hier, fiches d'étapes remplies, encours à plus de 45 jours)
+     rentabilité     #ck-rt : sept prestations (prix moyen, temps réel et référence, produits, marge approchée), puis la note
+                     qui dit comment la marge est approchée (.ck-rt-note)
+     comptes pros    #ck-pay : trois comptes à plus de 45 jours, leurs factures en retard, « Relancer »
+     vue garage      .ck-lockp : « Réservé à la direction » remplace les trois blocs ci-dessus, avec ses deux boutons
+
+   Ordre de lecture voulu : tête, chiffres clés, rentabilité par prestation, comptes pros à relancer.
+     s   chiffres deux par deux ; une prestation par fiche : son nom, puis quatre valeurs étiquetées deux par deux
+         (les têtes de colonnes sont reprises en ::before).
+     m   chiffres quatre de front ; le tableau garde ses cinq colonnes ; les comptes pros dessous.
+     l   comme m.
+
+   Reste à finir (agent de l'écran 7) : densité des fiches de prestation sur téléphone (sept fiches : la page est longue),
+   la ligne complète (Lavage essentiel) mise en avant dans la version en fiches, le panneau « Réservé à la direction »
+   au premier regard sur téléphone couché, les comptes pros sur deux colonnes en "l" si l'écran y gagne.
+   ============================================================================= */
+
+.player.is-read .ck-fin{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- Rentabilité approchée, par prestation ---------- */
+.player.is-read .ck-rt-w{flex:none}
+.player.is-read .ck-rt{height:auto;font-size:13px}
+.player.is-read .ck-rt th,.player.is-read .ck-rt td{padding-top:8px;padding-bottom:8px}
+.player.is-read .ck-rt thead th{padding-top:0;padding-bottom:7px;font-size:11.500px;white-space:normal}
+.player.is-read .ck-rt tbody th{white-space:normal}
+.player.is-read .ck-rt tbody th b{font-size:13.500px}
+.player.is-read .ck-rt tbody th small{font-size:12px}
+.player.is-read .ck-rt-todo{font-size:12px}
+.player.is-read .ck-rt-m small{font-size:12px}
+.player.is-read .ck-rt-note{margin-top:12px;font-size:12.500px;line-height:1.45}
+/* s : une fiche par prestation */
+.player.is-read[data-read="s"] .ck-rt,.player.is-read[data-read="s"] .ck-rt tbody{display:block}
+.player.is-read[data-read="s"] .ck-rt thead{display:none}
+.player.is-read[data-read="s"] .ck-rt tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start;padding:12px 0}
+.player.is-read[data-read="s"] .ck-rt tbody tr:first-child{border-top:0}
+.player.is-read[data-read="s"] .ck-rt tbody tr.is-full{margin:0 -9px;padding:12px 9px;border-radius:var(--r-s)}
+.player.is-read[data-read="s"] .ck-rt tbody th{grid-column:1/-1;padding:0}
+.player.is-read[data-read="s"] .ck-rt tbody td{padding:0;text-align:left;white-space:normal}
+.player.is-read[data-read="s"] .ck-rt tr.is-full>*:first-child,.player.is-read[data-read="s"] .ck-rt tr.is-full>*:last-child{padding:0;border-radius:0}
+.player.is-read[data-read="s"] .ck-rt tbody td::before{display:block;margin-bottom:2px;font-size:11px;font-weight:400;line-height:1.3;color:var(--text-3)}
+.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(2)::before{content:"Prix moyen"}
+.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(3)::before{content:"Temps réel / référence"}
+.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(4)::before{content:"Produits"}
+.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(5)::before{content:"Marge approchée"}
+.player.is-read[data-read="s"] .ck-rt-m{flex-direction:row;align-items:baseline;gap:6px}
+
+/* ---------- Comptes pros à plus de 45 jours ---------- */
+.player.is-read .ck-pay{flex:none}
+.player.is-read .ck-pay-r{grid-template-columns:minmax(0,1fr) auto 112px;padding:12px 0;font-size:13px;white-space:normal}
+.player.is-read .ck-pay-r:first-child{border-top:0;padding-top:0}
+.player.is-read .ck-pay-n b{font-size:13.500px}
+.player.is-read .ck-pay-n span{font-size:12px}
+.player.is-read .ck-pay-v{white-space:nowrap}
+.player.is-read .ck-pay-f li{font-size:12.500px}
+.player.is-read .ck-pay-f li>*{white-space:nowrap}
+.player.is-read .ck-pay-f li>:first-child{white-space:normal}
+.player.is-read[data-read="s"] .ck-pay-f{grid-column:1/-1}
+
+/* ---------- Vue garage : « Réservé à la direction » ---------- */
+.player.is-read .ck-lockp{flex:none;justify-content:flex-start;padding:28px 16px}
+.player.is-read .ck-lockp p{font-size:13.500px}
+.player.is-read[data-read="s"] .ck-lockp-a{align-self:stretch}
+.player.is-read[data-read="s"] .ck-lockp-a .btn{flex:1 1 100%}
+
+/* =============================================================================
    ATELIER · produit 03, côté équipe, sur tablette (plan de travail 1144 × 784, thème ink).
    Sélecteurs préfixés at-, tous sous .screen[data-product="atelier"].
    Même famille que le Cockpit (verre encre, encres neutres, bouton blanc) ; l'identité de
@@ -2452,6 +3292,422 @@ svg{display:block}
   .at-caret{animation:none}
   .at-dict .btn.is-rec .i{animation:none}
 }
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 0 · habillage commun aux sept écrans
+   Le mode lecture, c'est l'Atelier à taille réelle sur un écran étroit (téléphone, pliable, tablette tenue debout) :
+   ni zoom ni cadre, la page coule et défile, la mise en page se recompose. Le contrat est celui du lecteur
+   (src/js/core.js, en-tête ; src/css/base.css, « Mode lecture ») :
+     1. le produit se déclare prêt, sans condition : .device--tablet{--lecture:1} (première règle ci-dessous) ;
+     2. le lecteur pose alors #player.is-read, toujours avec .is-compact, dès que le compact réduirait sous 0,9
+        (fenêtre de 1047 px de large au plus, tailles n et m, jamais w) ;
+     3. #player[data-read] dit la largeur de la zone (#viewport) : "s" sous 600 px, "m" de 600 à 719 px, "l" à partir de 720 px ;
+     4. #viewport porte --view-w, --view-h (ce que l'on voit) et --view-x, --view-y (son coin dans la fenêtre), en px ;
+     5. ni zoom ni transform : l'appareil, la planche et l'écran actif coulent, à la largeur de la zone ;
+     6. un seul défilement, vertical, dans #viewport, remis en haut à chaque écran ; jamais de défilement horizontal ;
+     7. overflow:clip sur l'appareil et la planche : ce qui dépasse en largeur est coupé, donc rien ne doit dépasser ;
+     8. le message éphémère (MO.toast) est fixé en haut de la zone par base.css ;
+     9. un panneau flottant est en position:fixed, calé sur --view-* : aucun ancêtre ne porte transform, filter,
+        backdrop-filter, contain, will-change ni container-type (voir « Ce qui flotte ») ;
+    10. hors du mode lecture rien ne change : aux tailles figées, la maquette est identique au pixel.
+   RÈGLE : tout ici est sous .player.is-read (ou .player.is-read[data-read="…"]), après atelier.css, à spécificité égale ou
+   supérieure. On n'édite pas atelier.css. Seule exception, la déclaration --lecture:1.
+
+   CONVENTIONS DE L'ATELIER EN MODE LECTURE
+   Gouttières   --at-g : 12 px sur téléphone (s), 16 px au-delà (m, l). Entre deux blocs : --at-gap, 12 px.
+                Dans un panneau (.at-panel) : --at-pad, 14 px (s) ou 16 px (m, l).
+   Textes       ceux du plan de travail, à taille réelle : courant 13,5 à 15 px, jamais sous 12 px (surtitres 12 px).
+                Aucune troncature : ni nowrap qui coupe, ni points de suspension ; un libellé trop long passe à la ligne.
+   Cibles       44 px au moins (doigts gantés), 8 px entre deux cibles voisines. Les boutons d'un même segment
+                (.at-nav, .at-seg) se touchent par dessin.
+   Largeurs     trois paliers du lecteur (s, m, l), puis deux requêtes de conteneur posées en mode lecture seulement :
+                  at      sur .at-main : sa largeur utile, soit la zone moins deux gouttières (zone − 24 en s, − 32 en m et l).
+                          Seuil commun : @container at (min-width:848px), soit une zone d'au moins 880 px : les lignes à
+                          deux niveaux (tâches, produit, sous-étapes) reviennent sur un niveau.
+                  at-bar  sur .at-bar : même largeur utile. @container at-bar (min-width:748px), zone d'au moins 780 px :
+                          la barre tient sur une ligne.
+                Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants.
+   Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
+   Ordre        celui du HTML, sauf deux écrans sur téléphone où l'action passe devant la liste (order:-1, écrans 4 et 7) :
+                les blocs déplacés ne contiennent aucune commande, l'ordre de tabulation reste celui de l'affichage.
+   Fichiers     atelier.lecture-0.css : ce fichier, commun. atelier.lecture-1.css à -7.css : un par écran.
+   ============================================================================= */
+.device--tablet{--lecture:1}
+
+/* ---------- Gabarit : la page prend la hauteur de son contenu, au moins celle de la zone ---------- */
+.player.is-read .screen[data-product="atelier"]{--at-g:12px;--at-pad:14px;--at-gap:12px}
+.player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"]{--at-g:16px;--at-pad:16px}
+.player.is-read .at{height:auto;min-height:var(--view-h,100%)}
+.player.is-read .at-main{flex:1 0 auto;gap:var(--at-gap);padding:12px var(--at-g) 16px;container:at / inline-size}
+
+/* ---------- Barre de l'application ----------
+   Deux lignes par défaut : la marque et le site, puis qui est connecté et l'heure ; dessous, les trois onglets, puis le nom
+   de la tablette. .at-ctx s'efface (display:contents) pour que ses trois enfants se rangent avec les autres.
+   La pastille « qui » ne se coupe jamais : serrée, son rôle passe sur deux lignes. */
+.player.is-read .at-bar{height:auto;min-height:64px;flex-wrap:wrap;gap:8px 12px;padding:6px var(--at-g);container:at-bar / inline-size}
+.player.is-read .at-ctx{display:contents}
+.player.is-read .at-brand{order:1}
+.player.is-read .at-who-h{order:2;min-width:0;margin-left:auto}
+.player.is-read .at-clock{order:3;flex:none;min-width:0}
+.player.is-read .at-nav{order:4}
+.player.is-read .at-dev{order:5;margin-left:auto}
+.player.is-read .at-who{height:auto;min-height:44px;max-width:100%;padding-block:4px;white-space:normal}
+.player.is-read .at-who>span:last-child{min-width:0}
+.player.is-read .at-who b{white-space:nowrap}
+.player.is-read .at-who small{text-wrap:balance}
+/* téléphone : l'emblème, qui est connecté et l'heure ; dessous, les trois onglets sur toute la largeur.
+   Le mot « Modena Atelier », le site et le nom de la tablette ne s'affichent qu'à partir de 600 px : le surtitre de chaque
+   écran dit déjà le poste */
+.player.is-read[data-read="s"] .at-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}
+.player.is-read[data-read="s"] .at-brand{grid-area:1 / 1}
+.player.is-read[data-read="s"] .at-who-h{grid-area:1 / 2;justify-self:end;margin-left:0}
+.player.is-read[data-read="s"] .at-clock{grid-area:1 / 3}
+.player.is-read[data-read="s"] .at-nav{grid-area:2 / 1 / auto / -1}
+.player.is-read[data-read="s"] .at-brand-t,.player.is-read[data-read="s"] .at-site,.player.is-read[data-read="s"] .at-dev{display:none}
+.player.is-read[data-read="s"] .at-nav>*{flex:1 1 auto;justify-content:center;padding:0 8px}
+/* moins de 344 px de zone : les onglets gardent leur nom, pas leur icône */
+@container at-bar (max-width:319px){
+  .player.is-read[data-read="s"] .at-nav .i{display:none}
+}
+/* zone d'au moins 780 px (le pliable ouvert en paysage, 811 px, garde 31 px de marge) : une seule ligne, sans le site ni le
+   nom de la tablette. Une barre ne peut pas s'interroger elle-même : elle reste en flex-wrap, et c'est la pastille « qui »
+   qui l'empêche de passer à la ligne. Elle part d'une base nulle et prend ce qui reste : la somme des pièces ne dépasse
+   jamais la barre, même quand l'heure prend un chiffre de plus */
+@container at-bar (min-width:748px){
+  .player.is-read .at-site,.player.is-read .at-dev{display:none}
+  .player.is-read .at-nav{order:1}
+  .player.is-read .at-nav>*{padding:0 12px}
+  .player.is-read .at-who-h{flex:1 1 0;justify-content:flex-end}
+}
+/* téléphone en paysage : une barre de deux lignes prendrait le tiers de la hauteur. Une seule ligne : l'emblème, les
+   onglets sans icône, qui est connecté, l'heure */
+@media (max-height:479px) and (min-width:540px){
+  .player.is-read[data-read] .at-bar{display:flex;flex-wrap:nowrap;gap:10px}
+  .player.is-read[data-read] .at-brand-t,.player.is-read[data-read] .at-site,.player.is-read[data-read] .at-dev{display:none}
+  .player.is-read[data-read] .at-nav{order:1;flex:none}
+  .player.is-read[data-read] .at-nav>*{flex:none;padding:0 12px}
+  .player.is-read[data-read] .at-nav .i{display:none}
+  .player.is-read[data-read] .at-who-h{flex:0 1 auto;max-width:none;margin-left:auto}
+}
+
+/* ---------- Tête d'écran : surtitre et titre, puis la mention et les filtres ----------
+   La mention reste à droite du titre tant que les deux tiennent sur une ligne sans couper le titre (base auto : la largeur
+   du titre d'un seul tenant) ; sinon elle passe dessous, et le titre a toute la largeur */
+.player.is-read .at-head{flex-wrap:wrap;gap:10px 16px;min-height:0}
+.player.is-read .at-head-t{flex:1 1 auto}
+.player.is-read .at-head-r{flex:0 1 auto;flex-wrap:wrap;max-width:100%}
+.player.is-read .at-tag{max-width:100%}
+/* un surtitre sur deux lignes les équilibre : pas de mot seul en fin de surtitre */
+.player.is-read .at-head .eyebrow{text-wrap:balance}
+.player.is-read[data-read="s"] .at-title{font-size:24px}
+@media (max-height:479px){
+  .player.is-read .at-main{padding-top:8px}
+  .player.is-read .at-head{gap:6px 16px}
+  .player.is-read .at-head-t{gap:4px}
+  .player.is-read .at-title{font-size:24px}
+}
+
+/* ---------- Composants partagés ----------
+   Un bouton ne coupe jamais son libellé : trop long pour sa place, il passe sur deux lignes et grandit */
+.player.is-read .screen[data-product="atelier"] .btn{height:auto;min-height:46px;padding-block:6px;line-height:1.2;text-align:center;white-space:normal;text-wrap:balance}
+.player.is-read .screen[data-product="atelier"] .at-btn--lg{min-height:56px}
+.player.is-read .screen[data-product="atelier"] .btn .i{flex:none}
+/* une pastille d'état non plus */
+.player.is-read .at-st{height:auto;min-height:28px;max-width:100%;padding-block:4px;line-height:1.2;white-space:normal}
+.player.is-read .at-st .i{flex:none}
+/* les panneaux prennent la gouttière intérieure commune */
+.player.is-read .at-panel-h{flex-wrap:wrap}
+
+/* ---------- Ce qui flotte : voile, tiroir (écran 1), fenêtre du motif (écran 5) ----------
+   En position:fixed, calés sur la zone d'affichage (--view-x, --view-y, --view-w, --view-h) : ils restent dans ce que l'on
+   voit, où que la page ait défilé. Le voile couvre toute la zone, barre comprise. Tant qu'un voile est ouvert, la page ne
+   défile plus dessous et le fondu du bas de la zone est levé (il mangerait le bas du panneau). Le piège du focus, Échap et
+   le retour du focus sont dans atelier.js (overlay), inchangés.
+   Condition : aucun ancêtre du panneau ne crée de bloc conteneur (transform, filter, backdrop-filter, contain, will-change,
+   container-type). .at, .screen, .artboard et l'appareil n'en portent pas : n'en ajoutez pas. */
+.player.is-read .viewport:has(.screen.is-active .at-veil:not([hidden])){overflow-y:hidden;-webkit-mask-image:none;mask-image:none}
+.player.is-read .at-veil{position:fixed;inset:auto;left:var(--view-x,0px);top:var(--view-y,0px);width:var(--view-w,100%);height:var(--view-h,100%)}
+/* le tiroir : à droite de la zone, à sa hauteur au plus ; plus haut que la zone, c'est lui qui défile */
+.player.is-read .at-drawer{position:fixed;top:calc(var(--view-y,0px) + 8px);right:auto;bottom:auto;left:calc(var(--view-x,0px) + var(--view-w,100%) - 8px - min(428px,var(--view-w,100%) - 16px));width:min(428px,calc(var(--view-w,100%) - 16px));max-height:calc(var(--view-h,100%) - 16px);padding:0 var(--at-pad) var(--at-pad);overflow-y:auto;overscroll-behavior:contain}
+.player.is-read .at-dr-foot{margin-top:0}
+/* son en-tête (l'état et le bouton Fermer) reste en haut du tiroir quand son contenu défile : sur téléphone le tiroir couvre
+   presque toute la zone, le voile ne laisse plus de quoi le fermer d'un appui à côté. Le tiroir n'a plus de marge intérieure
+   en haut, c'est l'en-tête qui la porte : top:0 désigne alors le même bord dans tous les navigateurs */
+.player.is-read .at-dr-h{position:sticky;top:0;z-index:1;margin:0 calc(var(--at-pad)*-1) -6px;padding:var(--at-pad) var(--at-pad) 6px;border-radius:var(--r-l) var(--r-l) 0 0;background:rgba(38,38,44,.92);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+.player.is-read[data-read="s"] .at-dr-r>div{grid-template-columns:104px minmax(0,1fr)}
+.player.is-read[data-read="s"] .at-dr-t{font-size:24px}
+/* la fenêtre : au centre de la zone, jamais plus grande qu'elle */
+.player.is-read .at-modal{position:fixed;left:calc(var(--view-x,0px) + var(--view-w,100%)/2);top:calc(var(--view-y,0px) + var(--view-h,100%)/2);width:min(500px,calc(var(--view-w,100%) - 16px));max-height:calc(var(--view-h,100%) - 16px);overflow-y:auto;overscroll-behavior:contain;transform:translate(-50%,-50%)}
+.player.is-read .at-motifs{gap:8px}
+.player.is-read .at-motif{padding-block:6px;line-height:1.25}
+.player.is-read[data-read="s"] .at-modal{gap:12px;padding:var(--at-pad)}
+.player.is-read[data-read="s"] .at-modal-t{font-size:23px}
+.player.is-read[data-read="s"] .at-motifs{grid-template-columns:minmax(0,1fr)}
+/* téléphone : les deux boutons empilés sur toute la largeur, l'action en premier */
+.player.is-read[data-read="s"] .at-modal-f{flex-direction:column-reverse;gap:8px}
+.player.is-read[data-read="s"] .at-modal-f .btn{width:100%}
+/* téléphone en paysage : la fenêtre s'élargit, les motifs sont sur deux colonnes (règle compacte d'atelier.css) et ses deux
+   boutons restent au bas de la fenêtre quand son contenu défile. La marge du bas passe de la fenêtre à son pied, pour que
+   bottom:0 désigne le même bord dans tous les navigateurs */
+@media (max-height:479px){
+  .player.is-read[data-read] .at-modal{width:min(600px,calc(var(--view-w,100%) - 16px));gap:6px;padding:12px 16px 0}
+  .player.is-read[data-read] .at-modal-t{font-size:22px}
+  .player.is-read[data-read] .at-motifs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .player.is-read[data-read] .at-motif{gap:10px;padding-inline:10px;font-size:14.5px}
+  .player.is-read[data-read] .at-modal-f{position:sticky;bottom:0;flex-direction:row;gap:10px;margin:0 -16px;padding:8px 16px 12px;border-radius:0 0 var(--r-xl) var(--r-xl);background:rgba(40,40,46,.94);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+  .player.is-read[data-read] .at-modal-f .btn{width:auto}
+}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 1 · L'écran de l'entrée
+   Blocs      la tête (surtitre, titre, mention, filtre des prestations #at-fam) ; le tableau #at-board : quatre pistes
+              (.at-trk) qui portent six états (.at-col--att, --sur, --enc, --hors, --ter, --ren) et les départs du jour
+              (.at-dep) ; le tiroir du véhicule (#at-drawer-1, habillé dans lecture-0).
+   Ordre      celui du HTML : attendus, sur place, en cours, hors du garage, terminés, départs du jour, rendus.
+              s  une colonne, les cartes sur deux niveaux (la plaque et le modèle, puis le reste en ligne).
+              m  deux colonnes : arrivées | en cours sur une file ; dessous, hors et terminés | départs et rendus.
+              l  deux colonnes : arrivées | en cours sur deux files ; dessous, hors et terminés | départs et rendus.
+   Tient      aucun débordement, aucune troncature (les modèles et les lignes passent à la ligne), cartes à 8 px.
+   Reste      sur téléphone la page fait plus de quatre zones : dire d'en haut combien de voitures par état (un sommaire,
+              ou les compteurs en tête), garder le filtre à portée ; juger l'ordre « départs » avant « terminés » ; les
+              hauteurs inégales des deux colonnes en m ; l'entrée des cartes (at-in) quand la liste est longue.
+   ============================================================================= */
+.player.is-read[data-read="s"] #at-fam{flex:1 1 100%}
+.player.is-read[data-read="s"] #at-fam button{flex:1 1 auto;padding:0 8px}
+.player.is-read .at-board{flex:none}
+.player.is-read[data-read="s"] .at-board{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-board{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.player.is-read[data-read="l"] .at-board{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-col-b{grid-template-columns:minmax(0,1fr)}
+/* sur une file, la carte « en cours » n'a plus à se serrer : mêmes marges, même plaque que les autres */
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card{padding-inline:9px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-top{gap:6px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-k{font-size:12.5px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate{letter-spacing:.05em}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate>span{padding:0 6px}
+/* deux cartes voisines sont deux cibles : 8 px entre elles, comme entre deux départs */
+.player.is-read .at-col-b,.player.is-read .at-dep-l{gap:8px}
+/* aucune troncature : le modèle, la prestation et le poste passent à la ligne */
+.player.is-read .at-card-m{overflow:visible;white-space:normal;text-wrap:balance}
+.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{align-items:flex-start;white-space:normal}
+.player.is-read .at-card-p>span:first-child,.player.is-read .at-card-w>span:first-child{overflow:visible}
+.player.is-read .at-card-i .i,.player.is-read .at-card-d .i{margin-top:2px}
+.player.is-read .at-card-k{white-space:normal;text-align:right}
+/* carte large (une colonne en s, la file « en cours » en m, la dernière piste en l) : la plaque et le modèle, puis la
+   prestation, le poste, l'attente et l'échéance à la suite, sur une ou deux lignes */
+.player.is-read[data-read="s"] .at-card,.player.is-read[data-read="m"] .at-col--enc .at-card,.player.is-read[data-read="l"] .at-trk:last-child .at-card{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:3px 12px}
+.player.is-read[data-read="s"] .at-card-top,.player.is-read[data-read="s"] .at-card-m,.player.is-read[data-read="m"] .at-col--enc .at-card-top,.player.is-read[data-read="m"] .at-col--enc .at-card-m,.player.is-read[data-read="l"] .at-trk:last-child .at-card-top,.player.is-read[data-read="l"] .at-trk:last-child .at-card-m{flex:1 1 100%}
+.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{flex:0 1 auto}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 2 · Une plaque, et la voiture est reconnue
+   Blocs      la tête ; .at-arr-l : la plaque (#at-platein) et « Rejouer », l'état de la recherche, le véhicule reconnu
+              (#at-veh), sa réservation (#at-resa), la note ; .at-arr-r : les quatre emplacements de photo (#at-photos),
+              l'état des lieux, les trois états de la Mini (#at-flow), le bouton « Enregistrer l'arrivée ».
+   Ordre      celui du HTML : la plaque, le véhicule, la réservation, puis les photos, les états, le bouton.
+              s, m  une colonne ; la plaque à 32 px, les trois états en lignes.
+              l     deux colonnes ; les trois états en lignes, en trois cases à partir de 880 px de zone.
+   Tient      la plaque ne se coupe pas (« Rejouer » passe dessous quand elle manque de place), les emplacements de photo
+              grandissent avec leur légende, le bouton passe sur deux lignes une fois l'arrivée enregistrée.
+   Reste      la démonstration se joue seule dès l'arrivée : sur téléphone les photos et le bouton s'allument sous la
+              ligne de flottaison (amener la vue, ou resserrer le haut) ; « Rejouer » seul sur sa ligne en l étroit ;
+              le premier regard à 829×560 (la plaque et le véhicule reconnu doivent tenir sans défiler).
+   ============================================================================= */
+.player.is-read .at-arr{flex:none}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-arr{grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-arr-l,.player.is-read .at-arr-r{padding:var(--at-pad)}
+.player.is-read .at-plate-row{flex-wrap:wrap}
+.player.is-read .at-platein{flex:1 1 250px}
+.player.is-read[data-read="l"] .at-platein{flex:1 1 310px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-platein-v{padding-left:14px;font-size:32px}
+.player.is-read #at-pl-replay{margin-left:auto}
+.player.is-read .at-pl-state{align-items:flex-start}
+.player.is-read .at-pl-state .i{flex:none;margin-top:2px}
+/* un emplacement de photo garde son format tant que sa légende y tient, et grandit avec elle sinon */
+.player.is-read .at-ph{overflow:visible;padding:8px 6px}
+/* les trois états de la Mini : en lignes, le libellé puis l'heure ; en trois cases quand la zone est large */
+@container at (width < 848px){
+  .player.is-read .at-flow{grid-template-columns:minmax(0,1fr)}
+  .player.is-read .at-flow li{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  .player.is-read .at-flow span{text-align:right}
+}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 3 · Le code du compagnon
+   Blocs      la tête ; .at-lock : l'en-tête du verrou, les quatre points, le pavé (#at-pad), l'aide ; #at-hello : avant le
+              code, la phrase d'attente (#at-hello-off) ; après, le bonjour, la rotation des postes, les tâches du jour,
+              la note sur les temps et « Changer de compagnon » (#at-hello-on).
+   Ordre      celui du HTML : le pavé, puis ce que la tablette répond.
+              s     une colonne ; touches de 72 px de haut ; le code reconnu, le pavé se replie : le bonjour monte
+                    sous l'en-tête du verrou (« Changer de compagnon » le rouvre).
+              m, l  deux colonnes : le pavé | le bonjour ; touches de 72 px (m) ou 88 px (l).
+              Les tâches sont sur deux niveaux (l'heure et l'état, puis le texte) sous 880 px de zone.
+   Tient      le pavé ne déborde pas (touches de 44 px de large au moins jusqu'à 320 px), rien ne saute à la connexion
+              (le pavé reste calé en haut de son panneau).
+   Reste      le code se tape seul 1 s après l'arrivée : à 360×640 les touches 7 et 9 sont sous la ligne de flottaison ;
+              à 829×560 le pavé de 88 px dépasse la zone (hauteur des touches à régler sur la hauteur, pas la largeur) ;
+              le panneau du verrou, étiré à côté du bonjour en m et l, laisse un vide sous le pavé.
+   ============================================================================= */
+.player.is-read .at-login{flex:none}
+.player.is-read[data-read="s"] .at-login{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-login{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.player.is-read[data-read="l"] .at-login{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.player.is-read .at-lock,.player.is-read .at-hello{padding:var(--at-pad)}
+.player.is-read .at-pad{grid-template-columns:repeat(3,minmax(0,104px));justify-content:center;gap:10px;width:100%}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-key{height:72px}
+.player.is-read .at-dots{margin-top:4px}
+.player.is-read .at-pad-hint{margin-bottom:0;text-wrap:balance}
+.player.is-read[data-read="s"] .at-lock.is-ok .at-pad,.player.is-read[data-read="s"] .at-lock.is-ok .at-pad-hint{display:none}
+.player.is-read .at-hello-off{padding:22px 8px}
+.player.is-read .at-hello-on{flex:none}
+.player.is-read .at-logout{margin-top:2px}
+@container at (width < 848px){
+  .player.is-read .at-tasks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .player.is-read .at-task-t{width:auto}
+  .player.is-read .at-tasks li>div{grid-column:1 / -1;grid-row:2}
+  .player.is-read .at-tasks li>.at-st{grid-column:2;grid-row:1}
+}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 4 · Les étapes de la fiche
+   Blocs      la tête ; .at-steps-p : les douze étapes (#at-steps) ; #at-now : l'étape en cours (état, nom, produit),
+              le chronomètre, le bouton « Démarrer / Terminer l'étape » (#at-go), l'avancement, l'étape suivante,
+              l'attente avant démarrage et l'heure annoncée au client.
+   Ordre      s     l'étape en cours d'abord (order:-1 : c'est là que l'on agit), puis les douze étapes.
+              m, l  deux colonnes : les étapes | l'étape en cours.
+              Une étape tient sur deux niveaux à toutes les largeurs : le nom et la durée, puis le produit ; les en-têtes
+              de colonnes (« Étape, Durée, Produit », aria-hidden) ne s'affichent plus, ils ne désigneraient plus rien.
+   Tient      aucun nom d'étape coupé, le bouton passe sur deux lignes s'il le faut, le chronomètre et sa référence
+              passent à la ligne dans une colonne étroite.
+   Reste      à 360×640 le bouton est sous la ligne de flottaison (resserrer la tête ou l'en-tête de #at-now) ; en s,
+              l'étape en cours quitte la vue quand on lit la liste (un rappel collant ?) ; la liste suit-elle l'étape
+              en cours quand on avance ; le pied (attente, heure annoncée) en colonnes de 132 px.
+   ============================================================================= */
+.player.is-read .at-sheet{flex:none}
+.player.is-read[data-read="s"] .at-sheet{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .at-now{order:-1}
+.player.is-read[data-read="m"] .at-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.player.is-read[data-read="l"] .at-sheet{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.player.is-read .at-steps-h{display:none}
+.player.is-read .at-steps{flex:none;justify-content:flex-start}
+.player.is-read .at-step{grid-template-columns:24px 34px minmax(0,1fr) auto;row-gap:1px;min-height:52px;padding:5px 10px 5px 0}
+.player.is-read .at-step-n,.player.is-read .at-step .at-picto{grid-row:1 / 3}
+.player.is-read .at-step-name{grid-column:3;grid-row:1;overflow:visible;white-space:normal}
+.player.is-read .at-step-d{grid-column:4;grid-row:1;text-align:right}
+.player.is-read .at-step-pr{grid-column:3 / 5;grid-row:2;flex-wrap:wrap;white-space:normal}
+.player.is-read .at-step-pr>span{overflow:visible}
+.player.is-read .at-now{padding:var(--at-pad)}
+.player.is-read .at-now-h{flex-wrap:wrap;row-gap:6px}
+.player.is-read .at-chrono{flex-wrap:wrap}
+.player.is-read .at-prog-h{flex-wrap:wrap}
+.player.is-read .at-now-f{margin-top:2px}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-now-f>div{grid-template-columns:132px minmax(0,1fr)}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 5 · L'attente et la durée réelle
+   Blocs      la tête ; #at-track : quatre cartes de poste (.at-tc : la Mini, la Giulia #at-giulia avec « Terminer quand
+              même », la Taycan GTS, la Volvo XC90 en attente) ; .at-track-r : les deux références (durée réelle sur
+              90 jours, attente avant démarrage) et la note vers le Cockpit ; la fenêtre du motif (#at-modal-5,
+              habillée dans lecture-0).
+   Ordre      celui du HTML : les quatre cartes, puis les références.
+              s     une colonne.
+              m, l  les cartes en 2 × 2, les deux références côte à côte dessous, la note sur toute la largeur.
+   Tient      les en-têtes de carte passent à la ligne, aucun modèle coupé, « Terminer quand même » passe sous sa
+              mention quand la carte est étroite ; la fenêtre du motif reste dans la zone.
+   Reste      la colonne des libellés (116 px en s et m) fait passer les valeurs sur trois lignes à 600 px ; en l large
+              (plus de 880 px), revenir aux références à droite des cartes ? ; après la fin forcée, la carte terminée
+              revient sous le message (atelier.js, reveal) : à vérifier à chaque largeur ; le premier regard à 829×560.
+   ============================================================================= */
+.player.is-read .at-track{flex:none;grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-track-l{grid-template-rows:none}
+.player.is-read[data-read="s"] .at-track-l{grid-template-columns:minmax(0,1fr)}
+.player.is-read .at-tc,.player.is-read .at-ref{padding:var(--at-pad)}
+.player.is-read .at-tc-h{flex-wrap:wrap;row-gap:6px}
+.player.is-read .at-tc-post{white-space:normal}
+.player.is-read .at-tc-m{flex-wrap:wrap;row-gap:4px}
+.player.is-read .at-tc-m b{overflow:visible;white-space:normal}
+.player.is-read:is([data-read="s"],[data-read="m"]) .at-tc-r{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read .at-tc-foot{flex-wrap:wrap}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-track-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-ref-foot{grid-column:1 / -1}
+.player.is-read .at-ref-foot{margin-top:0}
+.player.is-read .at-ref-v{flex-wrap:wrap}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 6 · Les produits de chaque étape
+   Blocs      la tête ; .at-prod-l : l'étape à confirmer (#at-pl1 : quantité, − et +, « Conforme »), l'étape en cours,
+              puis les étapes suivantes et leurs produits (#at-plist) ; .at-prod-r : le stock (#at-stock), puis la dictée
+              des quantités, réservée à la direction (#at-dict).
+   Ordre      celui du HTML : confirmer, la suite de la fiche, le stock, la dictée.
+              s     une colonne.
+              m, l  deux colonnes : les produits | le stock et la dictée.
+              La ligne du produit est sur deux niveaux à toutes les largeurs : son nom, puis la quantité et « Conforme ».
+              Une étape suivante tient sur deux niveaux à toutes les largeurs (l'étape, le produit dessous, la quantité
+              à droite) ; de l'en-tête de colonnes il reste « Étapes suivantes ».
+   Tient      − et + à 44 px, aucune ligne coupée ; le journal de la dictée prend sa hauteur et garde ses quatre phrases
+              (atelier.js, dict6 : hors du mode lecture il n'en garde que deux).
+   Reste      sur téléphone le stock réagit loin sous les boutons − et + (le remonter sous l'étape à confirmer, ou le
+              rappeler dans la carte) ; la dictée, réservée à la direction, pèse autant que le geste de l'équipe ;
+              le premier regard à 829×560 (« Conforme » doit se voir sans défiler).
+   ============================================================================= */
+.player.is-read .at-prod{flex:none}
+.player.is-read[data-read="s"] .at-prod{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .at-prod{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.player.is-read[data-read="l"] .at-prod{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.player.is-read .at-prod-l,.player.is-read .at-stock,.player.is-read .at-dict{padding:var(--at-pad)}
+.player.is-read .at-pl-h{flex-wrap:wrap;row-gap:6px}
+.player.is-read .at-pl-h>div{flex:1 1 170px}
+.player.is-read .at-pl-wip{white-space:normal}
+.player.is-read .at-pl-line{flex-wrap:wrap}
+/* la ligne du produit sur deux niveaux à toutes les largeurs du mode lecture : son nom, puis la quantité et « Conforme »
+   (sur un niveau, le nom n'aurait pas 60 px dans la colonne de gauche, même à 1030 px de zone) */
+.player.is-read .at-pl-name{flex:1 1 100%}
+.player.is-read .at-qty{flex:1 1 auto;justify-content:space-between}
+.player.is-read #at-conf{flex:1 1 130px}
+.player.is-read .at-plist-h{display:block;padding-top:6px}
+.player.is-read .at-plist-h span:not(:first-child){display:none}
+.player.is-read .at-plist{flex:none;justify-content:flex-start}
+.player.is-read .at-pr{grid-template-columns:minmax(0,1fr) auto;row-gap:1px;min-height:44px;padding:5px 12px}
+.player.is-read .at-pr-s{grid-column:1;grid-row:1;white-space:normal}
+.player.is-read .at-pr-s>span{overflow:visible}
+.player.is-read .at-pr-p{grid-column:1;grid-row:2;overflow:visible;padding-left:26px;white-space:normal}
+.player.is-read .at-pr-q{grid-column:2;grid-row:1 / 3;align-self:center}
+.player.is-read .at-stock-v{flex-wrap:wrap}
+.player.is-read .at-dict{flex:none}
+.player.is-read .at-dict-log{flex:none;overflow:visible}
+.player.is-read .at-lockchip{white-space:normal}
+
+/* =============================================================================
+   ATELIER · MODE LECTURE · 7 · La photo d'étape part au client
+   Blocs      la tête ; .at-subs : les six sous-étapes de la peinture (#at-sub) et la plaquette d'essai (.at-plaq) ;
+              .at-send : l'emplacement de la photo (#at-photo) et « Photo d'étape », la note sur la teinte, le message
+              à la cliente (#at-msg), « Envoyer » puis « Voir ce que reçoit la cliente ».
+   Ordre      s     la photo et le message d'abord (order:-1 : c'est là que l'on agit), puis les sous-étapes.
+              m, l  deux colonnes : les sous-étapes | la photo et le message.
+              Sous 880 px de zone, l'état d'une sous-étape passe sous son texte.
+   Tient      l'emplacement de la photo prend la hauteur de son contenu (vide, puis photo prise), sans rien rogner ;
+              les deux boutons passent l'un sous l'autre et leur libellé sur deux lignes quand la place manque.
+   Reste      l'emplacement grandit d'une quarantaine de pixels quand la photo est prise (lui donner la même hauteur
+              dans ses deux états) ; à 829×560, « Envoyer » est sous la ligne de flottaison ; le passage à l'Espace
+              Client (« Voir ce que reçoit la cliente ») quitte le mode lecture : à vérifier au doigt ; le surtitre,
+              long, prend trois lignes à 360 px.
+   ============================================================================= */
+.player.is-read .at-cab{flex:none}
+.player.is-read[data-read="s"] .at-cab{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] .at-send{order:-1}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-cab{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.player.is-read .at-subs,.player.is-read .at-send{padding:var(--at-pad)}
+@container at (width < 848px){
+  .player.is-read .at-sub li{grid-template-columns:30px minmax(0,1fr);row-gap:4px;padding-top:8px;padding-bottom:8px}
+  .player.is-read .at-sub li>.at-st{grid-column:2;justify-self:start}
+}
+/* l'emplacement de la photo : la hauteur de son contenu, 200 px au moins ; la photo prise n'est plus posée par-dessus */
+.player.is-read .at-photo{display:grid;height:auto;min-height:200px}
+.player.is-read .at-photo-empty{height:auto;padding:16px 12px}
+.player.is-read .at-photo-done{position:relative;inset:auto;padding:46px 12px 14px}
+.player.is-read .at-msg-h{flex-wrap:wrap}
+.player.is-read .at-send-f{flex-wrap:wrap}
+.player.is-read .at-send-f .btn{flex:1 1 220px;min-width:0}
 
 /* =============================================================================
    ESPACE CLIENT (produit 04) · préfixe ec-
@@ -3700,11 +4956,11 @@ svg{display:block}
     <main class="d-main ck-main--today">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Mardi 15 décembre 2026 · <span class="nocaps">8&nbsp;h&nbsp;12</span> · accueil à <span class="nocaps">9&nbsp;h</span></p>
+          <p class="eyebrow">Mardi 15 décembre 2026&nbsp;· <span class="nocaps">8&nbsp;h&nbsp;12</span>&nbsp;· accueil à <span class="nocaps">9&nbsp;h</span></p>
           <h1 class="d-title"><span data-only="direction">Bonjour <span data-ck-boss>Mathieu</span>.</span><span data-only="garage">Bonjour Sarah.</span> Le point du jour, puis trois décisions.</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Atelier en direct · équipe dès 8&nbsp;h</span>
+          <span class="chip"><i class="live"></i>Atelier en direct&nbsp;· équipe dès 8&nbsp;h</span>
           <button class="btn ck-btn" type="button" data-go="cockpit-2">Voir l'atelier<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         </div>
       </header>
@@ -3719,7 +4975,7 @@ svg{display:block}
             <span class="chip ck-chip-proj" id="ck-pdj-chip" hidden><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Projection fictive</span>
             <div class="seg" id="ck-sites" role="radiogroup" aria-label="Site">
               <button type="button" role="radio" class="on" aria-checked="true" tabindex="0" data-site="one">Courbevoie</button>
-              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection · 5 sites</button>
+              <button type="button" role="radio" aria-checked="false" tabindex="-1" data-site="all">Projection&nbsp;· 5 sites</button>
             </div>
           </div>
         </div>
@@ -3782,19 +5038,19 @@ svg{display:block}
           <section class="ck-card" aria-label="Restitutions du jour">
             <div class="ck-card-h"><h2 class="ck-h">Restitutions du jour</h2><span class="ck-hs">Temps avant restitution</span></div>
             <ul class="ck-deliv">
-              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="8280">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer · prête · à l'heure</small></li>
-              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="20880">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad · prête · à l'heure</small></li>
-              <li><span class="ck-time">16&nbsp;h&nbsp;30</span><b>Jaguar F-Type R</b><span class="ck-eta ck-eta--warn" title="À risque"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span data-ck-cd="29880">dans 8&nbsp;h&nbsp;18</span></span><small>M.&nbsp;Garnier · contrôle final à faire · à risque</small></li>
-              <li><span class="ck-time">17&nbsp;h&nbsp;30</span><b>Mercedes-AMG GT</b><span class="ck-eta ck-eta--bad" title="En retard"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Retard 1&nbsp;j</span></span><small>M.&nbsp;Vasseur · reprise peinture · promise hier</small></li>
+              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="8280">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer&nbsp;· prête&nbsp;· à l'heure</small></li>
+              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="20880">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad&nbsp;· prête&nbsp;· à l'heure</small></li>
+              <li><span class="ck-time">16&nbsp;h&nbsp;30</span><b>Jaguar F-Type R</b><span class="ck-eta ck-eta--warn" title="À risque"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span data-ck-cd="29880">dans 8&nbsp;h&nbsp;18</span></span><small>M.&nbsp;Garnier&nbsp;· contrôle final à faire&nbsp;· à risque</small></li>
+              <li><span class="ck-time">17&nbsp;h&nbsp;30</span><b>Mercedes-AMG GT</b><span class="ck-eta ck-eta--bad" title="En retard"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Retard 1&nbsp;j</span></span><small>M.&nbsp;Vasseur&nbsp;· reprise peinture&nbsp;· promise hier</small></li>
             </ul>
           </section>
           <section class="ck-card ck-feed" aria-label="En direct">
             <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site web, WhatsApp, e-mail, caisse</span></div>
             <ul>
-              <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S · 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G · déchromage, à chiffrer</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span><b>Demande reçue par e-mail</b><time>7&nbsp;h&nbsp;51</time><small>Lavage intégral, samedi matin · à confirmer</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b>Paiement reçu</b><time>7&nbsp;h&nbsp;40</time><small>Facture MP-26-1219 · <span data-only="direction">3&nbsp;180&nbsp;€, </span>réglée en ligne</small></li>
+              <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S&nbsp;· 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G&nbsp;· déchromage, à chiffrer</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span><b>Demande reçue par e-mail</b><time>7&nbsp;h&nbsp;51</time><small>Lavage intégral, samedi matin&nbsp;· à confirmer</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b>Paiement reçu</b><time>7&nbsp;h&nbsp;40</time><small>Facture MP-26-1219&nbsp;· <span data-only="direction">3&nbsp;180&nbsp;€, </span>réglée en ligne</small></li>
             </ul>
           </section>
         </aside>
@@ -3811,7 +5067,7 @@ svg{display:block}
     <main class="d-main ck-main--tight">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Atelier en direct · 31 véhicules · mardi 15 décembre, <span class="nocaps">8&nbsp;h&nbsp;12</span></p>
+          <p class="eyebrow">Atelier en direct&nbsp;· 31 véhicules&nbsp;· mardi 15 décembre, <span class="nocaps">8&nbsp;h&nbsp;12</span></p>
           <h1 class="d-title">L'atelier, véhicule par véhicule</h1>
         </div>
         <div class="ck-head-r" id="ck-legend" aria-label="Temps avant restitution"></div>
@@ -3819,7 +5075,7 @@ svg{display:block}
       <section class="ck-states" id="ck-states" aria-label="Vos états, pour tout le site"></section>
       <div class="ck-bar">
         <div class="ck-tabs" id="ck-flows" role="tablist" aria-label="Prestation"></div>
-        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Exemple d'états · tablettes de l'Atelier</p>
+        <p class="ck-src-note"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Exemple d'états&nbsp;· tablettes de l'Atelier</p>
         <div class="seg" id="ck-filter" role="group" aria-label="Filtrer les véhicules"></div>
       </div>
       <div class="ck-board" id="ck-board"></div>
@@ -3836,7 +5092,7 @@ svg{display:block}
     <main class="d-main ck-main--goul">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Goulots · 90 derniers jours · tablettes de l'Atelier</p>
+          <p class="eyebrow">Goulots&nbsp;· 90 derniers jours&nbsp;· tablettes de l'Atelier</p>
           <h1 class="d-title">Où part le temps, et ce qu'on y gagne</h1>
         </div>
         <div class="ck-head-r">
@@ -3851,7 +5107,7 @@ svg{display:block}
 
       <div class="ck-goul">
         <section class="ck-card ck-g-time rise" aria-label="Où part le temps">
-          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture · 204&nbsp;dossiers</span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture&nbsp;· 204&nbsp;dossiers</span></div>
           <div class="ck-time-top">
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
             <p><b>Avant, 4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution&nbsp;: 64&nbsp;% du temps à attendre.</p>
@@ -3911,7 +5167,7 @@ svg{display:block}
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Ventes · décembre 2026, à ce jour</p>
+          <p class="eyebrow">Ventes&nbsp;· décembre 2026, à ce jour</p>
           <h1 class="d-title">Aucun devis ne dort</h1>
         </div>
         <div class="ck-head-r">
@@ -3941,12 +5197,12 @@ svg{display:block}
           <section class="ck-card" style="flex:1" aria-label="Transformation par canal">
             <div class="ck-card-h"><h2 class="ck-h">Transformation par canal</h2><span class="ck-hs">Acceptés sur envoyés</span></div>
             <div class="ck-src" style="--k:.5125">
-              <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64&nbsp;%" data-tl="Comptes pros · 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
-              <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58&nbsp;%" data-tl="Site web · 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44&nbsp;%" data-tl="Recommandation · 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>E-mail<small>7 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="43&nbsp;%" data-tl="E-mail · 3 acceptés sur 7"><i style="--k:.5375;--i:3"></i><b>43&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>Téléphone<small>58 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34&nbsp;%" data-tl="Téléphone · 20 acceptés sur 58"><i style="--k:.425;--i:4"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
-              <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32&nbsp;%" data-tl="WhatsApp · 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Comptes pros<small>11 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="64&nbsp;%" data-tl="Comptes pros&nbsp;· 7 acceptés sur 11"><i style="--k:.8;--i:0"></i><b>64&nbsp;%</b></div></div>
+              <div class="ck-src-r is-on"><span>Site web<small>19 devis</small></span><div class="ck-hbar is-on" tabindex="0" data-tv="58&nbsp;%" data-tl="Site web&nbsp;· 11 acceptés sur 19"><i style="--k:.725;--i:1"></i><b>58&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Recommandation<small>25 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="44&nbsp;%" data-tl="Recommandation&nbsp;· 11 acceptés sur 25"><i style="--k:.55;--i:2"></i><b>44&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>E-mail<small>7 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="43&nbsp;%" data-tl="E-mail&nbsp;· 3 acceptés sur 7"><i style="--k:.5375;--i:3"></i><b>43&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>Téléphone<small>58 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="34&nbsp;%" data-tl="Téléphone&nbsp;· 20 acceptés sur 58"><i style="--k:.425;--i:4"></i><b class="ck-jump" style="--d:.0875">34&nbsp;%</b></div></div>
+              <div class="ck-src-r"><span>WhatsApp<small>31 devis</small></span><div class="ck-hbar" tabindex="0" data-tv="32&nbsp;%" data-tl="WhatsApp&nbsp;· 10 acceptés sur 31"><i style="--k:.4;--i:5"></i><b class="ck-jump" style="--d:.1125">32&nbsp;%</b></div></div>
               <i class="ck-src-ref" aria-hidden="true"><span>Moyenne 41&nbsp;%</span></i>
             </div>
             <p class="ck-fun-note"><b>Le site web transforme à 58&nbsp;%</b> mais ne pèse que 13&nbsp;% des devis. C'est le canal à pousser, avec Devis Express.</p>
@@ -3954,7 +5210,7 @@ svg{display:block}
         </div>
 
         <section class="ck-card ck-quotes" aria-label="Devis ouverts">
-          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><span><b>38</b> devis<span data-only="direction"> · <b>129&nbsp;700&nbsp;€</b></span> · les plus récents et les plus chauds</span></span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Devis ouverts</h2><span class="ck-hs"><span><b>38</b> devis<span data-only="direction">&nbsp;· <b>129&nbsp;700&nbsp;€</b></span>&nbsp;· les plus récents et les plus chauds</span></span></div>
           <div class="ck-tbl-h"><span>Véhicule, client, prestation</span><span>Montant TTC</span><span>Âge et suite</span><span></span></div>
           <div class="ck-q-list" id="ck-quotes"></div>
           <div class="ck-seq-foot">
@@ -3976,7 +5232,7 @@ svg{display:block}
     <main class="d-main" style="gap:12px">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Exemple de planning · semaine 51</p>
+          <p class="eyebrow">Exemple de planning&nbsp;· semaine 51</p>
           <h1 class="d-title">La charge se lit par poste</h1>
         </div>
         <div class="ck-head-r">
@@ -4007,7 +5263,7 @@ svg{display:block}
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow" id="ck-acc-eye">Comptes · clients pros&nbsp;: concessions, loueurs, flottes</p>
+          <p class="eyebrow" id="ck-acc-eye">Comptes&nbsp;· clients pros&nbsp;: concessions, loueurs, flottes</p>
           <h1 class="d-title">Ouvertures de comptes</h1>
         </div>
         <div class="ck-head-r">
@@ -4045,11 +5301,11 @@ svg{display:block}
     <main class="d-main">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Rentabilité · Courbevoie · mardi 15 décembre</p>
+          <p class="eyebrow">Rentabilité&nbsp;· Courbevoie&nbsp;· mardi 15 décembre</p>
           <h1 class="d-title">La rentabilité approchée, par prestation</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Estimation · le suivi mensuel reste celui de vos cabinets</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Estimation&nbsp;· le suivi mensuel reste celui de vos cabinets</span>
         </div>
       </header>
 
@@ -4062,7 +5318,7 @@ svg{display:block}
 
       <div class="ck-fin" data-only="direction">
         <section class="ck-card" aria-labelledby="ck-rt-t">
-          <div class="ck-card-h"><h2 class="ck-h" id="ck-rt-t">Rentabilité approchée, par prestation</h2><span class="ck-hs">Temps sur 90&nbsp;jours · prix moyen TTC sur 30&nbsp;jours</span></div>
+          <div class="ck-card-h"><h2 class="ck-h" id="ck-rt-t">Rentabilité approchée, par prestation</h2><span class="ck-hs">Temps sur 90&nbsp;jours&nbsp;· prix moyen TTC sur 30&nbsp;jours</span></div>
           <div class="ck-rt-w">
             <table class="ck-rt" id="ck-rt">
               <thead><tr><th scope="col">Prestation</th><th scope="col">Prix moyen</th><th scope="col">Temps réel / référence</th><th scope="col">Produits</th><th scope="col">Marge approchée</th></tr></thead>
@@ -6292,7 +7548,8 @@ svg{display:block}
     .replace(/(\d) (?=\d{3}(\D|$))/g, '$1' + N)
     .replace(/(\d) (h|j|min|jours?|fois)(?![a-zà-ÿ])/g, '$1' + N + '$2')
     .replace(/(\d\u00a0h) (\d\d)(?!\d)/g, '$1' + N + '$2')
-    .replace(/(M\.|Mme) /g, '$1' + N);
+    .replace(/(M\.|Mme) /g, '$1' + N)
+    .replace(/ · /g, N + '· ');   // une ligne ne commence jamais par « · »
   const t = (s) => esc(fr(s));
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
@@ -6326,6 +7583,15 @@ svg{display:block}
     ico(ETA[st][0]) + '<span>' + t(label) + '</span>' + (ETA[st][1] ? '<span class="ck-sr"> · ' + ETA[st][1] + '</span>' : '') + '</span>';
   const state = (st, label, icon) => '<span class="ck-st ck-st--' + st + '">' + ico(icon || ETA[st][0]) + t(label) + '</span>';
 
+  /* ---------- Mode lecture (core.js : #player.is-read) ----------
+     L'écran y coule dans la largeur de la zone au lieu d'être réduit. Ce qui se calcule en pixels (libellés de la barre
+     des goulots, histogramme des comptes, fenêtre de jours du planning) part alors de la largeur réelle, et se refait
+     quand elle change : onWidth(écran, fn). Aux tailles figées rien de ceci ne s'exécute : reading() est faux et la clé
+     de largeur reste à 0. */
+  const reading = () => { const p = document.getElementById('player'); return !!p && p.classList.contains('is-read'); };
+  const wide = [];
+  const onWidth = (step, fn) => wide.push([step, fn]);
+
   /* ---------- Infobulle : une par écran, texte posé en textContent ---------- */
   function tipper(root) {
     const tip = document.createElement('div');
@@ -6336,11 +7602,19 @@ svg{display:block}
     root.appendChild(tip);
     const scale = () => (root.getBoundingClientRect().width / root.offsetWidth) || 1;
     const fromClient = (cx, cy) => { const r = root.getBoundingClientRect(), k = scale(); return [(cx - r.left) / k, (cy - r.top) / k]; };
-    function show(v, l, x, y) {
+    /* yb : le bas de la marque (au focus). Mode lecture : l'écran défile dans la zone ; sans place au-dessus de la marque
+       dans la partie visible, l'infobulle passe dessous plutôt que de sortir par le haut. */
+    function show(v, l, x, y, yb) {
       b.textContent = v; s.textContent = l || ''; s.hidden = !l;
       const w = tip.offsetWidth, h = tip.offsetHeight, W = root.offsetWidth;
       tip.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2))) + 'px';
-      tip.style.top = Math.round(Math.max(8, y - h - 12)) + 'px';
+      let top = Math.max(8, y - h - 12);
+      if (reading()) {
+        const vp = document.getElementById('viewport');
+        const edge = vp ? fromClient(0, vp.getBoundingClientRect().top)[1] + 8 : 8;
+        if (y - h - 12 < edge) top = (yb === undefined ? y : yb) + 14;
+      }
+      tip.style.top = Math.round(top) + 'px';
       tip.classList.add('on');
     }
     const hide = () => tip.classList.remove('on');
@@ -6356,7 +7630,7 @@ svg{display:block}
       if (!el) return;
       if (el === e.target) name(el);
       const q = el.getBoundingClientRect(), p = fromClient(q.left + q.width / 2, q.top);
-      show(el.dataset.tv, el.dataset.tl, p[0], p[1]);
+      show(el.dataset.tv, el.dataset.tl, p[0], p[1], fromClient(0, q.bottom)[1]);
     });
     root.addEventListener('focusout', hide);
     return { show: show, hide: hide, fromClient: fromClient, scale: scale };
@@ -6367,6 +7641,19 @@ svg{display:block}
   /* ---------- Voiles, tiroirs, fenêtres : Échap ferme le panneau avant de quitter l'écran ---------- */
   const overlays = [];
   const here = (step) => MO.current.product === 'cockpit' && MO.current.step === step;
+  /* La largeur du Cockpit, observée sur son appareil : en mode lecture, l'écran affiché refait ses calculs quand elle change
+     (rotation d'un pliable, fenêtre redimensionnée), et une dernière fois quand le mode lecture s'arrête. */
+  safe('largeur', () => {
+    const dev = screen(1).closest('.device');
+    if (!dev || !window.ResizeObserver) return;
+    let key = 0;
+    new ResizeObserver(() => {
+      const k = reading() ? dev.clientWidth : 0;
+      if (k === key) return;
+      key = k;
+      wide.forEach((h) => { if (here(h[0])) safe('largeur ' + h[0], h[1]); });
+    }).observe(dev);
+  });
   function overlay(step, veil, panel) {
     let opener = null;
     /* Cockpit compact : l'écran défile dans #viewport et le panneau tient dans la partie visible. Le tiroir en prend
@@ -6599,19 +7886,21 @@ svg{display:block}
         return;
       }
       const max = CANAL[0][1];
+      /* data-k nomme chaque case (l : libellé, v : hier, t : aujourd'hui, 1 à 4 : la grandeur, lc : libellé du canal) :
+         le mode lecture les range en tuiles sans compter les enfants (cockpit.lecture-1.css) */
       pdj.innerHTML = '<div class="ck-pdj-g">' +
-        '<span></span><span class="ck-pdj-l">Demandes</span><span class="ck-pdj-l">Clients venus</span><span class="ck-pdj-l">Panier moyen</span><span class="ck-pdj-l">Prestations faites</span>' +
-        '<span class="ck-pdj-l">' + t("Canal des 14 demandes d'hier") + '</span>' +
+        '<span></span><span class="ck-pdj-l" data-k="l1">Demandes</span><span class="ck-pdj-l" data-k="l2">Clients venus</span><span class="ck-pdj-l" data-k="l3">Panier moyen</span><span class="ck-pdj-l" data-k="l4">Prestations faites</span>' +
+        '<span class="ck-pdj-l" data-k="lc">' + t("Canal des 14 demandes d'hier") + '</span>' +
         '<span class="ck-pdj-k">Hier</span>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
-        '<div class="ck-pdj-v"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
-        '<div class="ck-pdj-v"><b data-pdj-n="11">11</b><span>dont 5 en esthétique</span><span>9 encaissées</span></div>' +
+        '<div class="ck-pdj-v" data-k="v1"><b data-pdj-n="14">14</b><span>dont 4 curieux</span></div>' +
+        '<div class="ck-pdj-v" data-k="v2"><b data-pdj-n="9">9</b><span>6 sur rendez-vous</span></div>' +
+        '<div class="ck-pdj-v" data-k="v3"><b>' + fin('<span data-pdj-n="1386">' + fmt(1386) + '</span>' + N + '€') + '</b><span>sur 9 encaissements</span></div>' +
+        '<div class="ck-pdj-v" data-k="v4"><b data-pdj-n="11">11</b><span>dont 5 en esthétique</span><span>9 encaissées</span></div>' +
         '<ul class="ck-canal" aria-label="' + esc(CANAL.map((c) => c[0] + ' ' + c[1]).join(', ')) + '">' + CANAL.map((c, i) =>
           '<li><span>' + esc(c[0]) + '</span><i style="--k:' + (c[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + c[1] + '</b></li>').join('') + '</ul>' +
         '<span class="ck-pdj-k ck-pdj-k--t">' + t("Aujourd'hui") + '</span>' +
-        '<span class="ck-pdj-t">3 depuis minuit</span><span class="ck-pdj-t">7 attendus</span>' +
-        '<span class="ck-pdj-t">' + fin(t('3 180 €, 1 paiement')) + '</span><span class="ck-pdj-t">4 restitutions prévues</span>' +
+        '<span class="ck-pdj-t" data-k="t1">3 depuis minuit</span><span class="ck-pdj-t" data-k="t2">7 attendus</span>' +
+        '<span class="ck-pdj-t" data-k="t3">' + fin(t('3 180 €, 1' + N + 'paiement')) + '</span><span class="ck-pdj-t" data-k="t4">4 restitutions prévues</span>' +
         '</div>';
       $$('[data-pdj-n]', pdj).forEach((n) => count(n, parseFloat(n.dataset.pdjN), {}));
     }
@@ -6863,7 +8152,7 @@ svg{display:block}
           (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + cars.length + '/' + s[1] + '</span>' +
           '<div class="meter"><i style="--v:' + Math.min(100, cars.length / s[1] * 100) + '%"></i></div></div></div>';
         cars.forEach((c, j) => {
-          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente · " + (cars.length - s[1]) + '</div>';
+          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (cars.length - s[1]) + '</div>';
           h += card(c, k);
         });
         if (!cars.length) h += '<div class="ck-none">Aucun véhicule</div>';
@@ -6911,7 +8200,7 @@ svg{display:block}
       open = c;
       const done = sent2.has(c[10]);
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + ' · dossier MP-26-' + c[10] + '</p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + N + '· dossier <span class="nocaps">MP-26-' + c[10] + '</span></p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>' + c[3] + '</span></span><span>' + t(c[4]) + '</span><span>·</span><span>' + esc(flow.full) + '</span></div>' +
         '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Annoncée au client</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
@@ -6920,7 +8209,7 @@ svg{display:block}
         '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente avant démarrage') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
         '<p class="ck-dr-k ck-dr-k--note"><span>' + t(note) + '</span></p></div>' +
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
-          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + (B ? ' · bloqué' : S && S[0] === 'out' ? ' · partenaire' : ' · en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + N + (B ? '· bloqué' : S && S[0] === 'out' ? '· partenaire' : '· en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
         '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
@@ -6973,7 +8262,10 @@ svg{display:block}
      ===================================================================== */
   safe('goulots', () => {
     const root = screen(3), rowsEl = $('#ck-levers'), seg = $('#ck-seg'), gauge = $('#ck-gauge'), durEl = $('#ck-dur tbody');
-    const WORK = 2.6, SEG_W = 442;   // largeur utile de la barre, en pixels
+    const WORK = 2.6, SEG_W = 442;   // largeur utile de la barre, en pixels (tailles figées)
+    /* Mode lecture : la barre prend la largeur de sa carte, les libellés se choisissent d'après elle */
+    const segNow = () => (reading() && seg.clientWidth) || SEG_W;
+    let segW = SEG_W;
     const hm = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
     /* Durée réelle face à la durée atelier de référence, et attente sur place avant le démarrage, en minutes.
        Réel et attente : démarrages et fins d'étapes saisis sur les tablettes de l'Atelier. */
@@ -7023,7 +8315,10 @@ svg{display:block}
 
     function sim(animate) {
       let gain = 0, veh = 0;
-      const px1 = (SEG_W - 2 * (WAITS.length + 1)) / DELAI;
+      segW = segNow();
+      const px1 = (segW - 2 * (WAITS.length + 1)) / DELAI;
+      /* Le travail effectif : son libellé entier s'il tient, sinon sa durée seule (barre étroite) */
+      $('.w', seg).textContent = WORK * px1 >= 128 ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
       WAITS.forEach((w, i) => {
         const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
         const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
@@ -7037,7 +8332,7 @@ svg{display:block}
         const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
         s.style.setProperty('--f', after);
         s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
-        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
+        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? N + '· ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
       const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
@@ -7072,12 +8367,22 @@ svg{display:block}
       });
       names(root);
     }
+    /* Mode lecture : les leviers sont plus bas que la carte du résultat. Si le délai simulé n'est pas dans la partie
+       visible quand un levier bascule, un message le rappelle. */
+    const recall = () => {
+      const vp = document.getElementById('viewport');
+      if (!reading() || !vp) return;
+      const v = vp.getBoundingClientRect(), c = $('#ck-sim-d').getBoundingClientRect();
+      if (c.bottom > v.top && c.top < v.bottom - 52) return;
+      MO.toast(ico('chart') + '<span>' + t('Résultat simulé : ' + jours(last.d) + ' par véhicule') + '</span>');
+    };
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
-      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); return; }
+      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); recall(); return; }
       const p = e.target.closest('[data-preset]');
-      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); }
+      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
+    onWidth(3, () => { if (segNow() !== segW) sim(false); });
     /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
        proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
     const capThu = (v) => {
@@ -7138,7 +8443,7 @@ svg{display:block}
       const D = MO.state.devis || {};
       const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il y a') + ' <span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
@@ -7306,6 +8611,51 @@ svg{display:block}
       return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
+    /* Mode lecture : le planning montre les postes et une fenêtre de jours qui se suivent (un seul sur téléphone, trois ou
+       quatre au-delà). data-de, sur #ck-plan, est le premier jour de la fenêtre (1 lundi … 6 samedi) : cockpit.lecture-5.css
+       masque les autres colonnes, et décide de la taille de la fenêtre, lue ici dans la page (têtes de jour visibles).
+       La bande des jours (.ck-days) n'existe qu'en mode lecture : six boutons, ceux de la fenêtre allumés ; un appui
+       amène le jour dans la fenêtre. Le dernier jour demandé (« vu ») y reste quand la fenêtre change de taille : à la
+       rotation, on ne perd pas le jour qu'on regardait. Aux tailles figées data-de ne sert à rien, et la bande n'est
+       jamais créée. */
+    let de = 2, vu = 4, strip = null;
+    const span = () => $$('.ck-day', plan).filter((d) => d.offsetWidth).length || 1;
+    function win(want) {
+      plan.dataset.de = de;
+      if (!reading() || !here(5)) {
+        if (strip && !reading()) { strip.remove(); strip = null; }
+        return;
+      }
+      const n = span();
+      if (want) vu = want;
+      de = vu < de ? vu : vu > de + n - 1 ? vu - n + 1 : de;
+      de = Math.max(1, Math.min(de, 7 - n));
+      plan.dataset.de = de;
+      if (!strip) {
+        strip = document.createElement('div');
+        strip.className = 'seg ck-days';
+        strip.setAttribute('role', 'group');
+        strip.setAttribute('aria-label', 'Jours affichés');
+        strip.innerHTML = DAYS.map((d, i) => {
+          const p = d[0].split(' ');
+          return '<button type="button" data-jour="' + (i + 1) + '"' + (d[2] === 'today' ? ' class="is-today" aria-current="date"' : '') + '><span>' + esc(p[0]) + '</span> <b>' + esc(p[1]) + '</b></button>';
+        }).join('');
+        plan.parentNode.insertBefore(strip, plan);
+      }
+      $$('button', strip).forEach((b, i) => {
+        const on = i + 1 >= de && i + 1 < de + n;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+        /* jeudi, tant que la décision reste à prendre : un point d'alerte */
+        if (i === 3) b.classList.toggle('is-alert', !thuOf());
+      });
+    }
+    /* À l'entrée : d'aujourd'hui à jeudi si la fenêtre les contient, sinon jeudi, le jour de l'alerte */
+    function seat() {
+      de = 2; vu = 4;
+      plan.dataset.de = de;
+      if (reading() && here(5)) { const n = span(); de = n >= 3 ? 2 : 5 - n; }
+      win();
+    }
     /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. */
     function build() {
       F = fil();
@@ -7422,10 +8772,17 @@ svg{display:block}
       setThu(thuOf() ? '' : 'soir');
       if (thuOf()) MO.toast(ico('send') + '<span>' + t(THU_SENT) + '</span>');
     });
-    thuHooks.push((v) => { if (here(5)) apply(v, true); });
+    /* (mode lecture : le jeudi revient d'abord dans la fenêtre, pour que la G63 se déplace sous les yeux) */
+    thuHooks.push((v) => { if (here(5)) { win(4); apply(v, true); } });
+    root.addEventListener('click', (e) => {
+      const j = e.target.closest('[data-jour]');
+      if (j) win(+j.dataset.jour);
+    });
+    onWidth(5, () => win());
     build();
     apply(thuOf(), false);
-    MO.onEnter('cockpit', 5, () => { build(); apply(thuOf(), false); });
+    plan.dataset.de = de;
+    MO.onEnter('cockpit', 5, () => { build(); apply(thuOf(), false); seat(); });
   });
 
   /* =====================================================================
@@ -7440,7 +8797,7 @@ svg{display:block}
        Son prénom ne figure que là où une décision l'attend : la signature d'un contrat. */
     const SETS = {
       garages: {
-        eye: 'Comptes · garages partenaires : exemple, à brancher sur votre outil',
+        eye: 'Comptes' + N + '· garages partenaires : exemple, à brancher sur votre outil',
         kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
@@ -7463,7 +8820,7 @@ svg{display:block}
           ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
-        eye: 'Comptes · clients pros : concessions, loueurs, flottes',
+        eye: 'Comptes' + N + '· clients pros : concessions, loueurs, flottes',
         /* [libellé, valeur, état, sous-titre, icône, icône d'état, finances : masquées en vue responsable] */
         kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
@@ -7490,6 +8847,25 @@ svg{display:block}
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider */
     let key = 'pros', extra = null;
+    /* Mode lecture : l'histogramme est tracé à la largeur réelle de sa carte (un pixel du tracé pour un pixel d'écran,
+       les libellés gardent leur taille) et à la hauteur que donne --ck-chart-h sur #ck-acc-cols (cockpit.lecture-6.css ;
+       132 sans elle) ; aux tailles figées, 412 × 132. */
+    const CHART_W = 412, CHART_H = 132;
+    const chartNow = () => {
+      const h = $('#ck-acc-cols');
+      if (!reading() || !h || !h.clientWidth) return [CHART_W, CHART_H];
+      return [h.clientWidth, parseInt(getComputedStyle(h).getPropertyValue('--ck-chart-h'), 10) || CHART_H];
+    };
+    let chartW = CHART_W, chartH = CHART_H;
+    const chartMoved = () => { const n = chartNow(); return n[0] !== chartW || n[1] !== chartH; };
+    function chart() {
+      const d = SETS[key], n = chartNow();
+      chartW = n[0]; chartH = n[1];
+      colChart($('#ck-acc-cols'), {
+        w: chartW, h: chartH, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
+      });
+    }
     /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
        'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
        Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
@@ -7523,10 +8899,7 @@ svg{display:block}
             '<span class="ck-stp-t">' + (i ? '<i style="--k:' + (s[2] / tmax).toFixed(3) + '"></i>' + s[2] + N + 'j' : '') + '</span></div>';
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
-      colChart($('#ck-acc-cols'), {
-        w: 412, h: 132, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
-        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
-      });
+      chart();
       const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
         rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
@@ -7583,6 +8956,7 @@ svg{display:block}
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
+    onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
     MO.onEnter('cockpit', 6, () => {
       ov.close();
@@ -7779,6 +9153,8 @@ svg{display:block}
      reveal amène node en entier dans la partie visible, entre top px sous le haut de la vue et le bas fondu (44 px) ;
      s'il n'y tient pas, son haut passe avant : il s'aligne à top px. Sans effet hors du mode compact. */
   const compactVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-compact') ? vp : null; };
+  /* mode lecture du lecteur (.is-read, toujours avec .is-compact) : la page coule à taille réelle, les panneaux sont fixés dans la zone */
+  const readVp = () => { const vp = document.getElementById('viewport'); return vp && vp.closest('.player.is-read') ? vp : null; };
   function reveal(node, top) {
     const vp = compactVp();
     if (!vp) return;
@@ -7786,6 +9162,22 @@ svg{display:block}
     let d = Math.max(0, p.bottom - v.bottom + 52);
     if (p.top - d < v.top + top) d = p.top - v.top - top;
     if (d) vp.scrollBy({ top: d });
+  }
+
+  /* ---------- mode lecture : une plaque, un numéro de dossier ne se coupent pas à leurs traits d'union ----------
+     « GH-482-KD », « MP-26-1248 » : dans une colonne étroite, la ligne passerait à la ligne après un trait d'union.
+     Rien n'est posé hors du mode lecture : aux tailles figées les textes restent tels quels, sans élément de plus.
+     whole : dans un texte fabriqué ici, déjà échappé. plates : dans les surtitres écrits dans le HTML, à l'entrée de
+     l'écran et quand la fenêtre change de taille (le lecteur entre en mode lecture ou en sort sans changer d'écran). */
+  const WHOLE = /[A-Z]{2}-\d{2,3}-[A-Z0-9]{2,4}/g;
+  const whole = (html) => readVp() ? html.replace(WHOLE, '<span class="at-nw">$&</span>') : html;
+  function plates(el) {
+    const read = !!readVp();
+    $$('.at-head .eyebrow', el).forEach((p) => {
+      const done = $$('.at-nw', p);
+      if (read && !done.length && p.textContent.search(WHOLE) >= 0) p.innerHTML = p.innerHTML.replace(WHOLE, '<span class="at-nw">$&</span>');
+      else if (!read && done.length) { done.forEach((x) => x.replaceWith(x.textContent)); p.normalize(); }
+    });
   }
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
@@ -7803,8 +9195,9 @@ svg{display:block}
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
            bouton d'action compris ; plus haut que la vue (tiroir), il s'aligne en haut, bouton Fermer visible */
+        /* mode lecture : le panneau est fixé dans la zone (atelier.lecture-0.css), la page figée dessous ne bouge pas */
         const vp = compactVp();
-        if (vp) { back = vp.scrollTop; reveal(panel, 8); }
+        if (vp) { back = vp.scrollTop; if (!readVp()) reveal(panel, 8); }
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
@@ -7821,7 +9214,7 @@ svg{display:block}
         opener = null; moved = false;
       },
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
-      fit: () => { if (!panel.hidden) { moved = true; reveal(panel, 8); } },
+      fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
@@ -8075,7 +9468,9 @@ svg{display:block}
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
-      '<p class="at-dr-id" style="margin-top:6px">' + t(c.cl + ' · ' + c.sale) + '</p></div>' +
+      /* .at-dr-id est un conteneur flex : en mode lecture, où whole() pose un span sur le numéro de dossier, tout le texte
+         reste dans un seul bloc (sans quoi le numéro et la suite feraient trois blocs, dont un qui commence par « · ») */
+      '<p class="at-dr-id" style="margin-top:6px">' + (readVp() ? '<span>' + whole(t(c.cl + ' · ' + c.sale)) + '</span>' : t(c.cl + ' · ' + c.sale)) + '</p></div>' +
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r at-dr-r--two">' +
         '<div><dt>Durée atelier</dt><dd><b>' + t(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
         '<div><dt>Annoncée au client</dt><dd><b>' + t(c.annonce) + '</b></dd></div></dl>' +
@@ -8251,10 +9646,11 @@ svg{display:block}
     const live = $('#at-code-live', el);
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
     /* au clavier, la confirmation (« Code reconnu », le bonjour et les points) revient dans la partie visible du lecteur compact ;
-       au pointeur, la vue ne bouge pas */
+       au pointeur, la vue ne bouge pas. En mode lecture elle y revient aussi au doigt : le pavé peut être plus haut que la
+       zone, et la dernière touche tapée laisse alors le bonjour au-dessus de la vue */
     if (!auto || inPad) {
       const h = $('#at-hi', el), lh = $('.at-lock-h', el);
-      if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible')) { reveal(h, 8); if (lh) reveal(lh, 4); } }
+      if (h) { h.focus({ preventScroll: true }); if (h.matches(':focus-visible') || readVp()) { reveal(h, 8); if (lh) reveal(lh, 4); } }
     }
   }
   function press3(el, k, auto) {
@@ -8301,6 +9697,9 @@ svg{display:block}
       const first = $('#at-pad [data-k="1"]', el);
       if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
+      /* mode lecture : le pavé est plus haut dans la page que le bouton que l'on vient de toucher ; il revient dans la vue, sous le message */
+      const toast3 = readVp() && $('.device.is-on .toast');
+      if (toast3) reveal($('.at-lock', el), 12 + toast3.offsetHeight + 8);
     });
     MO.onEnter(P, 3, () => {
       lock3(el);
@@ -8573,6 +9972,10 @@ svg{display:block}
         reveal(card, 64);
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
         MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
+        /* mode lecture : le message, fixé en haut de la zone, prend deux ou trois lignes sur un téléphone ; le haut de la carte
+           se cale sous sa hauteur réelle (12 px au-dessus de lui, 8 px dessous) */
+        const toast5 = readVp() && $('.device.is-on .toast');
+        if (toast5) reveal(card, 12 + toast5.offsetHeight + 8);
       }
     });
     MO.onEnter(P, 5, () => {
@@ -8666,7 +10069,9 @@ svg{display:block}
       const li = document.createElement('li');
       li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
       log.appendChild(li);
-      while (log.children.length > 2) log.firstElementChild.remove(); // les deux dernières phrases, avec ce qu'elles remplissent
+      /* les deux dernières phrases, avec ce qu'elles remplissent ; en mode lecture le journal n'a plus de hauteur imposée
+         (atelier.lecture-6.css) : les quatre phrases dictées restent, la dernière ligne peut bien dire « 4 quantités » */
+      while (log.children.length > (readVp() ? DICT.length : 2)) log.firstElementChild.remove();
       /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
          (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
       while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight) log.firstElementChild.remove();
@@ -8790,6 +10195,8 @@ svg{display:block}
       see.hidden = false;
       seeAt = Date.now();
       see.focus({ preventScroll: true });
+      /* mode lecture : la page défile, le bouton qui vient d'apparaître sous « Envoyé » peut tomber sous le bas de la vue ; il y revient en entier */
+      if (readVp()) reveal(see, 8);
       MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
     /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
@@ -8804,9 +10211,12 @@ svg{display:block}
     const b = $('[data-at-bar]', el);
     if (b && b.dataset.atBar !== 'lavage') setWho(el, (BARS[b.dataset.atBar] || {}).who || null);
     $$('[data-at-who]', el).forEach((h) => h.classList.remove('is-new'));
+    plates(el);
     tick(el);
     MO.every(() => tick(el), 1000);
   });
+  /* après le calcul du lecteur (d'où l'image suivante) : la fenêtre a pu faire entrer la tablette en mode lecture, ou l'en sortir */
+  window.addEventListener('resize', () => requestAnimationFrame(() => { const c = MO.current; if (c.view === 'player' && c.product === P) plates(scr(c.step)); }));
   /* le message de confirmation d'un écran ne déborde pas sur l'écran suivant de la tablette */
   MO.onLeave(P, '*', () => { $$('.device[data-product="atelier"] .toast').forEach((n) => n.remove()); });
 })();
