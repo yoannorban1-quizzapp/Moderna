@@ -421,14 +421,22 @@
 .ck-simc .ck-gains{margin-top:auto}
 .ck-sim-l{font-size:12px;color:var(--text-2);margin-bottom:4px}
 .ck-sim-d{display:flex;align-items:flex-end;gap:16px}
-.ck-sim-was{display:flex;align-items:center;gap:8px;padding-bottom:4px;font-size:12px;color:var(--text-3);white-space:nowrap}
+/* Le délai d'avant, barré, et sous lui le gain dit en toutes lettres : « 1,6 jour de moins par véhicule » */
+.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-3);white-space:nowrap}
 .ck-sim-was s{text-decoration-thickness:1px}
 .ck-gains{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .ck-gain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}
 .ck-gain b{font:500 23px/1.15 var(--f-ui);letter-spacing:-.02em}
 .ck-gain b small{font-size:12.500px;font-weight:400;letter-spacing:0;color:var(--text-2)}
 .ck-gain>span{font-size:11.500px;color:var(--text-3)}
-.ck-gain .ck-fin-m{margin:3px 0 2px}
+/* La liste des leviers qui libèrent du temps d'atelier passe à la ligne plutôt que d'être coupée */
+.ck-gain>.ck-gain-w{line-height:1.4;white-space:normal;text-wrap:pretty}
+/* Le plafond : la charge des cabines, lue dans le Planning, avec le lien pour y aller */
+.ck-sim-cap{display:flex;align-items:flex-start;gap:7px;font-size:11.500px;line-height:1.45;color:var(--text-2)}
+.ck-sim-cap>.i{width:14px;height:14px;flex:none;margin-top:1px;color:var(--bad)}
+.ck-sim-cap b{font-weight:600;color:var(--text)}
+.ck-sim-cap .ck-link{font-size:11.500px;vertical-align:baseline}
+.ck-sim-cap .ck-link .i{width:12px;height:12px}
 .ck-gauge{position:relative;flex:none;height:34px;margin:14px 0 10px}
 .ck-gauge-tr{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--surface-3)}
 .ck-gauge-g{position:absolute;top:7px;height:4px;left:var(--a);right:calc(100% - var(--b));border-radius:2px;background:var(--ok);transition:left .6s var(--ease)}

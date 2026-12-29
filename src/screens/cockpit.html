@@ -135,7 +135,7 @@
 </section>
 
 <!-- ===================== COCKPIT · 3/7 · Goulots : mesurer, puis simuler ===================== -->
-<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place avant le début et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: la durée réelle des prestations vous intéresse, et le temps passé sur place avant le début.">
+<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place avant le début et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place vous intéressent. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--goul">
@@ -185,10 +185,10 @@
         <section class="ck-card ck-simc rise" style="--i:3" aria-label="Résultat simulé">
           <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers actifs sur 6</span></div>
           <div class="ck-sim" aria-live="polite">
-            <p class="ck-sim-l">Délai moyen, carrosserie-peinture</p>
+            <p class="ck-sim-l">Délai moyen par véhicule, carrosserie-peinture</p>
             <div class="ck-sim-d">
               <b class="ck-hero"><span id="ck-sim-d">5,6</span><small>j</small></b>
-              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;j de moins</span></span></div>
+              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;jour de moins par véhicule</span></span></div>
             </div>
           </div>
           <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
@@ -200,9 +200,8 @@
             <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Aujourd'hui 7,2&nbsp;j</span>
           </div>
           <div class="ck-gains">
-            <div class="ck-gain"><b><span id="ck-sim-v">+6</span> <small>véhicules par mois</small></b><span>à équipe et cabines constantes</span></div>
-            <div class="ck-gain" data-only="direction"><b><span id="ck-sim-ca">+20&nbsp;700&nbsp;€</span> <small>HT par mois</small></b><span id="ck-sim-an">de chiffre d'affaires, soit 248&nbsp;400&nbsp;€ HT sur un an</span></div>
-            <div class="ck-gain" data-only="garage"><span class="ck-fin-m"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Vue direction</span><span>Chiffre d'affaires simulé&nbsp;: réservé à la direction</span></div>
+            <div class="ck-gain"><b><span id="ck-sim-v">+1</span> <small>véhicule par mois, au plus</small></b><span class="ck-gain-w" id="ck-sim-vs">Temps d'atelier libéré par&nbsp;: accord client en ligne.</span></div>
+            <p class="ck-sim-cap"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Cabines à 109&nbsp;% cette semaine&nbsp;:</b> le gain se prend d'abord en délai. <button type="button" class="ck-link" data-go="cockpit-5">Voir le planning<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button></span></p>
           </div>
         </section>
       </div>

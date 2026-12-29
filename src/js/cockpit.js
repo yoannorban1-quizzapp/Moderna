@@ -14,7 +14,6 @@
   /* Même format que MO.fmt, avec une espace insécable pleine : l'espace fine (U+202F) est presque invisible en Outfit. */
   const fmt = (n, d) => MO.fmt(n, d).replace(/\u202f/g, '\u00a0');
   const N = '\u00a0';
-  const PANIER = 3450;   // panier moyen carrosserie-peinture, HT (le panier moyen de l'écran 1, 1 386 €, porte sur toutes les prestations)
   const DELAI = 7.2;     // délai moyen actuel, en jours
 
   const screen = (n) => $('.screen[data-product="cockpit"][data-step="' + n + '"]');
@@ -682,24 +681,30 @@
         '<td>' + t(hm(d[3])) + '</td></tr>';
     }).join('');
 
+    /* gain : jours d'attente en moins par véhicule. veh : véhicules par mois que le levier libère vraiment, en temps d'atelier
+       (un poste ou des mains qui n'attendent plus). Zéro quand l'attente raccourcie est hors de l'atelier : avant l'arrivée,
+       ou sur le parc. Le total reste un plafond, borné par la cabine : la carte du résultat renvoie au Planning. */
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 3 },
-      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 1 },
-      { k: 'Cabine', name: 'Attente de cabine', why: 'Pleine le jeudi, vide le lundi', before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 0.6, veh: 0 },
+      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.3, veh: 0 },
+      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
       { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.4, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.3, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
-    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0, ca: 0 };
+    const jours = (v) => dec(v) + N + (v < 2 ? 'jour' : 'jours');   // « 1,6 jour », « 2,6 jours »
+    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0 };
 
     rowsEl.innerHTML = WAITS.map((w, i) =>
       '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
       '<div class="ck-ba-v" data-bav></div>' +
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
-      '<div class="ck-lev-g" title="' + esc('+' + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' par mois') + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
+      '<div class="ck-lev-g" title="' + esc(fr(w.veh
+        ? "Libère du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
+        : "Raccourcit l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
     seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
       WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
 
@@ -721,7 +726,7 @@
         s.dataset.tv = dec(after) + N + 'j'; s.dataset.tl = w.name + (on[i] ? ' · ' + dec(w.before) + N + 'j avant le levier' : '');
       });
       gain = +gain.toFixed(1);
-      const d = +(DELAI - gain).toFixed(1), ca = veh * PANIER, g = $('[data-gain]', seg), n = on.filter(Boolean).length;
+      const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
       g.classList.toggle('is-zero', !gain);
       g.style.setProperty('--f', gain);
       g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
@@ -729,17 +734,24 @@
       gauge.style.setProperty('--a', pos(d));
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      /* l'accord suit le nombre affiché pendant l'animation : jamais « +6 véhicule » ni « +1 véhicules ».
+      /* Le résultat se dit d'abord en délai. Les véhicules en plus ne comptent que ce que les leviers actifs libèrent
+         en temps d'atelier, et restent un plafond (« au plus ») : la ligne du dessous renvoie à la charge des cabines.
+         L'accord suit le nombre affiché pendant l'animation : jamais « +5 véhicule » ni « +1 véhicules ».
          Le « + » reste tant que le nombre affiché n'est pas nul, aussi pendant la descente vers zéro ; jamais « +0 ». */
-      const vEl = $('#ck-sim-v'), lbl = vEl.nextElementSibling, caEl = $('#ck-sim-ca');
-      count(vEl, veh, { from: last.v, dur: dur, prefix: '+', each: (v) => { lbl.textContent = 'véhicule' + (v >= 2 ? 's' : '') + ' par mois'; if (!v) vEl.textContent = '0'; } });
-      count(caEl, ca, { from: last.ca, dur: dur, prefix: '+', suffix: N + '€', each: (v) => { if (!v) caEl.textContent = '0' + N + '€'; } });
-      last = { d: d, v: veh, ca: ca };
+      const vEl = $('#ck-sim-v'), lbl = vEl.nextElementSibling;
+      count(vEl, veh, { from: last.v, dur: dur, prefix: '+', each: (v) => {
+        lbl.textContent = v ? 'véhicule' + (v >= 2 ? 's' : '') + ' par mois, au plus' : 'véhicule de plus par mois';
+        if (!v) vEl.textContent = '0';
+      } });
+      last = { d: d, v: veh };
+      const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
+      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier actif.'
+        : free.length ? "Temps d'atelier libéré par : " + free.join(', ') + '.'
+        : (n > 1 ? 'Ces leviers raccourcissent' : 'Ce levier raccourcit') + " l'attente du client, pas le temps d'atelier.");
       const chip = $('#ck-sim-dd');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
-      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + dec(gain) + N + 'j de moins</span>' : '<span>aucun levier actif</span>';
+      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>aucun levier actif</span>';
       $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur ' + WAITS.length;
-      $('#ck-sim-an').textContent = veh ? fr("de chiffre d'affaires, soit " + fmt(ca * 12) + ' € HT sur un an') : fr('panier moyen carrosserie-peinture : ' + fmt(PANIER) + ' € HT');
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
@@ -755,7 +767,7 @@
     sim(false);
     MO.onEnter('cockpit', 3, () => {
       on = WAITS.map((w) => !!w.client);
-      last = { d: DELAI, v: 0, ca: 0 };
+      last = { d: DELAI, v: 0 };
       sim(true);
     });
   });
