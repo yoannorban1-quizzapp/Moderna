@@ -520,7 +520,10 @@
      6 · Remise des clés : comparateur avant / après, signature du PV
      ========================================================================= */
   var ba = $('#ec-ba'), baHandle = $('#ec-ba-handle');
-  var baDrag = false, baTok = 0;
+  /* Le séparateur ne bouge qu'après BA_START px de mouvement horizontal (px réels, ceux du doigt) : un appui, ou un
+     défilement parti de l'image, le laisse où il est. Ensuite il vient sous le doigt et le suit. */
+  var BA_START = 6;
+  var baPt = null, baTok = 0;   // geste en cours { id, x0, y0, on }
 
   function setP(p) {
     p = Math.max(4, Math.min(96, p));
@@ -532,14 +535,27 @@
   function baStop() { baTok++; ba.classList.remove('is-auto'); }
   function baFrom(e) { var r = ba.getBoundingClientRect(); if (r.width) setP(100 * (e.clientX - r.left) / r.width); }
   on(ba, 'pointerdown', function (e) {
-    baStop();
-    baDrag = true;
-    baFrom(e);
-    try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    baPt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false };
   });
-  on(ba, 'pointermove', function (e) { if (baDrag) baFrom(e); });
-  on(ba, 'pointerup', function () { baDrag = false; unfocus(baHandle); });
-  on(ba, 'pointercancel', function () { baDrag = false; unfocus(baHandle); });
+  on(ba, 'pointermove', function (e) {
+    if (!baPt || e.pointerId !== baPt.id) return;
+    if (!baPt.on) {
+      var dx = Math.abs(e.clientX - baPt.x0), dy = Math.abs(e.clientY - baPt.y0);
+      if (dx < BA_START || dx <= dy) return;
+      baPt.on = true;
+      baStop();
+      try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
+    }
+    baFrom(e);
+  });
+  function baEnd(e) {
+    if (!baPt || e.pointerId !== baPt.id) return;
+    baPt = null;
+    unfocus(baHandle);
+  }
+  on(ba, 'pointerup', baEnd);
+  on(ba, 'pointercancel', baEnd);
   on(baHandle, 'keydown', function (e) {
     var d = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
     if (e.key === 'Home') { e.preventDefault(); baStop(); setP(4); }
@@ -808,7 +824,7 @@
   });
   MO.onEnter(P, 6, function () {
     baStop();
-    baDrag = false;
+    baPt = null;
     setP(36);
     resetSign();
     if (reduced()) return;
