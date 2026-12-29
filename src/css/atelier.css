@@ -544,9 +544,10 @@
 .at-sub li.is-wait .at-sub-m{border-color:var(--at-sur);border-style:dashed}
 .at-sub li:not(.is-done):not(.is-wait) b{color:var(--text-2);font-weight:500}
 .at-plaq{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding:12px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(255,255,255,.04)}
-.at-plaq ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* une seule plaquette, celle ajustée à la voiture : la cliente vient la voir, elle ne choisit pas entre deux formules */
+.at-plaq ul{display:grid;gap:8px}
 .at-plaq li{display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;border-radius:11px;background:rgba(255,255,255,.05);font-size:13.5px;line-height:1.3;color:var(--text-2)}
-.at-plaq li b{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,#E2DFD6,#C9C6BC);color:#1B1B1E;font:600 14px/1 var(--f-mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.at-plaq li b{min-width:30px;height:30px;padding:0 8px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(160deg,#E2DFD6,#C9C6BC);color:#1B1B1E;font:600 13px/1 var(--f-mono);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .at-plaq-n{font-size:13.5px;color:var(--text-2)}
 .at-send{display:flex;flex-direction:column;gap:11px;padding:14px 16px 16px;min-height:0}
 .at-photo{position:relative;height:258px;flex:none;border-radius:16px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.03)}
@@ -554,12 +555,15 @@
 .at-photo-empty p{font-size:15px;color:var(--text-2)}
 .at-photo-ic{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2)}
 .at-photo-ic .i{width:24px;height:24px}
-.at-photo.is-on{border-style:solid;border-color:var(--edge)}
-.at-scene{position:absolute;inset:0;background-color:#C9D2D8;animation:fade .5s ease both}
-.at-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 50%,rgba(20,24,28,.22)),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.3),transparent 60%)}
-.at-scene svg{position:absolute;left:12%;right:12%;bottom:9%;width:76%;height:auto;overflow:visible;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
-.at-scene .shot-tag{z-index:2;font-size:12px;height:26px}
-.at-scene-l{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(20,20,22,.6);color:#fff;font-size:12px;font-weight:500;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* photo prise : le cadre reste un emplacement de photo (pointillé, icône, légende), teinté de vert comme un geste fait.
+   Il dit ce que la photo montre, qui l'a prise et quand ; aucun dessin ne joue la photo */
+.at-photo.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.at-photo-done{position:absolute;inset:0;height:auto;gap:7px;padding:40px 16px 12px;animation:fade .5s ease both}
+.at-photo-done .at-st{position:absolute;left:10px;top:10px}
+.at-photo-done .at-photo-ic{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.at-photo-done p{font-weight:500;color:var(--text)}
+.at-photo-done small{font-size:13.5px;line-height:1.35;color:var(--text-2)}
+.at-photo-done .at-photo-meta{margin-top:5px;font-size:13px;color:var(--text-3)}
 .at-photo-n{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--text-2)}
 .at-photo-n .i{width:17px;height:17px;flex:none;margin-top:1px;color:var(--at-sur)}
 .at-msg{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r-m);border:1px solid var(--line);background:rgba(255,255,255,.05)}
@@ -568,9 +572,9 @@
 .at-msg-h span{font-size:13px;color:var(--text-2)}
 .at-msg-b{display:flex;gap:12px;align-items:flex-start}
 .at-msg-b p{flex:1;font-size:15.5px;line-height:1.45}
-.at-msg-th{position:relative;width:76px;height:54px;flex:none;border-radius:9px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.04)}
-.at-msg-th .at-scene svg{bottom:6%}
-.at-msg-th .at-scene{animation:none}
+.at-msg-th{position:relative;width:76px;height:54px;flex:none;display:grid;place-items:center;border-radius:9px;overflow:hidden;border:1px dashed var(--line-2);background:rgba(255,255,255,.04);color:var(--text-3)}
+.at-msg-th .i{width:20px;height:20px}
+.at-msg-th.is-on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent);color:var(--ok)}
 .at-msg-sig{font-size:13px;color:var(--text-3)}
 .at-send-f{display:flex;align-items:center;gap:10px;margin-top:auto}
 .at-send-f .btn{flex:1}

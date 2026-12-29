@@ -63,7 +63,8 @@
     accueil: { dev: "Tablette de l'accueil", ic: 'building', who: ['SD', 'Sarah D.', 'Responsable du garage'] },
     lavage: { dev: 'Tablette du poste lavage', ic: 'sparkle', lock: true },
     yanis: { dev: 'Tablette du poste lavage', ic: 'sparkle', who: ['YT', 'Yanis T.', 'Préparateur esthétique'] },
-    cabine: { dev: 'Tablette de la cabine 1', ic: 'spray', who: ['SA', 'Sofiane A.', 'Peintre · connecté par son code'] },
+    /* pas de tablette dans une cabine de peinture : celle-ci est au poste préparation, le peintre s'y connecte par son code */
+    prepa: { dev: 'Tablette de préparation', ic: 'spray', who: ['SA', 'Sofiane A.', 'Peintre · connecté par son code'] },
   };
   const whoHtml = (w) => w === 'team'
     ? '<span class="at-who at-who--lock">' + ico('users') + '<span><b>Toute l\'équipe</b><small>affichage sans code</small></span></span>'
@@ -228,7 +229,7 @@
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
-      now: 'En cours : préparation, masquage, avec Mehdi K.', next: 'Ensuite : peinture, en cabine 1' },
+      now: 'En cours : préparation avec Mehdi K., montage à blanc du pare-chocs puis masquage', next: 'Ensuite : peinture, en cabine 1 à 14 h, une fois la teinte vue par la cliente' },
     { id: 'db11', st: 'enc', fam: 'car', mk: 'Aston Martin', md: 'DB11', pl: 'FT-914-QA', pr: 'Carrosserie-peinture',
       w: 'Tôlerie · Lucas M.', due: 'prête mer. 23, 17 h 30', k: [2, 8, 3],
       cl: 'Client : M. Lefèvre · dossier MP-26-1246', sale: "devis établi après examen à l'atelier, accepté", atelier: '16 h de main-d\'œuvre', annonce: 'mercredi 23 déc., à partir de 17 h 30',
@@ -1037,21 +1038,17 @@
      7 · La photo d'étape part au client
      ===================================================================== */
   const SENT_AT = toMin('9:41');
-  /* la 911 masquée en cabine 1, vue côté droit : apprêt sur l'aile arrière droite et le pare-chocs arrière,
-     papier de masquage partout ailleurs, roues sous leurs caches. Aucune teinte montrée. */
-  function scene(tag) {
-    return '<div class="at-scene photo-cabine" role="img" aria-label="Photo d\'étape : la 911 masquée en cabine 1, l\'aile arrière droite et le pare-chocs arrière en apprêt">' +
-      '<svg viewBox="0 0 400 128" aria-hidden="true"><defs>' +
-        '<pattern id="at-paper" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="18" height="18" fill="#EFEDE6"/><path d="M0 4h18M0 13h18" stroke="#DCD8CC" stroke-width="1.2"/></pattern>' +
-        '<linearGradient id="at-primer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBBA"/><stop offset=".55" stop-color="#9A9D9C"/><stop offset="1" stop-color="#7F8281"/></linearGradient>' +
-      '</defs><g transform="matrix(-1 0 0 1 400 0)">' +
-        '<use href="#car-paint" style="--paint:#CFCCC2"/>' +
-        '<g clip-path="url(#car-clip-body)"><rect x="0" y="0" width="250" height="128" fill="url(#at-paper)"/><rect x="250" y="0" width="150" height="128" fill="url(#at-primer)"/><rect x="246" y="0" width="7" height="128" fill="#E2D3A0"/>' +
-          '<path d="M250 64C300 62 340 64 392 72" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></g>' +
-        '<path d="M150 55C166 38 186 27 212 23C246 20 286 32 320 53Z" fill="url(#at-paper)" stroke="#E2D3A0" stroke-width="2"/>' +
-        '<circle cx="93" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.5"/><circle cx="299" cy="93" r="28" fill="#E9EAEC" stroke="#C9CCD1" stroke-width="1.5"/>' +
-      '</g></svg>' +
-      (tag ? '<span class="shot-tag">' + ico('camera') + t('Cabine 1 · ' + hm(SENT_AT).replace(/\u00A0/g, ' ')) + '</span><span class="at-scene-l">Sofiane A.</span>' : '') +
+  const SENT_H = hm(SENT_AT).replace(/\u00A0/g, ' ');
+  /* La photo d'étape : la 911 masquée, prête pour la cabine (elle n'y entre qu'à 14 h, une fois la teinte vue par la cliente).
+     La maquette n'a pas ce cliché : après la prise, le cadre reste un emplacement de photo, qui dit ce que la photo montre,
+     qui l'a prise et quand. Aucun dessin ne joue la photo, aucune teinte n'est montrée. */
+  function taken7() {
+    return '<div class="at-photo-empty at-photo-done" role="img" aria-label="' + esc('Emplacement de la photo d\'étape, prise à ' + SENT_H + ' par Sofiane A. : la 911 masquée, prête pour la cabine') + '">' +
+      stChip('ter', 'Photo prise à ' + SENT_H) +
+      '<span class="at-photo-ic">' + ico('camera') + '</span>' +
+      '<p>' + t('La 911 masquée, prête pour la cabine') + '</p>' +
+      '<small>' + t('Sofiane A. · lundi 21 déc., ' + SENT_H) + '</small>' +
+      '<small class="at-photo-meta">' + t('Emplacement de photo : le cliché pris à l\'atelier s\'affichera ici.') + '</small>' +
       '</div>';
   }
   const s7 = { shot: false, sent: false };
@@ -1059,14 +1056,16 @@
     s7.shot = false; s7.sent = false;
     const ph = $('#at-photo', el);
     ph.classList.remove('is-on');
-    $$('.at-scene', ph).forEach((n) => n.remove());
+    $$('.at-photo-done', ph).forEach((n) => n.remove());
     $('#at-photo-empty', el).hidden = false;
-    $('#at-msg-th', el).innerHTML = '';
+    const th = $('#at-msg-th', el);
+    th.classList.remove('is-on');
+    th.innerHTML = '';
     const send = $('#at-send', el);
     send.disabled = true; send.classList.remove('is-sent');
     send.innerHTML = ico('send') + '<span>Envoyer</span>';
     $('#at-see', el).hidden = true;
-    $('#at-sub-val', el).textContent = fr('Les essais se jugent à la lumière, sur place');
+    $('#at-sub-val', el).textContent = fr('La plaquette se juge à la lumière, sur place');
   }
   safe('photo', () => {
     const el = scr(7);
@@ -1077,13 +1076,16 @@
       const ph = $('#at-photo', el);
       ph.classList.add('is-on');
       $('#at-photo-empty', el).hidden = true;
-      ph.insertAdjacentHTML('beforeend', scene(true));
-      $('#at-msg-th', el).innerHTML = scene(false);
+      ph.insertAdjacentHTML('beforeend', taken7());
+      /* la vignette du message : le même emplacement, en petit */
+      const th = $('#at-msg-th', el);
+      th.classList.add('is-on');
+      th.innerHTML = ico('camera');
       const send = $('#at-send', el);
       send.disabled = false;
       send.focus({ preventScroll: true });
       /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu.
-         À la souris ou au doigt, la vue ne bouge pas : la photo reste entière, avec son étiquette horodatée */
+         À la souris ou au doigt, la vue ne bouge pas : l'emplacement de la photo reste entier, avec son heure de prise */
       if (send.matches(':focus-visible')) reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
@@ -1092,15 +1094,16 @@
       const send = $('#at-send', el);
       send.classList.add('is-sent');
       send.disabled = true;
-      send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + hm(SENT_AT).replace(/\u00A0/g, ' ')) + '</span>';
-      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' · la cliente choisit son créneau');
+      send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + SENT_H) + '</span>';
+      /* les trois créneaux de l'invitation : aucun ne décale la cabine, réservée à 14 h */
+      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' · 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
       seeAt = Date.now();
       see.focus({ preventScroll: true });
-      MO.toast(t('Envoyé à Camille Laurent à ' + hm(SENT_AT).replace(/\u00A0/g, ' ') + ' : la photo d\'étape et l\'invitation à voir les essais.'), 3600);
+      MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
-    /* « Voir ce que reçoit Camille » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
+    /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
     $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
