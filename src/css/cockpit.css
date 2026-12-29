@@ -239,7 +239,7 @@
 .ck-canal li:first-child i{background:var(--ck-ink)}
 .screen.is-active .ck-canal i{animation:ck-grow .7s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
 .ck-canal b{font-weight:600;text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
-/* Projection : une ligne par garage ; les sites 2 à 5 sont fictifs (tirets, encre secondaire) */
+/* Projection : une ligne par site, tous chiffres fictifs ; les sites 2 à 5 n'existent pas (tirets, encre secondaire) */
 .ck-proj{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-proj th,.ck-proj td{height:18px;padding:0 10px 0 0;text-align:right;font-weight:400}
 .ck-proj thead th{padding-bottom:3px;font-size:11px;color:var(--text-2)}
@@ -248,9 +248,9 @@
 .ck-proj tbody th{display:flex;align-items:center;gap:5px;font-weight:600}
 .ck-proj tbody th .i{width:12px;height:12px;color:var(--text-2)}
 .ck-proj tbody tr{border-top:1px solid var(--line)}
-.ck-proj tr.is-real td{color:var(--text);font-weight:600}
-.ck-proj tr.is-fake{border-top-style:dashed;color:var(--text-2)}
-.ck-proj tr.is-fake th{font-weight:500;color:var(--text-2)}
+.ck-proj tr.is-first td{color:var(--text);font-weight:600}
+.ck-proj tr.is-more{border-top-style:dashed;color:var(--text-2)}
+.ck-proj tr.is-more th{font-weight:500;color:var(--text-2)}
 .ck-today{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:14px}
 .ck-dec{flex:1}
 .ck-dec-list{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -610,7 +610,7 @@
 .ck-lane ul{display:flex;flex-direction:column;gap:2px}
 
 /* ---------- 6 · Comptes ---------- */
-/* Vos établissements, repris de l'outil du dirigeant : une bande, au-dessus des comptes ouverts aux autres */
+/* Vos sites, à reprendre de l'outil du dirigeant : une bande, au-dessus des comptes ouverts aux autres */
 .ck-sites{flex:none;display:flex;align-items:center;gap:18px;padding:7px 16px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-sites-h{display:flex;flex-direction:column;gap:1px;line-height:1.25}
 .ck-sites-h b{font-size:13px;font-weight:600;color:var(--text)}

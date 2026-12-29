@@ -303,7 +303,8 @@
     const pdj = $('#ck-pdj'), pdjSub = $('#ck-pdj-s'), pdjChip = $('#ck-pdj-chip');
     /* Hier, lundi 14, à Courbevoie : d'où viennent les 14 demandes */
     const CANAL = [['Téléphone', 5], ['Site web', 3], ['WhatsApp', 3], ['E-mail', 1], ['Recommandation', 1], ['Comptes pros', 1]];
-    /* Projection : Courbevoie (réel) et quatre sites fictifs, pour montrer la comparaison.
+    /* Projection : cinq sites pour montrer la comparaison. Tous les chiffres sont fictifs, ceux de Courbevoie compris ;
+       la première ligne est le site qui existe, les quatre autres sont une hypothèse (tirets).
        [site, demandes, dont curieux, clients venus, panier moyen, prestations faites, encaissées, canal principal] */
     const SITES = [
       ['Courbevoie', 14, 4, 9, 1386, 11, 9, 'Téléphone'],
@@ -316,16 +317,16 @@
     function renderPdj() {
       const all = site === 'all';
       pdjChip.hidden = !all;
-      pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Sites 2 à 5 : chiffres fictifs' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
+      pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Tous les chiffres sont fictifs, Courbevoie compris' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
       $$('#ck-sites [role="radio"]', root).forEach((b) => {
         const on = b.dataset.site === site;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
-        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Sites 2 à 5 : projection fictive.</caption><thead><tr>' +
+        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead><tr>' +
           '<th scope="col">Site</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
           '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
-          SITES.map((g, i) => '<tr class="' + (i ? 'is-fake' : 'is-real') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
+          SITES.map((g, i) => '<tr class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
             '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
           '</tbody></table>';
         return;
@@ -529,7 +530,8 @@
       stages: [['Réception', 2], ['Dépose', 2], ['Chez le partenaire', 2], ['Remontage', 2], ['Restitution', 3]],
       cars: [[2, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'KB', 'J-3', 'ok', 'ven. 18', '', 1214]] },
   ];
-  /* Vos états, repris de votre outil et des tablettes de l'Atelier : sur place sans être commencé, hors du garage */
+  /* Vos états (un exemple : les vôtres seront repris de votre outil), tenus à jour par les tablettes de l'Atelier :
+     sur place sans être commencé, hors du garage */
   const SITU = {
     1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
     1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
@@ -1169,7 +1171,7 @@
        Son prénom ne figure que là où une décision l'attend : la signature d'un contrat. */
     const SETS = {
       garages: {
-        eye: 'Comptes · garages partenaires, lus dans la plateforme de réservation',
+        eye: 'Comptes · garages partenaires : exemple, à brancher sur votre outil',
         kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
