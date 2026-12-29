@@ -660,6 +660,36 @@ svg{display:block}
 @media (max-width:294px){#app[data-size="n"] .dock-l1{font-size:9px;gap:4px}}
 #app[data-size="n"] .player.is-fluid .device--phone{width:100%;max-width:480px;max-height:920px;border-radius:0 0 26px 26px;box-shadow:none}
 
+/* ---------- Mode lecture (.player.is-read, toujours avec .is-compact) : le Cockpit et l'Atelier à taille réelle ----------
+   Quand le compact réduirait l'écran sous 0,9 (tailles n et m, jamais w) et que le produit s'y est déclaré prêt
+   (--lecture:1 sur son appareil, dans sa feuille), fit() ne pose ni zoom ni transform. L'appareil prend la largeur
+   de la zone d'affichage (#viewport) et la hauteur de son contenu, au moins celle de la zone ; la planche et l'écran
+   actif coulent. Un seul défilement, vertical, dans #viewport ; jamais de défilement horizontal de la zone.
+   #player[data-read] dit la largeur de la zone : "s" sous 600 px, "m" de 600 à 719 px, "l" à partir de 720 px.
+   #viewport porte --view-w, --view-h (sa boîte intérieure) et --view-x, --view-y (son coin haut gauche dans la
+   fenêtre), en px : de quoi donner une hauteur minimale à un gabarit ou caler un panneau en position:fixed.
+   Les règles .is-compact valent toujours (barre latérale masquée, bas fondu, tiroirs calés) ; celles-ci passent après.
+   Un produit écrit sa mise en page étroite sous .player.is-read, sans toucher à ses règles .is-compact. */
+.player.is-read .viewport{display:block;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.player.is-read .viewport::-webkit-scrollbar{display:none}
+/* overflow:clip et non hidden : la coupe en largeur reste, mais un enfant en position:sticky tient contre la zone qui défile */
+.player.is-read .device--desk,.player.is-read .device--tablet{width:auto;height:auto;min-height:100%;margin:0;border:0;border-radius:0;box-shadow:none;overflow:clip}
+.player.is-read .device--desk.is-on,.player.is-read .device--tablet.is-on{display:flow-root}
+.player.is-read .device--desk .artboard,.player.is-read .device--tablet .artboard{display:flow-root;width:auto;height:auto;min-height:var(--view-h,100%);border-radius:0;overflow:clip}
+.player.is-read .device--desk .screen,.player.is-read .device--tablet .screen{position:relative;inset:auto}
+.player.is-read .device--desk .screen.is-active,.player.is-read .device--tablet .screen.is-active{display:flow-root;min-height:var(--view-h,100%)}
+/* les deux gabarits communs : la hauteur fixe et la coupe du contenu sont levées (sans quoi rien ne colle dans .d-main) */
+.player.is-read .d{height:auto;min-height:var(--view-h,100%)}
+.player.is-read .d-main{overflow:visible}
+/* l'ambiance reste à la hauteur de la zone, collée derrière la page qui défile : elle déborde de 5 % comme dans le cadre,
+   sans prendre de place dans le flux (ses marges annulent sa hauteur). Sans cela le calque animé aurait la hauteur de la page */
+.player.is-read .device--desk>.amb,.player.is-read .device--tablet .artboard>.amb{position:sticky;inset:auto;top:calc(var(--view-h,0px)*-.05);width:110%;height:calc(var(--view-h,0px)*1.1);margin:calc(var(--view-h,0px)*-.05) -5% calc(var(--view-h,0px)*-1.05)}
+/* le message éphémère est fixé en haut de la zone : il reste visible si la page défile pendant qu'il est affiché */
+.player.is-read .toast{position:fixed;left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);top:calc(var(--view-y,0px) + 12px);max-width:calc(var(--view-w,100%) - 28px)}
+/* taille m : l'appareil n'a plus de bord, c'est la zone qui porte le liseré et l'arrondi (ils ne défilent pas) */
+#app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
+#app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
+
 /* Le Cockpit se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
 @media (orientation:portrait){
   #app[data-size="n"] .player[data-kind="desk"] .rotate-hint,#app[data-size="m"] .player[data-kind="desk"] .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
