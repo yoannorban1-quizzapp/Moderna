@@ -120,14 +120,17 @@ async function shoot(dir) {
     // (l'erreur « reading 'controller' » vient de l'horloge figée de Playwright, pas de la maquette)
     page.on('pageerror', (e) => { if (!/reading 'controller'/.test(e.message)) mine.push(`${size} ${t} : ${e.message}`); });
     // la date est figée (comptes à rebours et horloges immobiles), les minuteries tournent en temps réel
-    await page.clock.setFixedTime(new Date('2026-06-01T10:00:00'));
-    await page.goto(file + '#' + t);
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(delay);
-    const snap = JSON.stringify(await page.evaluate(SNAP));
-    await page.screenshot({ path: path.join(dir, name(size, t)) });
-    fs.writeFileSync(path.join(dir, name(size, t).replace(/\.png$/, '.json')), snap);
-    await page.close();
+    try {
+      await page.clock.setFixedTime(new Date('2026-06-01T10:00:00'));
+      await page.goto(file + '#' + t);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(delay);
+      const snap = JSON.stringify(await page.evaluate(SNAP));
+      await page.screenshot({ path: path.join(dir, name(size, t)) });
+      fs.writeFileSync(path.join(dir, name(size, t).replace(/\.png$/, '.json')), snap);
+    } finally {
+      await page.close().catch(() => {}); // un essai manqué ne laisse pas sa page ouverte
+    }
     errs.push(...mine);
   };
   let next = 0;
@@ -136,9 +139,10 @@ async function shoot(dir) {
       const job = jobs[next++];
       for (let essai = 1; ; essai++) {
         try { await one(job); break; } catch (e) {
-          if (essai >= 3) throw e;
+          // machine chargée : l'horloge figée de Playwright ou le navigateur peuvent manquer un appel ; six essais, de plus en plus espacés
+          if (essai >= 6) throw e;
           if (browser && !browser.isConnected()) browser = null;
-          await new Promise((r) => setTimeout(r, 400 * essai));
+          await new Promise((r) => setTimeout(r, 800 * essai));
         }
       }
     }
