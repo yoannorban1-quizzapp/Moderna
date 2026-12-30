@@ -1272,8 +1272,9 @@
       const b = readVp() && e.target.closest('#at-shoot,#at-send');
       if (!b) return;
       if (b.id === 'at-shoot') shotAt = e.timeStamp;
-      /* « Envoyer » vient de prendre la place de « Photo d'étape » : le second appui d'un double toucher n'envoie rien (au clavier, detail vaut 0) */
-      else if (e.detail !== 0 && e.timeStamp - shotAt < 500) { e.stopPropagation(); return; }
+      /* « Envoyer » vient de prendre la place de « Photo d'étape » : le second appui d'un double clic (detail vaut 2) ou d'un double toucher
+         n'envoie rien. Au clavier, detail vaut 0 */
+      else if (e.detail > 1 || (e.detail && e.pointerType !== 'mouse' && e.timeStamp - shotAt < 500)) { e.stopPropagation(); return; }
       requestAnimationFrame(card); // après les écouteurs des deux boutons
     }, true);
   });
