@@ -171,8 +171,9 @@
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq .eyebrow{grid-area:1 / 2;margin-bottom:0}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq li b{grid-area:1 / 1 / 4 / 2}
 
-/* ---------- La barre : un seul bouton, toujours au même endroit ---------- */
-.player.is-read .at-cab::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(rgba(20,20,22,.94),#141416 60%);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+/* ---------- La barre : un seul bouton, toujours au même endroit ----------
+   Pleine, sans flou : rien ne se devine derrière le bouton, et rien à recalculer pendant que la page défile */
+.player.is-read .at-cab::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(#18181b,#141416 60%)}
 .player.is-read .screen[data-product="atelier"] :is(#at-shoot,#at-send:not(.is-sent),#at-see){--b:calc((var(--act) - var(--cta))/2);grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:var(--b);z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:var(--b);font-size:16.5px;font-weight:600}
 /* tant que la photo n'est pas prise, « Envoyer » n'attend pas en gris : « Photo d'étape » est à sa place */
 .player.is-read .screen[data-product="atelier"] #at-send:disabled:not(.is-sent){display:none}
