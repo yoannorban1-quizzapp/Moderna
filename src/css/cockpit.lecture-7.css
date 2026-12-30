@@ -1,6 +1,32 @@
 /* =============================================================================
    COCKPIT · MODE LECTURE · 7 · Rentabilité approchée, par prestation (réservée à la direction).
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Ce que l'écran doit dire en deux secondes : ce qui reste d'un lavage une fois le temps et les produits payés (23 %),
+   et combien d'argent est dehors (31 200 €). Deux sujets, deux pages d'un seul tenant : la marge, puis l'argent.
+
+   Les blocs
+     tête          sur-titre, titre, et la réserve « Estimation · … » en chapô du titre (.ck-head-r)
+     la marge      #ck-rt : la seule prestation dont les produits sont saisis (.is-full) dans son encadré, ce que devient
+                   son prix HT en une barre (.ck-rt-cut, écrite par cockpit.js, masquée hors du mode lecture) ; les six
+                   autres, une rangée chacune ; la méthode en bas (.ck-hs, .ck-rt-note). Au pied : « Fiches d'étapes remplies »
+     l'argent      la tuile « Encours à plus de 45 jours » sert de tête à #ck-pay : trois comptes, leurs factures en
+                   retard, « Relancer ». Au pied : « Encaissé aujourd'hui », « Encaissé hier »
+     vue garage    .ck-lockp : « Réservé à la direction » prend la page entière, comme sur le bureau
+
+   Ordre de lecture : tête, la marge, l'argent.
+     s   l'une sous l'autre. Une prestation sur deux étages : son nom et sa marge, puis prix, temps et barre du temps.
+     m   côte à côte, à parts égales, comme un livre ouvert sur le pliable tenu debout.
+     l   côte à côte, la marge plus large : dès 804 px de fenêtre, une prestation tient sur une ligne. En s, dès 484 px.
+
+   Partis pris
+     - Les deux grands chiffres sont à la même hauteur d'une page à l'autre, leurs mentions aussi. Tout le reste est petit.
+     - Une seule barre a du blanc plein, celle du prix : c'est ce qui reste. Les barres du temps sont en retrait.
+     - Rien n'est dit deux fois : le titre de l'écran nomme déjà le tableau, la tuile de l'encours nomme déjà les comptes, et
+       ce que les six autres ont en commun (« durée du catalogue », « hors produits », « à compléter ») est écrit une fois
+       au-dessus d'elles. Le lecteur d'écran, lui, garde le tableau complet et ses titres.
+     - Les pieds de page sont les trois autres tuiles du bureau, attachées à la carte dont elles parlent.
+     - Toute la rangée s'ouvre au doigt, du côté de la marge : le calcul apparaît dans l'infobulle.
    ============================================================================= */
 
 /* ---------- La page : une seule grille, deux pages ----------
@@ -41,14 +67,16 @@
 /* ---------- La marge, prestation par prestation ---------- */
 .player.is-read #ck-rt-t,.player.is-read #ck-pay-t,.player.is-read .ck-rt thead th:nth-child(1),.player.is-read .ck-rt thead th:nth-child(4),.player.is-read .ck-rt tbody td:nth-child(4),.player.is-read .ck-rt tr.is-full~tr+tr small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;white-space:nowrap}
 .player.is-read .ck-fin>:first-child>.ck-card-h{display:contents}
-.player.is-read .ck-rt-w{container-type:inline-size;flex:none}
+.player.is-read .ck-rt-w{flex:none}
 .player.is-read .ck-rt,.player.is-read .ck-rt :is(thead,tbody){display:block;height:auto}
 .player.is-read .ck-rt{font-size:13px}
 .player.is-read .ck-rt tr{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) 52px;column-gap:8px;align-items:baseline}
 .player.is-read .ck-rt :is(th,td){padding:0;text-align:left}
 .player.is-read .ck-rt :is(th,td):nth-child(5){text-align:right}
 .player.is-read .ck-rt thead tr{grid-template-columns:60px minmax(0,1fr) auto;align-items:end;padding-bottom:11px}
-.player.is-read .ck-rt thead th{padding:0;font-size:clamp(11px,calc((100cqi - 84px)/17.900),11.500px);line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read .ck-rt thead th{padding:0;font-size:11.500px;line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-rt thead th{font-size:clamp(11px,calc((100vw - 138px)/17.900),11.500px)}
+.player.is-read[data-read="m"] .ck-rt thead th{font-size:clamp(11px,calc((50vw - 147px)/17.900),11.500px)}
 .player.is-read .ck-rt tbody tr{--ck-rt-p:7px;padding:var(--ck-rt-p) 0}
 .player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(7px,calc(100vh/14 - 55px),18px)}
 .player.is-read .ck-rt tbody th{grid-area:1/1/2/3}
@@ -93,22 +121,23 @@
 .player.is-read .ck-rt tr.is-full+tr td small{right:7.200em}
 .player.is-read .ck-fin>:first-child .ck-hs{order:1;margin-top:auto;padding-top:10px;font-size:12px;line-height:1.4}
 .player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4;text-wrap:balance}
-/* colonne étroite : la barre passe sous le temps, les libellés se resserrent ; puis celui du temps prend deux lignes */
-@container (max-width:279px){
+/* colonne étroite (carte de 279 px utiles au plus) : la barre passe sous le temps, les libellés se resserrent ; à 271 px celui
+   du temps prend deux lignes, à 264 px le crayon s'en va */
+@media (max-width:333px),(min-width:616px) and (max-width:684px){
   .player.is-read .ck-rt tbody td:nth-child(3){display:block}
   .player.is-read .ck-rt td .ck-hours{margin-top:3px}
   .player.is-read .ck-rt thead th{letter-spacing:-.01em}
 }
-@container (max-width:271px){
+@media (max-width:325px),(min-width:616px) and (max-width:668px){
   .player.is-read .ck-rt thead th:nth-child(3){padding-right:12px}
   .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){font-size:11.500px}
 }
-@container (max-width:264px){
+@media (max-width:318px),(min-width:616px) and (max-width:654px){
   .player.is-read .ck-rt-todo .i{display:none}
   .player.is-read .ck-rt tr.is-full+tr td small{right:6em}
 }
-/* une ligne par prestation dès que la carte en a la place */
-@container (min-width:430px){
+/* une ligne par prestation dès que la carte en a la place (430 px utiles) */
+@media (min-width:484px) and (max-width:615px),(min-width:804px){
   .player.is-read .ck-rt tr,.player.is-read .ck-rt thead tr{grid-template-columns:minmax(0,1fr) 62px 124px 100px;column-gap:10px}
   .player.is-read .ck-rt thead th:nth-child(1){position:static;width:auto;height:auto;clip-path:none;opacity:1}
   .player.is-read .ck-rt :is(th,td):nth-child(2){text-align:right}
@@ -135,7 +164,7 @@
 .player.is-read .ck-fin>:last-child .ck-hs{font-size:12px;line-height:16px}
 .player.is-read .ck-pay{grid-row:5}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>*{grid-column:-2/-1;z-index:1;margin:0 15px}
-.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{grid-row:5;margin-top:15px;font-size:14px;font-weight:600;line-height:18px;color:var(--text)}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{grid-row:5;margin-top:15px;font-size:15px;font-weight:600;line-height:18px;color:var(--text)}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>.ck-kpi-v{grid-row:7;font-size:40px;line-height:40px;letter-spacing:-.03em}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:last-child{grid-row:8;margin-bottom:8px;font-size:13px;line-height:16px}
 /* jusqu'à 668 px de fenêtre, la tête du tableau d'en face prend deux lignes : la page de droite descend d'autant, les deux
@@ -170,7 +199,7 @@
 
 /* ---------- Vue garage ---------- */
 .player.is-read .screen[data-product="cockpit"][data-step="7"][data-ck-role="garage"] .d-main{align-self:stretch;align-content:stretch;grid-template-rows:auto auto 1fr}
-.player.is-read .ck-lockp{padding:28px 16px;justify-content:center}
+.player.is-read .ck-lockp{justify-content:center;padding:24px 16px}
 .player.is-read[data-read="s"] .ck-lockp-a{align-self:stretch}
 .player.is-read[data-read="s"] .ck-lockp-a .btn{flex:1 1 100%}
 @media (max-height:479px){
