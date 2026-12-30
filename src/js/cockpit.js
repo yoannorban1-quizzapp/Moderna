@@ -1670,15 +1670,19 @@
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
-    /* Mode lecture : l'histogramme se lit après les comptes (cockpit.lecture-6.css). Il les suit aussi dans le document, pour que le
-       clavier et le lecteur d'écran gardent l'ordre de l'œil ; aux tailles figées il retrouve sa colonne. */
-    const chartAt = () => {
-      const c = $('#ck-acc-chart'), list = $('#ck-acc-open'), col = $('.ck-acc>.ck-col', root);
-      if (reading() ? c.previousElementSibling === list : c.parentNode === col) return;
-      if (reading()) list.after(c); else col.appendChild(c);
+    /* Mode lecture : deux retouches du document que la feuille ne peut pas faire (cockpit.lecture-6.css), défaites aux tailles figées.
+       L'histogramme se lit après les comptes : il les suit, pour que le clavier et le lecteur d'écran gardent l'ordre de l'œil.
+       Au téléphone le bouton dit « Inviter », à côté du titre : son libellé entier, que render() tient à jour, reste son nom. */
+    const reflow = () => {
+      const c = $('#ck-acc-chart'), list = $('#ck-acc-open'), col = $('.ck-acc>.ck-col', root), lbl = $('#ck-invite').lastChild;
+      if (reading() && c.previousElementSibling !== list) list.after(c);
+      if (!reading() && c.parentNode !== col) col.appendChild(c);
+      const phone = reading() && document.getElementById('player').dataset.read === 's';
+      if (phone && lbl.nodeType === 3) lbl.replaceWith(Object.assign(document.createElement('span'), { className: 'ck-sr', textContent: lbl.textContent }));
+      if (!phone && lbl.nodeType === 1) lbl.replaceWith(lbl.textContent);
     };
-    onWidth(6, chartAt);
-    MO.onEnter('cockpit', 6, chartAt);
+    onWidth(6, reflow);
+    MO.onEnter('cockpit', 6, reflow);
     onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
     watch(() => still(main, render));
