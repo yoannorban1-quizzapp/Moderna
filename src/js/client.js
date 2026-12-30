@@ -253,6 +253,14 @@
       chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, chat.scrollTop + d - 4);
     }, 900);
   });
+  /* « dans 1 j 07 h » se compte depuis l'heure de la scène (lundi 21, barre d'état), pas depuis la vraie montre :
+     sous une heure d'écran qui ne bouge pas, le délai ne bouge pas */
+  (function () {
+    var c = scr(1).getAttribute('data-clock').split(':'), left = (24 + 17) * 60 + 30 - c[0] * 60 - c[1];   // en minutes, jusqu'à mardi 22 à 17 h 30
+    $('.ec-cd-in [data-cd="d"]').textContent = Math.floor(left / 1440);
+    $('.ec-cd-in [data-cd="h"]').textContent = ('0' + Math.floor(left % 1440 / 60)).slice(-2);
+  })();
+
   /* le supplément, une fois accepté sur l'écran 4 : la carte, sa notification et sa ligne du dossier le disent. Sinon, le texte de la page */
   var supCard = $('.ec-alert', scr(1)), supNews = $('#ec-sheet-notifs [data-go="client-4"]'), supDoc = $('#ec-sheet-docs [data-go="client-4"] .chip');
   var bell = $('.ec-bell', scr(1)), BELL0 = bell.getAttribute('aria-label');
