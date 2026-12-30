@@ -92,7 +92,7 @@
 .player.is-read .ck-day [data-thu]{display:flex;height:15px;margin-left:-1px}
 .player.is-read .ck-day .ck-st{height:auto;padding:0;background:none;font-size:12px;line-height:15px}
 .player.is-read .ck-day .ck-st--bad{color:var(--bad)}
-.player.is-read #ck-plan>.ck-res:first-child{display:block;padding:7px 0 0 4px;font-size:12px;line-height:15px;color:var(--text-2);text-wrap:balance}
+.player.is-read #ck-plan>.ck-res:first-child{display:block;padding:7.500px 0 0 4px;font-size:12px;line-height:15px;color:var(--text-2);text-wrap:balance}
 .player.is-read #ck-plan>.ck-res:first-child small+small::before{content:" · "}
 /* postes : le nom et la charge, le rôle, la jauge ; la charge des cabines un cran plus grand */
 .player.is-read .ck-res{justify-content:flex-start;padding:7px 6px 7px 4px}
@@ -207,11 +207,12 @@
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button{border-radius:16px;color:var(--text-2)}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button.on{background:var(--raised);color:var(--text)}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button b{font-size:16px;line-height:19px}
-/* sous la bande, le jour montré à gauche ; à droite, ce que mesure le pourcentage */
+/* sous la bande, le jour montré à gauche ; à droite, ce que mesure le pourcentage ; une seule ligne de base */
 .player.is-read[data-read="s"] #ck-plan>:nth-child(-n+7){position:static;grid-area:2/1/auto/-1;padding:0;line-height:28px}
 .player.is-read[data-read="s"] .ck-day{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.player.is-read[data-read="s"] .ck-day [data-thu]{margin-top:1px}
 .player.is-read[data-read="s"] .ck-day small{display:inline}
-.player.is-read[data-read="s"] #ck-plan>.ck-res:first-child{align-self:start;justify-self:end}
+.player.is-read[data-read="s"] #ck-plan>.ck-res:first-child{align-self:start;justify-self:end;margin:1px 0 -1px}
 .player.is-read[data-read="s"] #ck-plan>.ck-res:first-child small:first-child{display:none}
 .player.is-read[data-read="s"] #ck-plan>.ck-res:first-child small+small::before{content:none}
 /* la journée de gauche à droite : matin, après-midi, soir */
@@ -227,7 +228,7 @@
 .player.is-read[data-read="s"] .ck-res:nth-child(n+8):nth-child(-n+21) .meter{order:1;align-self:center;margin:0}
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.ck-cell{grid-template:repeat(2,minmax(30px,auto))/repeat(3,minmax(0,1fr))}
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.is-moved{grid-template-rows:minmax(30px,auto)}
-.player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3}
+.player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3;font-size:13px;line-height:15px}
 /* la case du soir garde la hauteur des deux autres : « Soir fermé », puis « G63 proposé » dans un seul contour, sur une ligne */
 .player.is-read[data-read="s"] .ck-br{display:none}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-eve.is-open{flex-direction:row;align-items:center;gap:5px;box-shadow:inset 0 0 0 1px var(--text)}
