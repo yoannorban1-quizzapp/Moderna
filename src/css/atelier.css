@@ -176,7 +176,7 @@
 /* plaque d'immatriculation : une seule famille, celle de l'Espace Client (.plate--s, .plate dans base.css). Sur les cartes, les proportions
    de la petite, au corps de 12 px (lisible sur la tablette) ; dans les tiroirs, la grande à l'identique */
 .at-plate{display:inline-flex;align-items:stretch;flex:none;height:23px;border-radius:4px;overflow:hidden;border:1px solid #15171A;background:#fff;color:#15171A;font:600 12px/1 var(--f-mono);white-space:nowrap}
-.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:10.5px;padding-bottom:2px;background:#1D4FB8;color:#fff;font:600 6.5px/1 var(--f-ui)}
+.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:10.5px;padding-bottom:2px;background:#1D4FB8;color:#fff;font:600 6.5px/1 var(--f-ui);letter-spacing:0}
 .at-plate>span{display:flex;align-items:center;padding:0 6px;letter-spacing:.08em}
 .at-plate--l{height:30px;border-radius:5px;border-width:1.5px;font-size:15px}
 .at-plate--l::before{width:15px;padding-bottom:3px;font-size:8px}
