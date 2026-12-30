@@ -356,8 +356,10 @@
   on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   /* La liste s'ouvre à sa place, sur l'étape en cours, la précédente juste au-dessus : elle ne glisse plus sous le doigt
      après coup. Tant qu'on ne l'a pas fait défiler (tlAt : où elle a été posée), elle y revient quand l'écran change de
-     hauteur (pliable tourné) ou que les polices arrivent. */
-  var tlBody = $('.m-body', s2), tl = $('.ec-tl', s2), tlAt = null;
+     hauteur (pliable tourné) ou que les polices arrivent. Le navigateur retouche alors le défilement de lui-même : tant que
+     la liste n'a plus la taille où elle a été posée (tlFor), ce n'est pas un geste, et l'observateur la replace juste après. */
+  var tlBody = $('.m-body', s2), tl = $('.ec-tl', s2), tlAt = null, tlFor = '';
+  function tlDim() { return tlBody.clientHeight + '/' + tl.offsetHeight; }
   function tlPlace() {
     if (!tlBody.clientHeight) return;
     var now = $('.is-now', tl), ref = now.previousElementSibling || now;
@@ -366,8 +368,9 @@
     var d = (ref.getBoundingClientRect().top - tlBody.getBoundingClientRect().top) / scaleOf(tlBody) - ty;
     tlBody.scrollTop = Math.max(0, tlBody.scrollTop + d - 6);
     tlAt = tlBody.scrollTop;
+    tlFor = tlDim();
   }
-  on(tlBody, 'scroll', function () { if (tlAt !== null && Math.abs(tlBody.scrollTop - tlAt) > 2) tlAt = null; });
+  on(tlBody, 'scroll', function () { if (tlAt !== null && Math.abs(tlBody.scrollTop - tlAt) > 2 && tlDim() === tlFor) tlAt = null; });
   if (window.ResizeObserver) {
     var tlSize = new ResizeObserver(function () { if (tlAt !== null) tlPlace(); });
     tlSize.observe(tlBody);
