@@ -667,6 +667,8 @@
     }, true);
     $('#at-logout', el).addEventListener('click', () => {
       lock3(el);
+      /* mode lecture : la page raccourcit et repart du haut, barre et titre compris ; le pavé revient ensuite en entier s'il dépasse */
+      if (readVp()) readVp().scrollTop = 0;
       const first = $('#at-pad [data-k="1"]', el);
       if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
