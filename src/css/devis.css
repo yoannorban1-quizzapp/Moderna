@@ -378,9 +378,10 @@
      616 px au plus    petit téléphone : en-tête et pied plus fins, ce qui se dit deux fois ne prend plus de ligne
      560 px au plus et 420 px de large au moins   couché : rangées et deux colonnes, les deux boutons du pied côte à côte
      477 px au plus, couché toujours : la barre du navigateur a pris vingt pixels de plus
+   L'écran 1, le plus long des cinq premiers, garde sa composition serrée plus haut que les autres (780 ou 835 px selon la largeur).
    Les espaces écrits sont des minimums. La place qui reste va aux cartes de l'écran 1, au viseur de l'écran 4 et entre les blocs des écrans
-   2, 3 et 5. De 360 à 440 px de large et de 540 à 720 px de haut, un écran tient en entier ou défile franchement : jamais une dizaine de
-   pixels cachés sous le fondu. Plus bas, sur un petit téléphone dont le navigateur garde sa barre, les écrans 1 à 4 défilent aussi.
+   2, 3 et 5. De 360 à 440 px de large et dès 540 px de haut, les écrans 1 à 5 tiennent en entier ou défilent franchement : jamais une
+   dizaine de pixels cachés sous le fondu. Plus bas, sur un petit téléphone dont le navigateur garde sa barre, les écrans 1 à 4 défilent aussi.
    En taille w (ordinateur) le conteneur n'existe pas : aucune des règles qui suivent n'y vaut.
    ============================================================================= */
 :where(#app:not([data-size="w"])) .screen[data-product="devis"]{container:dv/size}
@@ -416,6 +417,26 @@
   .dv-detail summary{padding:12px 14px}
 }
 
+/* ---------- 1 · le titre tient sur une ligne ; les trois modes de vente se partagent la hauteur qui reste, chacun lisible en entier.
+   Au palier serré et, sur les grands téléphones, jusqu'à la hauteur où le dessin d'origine tient (780 px de haut dès 408 px de large, où
+   le titre a sa ligne ; 835 px en dessous) : entre les deux, l'adresse de l'atelier finissait sous le fondu ---------- */
+@container dv (max-height:676px) or ((max-height:780px) and (min-width:400px)) or ((min-height:721px) and (max-height:835px) and (max-width:407px)) or (max-width:359px){
+  .dv-headline{gap:3px}
+  .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
+  .dv-site .m-body{gap:10px;padding-bottom:10px}
+  .screen[data-product="devis"] .m-body>.dv-hero{flex:0 1 96px;height:auto;min-height:64px} /* là où la photo se montre encore, elle cède la première */
+  .dv-modes{gap:8px}
+  .screen[data-product="devis"] .m-body>.dv-modes{flex:1 0 auto}
+  .dv-modes>li{flex:1 0 auto;display:flex;flex-direction:column}
+  .dv-mode{flex:1 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;padding:6px 14px 8px}
+  .dv-mode-s{text-wrap:pretty}
+  .dv-addr{padding:10px 14px}
+}
+/* 1 · écran étroit : les horaires et le téléphone de l'atelier tiennent sur une ligne, sans point médian en suspens */
+@container dv (max-width:383px){
+  .dv-addr{gap:8px;padding-inline:12px;font-size:12px}
+}
+
 /* ---------- serré ---------- */
 @container dv (max-height:676px) or ((max-height:706px) and (min-width:400px)) or ((max-height:739px) and (max-width:359px)){
   /* rien sous 12 px, 11 px pour un surtitre */
@@ -435,17 +456,6 @@
   /* fondu plus court : ce qui dépasse se lit comme une carte coupée, pas comme une carte pâle */
   .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:22px}
 
-  /* 1 · le titre tient sur une ligne ; les trois modes de vente se partagent la hauteur qui reste, chacun lisible en entier */
-  .dv-headline{gap:3px}
-  .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
-  .dv-site .m-body{gap:10px;padding-bottom:10px}
-  .screen[data-product="devis"] .m-body>.dv-hero{flex:0 1 96px;height:auto;min-height:64px} /* là où la photo se montre encore, elle cède la première */
-  .dv-modes{gap:8px}
-  .screen[data-product="devis"] .m-body>.dv-modes{flex:1 0 auto}
-  .dv-modes>li{flex:1 0 auto;display:flex;flex-direction:column}
-  .dv-mode{flex:1 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;padding:6px 14px 8px}
-  .dv-mode-s{text-wrap:pretty}
-  .dv-addr{padding:10px 14px}
   #dv-ppf-go{height:44px}
 
   /* 2 · la silhouette à gauche, le modèle à droite ; les faits et la teinte dessous. La cabine prend la hauteur qui reste */
@@ -551,8 +561,10 @@
 }
 /* moins de 360 px de large (l'écran extérieur d'un pliable fermé en a 344) : les deux pastilles du récit restent sur une rangée,
    « Pare-chocs arrière » et les horaires de l'atelier sur une ligne */
-@container dv (max-height:739px) and (max-width:359px){
+@container dv (max-width:359px){
   .dv-addr{gap:6px;padding-inline:10px}
+}
+@container dv (max-height:739px) and (max-width:359px){
   .dv-zlist{column-gap:5px}
   .dv-zlist li{gap:1px;padding:0 2px 0 9px}
   .dv-zlist button{width:20px}
