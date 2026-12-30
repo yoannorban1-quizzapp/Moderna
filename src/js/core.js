@@ -491,15 +491,17 @@
   document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran : les notes, quand elles n'ont pas leur place à côté de lui ----------
-     Elle se pose en bas de la zone d'affichage, juste au-dessus du dock, et en prend la moitié au plus (un peu plus sur un petit
-     téléphone) : ce qui dépasse défile dedans. L'action principale de l'écran reste visible : si la fiche devait la couvrir, elle
-     rend de la hauteur ou se pose au-dessus d'elle. */
+     Elle se tient en bas, contre le dock, ou contre la barre du bas de l'écran quand il en a une ; jamais au milieu de ce qu'elle
+     commente. Elle prend la hauteur de son texte, six dixièmes de la zone au plus : il se lit d'un regard, et ne défile que sur un
+     très petit téléphone. L'action principale de l'écran reste visible : si la fiche la couvre, c'est la page qui monte, juste assez
+     (give), comme au-dessus d'un clavier ; elle redescend quand la fiche se ferme (takeBack). */
   const GAP = 8;
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
   /* barre du bas : celle d'un téléphone, ou ce qu'un écran de l'Atelier garde collé au bas de la zone (les états d'atelier-2, l'étape
-     en cours d'atelier-4, le pied d'atelier-8). Un panneau collé à côté de la page, moins large que la moitié de la zone, n'en est pas une */
-  const BARS = '.m-cta,.tabbar,.at-flow,.at-now,.at-pc-lect';
+     en cours d'atelier-4, le pied d'atelier-8, un bouton plein même avant qu'il réponde). Un panneau collé à côté de la page, moins
+     large que la moitié de la zone, n'en est pas une */
+  const BARS = '.m-cta,.tabbar,.at-flow,.at-now,.at-pc-lect,.btn--primary';
   const isBar = (n, z) => seen(n) && (n.matches('.m-cta,.tabbar') || (getComputedStyle(n).position === 'sticky' && n.offsetWidth > z.width / 2 && Math.abs(n.getBoundingClientRect().bottom - z.bottom) < 90));
   const box = (n, first) => { const r = n.getBoundingClientRect(); return { n: n, left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
   /* ce que l'on doit continuer de voir quand un élément se pose sur l'écran. bars : ces barres ; full : les boutons pleins (et « Voir
@@ -514,28 +516,75 @@
         .filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * share),
     };
   }
-  function seatSheet() {
+  /* le bloc collé qui tient un élément (barre du bas, panneau à côté de la page) : lui ne suit pas la page qui défile */
+  const holder = (n) => { while (n && !n.matches('.screen')) { if (/sticky|fixed/.test(getComputedStyle(n).position)) return n; n = n.parentElement; } return null; };
+  /* défilement de la page, en douceur ou d'un coup. Il est fait ici : celui du navigateur ne s'interrompt pas partout proprement quand on
+     rouvre la fiche avant qu'il soit au bout. Le doigt et la molette reprennent la main aussitôt */
+  let ride = 0;
+  function slide(to, soft) {
+    const from = viewport.scrollTop, t0 = performance.now();
+    cancelAnimationFrame(ride);
+    ride = 0;
+    if (!soft) { viewport.scrollTop = to; return; }
+    const step = () => {
+      const p = Math.min(1, (performance.now() - t0) / 320);
+      viewport.scrollTop = from + (to - from) * (1 - Math.pow(1 - p, 3));
+      ride = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    ride = requestAnimationFrame(step);
+  }
+  ['touchmove', 'wheel'].forEach((type) => viewport.addEventListener(type, () => { cancelAnimationFrame(ride); ride = 0; }, { passive: true }));
+  /* la page cède px à la fiche pour que n reste au-dessus d'elle. Elle défile ; le bloc collé, que cela ne bouge pas, est relevé de ce
+     qui manque, ou l'écran entier s'il est déjà au bout de sa course. Une barre collée au bas monte seule : le haut de la page ne bouge pas */
+  let given = null; // d'où part la page (y0), où elle s'arrête (y1), le bloc relevé (lift) ; back : elle est en train de revenir
+  function give(n, px, soft) {
+    const held = holder(n), y0 = viewport.scrollTop, top = n.getBoundingClientRect().top;
+    if (!held || getComputedStyle(held).bottom === 'auto') viewport.scrollTop = y0 + px;
+    const y1 = viewport.scrollTop, rest = px - (top - n.getBoundingClientRect().top), el = held || n.closest('.screen');
+    given = { y0: y0, y1: y1, lift: null };
+    if (rest > 1 && el.animate) {
+      const k = el.getBoundingClientRect().height / el.offsetHeight || 1;
+      given.lift = el.animate([{ translate: '0 0' }, { translate: '0 ' + (-rest / k).toFixed(1) + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+      if (!soft) given.lift.finish();
+    }
+    if (soft && y1 !== y0) { viewport.scrollTop = y0; slide(y1, true); }
+  }
+  function takeBack(soft) {
+    const g = given, y = viewport.scrollTop;
+    given = null;
+    if (!g) return;
+    if (g.lift) { if (soft) { g.lift.onfinish = () => g.lift.cancel(); g.lift.reverse(); } else g.lift.cancel(); }
+    // revenue, ou menée ailleurs par le doigt entre-temps : la page reste où elle est
+    if (g.back ? !ride : y < Math.min(g.y0, g.y1) - 3 || y > Math.max(g.y0, g.y1) + 3) return;
+    slide(g.y0, soft);
+    if (soft) given = { y0: g.y0, lift: g.lift, back: true }; // rouverte en chemin, la fiche se place comme si la page était arrivée
+  }
+  function seatSheet(soft) {
     if (sheet.hidden) return;
-    const z = viewport.getBoundingClientRect(), body = $('#sheet-body'), hi = z.top + GAP, lo = Math.min(z.bottom - 6, $('.dock').getBoundingClientRect().top - GAP);
-    const cap = Math.round(Math.max((lo - hi) / 2, Math.min(300, (lo - hi) * 0.56)));
-    let max = cap, foot = lo;
-    sheet.style.maxHeight = max + 'px';
-    let h = sheet.offsetHeight;
-    const least = Math.min(h, h - body.clientHeight + 96), act = actions(z, 0.6); // la poignée, les onglets, et cinq lignes de texte
-    act.bars.concat(act.full.slice(0, 1).filter((f) => !act.bars.some((b) => b.n.contains(f.n)))).forEach((a) => {
-      if (a.top >= foot || a.bottom <= foot - h - GAP) return;
-      const under = foot - a.bottom - GAP, over = a.top - GAP - hi;
-      if (under >= least) max = Math.min(max, under);
-      else if (over >= least) { foot = a.top - GAP; max = Math.min(cap, over); }
-      h = Math.min(h, max);
+    takeBack(); // rotation, polices arrivées : la place se recalcule depuis l'écran tel qu'il était
+    const z = viewport.getBoundingClientRect(), scr = $('.screen.is-active'), act = actions(z, 0.6);
+    const hi = z.top + GAP, lo = Math.min(z.bottom - 6, $('.dock').getBoundingClientRect().top - GAP);
+    /* ce qui forme la barre du bas, de proche en proche : au ras du dock, 140 px au plus (plus haute, elle passe au-dessus de la fiche).
+       Le premier bouton plein en est, même dans le fil de la page, quand elle est au bout de sa course */
+    const end = viewport.scrollTop + viewport.clientHeight > viewport.scrollHeight - 2;
+    let edge = z.bottom;
+    act.bars.concat(act.full.map((a) => { const h = holder(a.n); return h && box(h); }), end ? act.full[0] : []).filter(Boolean).sort((a, b) => b.bottom - a.bottom).forEach((a) => {
+      if (a.top < edge && (a.n.matches('.m-cta,.tabbar') || (edge - a.bottom < 24 && z.bottom - a.top < 140))) edge = a.top;
     });
-    sheet.style.maxHeight = Math.floor(max) + 'px';
+    const foot = Math.min(lo, edge < z.bottom ? edge - GAP : lo);
+    sheet.style.maxHeight = Math.floor(Math.min(foot - hi, (lo - hi) * 0.62)) + 'px';
     sheet.style.bottom = Math.round(player.getBoundingClientRect().bottom - foot) + 'px';
-    cut(body);
+    cut($('#sheet-body'));
+    if (!player.classList.contains('is-compact') || $$('[aria-modal="true"]', scr).some(seen)) return; // téléphone, panneau ouvert : la page ne bouge pas
+    const top = foot - sheet.offsetHeight - GAP, over = (a) => a && a.top < foot && a.bottom > top;
+    const h1 = $$('h1', scr).filter(seen).map((n) => box(n))[0], main = act.full[0];
+    if (over(main)) give(main.n, main.bottom - top, soft);
+    else if (over(h1) && h1.bottom - top < h1.top - z.top) give(h1.n, h1.bottom - top, soft); // le titre n'est pas coupé non plus, s'il suffit de monter un peu
   }
   let leaving = null; // la fiche tirée vers le bas finit sa course
-  function closeSheet() {
+  function closeSheet(soft) {
     if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+    takeBack(soft && !reduced());
     sheet.hidden = true;
     sheet.style.transform = '';
     $('#dock-label').setAttribute('aria-expanded', 'false');
@@ -545,13 +594,13 @@
     sheet.hidden = false;
     $('#dock-label').setAttribute('aria-expanded', 'true');
     $('#sheet-body').scrollTop = 0;
-    seatSheet();
+    seatSheet(!reduced());
     seatToast();
   }
   /* fermée depuis elle-même (poignée, Échap) : le focus revient au libellé qui l'a ouverte, s'il était dedans */
   function dismissSheet() {
     const back = sheet.contains(document.activeElement);
-    closeSheet();
+    closeSheet(true);
     if (back) $('#dock-label').focus({ preventScroll: true });
   }
 
@@ -646,8 +695,8 @@
 
   /* ---------- événements ---------- */
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(); return; }
-    if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(); // le dock navigue, et referme la fiche
+    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(true); return; }
+    if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(!e.target.closest('[data-go]')); // le dock navigue, et referme la fiche
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
     e.preventDefault();
@@ -669,7 +718,7 @@
     if (!e.isTrusted || !beside(e)) return; // un clic lancé par le script d'un écran n'est pas un appui à côté
     e.preventDefault();
     e.stopImmediatePropagation();
-    closeSheet();
+    closeSheet(true);
   }, true);
   /* fiche ouverte : elle passe au-dessus de l'appareil et garde Tab et Maj+Tab, qui bouclent sur la fiche puis le dock,
      d'où que parte le focus. Il ne passe ni sous la fiche ni derrière le voile d'un écran, et les pièges des panneaux
