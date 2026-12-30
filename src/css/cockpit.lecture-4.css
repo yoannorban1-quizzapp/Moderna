@@ -49,6 +49,9 @@
 .player.is-read .screen[data-step="4"] .ck-kpi-v{flex:none}
 .player.is-read .screen[data-step="4"] .ck-kpi>:last-child{flex:1 1 80px;min-width:0;line-height:1.3;text-wrap:balance}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child .ck-kpi-s{font-weight:500;color:var(--text)}
+/* vue du responsable : « Montant en jeu : vue direction » se compose comme les autres précisions, une icône et son texte */
+.player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m{display:flex;align-items:flex-start;min-height:0;padding:0;border:0;border-radius:0;font-size:inherit;font-weight:400;line-height:inherit}
+.player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m .i{flex:none;width:13px;height:13px;margin-top:1px}
 /* un filet entre deux cases */
 .player.is-read .screen[data-step="4"] .ck-kpi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line)}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child::before{display:none}
@@ -58,15 +61,18 @@
 .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi:nth-child(n+3)::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
 /* le texte de la première case tombe à l'aplomb de celui des cartes */
 .player.is-read[data-read="l"] .screen[data-step="4"] .ck-kpi:first-child,.player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi:nth-child(odd){padding-left:14px}
-/* téléphone : un relevé. Tout tient sur une ligne, quels que soient les mots. */
+/* téléphone : un relevé. Le libellé et sa précision à gauche, le chiffre à droite : tout tient sur une ligne, quels que
+   soient les mots. Debout, une case par ligne ; couché, deux par deux. */
+@media (max-width:479px),(max-height:479px){
+  .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:1px 12px;padding:6px 14px}
+  .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi-l{grid-area:1/1;font-size:13px;line-height:1.25;color:var(--text)}
+  .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi>:last-child{grid-area:2/1;font-size:12.500px;line-height:1.25}
+  .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi-v{grid-area:1/2/3/3;font-size:24px}
+}
 @media (max-width:479px){
   .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpis{grid-template-columns:minmax(0,1fr);padding:3px 0}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:1px 12px;padding:6px 14px}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi-l{grid-area:1/1;font-size:13px;line-height:1.25;color:var(--text)}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi>:last-child{grid-area:2/1;font-size:12.500px;line-height:1.25}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi-v{grid-area:1/2/3/3;font-size:24px}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi:nth-child(n)::before{display:block;left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px}
-  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi:first-child::before,.player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi:nth-child(n)::after{display:none}
+  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi:nth-child(n+2)::before{display:block;left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px}
+  .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi:nth-child(n)::after{display:none}
 }
 @media (max-width:379px){
   .player.is-read[data-read="s"] .screen[data-step="4"] .ck-kpi{padding-top:4px;padding-bottom:4px}
@@ -131,6 +137,15 @@
 .player.is-read .ck-seq-foot p .i{display:inline-block;vertical-align:-2px}
 .player.is-read .ck-seq-foot p>.i:first-child{margin-right:8px}
 
+/* téléphone couché : tout se resserre pour que le premier devis entre dans la vue */
+@media (max-height:479px){
+  .player.is-read .screen[data-product="cockpit"][data-step="4"]{--ck-g:10px}
+  .player.is-read .screen[data-step="4"] .ck-head{gap:4px}
+  .player.is-read[data-read="l"] .screen[data-step="4"] .ck-kpi{padding-top:8px;padding-bottom:8px}
+  .player.is-read .ck-quotes{padding-top:10px}
+  .player.is-read .ck-quotes .ck-card-h{margin-bottom:6px}
+}
+
 /* ---------- Du contact au devis accepté, transformation par canal ---------- */
 .player.is-read .ck-fun-r,.player.is-read .ck-src-r{grid-template-columns:112px minmax(0,1fr);font-size:13px}
 /* la précision à droite de la barre (« 41 % des devis envoyés ») passe à la ligne plutôt que de sortir de la carte */
@@ -165,13 +180,47 @@
 /* ---------- Tiroir du dossier ---------- */
 /* le pied se pose en bas du tiroir, même quand le dossier est plus court que lui */
 .player.is-read #ck-drawer-4 .ck-dr-f{margin-top:auto}
-.player.is-read #ck-drawer-4 .ck-dr-wait span{text-wrap:pretty}
+.player.is-read #ck-drawer-4 .ck-dr-wait>div{text-wrap:pretty}
+/* fenêtre haute : le dossier respire */
+@media (min-height:760px){
+  .player.is-read #ck-drawer-4{gap:16px}
+  .player.is-read #ck-drawer-4 .ck-dr-box{gap:11px;padding:15px 14px}
+  .player.is-read #ck-drawer-4 .ck-dr-k{font-size:13px}
+  .player.is-read #ck-drawer-4 .ck-dr-wait{line-height:1.5}
+}
 /* fenêtre basse : la voiture à côté de la plaque plutôt que dessous, le dossier entier tient en une vue */
 @media (max-height:659px){
   .player.is-read #ck-drawer-4{gap:10px}
+  .player.is-read #ck-drawer-4 .ck-dr-h{padding-top:13px;padding-bottom:9px}
   .player.is-read #ck-drawer-4 .ck-dr-id{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px;min-height:64px;max-width:calc(100% - 208px)}
   .player.is-read #ck-drawer-4 .ck-dr-id>span:nth-child(3){display:none}
   .player.is-read #ck-drawer-4 .ck-dr-id>span:last-child{flex:none}
   .player.is-read #ck-drawer-4 .car{align-self:flex-end;width:200px;height:64px;margin:-74px 0 0!important}
   .player.is-read #ck-drawer-4 .ck-dr-box{gap:5px;padding:9px 12px}
+  .player.is-read #ck-drawer-4 .ck-dr-f{padding-bottom:12px}
+}
+/* téléphone : les deux boutons du pied restent sur une rangée, à la largeur de leurs mots */
+.player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{flex:1 1 auto;padding:0 10px}
+/* téléphone étroit : le sur-titre et la date de restitution tiennent chacun sur une ligne à 360 px */
+@media (max-width:379px){
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-h .eyebrow{letter-spacing:.06em}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-box{padding-left:11px;padding-right:11px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{gap:6px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k--wrap b{font-size:12.500px}
+}
+/* téléphone couché : le tiroir prend toute la largeur, le dossier à gauche, ce qu'il reste à faire à droite */
+@media (max-height:479px){
+  .player.is-read:not([data-read="s"]) #ck-drawer-4{left:calc(var(--view-x) + 8px);width:calc(var(--view-w) - 16px);display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);grid-template-rows:auto auto minmax(min-content,1fr);gap:10px 20px;padding-bottom:12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-h{grid-column:1/-1;padding:9px 16px 7px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-id{grid-area:2/1}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .car{grid-area:2/1;justify-self:end;margin:0!important}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-box{grid-area:3/1;align-self:start}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-wait{grid-area:2/2/4/3;align-self:start}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f{grid-area:3/2;align-self:end;position:sticky;bottom:0;margin:0;padding:0;border:0;background:none}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f .btn{padding:0 10px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-id{max-width:calc(100% - 178px)}
+  .player.is-read[data-read="m"] #ck-drawer-4 .car{width:170px;height:55px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn{flex-basis:120px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
 }
