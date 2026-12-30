@@ -4,7 +4,7 @@
    (prix en ligne, sur rendez-vous, estimation sur photos) ; l'estimation sur
    photos suit le tunnel Véhicule, Photos, Devis, Créneau, Confirmation.
    Noir et blanc. La voiture est dessinée au trait : la teinte se juge sur
-   plaquette, à l'atelier, jamais à l'écran ; seules les photos de la cliente
+   plaquette, à l'atelier, jamais à l'écran ; seules les deux photos du site
    sont en couleur.
    Matière verre (voir base.css) : cartes et contrôles en verre posé (.glass,
    --surface, --edge, --rim), prix et délai en verre fumé (.glass--dark),
@@ -291,7 +291,7 @@
 .dv-lines .dv-lines-sub dt,.dv-lines .dv-lines-tot dt{color:var(--text);font-weight:600}
 .dv-lines .dv-lines-tot{border-top:1px solid var(--line-2)}
 .dv-lines .dv-lines-tot dd{font-weight:600}
-.dv-lines-note{padding:6px 14px 14px;font-size:12.500px;line-height:1.4;color:var(--text-3)}
+.dv-lines-note{padding:6px 14px 14px;font-size:12.500px;line-height:1.4;color:var(--text-3);text-wrap:balance}
 
 /* ---------- 6 · créneau de dépôt, date de restitution, options ---------- */
 .dv-when{display:flex;flex-direction:column;gap:8px}
@@ -314,7 +314,7 @@
 .dv-out b{display:inline-block;font:500 26px/1.15 var(--f-ui);letter-spacing:-.01em;white-space:nowrap}
 .dv-out b.bump{animation:dv-bump .45s var(--ease)}
 .dv-out span{font-size:15px;font-weight:500;color:var(--text-2);white-space:nowrap}
-.dv-ready{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2)}
+.dv-ready{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;color:var(--text-2);text-wrap:balance}
 .dv-ready .i{margin-top:1px;color:var(--text)}
 .dv-ready b{font-weight:600;color:var(--text);white-space:nowrap}
 .dv-pay{margin-top:-4px}
@@ -704,7 +704,7 @@
   .dv-etabox .eyebrow{letter-spacing:.03em;white-space:nowrap}
   .dv-out b{font-size:21px;white-space:normal}
   .dv-out span{font-size:13.500px}
-  .dv-ready{margin-top:auto;font-size:12.500px;text-wrap:balance}
+  .dv-ready{margin-top:auto;font-size:12.500px}
   .dv-ready .i{display:none}
 
   /* 7 · les faits du dossier deux par deux, les deux boutons côte à côte */

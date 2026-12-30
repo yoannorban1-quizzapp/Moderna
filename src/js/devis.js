@@ -7,8 +7,7 @@
    9 h 00, dépôt à l'atelier ») et livraison (« Mardi 22 déc., 17 h 30 »,
    l'heure à partir de laquelle la voiture est rendue), en espaces ordinaires,
    la typographie étant posée à l'affichage ; reference (créneau de référence
-   choisi) ; mode, toujours 'depot' ;
-   opts (assureur, courtoisie), aucune cochée d'avance ;
+   choisi) ; opts (assureur, courtoisie), aucune cochée d'avance ;
    contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
@@ -37,7 +36,7 @@
 
   /* Créneau de référence : celui que gardent l'Atelier et l'Espace Client ; le Cockpit, lui, suit le créneau choisi.
      Un seul mode : la cliente dépose sa voiture à l'atelier (pas de jockey pour l'instant). */
-  const REF = { mode: 'depot', day: '2026-12-17', slot: 0 };
+  const REF = { day: '2026-12-17', slot: 0 };
   /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche 06 39 98
      que l'Arcep réserve aux œuvres audiovisuelles, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
@@ -47,9 +46,8 @@
   const strayed = () => ['zones', 'types'].some((k) => !!S[k] && S[k].join() !== CASE[k].join());
   /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
-    mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: false, courtoisie: false }, // options proposées, aucune cochée d'avance
+    day: REF.day, slot: REF.slot, opts: { assureur: false, courtoisie: false }, // options proposées, aucune cochée d'avance
   };
-  S.mode = 'depot';
   S.contact = S.contact || Object.assign({}, WHO);
   /* De l'accueil à l'écran 1, la démonstration repart de zéro : chaque écran inscrit ici ce qu'il remet en place
      (zones, créneau, options, coordonnées). D'un autre produit ou par « retour », rien ne bouge : le Cockpit et
@@ -79,7 +77,8 @@
     field.focus();
     above(err);
   };
-  const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = true; };
+  /* le message s'efface avec le dernier champ corrigé : écrire dans un autre champ ne le retire pas */
+  const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = !$('[aria-invalid="true"]', err.parentNode); };
   /* la touche Entrée du clavier du téléphone fait ce qu'elle annonce (enterkeyhint dans devis.html) : « suivant » mène au champ
      suivant, le dernier champ envoie la demande (écran 1) ou referme le clavier (écran 6) */
   const enter = (fields, last) => fields.forEach((f, i) => f.addEventListener('keydown', (e) => {
@@ -96,12 +95,7 @@
     const nom = $('#dv-ppf-nom', s1), tel = $('#dv-ppf-tel', s1), err = $('#dv-ppf-err', s1), go = $('#dv-ppf-go', s1);
     const pick = (b) => slots.forEach((x) => radio(x, x === b));
     // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
-    const reveal = () => {
-      const body = $('.m-body', s1), cta = $('.m-cta', s1);
-      const bottom = Math.min(body.getBoundingClientRect().bottom, cta ? cta.getBoundingClientRect().top : Infinity);
-      const over = box.getBoundingClientRect().bottom + 30 - bottom;
-      if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
-    };
+    const reveal = () => above(box);
     const open = (on) => {
       ppf.setAttribute('aria-expanded', String(on));
       box.hidden = !on;
@@ -118,7 +112,7 @@
     $('#dv-book', s1).addEventListener('click', () => MO.toast(
       icon('calendar', 'i--s') + '<span class="dv-toast">Réservation en ligne' + NB + ': formule, gabarit de votre voiture et créneau.</span>', 3000));
     // PPF : l'encart s'ouvre sous la carte, la demande part sans quitter la page
-    ppf.addEventListener('click', () => open(box.hidden));
+    ppf.addEventListener('click', () => { open(box.hidden); MO.hush(); }); // le second appui d'un double appui ne le referme pas
     $('#dv-ppf-slots', s1).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-ppf-slot');
       if (b) pick(b);
@@ -213,6 +207,7 @@
       if (!z) return;
       const k = $$('[data-rm]', list).indexOf(b);
       toggle(z);
+      MO.hush(); // les croix remontent d'une ligne : le second appui d'un double appui tomberait sur la suivante
       /* la ligne retirée disparaît : au clavier, le focus passe au « Retirer » suivant, sinon au précédent, sinon à la zone du schéma,
          qui défile au besoin jusqu'à la partie visible (téléphone en paysage, liste sous le schéma) */
       if (e.detail === 0) { const rm = $$('[data-rm]', list), to = rm[k] || rm[k - 1]; if (to) to.focus({ preventScroll: true }); else z.focus(); }
@@ -425,7 +420,6 @@
   /* Libellés repris par le Cockpit (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier », « Mardi 22 déc., 17 h 30 ») */
   const when = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + ' ' + MON[d.getMonth()] + ', ' + d.getHours() + ' h ' + pad(d.getMinutes());
   function share(P) {
-    S.mode = 'depot';
     S.arrivee = when(P.inAt) + ", dépôt à l'atelier";
     S.livraison = when(P.outAt);
     S.reference = S.day === REF.day && S.slot === REF.slot;
