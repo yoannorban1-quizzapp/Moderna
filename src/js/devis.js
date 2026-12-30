@@ -358,7 +358,9 @@
   const hm = (h, m) => h + NB + 'h' + NB + pad(m);
   const dayNum = (d) => (d.getDate() === 1 ? '1er' : String(d.getDate()));
   const dShort = (d) => WD[d.getDay()] + ' ' + dayNum(d);
-  const dMed = (d) => dShort(d) + ' ' + MON[d.getMonth()];
+  /* à l'affichage, le mois ne quitte pas son jour en fin de ligne (« Mercredi 23 / déc. ») */
+  const dMed = (d) => dShort(d) + NB + MON[d.getMonth()];
+  const dLong = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + NB + MON[d.getMonth()];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* Date de restitution annoncée : le soir du cinquième jour ouvré à compter du dépôt (du lendemain si le
@@ -408,7 +410,7 @@
         b.disabled = taken;
         radio(b, i === S.slot);
       });
-      out.textContent = cap(WDL[P.outAt.getDay()]) + ' ' + dayNum(P.outAt) + ' ' + MON[P.outAt.getMonth()];
+      out.textContent = dLong(P.outAt);
       cd.textContent = left(s6, P.outAt);
       switches.forEach((sw) => press(sw, !!S.opts[sw.dataset.opt], 'aria-checked'));
       if (bump && !reduced()) { out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); }
@@ -485,8 +487,7 @@
          « Confirmer » (flèches, barre du bas) : un numéro laissé incomplet ne s'affiche pas, la phrase reste entière */
       $('#dv-n1-tel', s7).textContent = S.contact.mobile.replace(/ /g, NB);
       $('#dv-n1-au', s7).hidden = digits(S.contact.mobile) < 10;
-      $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
-        + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
+      $('#dv-n2-s', s7).textContent = dLong(P.inAt) + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : l'Atelier et l'Espace Client gardent celui de référence, le Cockpit suit le choix
       /* on s'adresse à la cliente par sa civilité et son nom, tels que saisis. Autre nom que celui du fil rouge : l'Atelier et
          l'Espace Client gardent Camille Laurent, le Cockpit suit la saisie, et la page le dit ; sans nom saisi, rien à dire */
