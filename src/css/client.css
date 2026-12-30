@@ -448,284 +448,430 @@
 
 /* =============================================================================
    PETITES HAUTEURS · le pliable et le téléphone
-   Sur ces fenêtres, l'écran du téléphone est à taille réelle, donc moins haut que dans son cadre d'ordinateur (390 × 716 ;
-   quand le lecteur réduit ce cadre, la requête se lit toujours dans l'unité de l'écran du téléphone : ces règles ne l'atteignent pas).
+   Sur ces fenêtres, l'écran du téléphone est à taille réelle, presque toujours moins haut que dans son cadre d'ordinateur. Le cadre,
+   lui, fait 390 × 716, même réduit par le lecteur (la requête se lit dans l'unité de l'écran du téléphone) : cette section ne le
+   touche jamais, et la composition ci-dessus est la sienne.
      390 × 681   téléphone (fenêtre de 390 × 760)          390 × 620   pliable tenu debout (690 × 700)
      360 × 561   petit téléphone (360 × 640)               440 × 480   pliable tenu couché (829 × 560)
+     375 × 474   petit iPhone (375 × 553)                  344 × 669   pliable fermé (344 × 748)
    À l'arrivée, sans défiler, on voit ce que l'écran a à dire et le geste qui fait avancer ; ce qui reste à lire se voit coupé
-   franchement, jamais noyé dans le fondu. Quatre paliers, du plus haut au plus bas ; chacun ajoute aux précédents. Avant eux, un
-   réglage pour l'écran un peu plus haut que le cadre ; après eux, un pour le téléphone couché.
+   franchement, jamais noyé dans le fondu.
+   Rangement : ce qui est commun, puis écran par écran, du plus haut au plus bas. Chaque bloc ajoute au précédent. Son seuil est la
+   hauteur mesurée où le précédent cesse de faire tenir l'écran : un chiffre par écran donc, et un autre quand l'écran est plus
+   étroit, où les textes prennent une ligne de plus. Un texte ou une marge qui change déplace ces hauteurs : les remesurer.
    ============================================================================= */
 
-/* ---------- 0. Un peu plus haut que le cadre (pliable debout en plein écran, 390 × 749 ; grand téléphone) : les derniers restes de défilement rentrent ---------- */
-@container ec (min-height:720px) and (max-height:800px){
-  .ec-nowphoto{aspect-ratio:auto;height:116px}
-  .ec-resti .m-body{gap:9px;padding-bottom:8px}
-  .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
-  .ec-remise .m-body{gap:9px;padding-bottom:10px}
-}
+@container ec (max-height:715px) or (min-height:717px) or (max-width:389px) or (min-width:391px){
 
-/* ---------- 1. Moins haut que le cadre : rien sous 12 px (11 px pour un surtitre), et les derniers restes de défilement rentrent ---------- */
-@container ec (max-height:710px){
+  /* ---------- Commun ---------- */
+  /* rien sous 12 px (11 px pour un surtitre), et une coupe nette au bas de l'écran */
   .avatar,.plate--s,.shot-tag,.ec-indic,.ec-methods small,.ec-sign-name,.tabbar button{font-size:12px}
   .ec-notif-head .avatar{width:26px;height:26px;font-size:12px}
   .ec-qc-list li::before{width:20px;height:20px;font-size:12px}
   .tabbar button{flex:1 1 auto;gap:1px;padding:7px 0 5px;line-height:1.3}
-  .m-top{min-height:50px;padding-top:6px;padding-bottom:4px}
-  .m-cta{padding-top:8px;padding-bottom:14px}
   .ec-chat-quick{gap:10px 8px}
-  /* fondu court : ce qui continue sous le pli est coupé net, pas délavé */
   .m .m-body.is-cut-bot,.m:has(>.m-cta) .m-body.is-cut-bot,.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:8px}
-  /* 1 : le dessin se tasse, les quatre cartes tiennent sans défiler */
-  .ec-hero-car .car{height:54px}
-  /* 2 : la photo de la cabine cède quelques pixels : l'étape suivante se lit en entier au-dessus de la barre */
-  .ec-nowphoto{aspect-ratio:auto;height:118px}
-  /* 4 */
-  .ec-sup .m-body{gap:9px;padding-bottom:10px}
-  .ec-bubble{gap:4px;padding:10px 14px}
-  .ec-proof{padding:9px 14px}
-  .ec-bill{gap:9px;padding:12px 16px 13px}
-  .ec-bill-why{margin-top:-4px}
-  .ec-lines{gap:4px;padding-top:9px}
-  .ec-accept{gap:12px}
-  .ec-alt{margin-bottom:-10px}   /* deux boutons sans fond : leur blanc tient lieu de marge ; une fois l'accord donné, le bouton noir garde la sienne */
-  .ec-slide{--kw:54px;height:56px}
-  .ec-slide-knob{width:46px;height:46px}
-  .ec-alt .btn--sm{height:44px}
-  .ec-alt .btn--sm::before{content:none}
-  /* 5 : qui accueille passe en rangée simple, comme l'adresse */
-  .ec-resti .m-body{gap:9px;padding-bottom:8px}
-  .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
-  .ec-resti .ec-sec{gap:6px}
-  .ec-pay{gap:7px;padding:10px 14px 12px}
-  .ec-pay-total{margin-top:0}
-  .ec-pay-detail{line-height:1.3}
-  .ec-methods button{height:44px}
-  .ec-imprint{margin-top:-3px}
-  /* paiement reçu : « Payer » ne transparaît plus sous « Continuer », que la petite hauteur amène au même endroit */
+  /* retours à la ligne : une date, une heure, un montant ne se coupent pas (.ec-nb ; dans le cadre, sa coupe d'origine reste) ; un texte court qui
+     prend deux lignes les partage, pas de mot seul sur la seconde */
+  .ec-nb{white-space:nowrap}
+  .ec-hero-sub,.ec-tl-sub,.ec-now .row-sub,.ec-now-note,.ec-indic,.ec-welcome .row-sub,.ec-pay-lead,.ec-pay>.row-sub,.ec-qc-incl,.ec-pv-txt,.ec-recall .row-sub{text-wrap:balance}
+  @container ec (max-height:800px){
+    .m-top{min-height:50px;padding-top:6px;padding-bottom:4px}
+    .m-cta{padding-top:8px;padding-bottom:14px}
+  }
+  @container ec (max-height:670px){
+    .m-top,.ec-home .m-top{min-height:46px;padding-top:5px;padding-bottom:3px}
+    .m-cta{padding-top:8px;padding-bottom:12px}
+    .btn--lg{height:52px}
+    .m-body{padding-top:2px}
+    .tabbar{bottom:9px;padding:4px}
+    .tabbar button{padding:5px 0 4px}
+    .m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:66px;padding-top:2px;padding-bottom:10px}
+  }
+  @container ec (max-height:590px){
+    /* feuilles : les sept documents du dossier tiennent sans défiler (47 px au moins par ligne) */
+    .ec-sheet{gap:9px;padding-bottom:14px}
+    .ec-docs .row{padding:5.500px 0}
+  }
+  @container ec (min-width:424px) and (max-height:540px){
+    .m-cta{padding-top:6px;padding-bottom:10px}
+    .btn--lg{height:48px}
+    .ec-hello{font-size:21px;line-height:1.2}
+    .tabbar{bottom:8px;padding:3px}
+    .m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:61px;padding-bottom:6px}
+  }
+
+  /* ---------- 1 · Accueil du dossier ---------- */
+  /* écran étroit (pliable fermé) : le jour et le numéro de dossier, puis le supplément et son prix, tiennent sur leur ligne */
+  @container ec (max-width:359px){
+    .ec-sub{font-size:12px;letter-spacing:-.1px;white-space:nowrap}
+    .ec-emblem{width:30px}
+    .ec-home .m-top{gap:10px}
+    .ec-alert,.ec-sarah{gap:9px;padding-left:12px;padding-right:12px}
+    .ec-alert .row-sub{letter-spacing:-.1px}
+  }
+  @container ec (max-height:716px) or ((max-width:359px) and (max-height:744px)){
+    /* le dessin se tasse, les quatre cartes tiennent sans défiler */
+    .ec-hero-car .car{height:54px}
+  }
+  @container ec (max-height:677px) or ((max-width:374px) and (max-height:692px)) or ((max-width:359px) and (max-height:722px)){
+    /* l'avatar passe à gauche du message */
+    .ec-home .m-body{gap:9px}
+    .ec-notif{display:grid;grid-template-columns:32px minmax(0,1fr) auto 14px;gap:0 10px;padding:9px 12px 10px}
+    .ec-notif-head{display:contents}
+    .ec-notif-head .avatar{grid-area:1/1/3/2;align-self:center;width:32px;height:32px}
+    .ec-notif-from{grid-area:1/2}
+    .ec-notif-time{grid-area:1/3}
+    .ec-notif-head>.i{grid-area:1/4;margin:0;align-self:center}
+    .ec-notif-t{grid-area:2/2/3/5}
+    .ec-notif-b{grid-area:3/2/4/5;margin-top:1px;font-size:13px;line-height:1.38}
+    .ec-alert,.ec-sarah{padding-top:8px;padding-bottom:8px}
+    .ec-hero{gap:8px;padding-top:11px;padding-bottom:12px}
+    .ec-hero-id{gap:8px}
+    .ec-cd{padding-top:8px}
+  }
+  @container ec (max-height:599px) or ((max-width:359px) and (max-height:644px)){
+    /* la carte de la voiture perd son dessin, le supplément à valider et Sarah restent au-dessus de la barre */
+    .ec-hero-car{display:none}
+    .ec-hero{justify-content:space-between}
+  }
+  /* la bulle, un décor, cède sa place : « Une question ? Écrivez à Sarah D. » tient sur une ligne */
+  @container ec (max-width:374px) or ((max-width:380px) and (max-height:590px)){
+    .ec-sarah-go{display:none}
+  }
+  @container ec (min-width:424px) and (max-height:540px){
+    /* la voiture à gauche, sa restitution à droite */
+    .ec-home .m-body{gap:7px}
+    .ec-notif{padding:8px 12px 9px}
+    .ec-alert,.ec-sarah{padding-top:5px;padding-bottom:5px}
+    .ec-hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-between;gap:7px 14px;padding:9px 14px 10px}
+    .ec-hero-head,.ec-prog-row{grid-column:1/-1}
+    .ec-hero-id{flex-direction:column;align-items:flex-start;gap:6px}
+    .ec-cd{padding:0 0 0 14px;border-top:0;border-left:1px solid var(--line)}
+    .ec-cd-top{display:contents}
+    .ec-cd-date{order:1;font-size:15px;line-height:1.3;text-wrap:balance}
+    .ec-cd-in{order:2}
+  }
+
+  /* ---------- 2 · Suivi : la photo de la cabine cède quelques pixels, l'étape suivante se lit en entier au-dessus de la barre ;
+     dès 699 px elle prend la place qui reste, et la liste va jusqu'à la restitution ---------- */
+  @container ec (max-height:698px){
+    .ec-nowphoto{aspect-ratio:auto;height:118px}
+  }
+  @container ec (max-height:640px) or ((min-height:699px) and (max-height:744px)){
+    .ec-eta{margin-bottom:8px;padding:6px 12px}
+    .ec-eta-ico{width:30px;height:30px}
+    .ec-nowphoto{height:76px}
+    .ec-now .btn--sm{--z:-3px 0;height:40px}
+  }
+  @container ec (min-height:699px) and (max-height:800px){
+    .ec-nowphoto{aspect-ratio:auto;height:clamp(76px,calc(100cqh - 623px),116px)}
+  }
+  @container ec (max-height:590px){
+    .ec-nowphoto{height:80px}
+  }
+  @container ec (min-width:424px) and (max-height:540px){
+    /* la photo à gauche, qui et quoi à droite */
+    .ec-now{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 12px;padding:10px 12px}
+    .ec-now-head{grid-column:1/-1}
+    .ec-nowphoto{grid-area:2/1/5/2;height:auto;min-height:100%}
+    .ec-nowphoto .shot-tag{right:8px;height:auto;padding:5px 9px;border-radius:12px;line-height:1.25;text-align:left}
+    .ec-nowphoto .shot-tag .i{display:none}
+  }
+
+  /* ---------- 3 · Teinte ---------- */
+  @container ec (max-height:670px){
+    /* la plaquette profite de la place qui reste ; la venue confirmée tient sans défiler */
+    .ec-plaq-card{width:84px;height:112px}
+    .ec-rdv{gap:4px;padding:12px 14px}
+  }
+  @container ec (max-height:590px)
+    or ((max-width:389px) and (max-height:598px))
+    or ((max-width:374px) and (max-height:613px))
+    or ((max-width:359px) and (max-height:642px)){
+    /* la plaquette à gauche ; à droite, ce qu'elle est et sa réserve */
+    .ec-teinte .m-body{gap:10px;padding-bottom:8px}
+    .ec-essai{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px 18px;padding:24px 16px 12px}
+    .ec-plaq{display:contents}
+    .ec-plaq-card{grid-area:1/1/3/2;width:66px;height:88px}
+    .ec-indic{padding:0;border:0;background:none}
+    .ec-why{gap:3px}
+    .ec-why-t{font-size:18px}
+    .ec-why p{font-size:13px;line-height:1.4}
+    .ec-visit{gap:8px}
+    /* venue confirmée : sa carte prend la place du choix sans faire glisser l'écran */
+    .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:8px}
+    .ec-teinte:has(#ec-rdv:not([hidden])) .ec-essai{padding-top:19px;padding-bottom:8px}
+    .ec-rdv{gap:3px;padding:9px 14px}
+    .ec-rdv-head{margin-bottom:0}
+    .ec-rdv-acts{margin-top:4px}
+  }
+  @container ec (max-height:590px) and (max-width:380px){
+    .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:6px;padding-bottom:4px}
+  }
+  @container ec (min-width:424px) and (max-height:540px){
+    .ec-teinte .m-body{gap:11px}
+    .ec-essai{padding:23px 16px 11px}
+    .ec-hour-note{min-height:0;line-height:1.35}
+  }
+
+  /* ---------- 4 · Supplément à valider ---------- */
+  /* écran étroit : « Support de pare-chocs arrière » tient sur sa ligne */
+  @container ec (max-width:374px){
+    .ec-amount{font-size:21px}
+    .ec-bill-item{gap:8px}
+  }
+  @container ec (max-width:359px){
+    .ec-amount{font-size:19px}
+  }
+  @container ec (max-height:736px) or ((max-width:359px) and (max-height:774px)){
+    .ec-sup .m-body{gap:9px;padding-bottom:10px}
+    .ec-bubble{gap:4px;padding:10px 14px}
+    .ec-proof{padding:9px 14px}
+    .ec-bill{gap:9px;padding:12px 16px 13px}
+    .ec-bill-why{margin-top:-4px}
+    .ec-lines{gap:4px;padding-top:9px}
+    .ec-accept{gap:12px}
+    .ec-alt{margin-bottom:-10px}   /* deux boutons sans fond : leur blanc tient lieu de marge ; une fois l'accord donné, le bouton noir garde la sienne */
+    .ec-slide{--kw:54px;height:56px}
+    .ec-slide-knob{width:46px;height:46px}
+    .ec-alt .btn--sm{height:44px}
+    .ec-alt .btn--sm::before{content:none}
+  }
+  @container ec (max-height:670px) or ((max-width:389px) and (max-height:685px)) or ((max-width:359px) and (max-height:723px)){
+    /* les montants passent sur une rangée */
+    .ec-sup .m-body{gap:8px}
+    .ec-alt{margin-bottom:0}
+    .ec-bubble{font-size:13.500px;line-height:1.4}
+    .ec-bill{gap:7px;padding:10px 14px 11px}
+    .ec-chip-wide{height:26px}
+    .ec-lines{flex-direction:row;justify-content:space-between;gap:8px;padding-top:8px}
+    .ec-lines p{flex-direction:column;gap:1px;line-height:1.3}
+    .ec-lines p:not(:first-child){text-align:right}
+    .ec-lines .ec-total{font-size:14px}
+  }
+  @container ec (max-height:600px)
+    or ((max-width:411px) and (max-height:618px))
+    or ((max-width:389px) and (max-height:635px))
+    or ((max-width:359px) and (max-height:680px)){
+    /* le prix d'abord, en entier ; la photo le suit, son titre dépasse et annonce la suite.
+       Son icône monte sur la ligne du titre, avec qui l'a prise et quand ; sa légende prend toute la largeur */
+    .ec-sup .m-body{gap:6px;padding-bottom:3px}
+    .ec-alt{margin-bottom:-8px}
+    .ec-slide{--kw:50px;height:52px}
+    .ec-slide-knob{width:42px;height:42px}
+    .ec-bubble{gap:2px;padding:6px 14px 7px;line-height:1.36}
+    .ec-bill{gap:5px;padding:7px 14px 8px}
+    .ec-chip-wide{height:22px}
+    .ec-lines{padding-top:6px}
+    .ec-proof{order:1;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;padding:6px 14px 7px;line-height:1.35}
+    .ec-msg-reply{order:2}
+    .ec-proof figcaption{display:contents}
+    .ec-ph.ec-proof .ec-ph-ic{width:22px;height:22px}
+    .ec-proof .ec-ph-ic .i{width:15px;height:15px}
+    .ec-proof b{align-self:center}
+    .ec-proof b~span{grid-column:1/-1}
+    .ec-proof .ec-ph-by{grid-area:1/3;align-self:center}
+    @container ec (max-width:359px){
+      .ec-bill{padding-left:12px;padding-right:12px}
+      .ec-proof .ec-ph-by{grid-area:auto/1/auto/-1}   /* « Photo de la fissure » reprend toute sa ligne */
+    }
+  }
+
+  /* ---------- 5 · Restitution et paiement ---------- */
+  /* paiement reçu : « Payer » ne transparaît plus sous « Continuer », que la hauteur de l'écran amène au même endroit */
   .ec-resti:has(.ec-paid.on)>.m-cta{visibility:hidden;transition:visibility 0s linear .3s}
-  /* 6 : le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
-  .ec-remise .m-body{gap:9px;padding-bottom:10px}
-  .ec-ba{aspect-ratio:auto;height:160px}
-  .ec-ba-layer svg{position:absolute;left:5%;top:0;width:auto;height:100%;aspect-ratio:172/96;overflow:visible}
-  .ec-qc{padding:11px 14px}
-  .ec-qc-dots,.ec-qc-incl{margin-top:6px}
-  .ec-pv{gap:8px;padding:11px 14px 13px}
-  .ec-pv-txt{margin-top:-6px}
-  .ec-sign{height:84px}
-  /* 7 */
-  .ec-avis .m-body{gap:9px;padding-bottom:10px}
-  .ec-rate{gap:7px}
-  .ec-rate .m-title{line-height:1.25}
-  .ec-review{height:68px}
-  .ec-cert{padding:13px 16px}
-  .ec-ref,.ec-recall{padding:10px 14px}
+  /* écran étroit : le détail du montant garde ses trois lignes */
+  @container ec (max-width:359px){
+    .ec-pay-total{font-size:27px}
+  }
+  @container ec (max-height:776px){
+    /* qui accueille passe en rangée simple, comme l'adresse */
+    .ec-resti .m-body{gap:9px;padding-bottom:8px}
+    .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
+  }
+  /* l'écran le plus long : là où ce réglage manquerait de quelques pixels (638 à 680 px), le précédent revient et la carte du paiement
+     est coupée franchement, après ce qui se choisit */
+  @container ec (max-height:637px) or ((min-height:681px) and (max-height:718px)) or ((min-width:424px) and (max-height:680px)){
+    .ec-resti .ec-sec{gap:6px}
+    .ec-pay{gap:7px;padding:10px 14px 12px}
+    .ec-pay-total{margin-top:0}
+    .ec-pay-detail{line-height:1.3}
+    .ec-methods button{height:44px}
+    .ec-imprint{margin-top:-3px}
+  }
+  @container ec (max-height:500px) or ((max-width:423px) and (max-height:637px)){
+    /* 5 : le paiement est coupé net après ce qui se choisit ; l'empreinte se lit en faisant défiler */
+    .ec-imprint{margin-top:4px}
+  }
+  @container ec (max-height:590px){
+    /* l'adresse passe après le paiement */
+    .ec-place{order:1}
+  }
+  @container ec (min-width:424px) and (max-height:680px){
+    /* le jour et l'heure sur une rangée ; le montant à gauche, les moyens de payer à droite */
+    .ec-resti .m-body{gap:8px;padding-bottom:3px}
+    .ec-resti .ec-sec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 10px}
+    .ec-resti .ec-sec-h{display:contents}
+    .ec-resti .ec-sec-h>span{grid-area:1/1}
+    .ec-resti .ec-ready{grid-area:1/1/2/3;justify-self:end}
+    .ec-resti .ec-sec .seg{grid-area:2/1}
+    .ec-resti .ec-sec .seg button{height:38px;padding:0 9px}
+    .ec-resti .ec-slots{grid-area:2/2;gap:6px}
+    .ec-resti .ec-slot{font-size:14px}
+    .ec-pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;padding:9px 13px 11px}
+    .ec-pay-head{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+    .ec-pay-total{font-size:27px}
+    .ec-pay-detail{text-align:left}
+    .ec-pay-lead{grid-area:1/1/2/3;font-size:12.500px;line-height:1.35}
+    .ec-methods{display:grid;grid-template-columns:1fr 1fr;border-radius:25px}
+    .ec-pay>.row-sub,.ec-imprint{grid-column:1/-1}
+    .ec-welcome .row-sub,.ec-pay>.row-sub{font-size:12px}
+  }
+
+  /* ---------- 6 · Remise des clés ---------- */
+  @container ec (max-height:784px){
+    .ec-remise .m-body{gap:9px;padding-bottom:10px}
+  }
+  @container ec (max-height:740px) or ((min-width:460px) and (max-height:762px)){
+    /* le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
+    .ec-ba{aspect-ratio:auto;height:160px}
+    .ec-ba-layer svg{position:absolute;left:5%;top:0;width:auto;height:100%;aspect-ratio:172/96;overflow:visible}
+    .ec-qc{padding:11px 14px}
+    .ec-qc-dots,.ec-qc-incl{margin-top:6px}
+    .ec-pv{gap:8px;padding:11px 14px 13px}
+    .ec-pv-txt{margin-top:-6px}
+    .ec-sign{height:84px}
+  }
+  @container ec (max-height:670px) or ((max-width:359px) and (max-height:702px)){
+    .ec-ba{height:130px}
+    .ec-ba-layer svg{left:11%}
+    .ec-qc{padding:10px 14px}
+    .ec-qc-dots,.ec-qc-incl{margin-top:5px}
+    .ec-sign{height:78px}
+  }
+  @container ec (max-height:617px) or ((max-width:359px) and (max-height:652px)){
+    .ec-remise .m-body{gap:7px;padding-bottom:4px}
+    .ec-ba{height:108px}
+    /* la voiture descend un peu : ni les feux ni la zone ne passent sous les étiquettes */
+    .ec-ba-layer svg{top:10px;height:calc(100% - 10px)}
+    .ec-qc{padding:8px 14px}
+    .ec-qc-dots{display:none}
+    .ec-pv{gap:6px;padding:9px 14px 11px}
+    .ec-sign{height:68px}
+  }
+  @container ec (min-width:424px) and (max-height:540px){
+    /* le schéma à gauche, sa légende et la plaquette à droite */
+    .ec-remise .m-body{display:grid;grid-template-columns:224px minmax(0,1fr);align-content:start;gap:8px 14px}
+    .ec-ba{grid-area:1/1/3/2;height:118px;min-height:118px}
+    .ec-ba-layer svg{left:18%;top:20px;height:calc(100% - 20px)}
+    .ec-ba-cap{align-self:end;margin:0;text-align:left}
+    .ec-plq-line{align-self:start;margin:0}
+    .ec-qc,.ec-pv{grid-column:1/-1}
+    .ec-qc{padding:7px 14px}
+    .ec-qc-dots{display:flex}
+    .ec-pv{gap:4px;padding:7px 14px 10px}
+    .ec-sign{height:60px}
+  }
+
+  /* ---------- 7 · Avis, garantie, parrainage ---------- */
+  @container ec (max-height:755px){
+    .ec-avis .m-body{gap:9px;padding-bottom:10px}
+    .ec-rate{gap:7px}
+    .ec-rate .m-title{line-height:1.25}
+    .ec-review{height:68px}
+    .ec-cert{padding:13px 16px}
+    .ec-ref,.ec-recall{padding:10px 14px}
+  }
+  @container ec (max-height:670px) or ((max-width:389px) and (max-height:686px)){
+    .ec-avis .m-body{gap:8px;padding-bottom:8px}
+    .ec-rate{gap:5px}
+    .ec-rate .m-title{font-size:22px}
+    .ec-review{height:64px;padding:7px 13px}
+    .ec-cert{padding:10px 16px 11px}
+    .ec-cert-main{gap:1px}
+    .ec-cert-t{font-size:18px;line-height:1.25}
+    .ec-seal{width:58px;height:58px}
+    .ec-recall{padding:9px 14px}
+  }
+  @container ec (max-height:591px) or ((max-width:423px) and (max-height:614px)) or ((max-width:389px) and (max-height:632px)){
+    .ec-avis .m-body{gap:7px}
+    .ec-review{padding-top:5px}
+  }
+  /* les deux icônes, un décor, cèdent leur place : « Parrainez un proche » et « Entretien esthétique dans 12 mois » tiennent sur une ligne */
+  @container ec (max-width:374px) or ((max-width:389px) and (max-height:632px)){
+    .ec-ref .ico,.ec-recall .ico{display:none}
+  }
+  @container ec ((min-width:352px) and (max-height:591px))
+    or ((min-width:352px) and (max-width:423px) and (max-height:610px))
+    or ((min-width:390px) and (max-width:423px) and (max-height:614px)){
+    /* la question et ses étoiles sur une rangée, la mention choisie dessous ; au certificat, le geste suit la voiture.
+       Le rappel d'entretien dépasse assez pour s'annoncer */
+    .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+    .ec-rate>*{grid-column:1/-1}
+    .ec-rate .m-title{grid-column:1;font-size:19.500px}
+    .ec-stars{position:relative;grid-area:1/2;margin-right:-4px}
+    .ec-stars-l{position:absolute;top:100%;right:4px;margin:3px 0 0;line-height:16px}
+    .ec-cert{position:relative;padding:9px 16px 10px}
+    .ec-cert-main{flex:1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 12px}
+    .ec-cert-main>:not(.ec-cert-specs,.ec-link){flex:0 0 100%}
+    .ec-seal{position:absolute;top:9px;right:14px;width:40px;height:40px}
+    .ec-seal svg{width:23px;height:21px}
+    .ec-avis .m-body{padding-bottom:3px}
+    @container ec (max-width:411px){
+      .ec-seal{top:auto;bottom:10px}   /* le titre du certificat a besoin de toute la ligne : le sceau descend */
+    }
+  }
+
+  /* ---------- Dernier serrage : l'en-tête, le pied et les blancs cèdent une vingtaine de pixels ----------
+     Chaque fois, deux tranches de hauteur. Celle où ces pixels suffisent à faire tenir l'écran en entier ; puis, tout en bas (petit
+     iPhone : 375 × 474), celle où ils découvrent le début de la carte suivante. Entre les deux ils ne laisseraient que quelques pixels
+     cachés : les blancs d'avant reviennent, et la carte du bas est coupée franchement */
+  @container ec ((min-width:360px) and (max-width:423px) and ((max-height:495px) or ((min-height:516px) and (max-height:537px))))
+    or ((min-width:424px) and (min-height:465px) and (max-height:476px)){
+    .ec-home .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .m.ec-home .m-body{row-gap:5px}
+    .m.ec-home:has(>.tabbar) .m-body{padding-bottom:4px}
+  }
+  @container ec ((min-width:360px) and (max-width:374px) and ((max-height:505px) or ((min-height:519px) and (max-height:541px))))
+    or ((min-width:375px) and (max-width:399px) and ((max-height:486px) or ((min-height:500px) and (max-height:522px))))
+    or ((min-width:400px) and (max-width:429px) and ((max-height:470px) or ((min-height:484px) and (max-height:506px))))
+    or ((min-width:440px) and (min-height:446px) and (max-height:466px)){
+    .ec-teinte .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .ec-teinte .m-cta{padding-top:5px;padding-bottom:8px}
+    .m.ec-teinte .m-body{row-gap:8px;padding-bottom:0}
+  }
+  @container ec ((min-width:360px) and (max-width:374px) and ((max-height:521px) or ((min-height:542px) and (max-height:559px))))
+    or ((min-width:375px) and (max-width:411px) and ((max-height:507px) or ((min-height:528px) and (max-height:545px))))
+    or ((min-width:412px) and (min-height:510px) and (max-height:527px)){
+    .ec-sup .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .ec-sup .m-cta{padding-top:5px;padding-bottom:8px}
+    .m.ec-sup .m-body{row-gap:4px;padding-bottom:0}
+  }
+  @container ec ((min-width:424px) and (max-width:439px) and (min-height:563px) and (max-height:584px))
+    or ((min-width:440px) and (max-width:459px) and (min-height:547px) and (max-height:568px)){
+    .ec-resti .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .ec-resti .m-cta{padding-top:5px;padding-bottom:8px}
+    .m.ec-resti .m-body{row-gap:6px;padding-bottom:0}
+  }
+  @container ec ((min-width:360px) and (max-width:423px) and ((max-height:507px) or ((min-height:528px) and (max-height:550px))))
+    or ((min-width:424px) and (max-width:439px) and (min-height:457px) and (max-height:482px))
+    or ((min-width:440px) and (min-height:457px) and (max-height:473px)){
+    .ec-remise .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .ec-remise .m-cta{padding-top:5px;padding-bottom:8px}
+    .m.ec-remise .m-body{row-gap:5px;padding-bottom:0}
+  }
+  @container ec ((min-width:360px) and (max-width:423px) and ((max-height:515px) or ((min-height:536px) and (max-height:555px))))
+    or ((min-width:424px) and (max-width:439px) and (min-height:514px) and (max-height:529px))
+    or ((min-width:440px) and (max-width:459px) and (min-height:505px) and (max-height:520px)){
+    .ec-avis .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
+    .ec-avis .m-cta{padding-top:5px;padding-bottom:8px}
+    .m.ec-avis .m-body{row-gap:5px;padding-bottom:0}
+  }
+
 }
 
-/* ---------- 2. 670 px au plus : pliable debout, petit téléphone, pliable couché ---------- */
-@container ec (max-height:670px){
-  .m-top,.ec-home .m-top{min-height:46px;padding-top:5px;padding-bottom:3px}
-  .m-cta{padding-top:8px;padding-bottom:12px}
-  .btn--lg{height:52px}
-  .m-body{padding-top:2px}
-  .tabbar{bottom:9px;padding:4px}
-  .tabbar button{padding:5px 0 4px}
-  .m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:66px;padding-top:2px;padding-bottom:10px}
-  /* 1 : l'avatar passe à gauche du message */
-  .ec-home .m-body{gap:9px}
-  .ec-notif{display:grid;grid-template-columns:32px minmax(0,1fr) auto 14px;gap:0 10px;padding:9px 12px 10px}
-  .ec-notif-head{display:contents}
-  .ec-notif-head .avatar{grid-area:1/1/3/2;align-self:center;width:32px;height:32px}
-  .ec-notif-from{grid-area:1/2}
-  .ec-notif-time{grid-area:1/3}
-  .ec-notif-head>.i{grid-area:1/4;margin:0;align-self:center}
-  .ec-notif-t{grid-area:2/2/3/5}
-  .ec-notif-b{grid-area:3/2/4/5;margin-top:1px;font-size:13px;line-height:1.38}
-  .ec-alert,.ec-sarah{padding-top:8px;padding-bottom:8px}
-  .ec-hero{gap:8px;padding-top:11px;padding-bottom:12px}
-  .ec-hero-id{gap:8px}
-  .ec-cd{padding-top:8px}
-  /* 2 */
-  .ec-eta{margin-bottom:8px;padding:6px 12px}
-  .ec-eta-ico{width:30px;height:30px}
-  .ec-nowphoto{height:76px}
-  .ec-now .btn--sm{--z:-3px 0;height:40px}
-  /* 3 : la plaquette profite de la place qui reste ; la venue confirmée tient sans défiler */
-  .ec-plaq-card{width:84px;height:112px}
-  .ec-rdv{gap:4px;padding:12px 14px}
-  /* 4 : les montants passent sur une rangée */
-  .ec-sup .m-body{gap:8px}
-  .ec-alt{margin-bottom:0}
-  .ec-bubble{font-size:13.500px;line-height:1.4}
-  .ec-bill{gap:7px;padding:10px 14px 11px}
-  .ec-chip-wide{height:26px}
-  .ec-lines{flex-direction:row;justify-content:space-between;gap:8px;padding-top:8px}
-  .ec-lines p{flex-direction:column;gap:1px;line-height:1.3}
-  .ec-lines p:not(:first-child){text-align:right}
-  .ec-lines .ec-total{font-size:14px}
-  /* 5 : le paiement est coupé net après ce qui se choisit ; l'empreinte se lit en faisant défiler */
-  .ec-imprint{margin-top:4px}
-  /* 6 */
-  .ec-ba{height:130px}
-  .ec-ba-layer svg{left:11%}
-  .ec-qc{padding:10px 14px}
-  .ec-qc-dots,.ec-qc-incl{margin-top:5px}
-  .ec-sign{height:78px}
-  /* 7 */
-  .ec-avis .m-body{gap:8px;padding-bottom:8px}
-  .ec-rate{gap:5px}
-  .ec-rate .m-title{font-size:22px}
-  .ec-review{height:64px;padding:7px 13px}
-  .ec-cert{padding:10px 16px 11px}
-  .ec-cert-main{gap:1px}
-  .ec-cert-t{font-size:18px;line-height:1.25}
-  .ec-seal{width:58px;height:58px}
-  .ec-recall{padding:9px 14px}
-}
-
-/* ---------- 3. Moins de 590 px : petit téléphone, pliable couché ---------- */
-@container ec (max-height:590px){
-  /* feuilles : les sept documents du dossier tiennent sans défiler (47 px au moins par ligne) */
-  .ec-sheet{gap:9px;padding-bottom:14px}
-  .ec-docs .row{padding:5.500px 0}
-  /* 1 : la carte de la voiture perd son dessin, le supplément à valider et Sarah restent au-dessus de la barre */
-  .ec-hero-car{display:none}
-  .ec-hero{justify-content:space-between}
-  .ec-nowphoto{height:80px}
-  /* 3 : la plaquette à gauche ; à droite, ce qu'elle est et sa réserve */
-  .ec-teinte .m-body{gap:10px}
-  .ec-essai{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px 18px;padding:24px 16px 12px}
-  .ec-plaq{display:contents}
-  .ec-plaq-card{grid-area:1/1/3/2;width:66px;height:88px}
-  .ec-indic{padding:0;border:0;background:none}
-  .ec-why{gap:3px}
-  .ec-why-t{font-size:18px}
-  .ec-why p{font-size:13px;line-height:1.4}
-  .ec-visit{gap:8px}
-  /* venue confirmée : sa carte prend la place du choix sans faire glisser l'écran */
-  .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:8px}
-  .ec-teinte:has(#ec-rdv:not([hidden])) .ec-essai{padding-top:19px;padding-bottom:8px}
-  .ec-rdv{gap:3px;padding:9px 14px}
-  .ec-rdv-head{margin-bottom:0}
-  .ec-rdv-acts{margin-top:4px}
-  /* 4 : le prix d'abord, en entier ; la photo le suit, son titre dépasse et annonce la suite.
-     Son icône monte sur la ligne du titre, sa légende prend toute la largeur */
-  .ec-sup .m-body{gap:7px}
-  .ec-bubble{gap:3px;padding:8px 14px 9px}
-  .ec-bill{gap:6px;padding:9px 14px 10px}
-  .ec-proof{order:1}
-  .ec-msg-reply{order:2}
-  .ec-proof{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding:7px 14px 8px}
-  .ec-proof figcaption{display:contents}
-  .ec-ph.ec-proof .ec-ph-ic{width:26px;height:26px}
-  .ec-proof .ec-ph-ic .i{width:15px;height:15px}
-  .ec-proof b{align-self:center}
-  .ec-proof b~span{grid-column:1/-1}
-  /* 5 : l'adresse passe après le paiement */
-  .ec-place{order:1}
-  /* 7 */
-  .ec-avis .m-body{gap:7px}
-  .ec-review{padding-top:5px}
-  /* 6 */
-  .ec-remise .m-body{gap:7px}
-  .ec-ba{height:108px}
-  /* la voiture descend un peu : ni les feux ni la zone ne passent sous les étiquettes */
-  .ec-ba-layer svg{top:10px;height:calc(100% - 10px)}
-  .ec-qc{padding:8px 14px}
-  .ec-qc-dots{display:none}
-  .ec-pv{gap:6px;padding:9px 14px 11px}
-  .ec-sign{height:68px}
-}
-/* petit téléphone : ce qui se casserait en deux lignes pour quelques pixels */
-@container ec (max-height:590px) and (max-width:380px){
-  .ec-sarah-go,.ec-ref .ico{display:none}
-  .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:6px;padding-bottom:4px}
-}
-
-/* ---------- 4. Pliable couché : 440 px de large, moins de 540 px de haut ; l'image à gauche, les faits à droite ---------- */
-@container ec (max-height:540px) and (min-width:420px){
-  .m-cta{padding-top:6px;padding-bottom:10px}
-  .btn--lg{height:48px}
-  .ec-hello{font-size:21px;line-height:1.2}
-  .tabbar{bottom:8px;padding:3px}
-  .m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:61px;padding-bottom:6px}
-  /* 1 : la voiture à gauche, sa restitution à droite */
-  .ec-home .m-body{gap:7px}
-  .ec-notif{padding:8px 12px 9px}
-  .ec-alert,.ec-sarah{padding-top:5px;padding-bottom:5px}
-  .ec-hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-between;gap:7px 14px;padding:9px 14px 10px}
-  .ec-hero-head,.ec-prog-row{grid-column:1/-1}
-  .ec-hero-id{flex-direction:column;align-items:flex-start;gap:6px}
-  .ec-cd{padding:0 0 0 14px;border-top:0;border-left:1px solid var(--line)}
-  .ec-cd-top{display:contents}
-  .ec-cd-date{order:1;font-size:15px;line-height:1.3;text-wrap:balance}
-  .ec-cd-in{order:2}
-  /* 2 : la photo à gauche, qui et quoi à droite */
-  .ec-now{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 12px;padding:10px 12px}
-  .ec-now-head{grid-column:1/-1}
-  .ec-nowphoto{grid-area:2/1/5/2;height:auto;min-height:100%}
-  .ec-nowphoto .shot-tag{right:8px;height:auto;padding:5px 9px;border-radius:12px;line-height:1.25;text-align:left}
-  .ec-nowphoto .shot-tag .i{display:none}
-  /* 3 */
-  .ec-teinte .m-body{gap:11px}
-  .ec-essai{padding:23px 16px 11px}
-  .ec-hour-note{min-height:0;line-height:1.35}
-  /* 4 */
-  .ec-sup .m-body{gap:6px}
-  .ec-alt{margin-bottom:-8px}
-  .ec-slide{--kw:50px;height:52px}
-  .ec-slide-knob{width:42px;height:42px}
-  .ec-bubble{gap:2px;padding:6px 14px 7px;line-height:1.36}
-  .ec-proof{grid-template-columns:22px minmax(0,1fr) auto;padding:6px 14px 7px;line-height:1.35}
-  .ec-ph.ec-proof .ec-ph-ic{width:22px;height:22px}
-  .ec-proof .ec-ph-by{grid-area:1/3;align-self:center}
-  .ec-bill{gap:5px;padding:7px 14px 8px}
-  .ec-chip-wide{height:22px}
-  .ec-lines{padding-top:6px}
-  /* 5 : le jour et l'heure sur une rangée ; le montant à gauche, les moyens de payer à droite */
-  .ec-resti .m-body{gap:8px}
-  .ec-resti .ec-sec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 10px}
-  .ec-resti .ec-sec-h{display:contents}
-  .ec-resti .ec-sec-h>span{grid-area:1/1}
-  .ec-resti .ec-ready{grid-area:1/1/2/3;justify-self:end}
-  .ec-resti .ec-sec .seg{grid-area:2/1}
-  .ec-resti .ec-sec .seg button{height:38px;padding:0 9px}
-  .ec-resti .ec-slots{grid-area:2/2;gap:6px}
-  .ec-resti .ec-slot{font-size:14px}
-  .ec-pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;padding:9px 13px 11px}
-  .ec-pay-head{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
-  .ec-pay-total{font-size:27px}
-  .ec-pay-detail{text-align:left}
-  .ec-pay-lead{grid-area:1/1/2/3;font-size:12.500px;line-height:1.35}
-  .ec-methods{display:grid;grid-template-columns:1fr 1fr;border-radius:25px}
-  .ec-pay>.row-sub,.ec-imprint{grid-column:1/-1}
-  .ec-welcome .row-sub,.ec-pay>.row-sub{font-size:12px}
-  /* 6 : le schéma à gauche, sa légende et la plaquette à droite */
-  .ec-remise .m-body{display:grid;grid-template-columns:224px minmax(0,1fr);align-content:start;gap:8px 14px}
-  .ec-ba{grid-area:1/1/3/2;height:118px;min-height:118px}
-  .ec-ba-layer svg{left:18%;top:20px;height:calc(100% - 20px)}
-  .ec-ba-cap{align-self:end;margin:0;text-align:left}
-  .ec-plq-line{align-self:start;margin:0}
-  .ec-qc,.ec-pv{grid-column:1/-1}
-  .ec-qc{padding:7px 14px}
-  .ec-qc-dots{display:flex}
-  .ec-pv{gap:4px;padding:7px 14px 10px}
-  .ec-sign{height:60px}
-  /* 7 : la question et ses étoiles sur une rangée, la mention choisie dessous ; au certificat, le geste suit la voiture.
-     Le rappel d'entretien dépasse assez pour s'annoncer */
-  .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
-  .ec-rate>*{grid-column:1/-1}
-  .ec-rate .m-title{grid-column:1;font-size:19.500px}
-  .ec-stars{position:relative;grid-area:1/2;margin-right:-4px}
-  .ec-stars-l{position:absolute;top:100%;right:4px;margin:3px 0 0;line-height:16px}
-  .ec-cert{position:relative;padding:9px 16px 10px}
-  .ec-cert-main{flex:1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 12px}
-  .ec-cert-main>:not(.ec-cert-specs,.ec-link){flex:0 0 100%}
-  .ec-seal{position:absolute;top:9px;right:14px;width:40px;height:40px}
-  .ec-seal svg{width:23px;height:21px}
-}
-
-/* ---------- 5. Téléphone couché : 440 × 312 ; les feuilles prennent toute la hauteur, les questions à Sarah tiennent sur une rangée qui glisse ---------- */
+/* téléphone couché, 440 × 311 : les feuilles prennent toute la hauteur, les questions à Sarah tiennent sur une rangée qui glisse */
 @container ec (max-height:400px){
   .ec-sheet{gap:9px;max-height:calc(100% - 16px);padding:8px 16px 12px}
   .ec-chat-quick{flex-wrap:nowrap;margin:-6px -16px;padding:6px 16px;overflow-x:auto;scrollbar-width:none}
