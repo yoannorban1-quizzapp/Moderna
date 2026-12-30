@@ -626,6 +626,7 @@
   .m-cta .btn--lg{height:48px;padding-inline:16px}
   .m-body{gap:9px;padding-bottom:8px}
   .m-title{font-size:24px}
+  .dv-done .eyebrow{margin-bottom:3px} /* « Merci, Madame Laurent » ne touche pas le titre */
 
   /* 1 · chaque mode sur deux lignes, l'adresse dessous : tout le site tient sur l'écran */
   .dv-site .m-body{gap:7px;padding-bottom:6px}
