@@ -1,40 +1,86 @@
 /* =============================================================================
    ATELIER · MODE LECTURE · 1 · L'écran de l'entrée
-   Blocs      la tête (surtitre, titre, mention, filtre des prestations #at-fam) ; le tableau #at-board : quatre pistes
-              (.at-trk) qui portent six états (.at-col--att, --sur, --enc, --hors, --ter, --ren) et les départs du jour
-              (.at-dep) ; le tiroir du véhicule (#at-drawer-1, habillé dans lecture-0).
-   Ordre      celui du HTML : attendus, sur place, en cours, hors du garage, terminés, départs du jour, rendus.
-              s  une colonne, les cartes sur deux niveaux (la plaque et le modèle, puis le reste en ligne).
-              m  deux colonnes : arrivées | en cours sur une file ; dessous, hors et terminés | départs et rendus.
-              l  deux colonnes : arrivées | en cours sur deux files ; dessous, hors et terminés | départs et rendus.
-   Tient      aucun débordement, aucune troncature (les modèles et les lignes passent à la ligne), cartes à 8 px.
-   Reste      sur téléphone la page fait plus de quatre zones : dire d'en haut combien de voitures par état (un sommaire,
-              ou les compteurs en tête), garder le filtre à portée ; juger l'ordre « départs » avant « terminés » ; les
-              hauteurs inégales des deux colonnes en m ; l'entrée des cartes (at-in) quand la liste est longue.
    ============================================================================= */
-.player.is-read[data-read="s"] #at-fam{flex:1 1 100%}
-.player.is-read[data-read="s"] #at-fam button{flex:1 1 auto;padding:0 8px}
-.player.is-read .at-board{flex:none}
-.player.is-read[data-read="s"] .at-board{grid-template-columns:minmax(0,1fr)}
-.player.is-read[data-read="m"] .at-board{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
-.player.is-read[data-read="l"] .at-board{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-col-b{grid-template-columns:minmax(0,1fr)}
-/* sur une file, la carte « en cours » n'a plus à se serrer : mêmes marges, même plaque que les autres */
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card{padding-inline:9px}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-top{gap:6px}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-card-k{font-size:12.5px}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate{letter-spacing:.05em}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-col--enc .at-plate>span{padding:0 6px}
-/* deux cartes voisines sont deux cibles : 8 px entre elles, comme entre deux départs */
-.player.is-read .at-col-b,.player.is-read .at-dep-l{gap:8px}
-/* aucune troncature : le modèle, la prestation et le poste passent à la ligne */
-.player.is-read .at-card-m{overflow:visible;white-space:normal;text-wrap:balance}
-.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{align-items:flex-start;white-space:normal}
-.player.is-read .at-card-p>span:first-child,.player.is-read .at-card-w>span:first-child{overflow:visible}
-.player.is-read .at-card-i .i,.player.is-read .at-card-d .i{margin-top:2px}
-.player.is-read .at-card-k{white-space:normal;text-align:right}
-/* carte large (une colonne en s, la file « en cours » en m, la dernière piste en l) : la plaque et le modèle, puis la
-   prestation, le poste, l'attente et l'échéance à la suite, sur une ou deux lignes */
-.player.is-read[data-read="s"] .at-card,.player.is-read[data-read="m"] .at-col--enc .at-card,.player.is-read[data-read="l"] .at-trk:last-child .at-card{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:3px 12px}
-.player.is-read[data-read="s"] .at-card-top,.player.is-read[data-read="s"] .at-card-m,.player.is-read[data-read="m"] .at-col--enc .at-card-top,.player.is-read[data-read="m"] .at-col--enc .at-card-m,.player.is-read[data-read="l"] .at-trk:last-child .at-card-top,.player.is-read[data-read="l"] .at-trk:last-child .at-card-m{flex:1 1 100%}
-.player.is-read .at-card-p,.player.is-read .at-card-w,.player.is-read .at-card-i,.player.is-read .at-card-d{flex:0 1 auto}
+/* ---------- la tête ---------- */
+.player.is-read [data-step="1"] .at-tag{gap:6px;min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:13px;color:var(--text-2)}
+.player.is-read [data-step="1"] .at-tag .i{width:15px;height:15px;color:var(--text-3)}
+.player.is-read:is([data-read="m"],[data-read="l"]) [data-step="1"] .at-head{display:grid;grid-template:"sur sur" auto "titre filtre" auto "mention filtre" auto / minmax(0,1fr) auto;gap:0 16px;align-items:end}
+.player.is-read:is([data-read="m"],[data-read="l"]) [data-step="1"] :is(.at-head-t,.at-head-r){display:contents}
+.player.is-read [data-step="1"] .at-head .eyebrow{grid-area:sur;margin-bottom:3px}
+.player.is-read [data-step="1"] .at-title{grid-area:titre;line-height:1.2}
+.player.is-read [data-step="1"] .at-tag{grid-area:mention;justify-self:start}
+.player.is-read #at-fam{grid-area:filtre}
+.player.is-read[data-read="s"] [data-step="1"] :is(.at-head,.at-head-r){gap:10px}
+.player.is-read[data-read="s"] [data-step="1"] .at-head-r{flex:1 1 100%}
+.player.is-read[data-read="s"] #at-fam{order:-1;flex:1 1 100%}
+.player.is-read[data-read="s"] #at-fam button{flex:1 1 auto;padding:0 8px;text-align:center}
+
+/* ---------- le sommaire (téléphone) : le garage en un regard ---------- */
+.player.is-read:not([data-read="s"]) .at-som{display:none}
+.player.is-read .at-som{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-4px 0 4px}
+.player.is-read .at-som button{--c:var(--text);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px;align-items:center;min-width:0;min-height:48px;padding:6px 8px 5px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:12.5px;line-height:1.2;text-align:left;color:var(--text-2)}
+.player.is-read .at-som b{font:600 18px/1 var(--f-ui);color:var(--c)}
+.player.is-read .at-som span{grid-area:2 / 1 / auto / -1}
+.player.is-read .at-som .i{grid-area:1 / 2;width:15px;height:15px;color:var(--c);opacity:.8}
+.player.is-read .at-som [data-go="dep"]{grid-column:span 2}
+.player.is-read .at-som [data-nb="0"] :is(b,.i){color:var(--text-3)}
+
+/* ---------- le tableau : trois colonnes, sept groupes sans boîte ---------- */
+.player.is-read .at-board{flex:none;grid-template-columns:minmax(0,1fr);gap:16px 12px;align-items:start}
+.player.is-read[data-read="m"] .at-board{grid-template-columns:minmax(0,1fr) minmax(212px,1.06fr) minmax(0,1fr)}
+.player.is-read[data-read="l"] .at-board{grid-template-columns:minmax(0,.84fr) minmax(280px,1.12fr) minmax(0,1fr)}
+.player.is-read .at-trk{gap:16px}
+.player.is-read .at-trk>:last-child{flex:none}
+.player.is-read :is(.at-col,.at-dep){gap:8px;padding:0;border:0;border-radius:0;background:none}
+.player.is-read :is(.at-col-h,.at-dep-hd){align-items:center;gap:7px;min-height:30px;padding:0 2px 5px 0}
+.player.is-read :is(.at-col-h,.at-dep-hd) .i{margin-top:0}
+.player.is-read :is(.at-col-h,.at-dep-hd) h2{font-size:14px;line-height:1.2;outline:0}
+.player.is-read .at-board .at-col-n{min-width:0;height:auto;padding:0;background:none;font:600 19px/1 var(--f-ui)}
+.player.is-read .at-col-b{gap:8px}
+.player.is-read .at-col--enc .at-col-b{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="s"] :is(.at-col-h,.at-dep-hd) h2{font-size:15px}
+
+/* ---------- la voiture : le nom, la plaque et l'étape, puis une ligne par chose ---------- */
+.player.is-read .at-card{display:grid;grid-template:"nom nom" auto "plaque coin" auto "info info" auto "poste poste" auto "prest prest" auto "date date" auto / auto minmax(0,1fr);align-items:center;gap:3px 6px;padding:9px 11px 10px;border-radius:14px}
+.player.is-read .at-card-top{display:contents}
+.player.is-read .at-card .at-plate{grid-area:plaque;justify-self:start;margin:2px 0 3px}
+.player.is-read .at-card .at-card-k{grid-area:coin;justify-self:end;font-size:12.5px;text-align:right}
+.player.is-read :is(.at-card-top,.at-card-d)>.i{display:none}
+.player.is-read .at-card-m{grid-area:nom;overflow:visible;white-space:normal;text-wrap:balance}
+.player.is-read .at-card :is(.at-card-p,.at-card-w,.at-card-i,.at-card-d){font-size:13px;line-height:1.3;white-space:normal}
+.player.is-read .at-card :is(.at-card-p,.at-card-w)>span:first-child{overflow:visible}
+.player.is-read .at-card .at-card-p{grid-area:prest;color:var(--text-2)}
+.player.is-read .at-card .at-card-w{grid-area:poste;color:var(--text)}
+.player.is-read .at-card .at-card-i{grid-area:info;font-size:13.5px;font-weight:600}
+.player.is-read .at-card .at-card-d{grid-area:date}
+.player.is-read .at-card--sur{border-color:color-mix(in srgb,var(--at-sur) 60%,transparent);background:color-mix(in srgb,var(--at-sur) 10%,rgba(24,24,28,.5))}
+/* la carte large : trois lignes, la plaque, l'étape et l'échéance rangées à droite. 98 px : la plaque ; 98 + 26 : la plus
+   longue échéance, « prête mar. 22, 17 h 30 » */
+.player.is-read[data-read="l"] .at-col--enc .at-card,.player.is-read[data-read="s"] .at-card{grid-template:"nom nom plaque" auto "poste poste coin" auto "info info info" auto "prest date date" auto / minmax(0,1fr) 26px 98px;column-gap:0}
+.player.is-read[data-read="l"] .at-col--enc .at-card .at-plate,.player.is-read[data-read="s"] .at-card .at-plate{margin:0 0 1px;justify-self:end}
+.player.is-read[data-read="l"] .at-col--enc .at-card .at-card-d,.player.is-read[data-read="s"] .at-card .at-card-d{justify-self:end}
+/* attendue, sur place, dehors : l'heure ou l'attente passe devant, le poste à droite */
+.player.is-read[data-read="s"] .at-card:is(.at-card--att,.at-card--sur,.at-card--hors){grid-template:"nom nom plaque" auto "info poste poste" auto "prest date date" auto / minmax(0,1fr) 26px 98px}
+.player.is-read[data-read="s"] .at-card:is(.at-card--att,.at-card--sur,.at-card--hors) .at-card-w{justify-self:end;text-align:right}
+/* terminées, rendues : le nom et la plaque, puis l'heure */
+.player.is-read .at-card:is(.at-card--ter,.at-card--ren){grid-template:"nom" auto "plaque" auto "date" auto / minmax(0,1fr)}
+.player.is-read .at-card--ren .at-card-i{grid-area:date}
+.player.is-read[data-read="s"] .at-card:is(.at-card--ter,.at-card--ren){grid-template:"nom plaque" auto "date date" auto / minmax(0,1fr) auto}
+.player.is-read[data-read="s"] .at-card:is(.at-card--ter,.at-card--ren) .at-card-d{justify-self:start}
+
+/* ---------- les départs : un tableau d'horaires, une heure puis ses voitures ---------- */
+.player.is-read .at-dep{gap:0}
+.player.is-read .at-dep-hd{position:relative;margin-bottom:28px}
+.player.is-read .at-dep-sub{position:absolute;left:0;top:calc(100% + 6px);font-size:13px}
+.player.is-read .at-dep-l{gap:8px}
+.player.is-read .at-dep-r{grid-template-columns:54px 8px minmax(0,1fr);gap:1px 8px;padding:4px 6px 4px 0}
+.player.is-read .at-dep-h{grid-area:1 / 1}
+.player.is-read .at-dep-m{display:contents}
+.player.is-read .at-dep-s{grid-column:3;padding-left:0;font-size:13px}
+.player.is-read .at-dep-l li:is([data-h="0"]:not([hidden])~[data-h="0"],[data-h="1"]:not([hidden])~[data-h="1"],[data-h="2"]:not([hidden])~[data-h="2"]) .at-dep-h{visibility:hidden}
+@container at (max-width:739px){
+  .player.is-read:not([data-read="s"]) .at-dep-r{grid-template-columns:8px minmax(0,1fr);padding-inline:6px}
+  .player.is-read:not([data-read="s"]) .at-dep-h{grid-area:1 / 1 / 2 / 3}
+  .player.is-read:not([data-read="s"]) .at-dep-s{grid-column:2}
+  .player.is-read:not([data-read="s"]) .at-dep-l li:is([data-h="0"]:not([hidden])~[data-h="0"],[data-h="1"]:not([hidden])~[data-h="1"],[data-h="2"]:not([hidden])~[data-h="2"]) .at-dep-h{display:none}
+}
