@@ -396,6 +396,7 @@
   .dv-zlist button::after{inset:-10px -4px -10px -16px;border-radius:12px}
   .dv-link{margin-top:-18px;padding-top:18px}
   .dv-zhit[data-for^="Pare-chocs"]{stroke:transparent;stroke-width:16} /* un contour invisible mais sensible : les deux pare-chocs débordent du schéma vers l'extérieur */
+  .m-body{scroll-padding:20px 0 36px} /* un champ ou un bouton atteint au clavier s'arrête au-dessus du fondu, sa pièce entière visible */
 }
 
 /* ---------- un rien trop court (téléphone courant, 390 × 681) ---------- */
