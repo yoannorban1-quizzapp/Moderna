@@ -509,7 +509,7 @@
       const go = e.target.closest('.at-som [data-go]'), vp = readVp();
       if (!go || !vp) return;
       const g = group1(el, go.dataset.go), h = $('h2', g);
-      vp.scrollBy({ top: g.getBoundingClientRect().top - vp.getBoundingClientRect().top, behavior: reduced() ? 'auto' : 'smooth' });
+      vp.scrollBy({ top: g.getBoundingClientRect().top - vp.getBoundingClientRect().top - 10, behavior: reduced() ? 'auto' : 'smooth' });
       h.tabIndex = -1;
       h.focus({ preventScroll: true });
     });
