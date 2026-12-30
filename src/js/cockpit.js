@@ -953,7 +953,7 @@
     let on = ck().leviers || start(), last = { d: DELAI, v: 0 };
 
     rowsEl.innerHTML = WAITS.map((w, i) =>
-      '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
+      '<div class="ck-lev-row" data-row="' + i + '" style="--m:' + w.mesure + ';--g:' + w.gain + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
       '<div class="ck-ba-v" data-bav></div>' +
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
@@ -968,9 +968,11 @@
     function sim(animate) {
       let gain = 0, veh = 0;
       segW = segNow();
-      const px1 = (segW - 2 * WAITS.length) / DELAI;
+      /* Mode lecture : la barre est haute (cockpit.lecture-3.css), toutes les attentes y portent leur nom ; une attente trop
+         étroite le porte debout, avec sa durée si la hauteur le permet. */
+      const px1 = (segW - 2 * WAITS.length) / DELAI, two = reading(), tall = seg.clientHeight >= 82;
       /* Le travail effectif : son libellé entier s'il tient, sinon sa durée seule (barre étroite) */
-      $('.w', seg).textContent = WORK * px1 >= 128 ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
+      $('.w', seg).textContent = WORK * px1 >= (two ? 80 : 128) ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
       WAITS.forEach((w, i) => {
         const lu = dec(w.mesure) + N + 'j', vu = w.simule ? fr(w.simule) : dec(w.mesure - w.gain) + N + 'j';
         if (on[i]) { gain += w.gain; veh += w.veh; }
@@ -981,7 +983,9 @@
         $('.switch', sw).classList.toggle('on', on[i]);
         $('[data-bav]', row).innerHTML = '<b>' + lu + '</b>' + (on[i] ? '<span>simulé' + N + ': ' + vu + '</span>' : '');
         const s = $('[data-seg="' + i + '"]', seg), px = w.mesure * px1;
-        $('b', s).textContent = px >= 62 ? w.k + ' ' + lu : px >= 28 ? lu : '';
+        const wide = px >= (two ? w.k.length * 6 + 8 : 62);
+        $('b', s).textContent = wide || (two && tall) ? w.k + ' ' + lu : two ? w.k : px >= 28 ? lu : '';
+        s.classList.toggle('is-up', two && !wide);
         $('i', s).style.width = on[i] ? (w.gain / w.mesure * 100).toFixed(1) + '%' : 0;
         s.dataset.tv = lu + ' · mesuré'; s.dataset.tl = w.name + (on[i] ? ' ; simulé : ' + vu : '').replace(/ ([;:])/g, N + '$1');
       });
@@ -1006,6 +1010,7 @@
         lbl.textContent = v ? 'véhicule' + (v >= 2 ? 's' : '') + ' par mois, au plus' : 'véhicule de plus par mois';
         if (!v) vEl.textContent = '0';
       } });
+      total(d, gain, dur);
       last = { d: d, v: veh };
       const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
       $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier activé.'
@@ -1022,13 +1027,34 @@
       });
       names(root);
     }
-    /* Mode lecture : les leviers sont plus bas que la carte du résultat. Si le délai simulé n'est pas dans la partie
-       visible quand un levier bascule, un message le rappelle. */
+    /* Mode lecture : les leviers sont plus bas que la carte du résultat. Une rangée de total ferme leur liste, sous les mêmes
+       colonnes, et reste au bas de la vue tant que la liste défile (cockpit.lecture-3.css) : on bascule un levier, le délai
+       change sous les yeux. Aux tailles figées elle n'existe pas. */
+    let tot = null;
+    function total(d, gain, dur) {
+      if (tot && !reading()) { tot.remove(); tot = null; }
+      if (!reading()) return;
+      if (!tot) {
+        tot = document.createElement('div');
+        tot.className = 'ck-lev-tot';
+        tot.innerHTML = '<div class="ck-lev-n"><b>Total des attentes</b></div><div class="ck-ba-v"><b>' + dec(WAITS.reduce((s, w) => s + w.mesure, 0)) + N + 'j</b><span></span></div>' +
+          '<div class="ck-tot-d"><b><span></span>' + N + 'j</b><span></span></div><div class="ck-lev-g"><b></b></div>';
+        rowsEl.appendChild(tot);
+      }
+      tot.classList.toggle('is-on', !!gain);
+      count($('.ck-tot-d b span', tot), d, { from: last.d, dur: dur, decimals: 1 });
+      $('.ck-tot-d>span', tot).textContent = fr(gain ? 'Délai simulé, au lieu de ' + dec(DELAI) + ' j mesurés' : 'Délai mesuré, aucun levier activé');
+      $('.ck-ba-v span', tot).textContent = gain ? fr('simulé : ' + dec(DELAI - WORK - gain) + ' j') : '';
+      $('.ck-lev-g b', tot).textContent = (gain ? '−' + dec(gain) : '0') + N + 'j';
+    }
+    /* Sans cette rangée en vue (téléphone couché), si le délai simulé n'est pas dans la partie visible quand un levier bascule,
+       un message le rappelle. */
     const recall = () => {
       const vp = document.getElementById('viewport');
       if (!reading() || !vp) return;
-      const v = vp.getBoundingClientRect(), c = $('#ck-sim-d').getBoundingClientRect();
-      if (c.bottom > v.top && c.top < v.bottom - 52) return;
+      /* vu : son milieu est dans la partie visible, au-dessus du fondu du bas */
+      const v = vp.getBoundingClientRect(), seen = (n) => { const c = n.getBoundingClientRect(), y = (c.top + c.bottom) / 2; return c.height && y > v.top && y < v.bottom - 44; };
+      if (seen($('#ck-sim-d')) || seen(tot)) return;
       MO.toast(ico('chart') + '<span>' + t('Résultat simulé : ' + jours(last.d) + ' par véhicule') + '</span>');
     };
     root.addEventListener('click', (e) => {
@@ -1037,7 +1063,7 @@
       const p = e.target.closest('[data-preset]');
       if (p) { ck().leviers = on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
-    onWidth(3, () => { if (segNow() !== segW) sim(false); });
+    onWidth(3, () => { if (segNow() !== segW || reading() !== !!tot) sim(false); });
     /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
        proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
     const capThu = () => {
