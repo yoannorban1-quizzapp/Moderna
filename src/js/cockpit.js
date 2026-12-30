@@ -1715,13 +1715,17 @@
       const pct = Math.round(left / ht * 100);
       const tv = (full ? pct + ' % · ' + eur(left) : '≤' + N + pct + ' % · au plus ' + eur(left)) + ' par prestation';
       const tl = eur(ht) + ' HT − ' + eur(work) + ' de temps' + (full ? ' − ' + eur(r[4]) + ' de produits' : ', produits non saisis');
+      /* mode lecture (cockpit.lecture-7.css) : ce que devient le prix HT de la fiche complète, en une barre ; masquée ailleurs */
+      const part = (v) => (v / ht * 100).toFixed(1) + '%';
+      const cut = full ? '<span class="ck-rt-cut" aria-hidden="true" style="--t:' + part(work) + ';--p:' + part(r[4]) + '" hidden><i>' + eur(work) + ' de temps</i><i></i><i>' + eur(left) + '</i>' +
+        '<span>' + eur(ht) + ' HT</span><span>' + eur(r[4]) + ' de produits</span></span>' : '';
       return '<tr' + (full ? ' class="is-full"' : '') + '><th scope="row"><b>' + esc(r[0]) + '</b><small>' + t(full ? 'fiche de 12 étapes' : 'durée du catalogue') + '</small></th>' +
         '<td><b>' + t(fmt(r[1]) + ' €') + '</b></td>' +
         '<td><span class="ck-rt-tm"><b>' + hm(r[2]) + '</b> / ' + hm(r[3]) + '</span>' +
         '<span class="ck-hours is-over" aria-hidden="true"><i style="--v:' + (r[3] / r[2] * 100).toFixed(1) + '%"></i></span></td>' +
         '<td>' + (full ? '<b>' + eur(r[4]) + '</b>' : '<span class="ck-rt-todo">' + ico('pen') + 'à compléter</span>') + '</td>' +
         '<td><span class="ck-rt-m' + (full ? '' : ' is-cap') + '" tabindex="0" data-tv="' + esc(fr(tv)) + '" data-tl="' + esc(fr(tl)) + '">' +
-        '<b>' + (full ? '' : '≤' + N) + pct + N + '%</b><small>' + (full ? 'produits compris' : 'hors produits') + '</small></span></td></tr>';
+        '<b>' + (full ? '' : '≤' + N) + pct + N + '%</b><small>' + (full ? 'produits compris' : 'hors produits') + '</small></span>' + cut + '</td></tr>';
     }).join('');
 
     /* Comptes pros à plus de 45 jours, comptés depuis la date de facture (aujourd'hui : mardi 15 décembre).
