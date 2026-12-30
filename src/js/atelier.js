@@ -1072,6 +1072,15 @@
     $('#at-stock-st', el).textContent = s6.ok ? fr('mis à jour à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'à la confirmation';
     /* l'envoi vers son application de stock reste un branchement à faire : la ligne ne change pas à la confirmation */
   }
+  /* mode lecture : le journal n'a plus de hauteur imposée, il grandit sous le bouton. La page suit la ligne qui s'ajoute tant que l'endroit
+     où elle arrive est dans la vue : qui a défilé ailleurs pendant la dictée n'est pas ramené. Sans effet hors du mode lecture */
+  function follow6(li, btn) {
+    const vp = readVp();
+    if (!vp) return;
+    const v = vp.getBoundingClientRect(), from = (li.previousElementSibling || btn).getBoundingClientRect();
+    const d = li.getBoundingClientRect().bottom - v.bottom + 52;
+    if (d > 0 && from.bottom > v.top && from.top < v.bottom) vp.scrollBy({ top: d, behavior: reduced() ? 'auto' : 'smooth' });
+  }
   function dict6(el) {
     const btn = $('#at-dict-go', el), log = $('#at-dict-log', el);
     if (s6.dict) return;
@@ -1082,12 +1091,16 @@
     btn.classList.add('is-rec');
     btn.lastElementChild.textContent = 'Dictée en cours…';
     $('#at-dict-ex', el).hidden = true;
+    /* mode lecture : une seconde dictée garde la place de la première, la page ne se replie pas sous le doigt */
+    log.style.minHeight = readVp() && log.children.length ? log.offsetHeight + 'px' : '';
     log.innerHTML = '';
     const step = reduced() ? 0 : 900;
     DICT.forEach((d, k) => run6.push(MO.later(() => {
       if (!here(6)) return;
       const li = document.createElement('li');
-      li.innerHTML = t('« ' + d[0] + ' »') + '<small>' + t('Lavage intégral · ' + d[1] + ' · ' + d[2] + ' · ' + d[3]) + '</small>';
+      /* mode lecture : une ligne se coupe après une virgule ou un point médian, jamais au milieu d'un nom ou d'un nombre (« trente- / cinq ») */
+      const p = readVp() ? d.map((x) => x.replace(/([^,]) /g, '$1' + NB).replace(/-/g, '-\u2060')) : d;
+      li.innerHTML = t('« ' + p[0] + ' »') + '<small>' + t('Lavage intégral · ' + p[1] + ' · ' + p[2] + ' · ' + p[3]) + '</small>';
       log.appendChild(li);
       /* les deux dernières phrases, avec ce qu'elles remplissent ; en mode lecture le journal n'a plus de hauteur imposée
          (atelier.lecture-6.css) : les quatre phrases dictées restent, la dernière ligne peut bien dire « 4 quantités » */
@@ -1095,6 +1108,7 @@
       /* une phrase longue peut prendre une ligne de plus au zoom d'un téléphone : plutôt qu'une phrase rognée, la plus ancienne s'efface
          (hauteurs de mise en page, sans l'animation d'entrée, qui décale la ligne un instant) */
       while (log.children.length > 1 && li.offsetTop + li.offsetHeight - log.firstElementChild.offsetTop > log.clientHeight) log.firstElementChild.remove();
+      follow6(li, btn);
     }, 300 + k * step)));
     run6.push(MO.later(() => {
       if (!here(6)) return;
@@ -1106,6 +1120,7 @@
       li.className = 'is-sum';
       li.textContent = fr('Fiche Lavage intégral : ' + DICT.length + ' quantités dictées, à relire avec vous.');
       log.appendChild(li);
+      follow6(li, btn);
       MO.toast(t('Quantités dictées pour la fiche Lavage intégral : exemple à relire avec vous.'), 3600);
     }, 300 + DICT.length * step + 200));
   }
@@ -1127,7 +1142,9 @@
         pnow6(el); stock6(el);
         const c = $('#at-conf', el);
         if (c) { c.tabIndex = -1; }
-        const d = $('#at-dict-go', el);
+        /* mode lecture : la dictée est au bas de la page, loin du geste ; le focus reste sur la carte, où se lisent la confirmation et le stock */
+        const d = $(readVp() ? '#at-pl1' : '#at-dict-go', el);
+        if (d && readVp()) d.tabIndex = -1;
         /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
         if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
         MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + '.'), 3600);
