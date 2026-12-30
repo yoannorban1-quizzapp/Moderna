@@ -825,6 +825,50 @@
     wait4(el);
     paint4(el);
   }
+  /* Mode lecture (atelier.lecture-4.css) : le panneau de l'étape en cours reste en vue, la fiche défile à côté ou au-dessus.
+     Il garde ce qui sert au geste ; ce qui parle de la fiche entière la rejoint : l'avancement en tête, « Ensuite » après la
+     douzième étape et, quand le panneau est posé au bas de la zone (--at-pose:bas), l'attente et l'heure annoncée au pied.
+     Hors du mode lecture, chaque bloc est à sa place dans le panneau */
+  safe('fiche, mode lecture', () => {
+    const el = scr(4), list = $('.at-steps-p', el), now4 = $('#at-now', el), go = $('#at-go', el);
+    const prog = $('.at-prog-l', el), next = $('#at-next', el), facts = $('.at-now-f', el);
+    /* la pose du panneau, dite par la feuille : « bas », « cote », « carte » (il défile avec la page) ; vide hors du mode lecture */
+    const pose = () => readVp() ? getComputedStyle(now4).getPropertyValue('--at-pose').trim() : '';
+    let last = 0, endAt = 0, wide = 0;
+    const place = () => {
+      const read = !!readVp(), foot = pose() === 'bas';
+      if (read !== list.contains(prog)) { if (read) { list.prepend(prog); $('#at-steps', el).after(next); } else go.after(prog, next); }
+      if (foot !== list.contains(facts)) (foot ? list : now4).append(facts);
+    };
+    /* la fiche suit : la ligne de l'étape en cours, et la suivante si les deux tiennent, reviennent dans la partie visible */
+    const follow = () => {
+      const vp = readVp(), p = pose();
+      if (!vp || p === 'carte') return;
+      const v = vp.getBoundingClientRect(), rows = $$('#at-steps .at-step', el).concat(next);
+      const a = rows[s4.cur].getBoundingClientRect(), b = (rows[s4.cur + 1] || rows[s4.cur]).getBoundingClientRect();
+      const top = v.top + 8, bot = p === 'bas' ? now4.getBoundingClientRect().top - 8 : v.bottom - 52;
+      let d = Math.max(0, b.bottom - bot);
+      if (a.top - d < top) d = a.top - top;
+      if (d) vp.scrollBy({ top: d, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    go.addEventListener('click', () => {
+      const vp = readVp();
+      if (vp && s4.cur < last) vp.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); // « Rejouer la fiche »
+      else follow();
+      if (s4.cur > last && s4.cur >= SHEET.length) endAt = Date.now();
+      last = s4.cur;
+    });
+    /* le bouton reste sous le doigt : un second appui juste après « Terminer l'étape 12 » ne rejoue pas la fiche */
+    now4.addEventListener('click', (e) => { if (readVp() && e.detail && Date.now() - endAt < 700) e.stopPropagation(); }, true);
+    MO.onEnter(P, 4, () => { last = 0; endAt = 0; wide = window.innerWidth; place(); });
+    /* après le calcul du lecteur : la fenêtre a pu entrer en mode lecture ou en sortir. Appareil tourné, fiche entamée : on revient à l'étape en cours */
+    window.addEventListener('resize', () => requestAnimationFrame(() => {
+      if (!here(4)) return;
+      place();
+      if (wide !== window.innerWidth && (s4.cur || s4.run)) follow();
+      wide = window.innerWidth;
+    }));
+  });
 
   /* =====================================================================
      5 · L'attente et la durée réelle, sans rien saisir
