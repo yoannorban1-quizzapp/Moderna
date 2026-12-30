@@ -527,7 +527,7 @@ svg{display:block}
   .pcard-promise{font-size:13px;line-height:1.38}
   .pcard-go{margin:0;padding:0;font-size:13px}
   .plan{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:14px}
-  .plan-steps{text-wrap:pretty}
+  .plan-steps{text-wrap:balance} /* colonnes étroites : des lignes égales, sans trou au milieu ni mot seul à la fin */
 }
 /* téléphone : quatre rangées, toutes visibles sans défiler, et le titre de la méthode qui dépasse */
 @media (max-width:599px){
