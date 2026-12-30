@@ -487,7 +487,8 @@
   .ec-bill{gap:9px;padding:12px 16px 13px}
   .ec-bill-why{margin-top:-4px}
   .ec-lines{gap:4px;padding-top:9px}
-  .ec-accept{gap:12px;padding-bottom:4px}
+  .ec-accept{gap:12px}
+  .ec-alt{margin-bottom:-10px}   /* deux boutons sans fond : leur blanc tient lieu de marge ; une fois l'accord donné, le bouton noir garde la sienne */
   .ec-slide{--kw:54px;height:56px}
   .ec-slide-knob{width:46px;height:46px}
   .ec-alt .btn--sm{height:44px}
@@ -554,6 +555,7 @@
   .ec-rdv{gap:4px;padding:12px 14px}
   /* 4 : les montants passent sur une rangée */
   .ec-sup .m-body{gap:8px}
+  .ec-alt{margin-bottom:0}
   .ec-bubble{font-size:13.500px;line-height:1.4}
   .ec-bill{gap:7px;padding:10px 14px 11px}
   .ec-chip-wide{height:26px}
@@ -670,7 +672,7 @@
   .ec-hour-note{min-height:0;line-height:1.35}
   /* 4 */
   .ec-sup .m-body{gap:6px}
-  .ec-accept{padding-bottom:2px}
+  .ec-alt{margin-bottom:-8px}
   .ec-slide{--kw:50px;height:52px}
   .ec-slide-knob{width:42px;height:42px}
   .ec-bubble{gap:2px;padding:6px 14px 7px;line-height:1.36}
