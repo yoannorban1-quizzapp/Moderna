@@ -445,8 +445,9 @@
   .dv-platebox{gap:8px}
   .dv-plate{height:56px}
   .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
-  .dv-idcard>.dv-studio{width:min(156px,40cqw);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto}
+  .dv-idcard>.dv-studio{width:min(156px,100cqw - 226px);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto} /* le nom du modèle garde 146 px : il tient sur une ligne */
   .dv-studio-car{left:7%;width:86%}
+  .dv-spec{padding-inline:clamp(6px,(100cqw - 300px)/6,11px)} /* les trois faits se lisent en entier jusqu'à 336 px de large */
   .dv-specs,.dv-paint{grid-column:1/-1}
   .dv-s2 .m-cta{gap:2px;padding-bottom:6px}
   #dv-replate{height:44px}
@@ -538,6 +539,15 @@
   .dv-tick{width:42px;height:42px}
   .dv-ticket-rows div{padding:3px 0 4px}
   .dv-after{gap:7px}
+}
+/* moins de 360 px de large (l'écran extérieur d'un pliable fermé en a 344) : les deux pastilles du récit restent sur une rangée,
+   « Pare-chocs arrière » sur une ligne */
+@container dv (max-height:670px) and (max-width:359px){
+  .dv-zlist{column-gap:5px}
+  .dv-zlist li{gap:1px;padding:0 2px 0 9px}
+  .dv-zlist button{width:20px}
+  .dv-zlist button::after{inset:-10px -2px -10px -22px}
+  .dv-mini{width:39%}
 }
 /* 5 · à 360 px de large, la phrase tient sur deux lignes sans son pictogramme */
 @container dv (max-height:616px) and (max-width:379px){
