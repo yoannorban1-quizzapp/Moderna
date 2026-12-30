@@ -1,7 +1,7 @@
 /* =============================================================================
    ATELIER · MODE LECTURE · 3 · Un code par personne, pas par cabine
-   L'idée     deux questions, deux cartes : qui est là (le pavé, puis Yanis à la même place) et ce que la tablette répond (une
-              phrase, puis ses tâches du jour). Le code reconnu ne déplace rien : le pavé, qui ne sert plus, s'efface devant le
+   L'idée     deux questions, deux cartes : qui est là (le pavé, puis Yanis ou Inès à la même place) et ce que la tablette répond
+              (une phrase, puis ses tâches du jour). Le code reconnu ne déplace rien : le pavé, qui ne sert plus, s'efface devant le
               bonjour, et la même carte garde sa taille. Rien n'est à chercher plus bas.
    Blocs      une grille, celle de .at-login. Avant le code : .at-lock (le pavé) et .at-hello (la phrase). Code reconnu
               (.at-login:has(>.is-ok)) : .at-hello et .at-hello-on sont en display:contents, .at-lock devient le fond de la
@@ -9,7 +9,7 @@
               Zones nommées : hi (bonjour), rot (rotation des postes), h3 et ta (tâches), no (note), out (changer de compagnon).
    Compositions
               s     une colonne : le pavé, puis la phrase en légende, sans carte ; dès 360 px de large et 680 px de zone en
-                    hauteur, tout est là sans défiler. Code reconnu : Yanis et sa rotation, ses tâches, la note, le bouton, et
+                    hauteur, tout est là sans défiler. Code reconnu : la personne, sa rotation, ses tâches, la note, le bouton, et
                     la mention de la tête en dernière ligne (elle dit la même chose que la phrase : jamais les deux ensemble).
               m, l  deux colonnes dès 584 px utiles, à toutes les hauteurs de pliable ; l'écran entier tient dans la zone à
                     690 × 700 et à 829 × 560, dans les deux états. Dès 768 px utiles l'heure des tâches a sa colonne.
@@ -19,7 +19,7 @@
    Variables  posées sur .at-login : --key, la hauteur minimale d'une touche ; --air, l'air que laisse la hauteur, réparti dans la
               carte de gauche. --at-pad y est agrandi sur la tablette debout.
    Redites    à l'état reconnu, « Code reconnu » et « Yanis T. · tablette du poste lavage » (.at-lock-h) restent dans la page
-              mais ne s'affichent pas : le surtitre vert, la ligne de Yanis et la barre du haut le disent déjà.
+              mais ne s'affichent pas : le surtitre vert, la ligne sous le bonjour et la barre du haut le disent déjà.
    Tient      de 320 à 1047 px, aucun texte sous 12 px, aucune troncature, touches de 44 px au moins, 8 px entre deux touches.
    ============================================================================= */
 /* ---------- La tête ---------- */
