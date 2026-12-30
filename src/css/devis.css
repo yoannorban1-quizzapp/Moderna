@@ -571,6 +571,11 @@
   .dv-zlist button::after{inset:-10px -2px -10px -22px}
   .dv-mini{width:39%}
 }
+/* 3 · sur un écran étroit, le schéma garde au moins 252 px de long : sa plus petite zone fait 44 px sous le doigt */
+@container dv (max-width:371px){
+  .dv-zones{padding:8px}
+  .dv-zmap{padding-inline:17px}
+}
 /* 1 · sur un écran étroit, les textes des cartes prennent une ligne de plus : la photo s'efface plus tôt, le site tient en entier */
 @container dv ((max-height:676px) and (max-width:389px)) or ((max-height:690px) and (max-width:359px)){
   .dv-site .dv-hero{display:none}
