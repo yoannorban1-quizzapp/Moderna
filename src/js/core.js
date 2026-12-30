@@ -721,6 +721,9 @@
     t.className = 'toast';
     t.setAttribute('role', 'status');
     t.innerHTML = html;
+    // l'icône, puis une phrase d'un seul tenant : une date insécable au milieu du texte y ferait sinon sa propre colonne
+    const words = Array.from(t.childNodes).filter((n) => n.nodeName !== 'svg');
+    if (words.length > 1) { const say = document.createElement('span'); say.append(...words); t.append(say); }
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
     host.appendChild(t);
     seatToast();
