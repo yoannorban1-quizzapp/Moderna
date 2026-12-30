@@ -805,9 +805,9 @@
     .ec-rate{gap:5px}
     .ec-rate .m-title{font-size:22px}
     .ec-review{height:64px;padding:7px 13px}
-    .ec-cert{padding:10px 16px 11px}
+    .ec-cert{padding:8px 16px 11px}
     .ec-cert-main{gap:1px}
-    .ec-cert-t{font-size:18px;line-height:1.25}
+    .ec-cert-t{margin-top:2px;font-size:18px;line-height:1.25}
     .ec-seal{width:58px;height:58px}
     .ec-recall{padding:9px 14px}
   }
@@ -829,7 +829,7 @@
     .ec-rate .m-title{grid-column:1;font-size:19.500px}
     .ec-stars{position:relative;grid-area:1/2;margin-right:-4px}
     .ec-stars-l{position:absolute;top:100%;right:4px;margin:3px 0 0;line-height:16px}
-    .ec-cert{position:relative;padding:9px 16px 10px}
+    .ec-cert{position:relative;padding:7px 16px 10px}
     .ec-cert-main{flex:1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 12px}
     .ec-cert-main>:not(.ec-cert-specs,.ec-link){flex:0 0 100%}
     .ec-seal{position:absolute;top:9px;right:14px;width:40px;height:40px}
