@@ -110,6 +110,10 @@
 .player.is-read .ck-cell:nth-child(n+29){grid-template-rows:repeat(2,minmax(24px,auto))}
 .player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-flow:row wrap;align-content:center;justify-self:var(--ck-bj,stretch);gap:0 4px;width:var(--ck-bl,auto);padding:var(--ck-bp,3px 6px);border-radius:6px;font-size:12px;line-height:15px;white-space:normal;overflow:visible}
 .player.is-read .ck-b small{flex:1 1 100%;font-size:12px;letter-spacing:-.01em}
+/* la précision d'une case se lit dans la case : son infobulle ne dirait rien de plus */
+.player.is-read .ck-b:has(>.ck-b-d){align-content:center}
+.player.is-read .ck-b-d{text-wrap:pretty}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .ck-tip{display:none}
 /* « vernis », « reprise » : le gris de texte ne se détache pas assez sur l'aplat des cabines */
 .player.is-read .ck-cell:nth-child(-n+21) .ck-b:not(.ck-b--over) small{color:color-mix(in srgb,var(--text) 45%,var(--text-2))}
 .player.is-read .ck-cell:nth-child(n+29) .ck-b:not(.ck-b--hot,.ck-b--wait,.ck-b--off,.ck-b--if){padding:var(--ck-bp,1px 4px 1px 6px);border-radius:var(--ck-br,0);background:var(--ck-bf,none);box-shadow:var(--ck-bs,inset 2px 0 0 var(--line-2))}
