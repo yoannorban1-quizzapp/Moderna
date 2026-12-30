@@ -6,7 +6,8 @@
               1 Sur place, Attendus, Hors du garage ; 2 En cours ; 3 Départs prévus, Terminés, Rendus. C'est atelier.js qui range
               ainsi les groupes en mode lecture (TRACKS_READ) et tient le sommaire (summary1) : le HTML, l'affichage et le clavier
               ont le même ordre. Un groupe n'a pas de boîte : un titre, un filet à la couleur de l'état, un nombre.
-   Ordre      s   le titre, le sommaire (sept nombres, chacun mène à son groupe), le filtre, puis les groupes l'un sous l'autre.
+   Ordre      s   le titre, le sommaire (sept nombres : en toucher un amène son groupe en haut de la zone et allume son titre un
+                  instant), le filtre, puis les groupes l'un sous l'autre.
                   Dès 500 px de zone, deux colonnes : ce qui entre | l'atelier, puis les départs | ce qui est fini.
               m   trois colonnes serrées : une ligne par chose dans la carte, l'heure de départ au-dessus de ses voitures.
               l   trois colonnes, celle de l'atelier plus large : trois lignes par carte, les échéances rangées à droite.
@@ -19,6 +20,9 @@
    Tiroir     une feuille posée au bas de la zone ; dès 600 px, deux pages côte à côte, sans défiler (le téléphone couché défile).
    Seuils     largeur utile (at) : 476 px deux colonnes sur grand téléphone ; 768 px (zone de 800) les titres tiennent sur une ligne,
               l'heure passe à gauche de ses voitures ; 824 px la rendue tient sur deux lignes ; 974 px la quatrième colonne.
+   Tient      de 320 à 1047 px de fenêtre, au doigt, à la souris et au clavier : aucun texte sous 12 px, aucun nom, aucune attente ni
+              échéance coupés. La voiture qui attend se voit dès l'arrivée ; sur un téléphone plus petit que 360 × 640, ou de moins de
+              390 px de haut une fois couché, on voit au moins son nombre orange.
    ============================================================================= */
 
 /* ---------- la tête ---------- */
@@ -61,10 +65,10 @@
 .player.is-read .at-trk{gap:18px}
 .player.is-read .at-trk>:last-child{flex:none}
 .player.is-read :is(.at-col,.at-dep){gap:8px;padding:0;border:0;border-radius:0;background:none}
-.player.is-read :is(.at-col-h,.at-dep-hd){align-items:center;gap:7px;min-height:30px;padding:0 2px 5px 0}
+.player.is-read :is(.at-col-h,.at-dep-hd){align-items:center;gap:6px;min-height:30px;padding:0 0 5px}
 .player.is-read :is(.at-col-h,.at-dep-hd) .i{margin-top:0}
 .player.is-read :is(.at-col-h,.at-dep-hd) h2{font-size:14px;line-height:1.2}
-.player.is-read .at-board .at-col-n{min-width:0;height:auto;padding:0;background:none;font:600 19px/1 var(--f-ui)}
+.player.is-read .at-board .at-col-n{min-width:0;height:auto;margin-left:auto;padding:0;background:none;font:600 19px/1 var(--f-ui)}
 .player.is-read .at-col-b{gap:8px}
 .player.is-read .at-col--enc .at-col-b{grid-template-columns:minmax(0,1fr)}
 .player.is-read .at-col-none{padding:2px 0;font-size:13.5px}
@@ -76,9 +80,11 @@
   .player.is-read[data-read="s"] .at-trk:last-child{grid-column:1 / -1;display:grid;grid-template:auto 1fr / repeat(2,minmax(0,1fr));gap:18px 12px;align-items:start}
   .player.is-read[data-read="s"] .at-trk>.at-dep{grid-row:1 / 3}
 }
-/* « Sur place, pas commencés » prend deux lignes : les titres du haut ont la même hauteur, leurs trois filets s'alignent */
+/* colonnes serrées : les titres du haut prennent leurs deux lignes à toutes les largeurs et sous tous les filtres (un 0 est plus large
+   qu'un 1) ; ils ont la même hauteur, leurs trois filets s'alignent */
 @container at (max-width:767px){
   .player.is-read:not([data-read="s"]) .at-trk>:first-child>:is(.at-col-h,.at-dep-hd){min-height:41px}
+  .player.is-read:not([data-read="s"]) .at-trk>:first-child>:is(.at-col-h,.at-dep-hd) h2{max-width:8em}
 }
 /* tablette couchée : la dernière colonne se dédouble */
 @container at (min-width:974px){
@@ -161,6 +167,7 @@
 /* ---------- le tiroir : une feuille posée au bas de la zone, en double page au pliable ---------- */
 @keyframes at-lire-page{from{opacity:0;transform:translateY(24px)}}
 .player.is-read #at-drawer-1{top:calc(var(--view-y) + var(--view-h) - 8px);left:calc(var(--view-x) + 8px);width:calc(var(--view-w) - 16px);max-height:calc(var(--view-h) - 16px);translate:0 -100%;background:rgba(38,38,44,.94);animation-name:at-lire-page}
+.player.is-read #at-drawer-1 p{text-wrap:balance}
 .player.is-read[data-read="s"] #at-drawer-1{gap:8px}
 .player.is-read[data-read="s"] #at-drawer-1 .at-dr-s{gap:6px;padding-block:10px}
 /* à gauche la voiture, les deux durées et la mention ; à droite l'arrivée et les étapes. La cinquième rangée est vide : la page la
