@@ -32,11 +32,11 @@ const fs = require('fs');
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
 
-  const steps = opt.steps ? String(opt.steps).split(',') : [1, 2, 3, 4, 5, 6, 7];
+  const steps = (p) => (opt.steps ? String(opt.steps).split(',') : Array.from({ length: p === 'atelier' ? 8 : 7 }, (_, i) => i + 1));
   let targets;
   if (what === 'home') targets = ['accueil'];
-  else if (what === 'all') targets = ['accueil', ...['devis', 'cockpit', 'atelier', 'client'].flatMap((p) => steps.map((s) => `${p}-${s}`))];
-  else targets = steps.map((s) => `${what}-${s}`);
+  else if (what === 'all') targets = ['accueil', ...['devis', 'cockpit', 'atelier', 'client'].flatMap((p) => steps(p).map((s) => `${p}-${s}`))];
+  else targets = steps(what).map((s) => `${what}-${s}`);
 
   for (const t of targets) {
     await page.goto(file + '#' + t);

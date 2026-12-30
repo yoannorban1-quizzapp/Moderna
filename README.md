@@ -1,7 +1,7 @@
 # Modena OS · maquette cliquable
 
 Maquette de démonstration d'un système de pilotage pour Modena, centre d'esthétique et de carrosserie automobile.
-Quatre produits, sept écrans chacun, reliés par un seul dossier client. La maquette a été revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
+Quatre produits reliés par un seul dossier client, sept écrans chacun, huit pour l'Atelier. La maquette a été revue après un rendez-vous avec le dirigeant : chaque hypothèse porte son statut.
 
 **C'est une proposition, pas un produit en service : toutes les données sont fictives** (client, véhicule, chiffres, équipe, garages).
 Le logo, les polices et quatre photos reprennent la charte du site public de Modena pour que la maquette se lise dans son univers (voir « Crédits »).
@@ -22,6 +22,7 @@ L'Atelier, écran par écran :
 5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir à l'atelier la plaquette ajustée à la voiture.
+8. Faire entrer une voiture sans en sortir cinq : quatre pôles et une cour pleine, collée aux portes. Un après-midi déroulé deux fois, les mêmes voitures garées au fil de leur arrivée, puis par ordre de sortie ; à chaque passage, les voitures à sortir dans la rue et les personnes arrêtées. La cour, les voitures et l'équipe sont un exemple, à remplacer par un relevé ; le compte, lui, est calculé.
 
 ## Revue après le rendez-vous
 
@@ -71,19 +72,21 @@ Les sources sont dans `src/`. Après une modification :
 
 ```bash
 node build.cjs                           # réassemble index.html, sans les commentaires des sources (--out=chemin pour écrire ailleurs)
-node tools/shots.cjs all                 # captures de contrôle de l'accueil et des 28 écrans, dans .work/shots (Playwright requis)
+node tools/shots.cjs all                 # captures de contrôle de l'accueil et des 29 écrans, dans .work/shots (Playwright requis)
 node tools/shots.cjs atelier --w=1366 --h=768   # un seul produit (home, devis, cockpit, atelier, client), à une taille donnée
 node tools/shots.cjs home --mobile       # sur téléphone (390 × 760 par défaut) ; --file=… et --out=… pour un autre fichier ou dossier
 node tools/planche.cjs .work/shots .work/planche.png   # toutes les captures d'un dossier sur une seule image
 node tools/lisibilite.cjs 690 700        # taille réelle des caractères du Cockpit et de l'Atelier à cette taille de fenêtre (--detail pour la liste)
 node tools/regress.cjs ref               # avant une modification : captures et géométrie de référence, dans .work/ref
 node tools/regress.cjs cmp               # après : ce qui a bougé, élément par élément, aux tailles qui ne doivent pas changer
+node tools/parc.cjs                      # la cour : recompte les voitures à sortir et vérifie qu'aucune n'en touche une autre
 ```
 
 - `src/css/base.css` : couleurs, matière verre, typographie et composants communs. Le mode d'emploi du verre et la liste des jetons sont en tête de fichier ; les couleurs se changent dans les blocs `[data-skin]`.
 - `tools/ambiance.cjs` : refabrique les fonds d'ambiance (`src/img/amb-*.jpg`) à partir de la photo du tunnel de lumière.
 - `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit (devis, cockpit, atelier, client).
-- `src/css/cockpit.lecture-0.css` à `cockpit.lecture-7.css`, et de même pour l'Atelier : le mode lecture, 0 pour l'habillage commun, 1 à 7 pour chaque écran. L'assemblage ajoute toute feuille `src/css/<produit>.<suite>.css` après celle du produit, dans l'ordre des noms.
+- `src/css/cockpit.lecture-0.css` à `cockpit.lecture-7.css`, et de même pour l'Atelier : le mode lecture, 0 pour l'habillage commun, puis une feuille par écran. L'assemblage ajoute toute feuille `src/css/<produit>.<suite>.css` après celle du produit, dans l'ordre des noms ; de même pour les scripts `src/js/<produit>.<suite>.js`.
+- `src/js/atelier.parc-1-calcul.js` : la cour de l'écran 8 de l'Atelier ; les voitures, les pôles, qui bloque qui, et le compte. `atelier.parc-2-ballet.js` : les trajets ; `atelier.parc-3-ecran.js` : l'écran. Après un changement de voitures ou d'horaires, `node tools/parc.cjs placement --ecrire` puis `node tools/parc.cjs ballet --ecrire` refont le placement et les trajets.
 - `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`, `data-day`).
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.
 

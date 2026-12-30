@@ -1,5 +1,5 @@
 /* =============================================================================
-   ATELIER · MODE LECTURE · 0 · habillage commun aux sept écrans
+   ATELIER · MODE LECTURE · 0 · habillage commun aux huit écrans
    Le mode lecture, c'est l'Atelier à taille réelle sur un écran étroit (téléphone, pliable, tablette tenue debout) :
    ni zoom ni cadre, la page coule et défile, la mise en page se recompose. Le contrat est celui du lecteur
    (src/js/core.js, en-tête ; src/css/base.css, « Mode lecture ») :

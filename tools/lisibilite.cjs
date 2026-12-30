@@ -27,8 +27,9 @@ const w = +pos[0], h = +pos[1];
 if (!w || !h) { console.error('usage : node tools/lisibilite.cjs <largeur> <hauteur> [--ecrans=…] [--mobile] [--seuil=11] [--detail] [--file=…] [--json]'); process.exit(2); }
 const file = 'file://' + (opt.file ? path.resolve(String(opt.file)) : path.join(__dirname, '..', 'index.html'));
 const PRODUCTS = ['devis', 'cockpit', 'atelier', 'client'];
+const ETAPES = (p) => Array.from({ length: p === 'atelier' ? 8 : 7 }, (_, i) => i + 1);
 const targets = String(opt.ecrans || 'cockpit,atelier').split(',').map((s) => s.trim()).filter(Boolean)
-  .flatMap((t) => (PRODUCTS.includes(t) ? [1, 2, 3, 4, 5, 6, 7].map((s) => `${t}-${s}`) : [t === 'home' ? 'accueil' : t]));
+  .flatMap((t) => (PRODUCTS.includes(t) ? ETAPES(t).map((s) => `${t}-${s}`) : [t === 'home' ? 'accueil' : t]));
 const seuil = +(opt.seuil || 11);
 
 (async () => {

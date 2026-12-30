@@ -19,7 +19,7 @@ const dir = path.resolve(pos[0]), out = path.resolve(pos[1]);
 const cols = +(opt.colonnes || 5), tw = +(opt.largeur || 400), suffix = opt.suffixe === true ? '' : String(opt.suffixe || '');
 
 (async () => {
-  const order = ['accueil', ...['devis', 'cockpit', 'atelier', 'client'].flatMap((p) => [1, 2, 3, 4, 5, 6, 7].map((s) => `${p}-${s}`))];
+  const order = ['accueil', ...['devis', 'cockpit', 'atelier', 'client'].flatMap((p) => Array.from({ length: p === 'atelier' ? 8 : 7 }, (_, i) => i + 1).map((s) => `${p}-${s}`))];
   let files = order.map((n) => [n, path.join(dir, n + suffix + '.png')]).filter(([, f]) => fs.existsSync(f));
   // dossier quelconque : toutes ses images, par ordre de nom
   if (!files.length) files = fs.readdirSync(dir).filter((f) => /\.png$/i.test(f)).sort().map((f) => [f.replace(/\.png$/i, ''), path.join(dir, f)]);

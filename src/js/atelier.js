@@ -1,6 +1,6 @@
 /* =============================================================================
    ATELIER · produit 03, côté équipe, sur tablette (ink). Sélecteurs préfixés at-.
-   Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie.
+   Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie. L'écran 8, la cour, a ses propres fichiers (atelier.parc-*.js).
    Chaque écran repart de son état de départ à l'entrée (MO.onEnter). Minuteries :
    MO.later et MO.every seulement, annulées par le lecteur quand on change d'écran.
    L'équipe ne voit aucun chiffre financier, sauf le prix public d'une réservation.

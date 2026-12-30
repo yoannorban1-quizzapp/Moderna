@@ -44,10 +44,11 @@ const root = path.join(__dirname, '..');
 const file = 'file://' + (opt.file ? path.resolve(String(opt.file)) : path.join(root, 'index.html'));
 const sizes = String(opt.tailles || '1920x1080,1440x900,1366x768,1024x768').split(',').map((s) => s.trim()).filter(Boolean);
 const PRODUCTS = ['devis', 'cockpit', 'atelier', 'client'];
-const ALL = ['accueil', ...PRODUCTS.flatMap((p) => [1, 2, 3, 4, 5, 6, 7].map((s) => `${p}-${s}`))];
+const ETAPES = (p) => Array.from({ length: p === 'atelier' ? 8 : 7 }, (_, i) => i + 1);
+const ALL = ['accueil', ...PRODUCTS.flatMap((p) => ETAPES(p).map((s) => `${p}-${s}`))];
 const targets = opt.ecrans
   ? String(opt.ecrans).split(',').map((s) => s.trim()).filter(Boolean)
-    .flatMap((t) => (PRODUCTS.includes(t) ? [1, 2, 3, 4, 5, 6, 7].map((s) => `${t}-${s}`) : [t === 'home' ? 'accueil' : t]))
+    .flatMap((t) => (PRODUCTS.includes(t) ? ETAPES(t).map((s) => `${t}-${s}`) : [t === 'home' ? 'accueil' : t]))
   : ALL;
 const refDir = path.resolve(root, String(opt.ref || '.work/ref'));
 const outDir = path.resolve(root, String(opt.out || (mode === 'ref' ? '.work/ref' : '.work/cmp')));
