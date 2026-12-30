@@ -143,6 +143,14 @@
   /* e est-il le second appui d'un double toucher (ou d'un double clic) dont a est le premier ? Moins de 500 ms après, la durée des autres
      produits, et au même endroit. Au clavier, detail vaut 0 */
   const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
+  /* Double clic sur une commande : le second appui tombe souvent sur ce que le premier vient de découvrir. Il ne surligne pas un mot et ne
+     déplace pas le focus que l'écran vient de poser. Un double clic sur un simple texte le surligne toujours */
+  const dev = $('.device[data-product="' + P + '"]');
+  if (dev) {
+    let cmd = null; // le dernier appui sur une commande
+    dev.addEventListener('click', (e) => { cmd = twice(e, cmd) || e.target.closest('button,.at-veil') ? tap(e) : null; }, true);
+    dev.addEventListener('mousedown', (e) => { if (twice(e, cmd)) e.preventDefault(); }, true);
+  }
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
