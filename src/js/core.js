@@ -723,9 +723,18 @@
     t.innerHTML = html;
     // l'icône, puis une phrase d'un seul tenant : une date insécable au milieu du texte y ferait sinon sa propre colonne
     const words = Array.from(t.childNodes).filter((n) => n.nodeName !== 'svg');
-    if (words.length > 1) { const say = document.createElement('span'); say.append(...words); t.append(say); }
+    let say = words[0];
+    if (words.length !== 1 || say.nodeType !== 1) { say = document.createElement('span'); say.append(...words); t.append(say); }
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
     host.appendChild(t);
+    // un long message se partage entre ses lignes (base.css) et la capsule se resserre sur la plus longue ; une fois resserrée, le
+    // partage peut encore s'améliorer : deux passes
+    const run = document.createRange(), k = say.getBoundingClientRect().width / say.offsetWidth || 1;
+    run.selectNodeContents(say);
+    for (let i = 0; i < 2; i++) {
+      const lines = Array.from(run.getClientRects());
+      if (lines.length) say.style.width = Math.ceil((Math.max(...lines.map((o) => o.right)) - Math.min(...lines.map((o) => o.left))) / k) + 1 + 'px';
+    }
     seatToast();
     // il paraît (.on) une fois sa place arrêtée : le bouton ou le panneau d'où il part vient souvent de changer
     setTimeout(() => { seatToast(); void t.offsetWidth; t.classList.add('on'); }, 60);
