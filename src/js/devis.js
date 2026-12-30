@@ -293,8 +293,10 @@
       if (playing) finish();
       thumbs[cur].classList.remove('done');
       sync();
-      /* « Reprendre » disparaît et le déclencheur revient : au clavier, le focus le suit */
+      /* « Reprendre » disparaît et le déclencheur revient : au clavier, le focus le suit ; sur un téléphone tenu couché,
+         il revient sous le fondu : on le remonte, sans lui l'estimation ne part pas. Partout ailleurs il est déjà en vue */
       if (e.detail === 0) $('#dv-shoot', s4).focus({ preventScroll: true });
+      above($('#dv-shoot', s4), 22);
     });
     $('#dv-shoot', s4).addEventListener('click', (e) => {
       if (playing) finish(); else shoot(cur);
