@@ -65,6 +65,13 @@
     const over = (el.getBoundingClientRect().bottom - r.bottom) / k + (gap || 30);
     if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
   };
+  /* Appareil tourné, barre du navigateur repliée : core.js recalcule le fondu bas au redimensionnement, avant que le téléphone
+     ait pris sa nouvelle taille. Un écran qui tient en entier garderait un bas estompé sans raison : on redemande le calcul,
+     par l'événement que core.js écoute déjà, dès que le corps d'un écran change de taille */
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver((l) => l.forEach((e) => e.target.dispatchEvent(new Event('scroll'))));
+    $$('.screen[data-product="devis"] .m-body').forEach((b) => ro.observe(b));
+  }
   /* champ à compléter : le message s'affiche sous les champs, le champ est désigné et reçoit le focus */
   const refuse = (err, field, msg) => {
     field.setAttribute('aria-invalid', 'true');
