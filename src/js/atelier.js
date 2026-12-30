@@ -339,6 +339,7 @@
     ['18 h', 'm4', 'jantes de retour vers 15 h'],
     ['18 h', 'mini', 'attendue vers 8 h 45'],
   ];
+  const HOURS = DEPARTS.map((d) => d[0]).filter((h, k, a) => a.indexOf(h) === k);
   const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
     const enc = c.st === 'enc';
@@ -373,7 +374,8 @@
       '<header class="at-dep-hd">' + ico('flag') + '<div><h2 id="at-dep-t">Départs prévus aujourd\'hui</h2><span class="at-dep-sub">' + t('heure annoncée au client') + '</span></div><b class="at-col-n" id="at-dep-n">' + DEPARTS.length + '</b></header>' +
       '<ul class="at-dep-l">' + DEPARTS.map((d) => {
         const c = carById(d[1]);
-        return '<li><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0] + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
+        /* data-h : le rang de l'heure annoncée. En mode lecture une heure ne s'écrit qu'une fois, devant ses voitures */
+        return '<li data-h="' + HOURS.indexOf(d[0]) + '"><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0] + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
           '<b class="at-dep-h">' + t(d[0]) + '</b><span class="at-dep-m"><i class="at-dot" aria-hidden="true"></i>' + esc(carName(c)) + '</span>' +
           '<span class="at-dep-s' + (d[3] ? ' at-dep-s--' + d[3] : '') + '">' + t(d[2]) + '</span></button></li>';
       }).join('') + '</ul><p class="at-col-none at-dep-none" hidden>Aucun départ pour ces prestations</p></section>';
@@ -381,6 +383,11 @@
   /* quatre colonnes : les arrivées (attendus, sur place), les voitures en cours sur deux files,
      hors du garage et terminés, puis les départs du jour et les rendus */
   const TRACKS = [['att', 'sur'], ['enc'], ['hors', 'ter'], ['dep', 'ren']];
+  /* mode lecture : trois colonnes, le trajet d'une voiture dans le garage. Ce qui entre, l'atelier, ce qui sort ; en tête de la
+     première, celle qui attend déjà. Sur téléphone les colonnes se suivent : l'ordre du HTML, de l'affichage et du clavier est le même */
+  const TRACKS_READ = [['sur', 'att', 'hors'], ['enc'], ['dep', 'ter', 'ren']];
+  const tracks = () => readVp() ? TRACKS_READ : TRACKS;
+  const group1 = (el, id) => $(id === 'dep' ? '.at-dep' : '.at-col--' + id, el);
   function board(el) {
     const host = $('#at-board', el);
     let n = 0;
@@ -390,9 +397,35 @@
         '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1]) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
     };
-    host.innerHTML = TRACKS.map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
+    host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.length;
+  }
+  /* mode lecture : le sommaire, un nombre par état et pour les départs, chacun mène à son groupe. La feuille ne le montre que
+     sur téléphone, où les groupes se suivent sur plusieurs hauteurs d'écran ; au-delà, les trois colonnes se lisent d'un regard.
+     Ses nombres sont ceux des groupes, filtre compris */
+  const SHORT = { att: 'Attendus', sur: 'Sur place', hors: 'Dehors', enc: 'En cours', dep: 'Départs prévus', ter: 'Terminés', ren: 'Rendus' };
+  function summary1(el) {
+    let nav = $('.at-som', el);
+    if (!readVp()) { if (nav) nav.remove(); return; }
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'at-som';
+      nav.setAttribute('aria-label', 'Aller à un groupe de voitures');
+      nav.innerHTML = [].concat(...TRACKS_READ).map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
+      $('#at-board', el).before(nav);
+    }
+    $$('[data-go]', nav).forEach((b) => { b.firstChild.textContent = b.dataset.nb = $('.at-col-n', group1(el, b.dataset.go)).textContent; });
+  }
+  /* le lecteur entre en mode lecture, ou en sort, sans changer d'écran : les groupes changent de colonne ; le filtre et le focus restent */
+  function place1(el) {
+    const host = $('#at-board', el), want = tracks(), had = document.activeElement;
+    if (host.children.length && host.children.length !== want.length) {
+      const groups = want.map((tr) => tr.map((id) => group1(el, id)));
+      host.replaceChildren(...groups.map((g) => { const d = document.createElement('div'); d.className = 'at-trk'; d.append(...g); return d; }));
+      if (host.contains(had)) had.focus({ preventScroll: true });
+    }
+    summary1(el);
   }
   function filter1(el, fam) {
     fam1 = fam;
@@ -417,6 +450,7 @@
     if (dz) dz.hidden = deps > 0;
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.filter((c) => fam === 'all' || c.fam === fam).length;
+    summary1(el);
   }
   function drawerHtml(c) {
     const st = ST[c.st];
@@ -466,13 +500,22 @@
         return;
       }
       const f = e.target.closest('#at-fam [role="radio"]');
-      if (f) filter1(el, f.dataset.fam);
+      if (f) { filter1(el, f.dataset.fam); return; }
+      /* le sommaire : le groupe vient en haut de la zone et prend le focus ; la suite se lit et se parcourt depuis lui */
+      const go = e.target.closest('.at-som [data-go]'), vp = readVp();
+      if (!go || !vp) return;
+      const g = group1(el, go.dataset.go), h = $('h2', g);
+      vp.scrollBy({ top: g.getBoundingClientRect().top - vp.getBoundingClientRect().top, behavior: reduced() ? 'auto' : 'smooth' });
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
     });
     MO.onEnter(P, 1, () => {
       drawer1.reset();
       board(el);
       filter1(el, 'all');
     });
+    /* après le calcul du lecteur, comme sur l'écran 4 */
+    window.addEventListener('resize', () => requestAnimationFrame(() => { if (here(1)) place1(el); }));
   });
 
   /* =====================================================================
