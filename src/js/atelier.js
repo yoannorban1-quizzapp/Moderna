@@ -77,7 +77,7 @@
   const whoHtml = (w) => w === 'team'
     ? '<span class="at-who at-who--lock">' + ico('users') + '<span><b>Toute l\'équipe</b><small>affichage sans code</small></span></span>'
     : w
-      ? '<span class="at-who"><span class="at-av" aria-hidden="true">' + esc(w[0]) + '</span><span><b>' + esc(w[1]) + '</b><small>' + t(w[2]) + '</small></span></span>'
+      ? '<span class="at-who"><span class="at-av" aria-hidden="true">' + esc(w[0]) + '</span><span><b>' + esc(w[1]) + '</b><small>' + t(w[2]).replace(/(\s·\s.*)$/, '<span class="at-who-c">$1</span>') + '</small></span></span>'
       : '<span class="at-who at-who--lock">' + ico('lock') + '<span><b>Verrouillée</b><small>code personnel</small></span></span>';
   function bar(host) {
     const b = BARS[host.dataset.atBar] || BARS.entree;
@@ -1246,7 +1246,7 @@
       send.disabled = true;
       send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + SENT_H) + '</span>';
       /* les trois créneaux de l'invitation : aucun ne décale la cabine, réservée à 14 h */
-      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' · 12 h 30, 13 h 00 ou 13 h 30');
+      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' : 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
       seeAt = Date.now();

@@ -496,10 +496,11 @@
   const BARS = '.m-cta,.tabbar,.at-flow,.at-now';
   const isBar = (n, z) => seen(n) && (n.matches('.m-cta,.tabbar') || (getComputedStyle(n).position === 'sticky' && n.offsetWidth > z.width / 2 && Math.abs(n.getBoundingClientRect().bottom - z.bottom) < 90));
   /* ce qui doit rester visible sous un élément posé sur l'écran. bar : cette barre ;
-     full : les boutons pleins que l'on voit quand cette barre n'en porte pas, ou tous les boutons du panneau ouvert. La fiche ne
+     full : les boutons pleins que l'on voit quand cette barre n'en porte pas (et « Voir ce que reçoit la cliente », qui prend leur
+     place une fois la photo envoyée), ou tous les boutons du panneau ouvert. La fiche ne
      compte que ceux que l'on voit presque entiers ; un message, tous (any) : il laisserait dépasser un bout de bouton */
   function actions(z, panel, any) {
-    const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])';
+    const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])';
     const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
     const n = s && $$(BARS, s).find((e) => isBar(e, z));
     return {

@@ -35,8 +35,8 @@
                 Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants
                 (.at-platein, la grande plaque, est un conteneur à elle seule : elle ne contient aucun panneau).
    Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
-   Ordre        celui du HTML, sauf l'écran 7 sur téléphone, où l'action passe devant la liste (order:-1) : les blocs déplacés
-                ne contiennent aucune commande, l'ordre de tabulation reste celui de l'affichage.
+   Ordre        celui du HTML. Un bloc déplacé (grid-area, order) ne contient aucune commande, ou garde l'ordre de tabulation
+                de ce que l'on voit.
    Fichiers     atelier.lecture-0.css : ce fichier, commun. atelier.lecture-1.css à -7.css : un par écran.
    ============================================================================= */
 .device--tablet{--lecture:1}
@@ -86,6 +86,10 @@
   .player.is-read .at-nav>*{padding:0 12px}
   .player.is-read .at-who-h{flex:1 1 0;justify-content:flex-end}
 }
+/* un rôle en deux parties (« Peintre · connecté par son code ») : la seconde s'efface aux largeurs où elle ferait trois lignes
+   de la pastille, sur l'écran extérieur d'un pliable (344 px) et juste au-dessus du passage à une seule ligne */
+@container at-bar (max-width:334px){.player.is-read .at-who-c{display:none}}
+@container at-bar (min-width:748px) and (max-width:779px){.player.is-read .at-who-c{display:none}}
 /* téléphone en paysage : une barre de deux lignes prendrait le tiers de la hauteur. Une seule ligne : l'emblème, les
    onglets sans icône, qui est connecté, l'heure */
 @media (max-height:479px) and (min-width:540px){
