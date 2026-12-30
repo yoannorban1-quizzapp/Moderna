@@ -1234,8 +1234,9 @@
       send.disabled = false;
       send.focus({ preventScroll: true });
       /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu.
-         À la souris ou au doigt, la vue ne bouge pas : l'emplacement de la photo reste entier, avec son heure de prise */
-      if (send.matches(':focus-visible')) reveal(send, 8);
+         À la souris ou au doigt, la vue ne bouge pas : l'emplacement de la photo reste entier, avec son heure de prise.
+         En mode lecture non plus : « Envoyer » prend la place exacte de « Photo d'étape » (atelier.lecture-7.css) */
+      if (!readVp() && send.matches(':focus-visible')) reveal(send, 8);
     });
     $('#at-send', el).addEventListener('click', () => {
       if (!s7.shot || s7.sent) return;
@@ -1250,13 +1251,31 @@
       see.hidden = false;
       seeAt = Date.now();
       see.focus({ preventScroll: true });
-      /* mode lecture : la page défile, le bouton qui vient d'apparaître sous « Envoyé » peut tomber sous le bas de la vue ; il y revient en entier */
-      if (readVp()) reveal(see, 8);
-      MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
+      /* mode lecture : tout se lit sur place (le cachet « Envoyé » à côté du nom, l'invitation dans l'étape, ce bouton à la place d'« Envoyer ») :
+         un message en bas de la zone le répéterait, posé sur l'étape qui vient de changer */
+      if (!readVp()) MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
     /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
     $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
+  });
+  /* mode lecture : un seul bouton, collé au bas de la zone, change de rôle sous le doigt (atelier.lecture-7.css) */
+  safe('photo, mode lecture', () => {
+    const el = scr(7);
+    let shotAt = -Infinity;
+    /* ce que le bouton change est sur la carte : si la page a défilé plus bas, elle y remonte */
+    const card = () => {
+      const vp = readVp(), ph = $('.at-photo-done', el);
+      if (vp && ph && ph.getBoundingClientRect().top < vp.getBoundingClientRect().top) vp.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    el.addEventListener('click', (e) => {
+      const b = readVp() && e.target.closest('#at-shoot,#at-send');
+      if (!b) return;
+      if (b.id === 'at-shoot') shotAt = e.timeStamp;
+      /* « Envoyer » vient de prendre la place de « Photo d'étape » : le second appui d'un double toucher n'envoie rien (au clavier, detail vaut 0) */
+      else if (e.detail !== 0 && e.timeStamp - shotAt < 500) { e.stopPropagation(); return; }
+      requestAnimationFrame(card); // après les écouteurs des deux boutons
+    }, true);
   });
 
   /* ---------- toutes les barres, puis l'heure de chaque écran (cet appel passe avant ceux des écrans : ils lisent now()) ---------- */
