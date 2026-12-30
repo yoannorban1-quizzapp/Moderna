@@ -160,18 +160,6 @@ svg{display:block}
 .plate--s::before{width:10px;font-size:6px;padding-bottom:2px}
 .plate--s>span{padding:0 6px}
 .car{width:100%;height:auto;overflow:visible}
-.shot{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;aspect-ratio:4/3;--paint:#C9C6BD;
-  background:
-    linear-gradient(104deg,transparent 26%,rgba(255,255,255,.6) 42%,rgba(255,255,255,.1) 47%,transparent 62%),
-    linear-gradient(172deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.22) 72%,rgba(0,0,0,.42) 100%),
-    var(--paint)}
-.shot::before{content:"";position:absolute;left:-20%;right:-20%;top:52%;height:22%;transform:rotate(-5deg);background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.2) 52%,rgba(255,255,255,.32) 58%,rgba(255,255,255,0))}
-.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 85% at 82% 112%,rgba(0,0,0,.42),transparent 62%)}
-.shot--primer{background:linear-gradient(172deg,#A3A5A4,#858887 58%,#6E7170)}
-.shot--primer::before{background:repeating-linear-gradient(96deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.05) 2px 5px);top:0;height:100%;transform:none;left:0;right:0}
-.shot--booth{background:linear-gradient(180deg,#F6FAFC 0%,#D5E1E8 34%,#9FB0BA 70%,#77878F 100%)}
-.shot--booth::before{top:0;height:38%;left:8%;right:8%;transform:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 22%,rgba(255,255,255,0) 22% 26%)}
-.shot .fx{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .shot-tag{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(20,20,22,.5);color:#fff;font:500 11px/1 var(--f-ui);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6)}
 .m{position:relative;height:100%;display:flex;flex-direction:column;color:var(--text);transition:--tint .8s ease;
   background:
@@ -1655,8 +1643,6 @@ svg{display:block}
 .ck-seq--rdv span{margin-left:0}
 .ck-seq-foot{flex-direction:column;align-items:stretch;gap:5px;white-space:normal}
 .ck-seq-foot p{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.ck-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ck-shots .shot{border-radius:9px;aspect-ratio:5/4}
 .ck-fil{flex:none;padding:4px 12px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface-2);box-shadow:var(--ck-glass)}
 .ck-fil dl{display:grid;grid-template-columns:auto auto;align-items:center;gap:1px 10px;font-size:11px;line-height:1.25;white-space:nowrap}
 .ck-fil dt{color:var(--text-2)}

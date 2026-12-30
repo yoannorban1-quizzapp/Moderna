@@ -557,8 +557,6 @@
 .ck-seq--rdv span{margin-left:0}
 .ck-seq-foot{flex-direction:column;align-items:stretch;gap:5px;white-space:normal}
 .ck-seq-foot p{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.ck-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ck-shots .shot{border-radius:9px;aspect-ratio:5/4}
 
 /* ---------- 5 · Planning ---------- */
 /* Fil rouge : les deux durées de la 911, celle de l'atelier et celle annoncée à la cliente */
