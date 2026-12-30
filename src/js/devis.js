@@ -89,6 +89,13 @@
     above(err);
   };
   const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = true; };
+  /* la touche Entrée du clavier du téléphone fait ce qu'elle annonce (enterkeyhint dans devis.html) : « suivant » mène au champ
+     suivant, le dernier champ envoie la demande (écran 1) ou referme le clavier (écran 6) */
+  const enter = (fields, last) => fields.forEach((f, i) => f.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (fields[i + 1]) fields[i + 1].focus(); else last(f);
+  }));
 
   /* ---------- 1 · le site : prix en ligne, rendez-vous PPF, estimation sur photos ---------- */
   const s1 = screen(1);
@@ -140,11 +147,8 @@
       above(ok, 22); // un peu plus haute que le bouton : on ne défile que si le fondu la touche
     };
     go.addEventListener('click', send);
-    [nom, tel].forEach((f) => {
-      f.addEventListener('input', () => accept(err, [f]));
-      // Entrée dans un champ envoie la demande, comme le bouton
-      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-    });
+    [nom, tel].forEach((f) => f.addEventListener('input', () => accept(err, [f])));
+    enter([nom, tel], send);
     MO.onEnter('devis', 1, reset);
     resets.push(() => { nom.value = nom.defaultValue; tel.value = tel.defaultValue; });
   }
@@ -442,6 +446,7 @@
       const b = e.target.closest('.dv-civ-b');
       if (b) { S.contact.civilite = b.textContent; civ.forEach((x) => radio(x, x === b)); }
     });
+    enter(fields, (f) => f.blur());
     form.addEventListener('submit', (e) => e.preventDefault()); // aucun envoi : la maquette ne sort pas de la page
     $('#dv-known', s6).addEventListener('click', () => MO.toast(
       icon('user', 'i--s') + '<span class="dv-toast">Déjà client' + NB + ': connectez-vous,<br>vos coordonnées se remplissent seules.</span>', 3200));
