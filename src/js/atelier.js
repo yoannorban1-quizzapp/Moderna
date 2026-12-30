@@ -138,17 +138,21 @@
     });
   }
 
+  /* le second appui d'un double toucher ou d'un double clic : moins de 350 ms après le premier, d'après l'heure des deux appuis (timeStamp)
+     et non celle de leur traitement, qu'un téléphone lent retarde. Au clavier, detail vaut 0 */
+  const twice = (e, since) => e.detail !== 0 && e.timeStamp - since < 350;
+
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
   function overlay(step, veil, panel, first) {
     /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
-    let opener = null, back = null, moved = false;
+    let opener = null, back = null, moved = false, openedAt = -Infinity;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
-      open: (html, from) => {
-        opener = from || null; moved = false;
+      open: (html, from, e) => {
+        opener = from || null; moved = false; openedAt = e.timeStamp;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -174,8 +178,11 @@
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
-    veil.addEventListener('click', o.close);
-    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
+    /* un double appui sur la carte ouvre le panneau sans le refermer : son second appui tombe sur le voile, ou sur « Fermer ».
+       Le voile ne retire pas le focus au panneau */
+    veil.addEventListener('mousedown', (e) => e.preventDefault());
+    veil.addEventListener('click', (e) => { if (!twice(e, openedAt)) o.close(); });
+    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]') && !twice(e, openedAt)) o.close(); });
     /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
@@ -455,7 +462,7 @@
         if (!c) return;
         $$('[data-car].is-open', el).forEach((x) => x.classList.remove('is-open'));
         card.classList.add('is-open');
-        drawer1.open(drawerHtml(c), card);
+        drawer1.open(drawerHtml(c), card, e);
         return;
       }
       const f = e.target.closest('#at-fam [role="radio"]');
@@ -784,12 +791,15 @@
   }
   safe('fiche', () => {
     const el = scr(4);
-    $('#at-go', el).addEventListener('click', () => {
+    let goAt = -Infinity;
+    $('#at-go', el).addEventListener('click', (e) => {
+      /* un double appui démarre la fiche sans terminer aussitôt l'étape 1 (l'histoire sauterait à 9 h 36) ; sur la dernière étape, il ne la rejoue pas */
+      if (twice(e, goAt)) return;
       if (s4.cur >= SHEET.length) { start4(el); return; } // « Rejouer la fiche »
       if (!s4.run) {
         s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
-          s4.start = true;
+          s4.start = true; goAt = e.timeStamp;
           wait4(el);
           MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
@@ -799,7 +809,7 @@
         s4.run = false;
         s4.cur++;
         if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
-        else if (s4.cur >= SHEET.length) MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000);
+        else if (s4.cur >= SHEET.length) { goAt = e.timeStamp; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -909,7 +919,7 @@
     const el = scr(5);
     modal5 = overlay(5, $('#at-veil-5', el), $('#at-modal-5', el), '.at-motif');
     el.addEventListener('click', (e) => {
-      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force')); return; }
+      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force'), e); return; }
       const m = e.target.closest('.at-motif');
       if (m) {
         motif5 = MOTIFS[+m.dataset.m];
