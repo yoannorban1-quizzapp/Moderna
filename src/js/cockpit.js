@@ -1369,8 +1369,9 @@
     }
     let eves = [];
     /* Mode lecture : le planning montre les postes et une fenêtre de jours qui se suivent (un seul sur téléphone, trois ou
-       quatre au-delà). data-de, sur #ck-plan, est le premier jour de la fenêtre (1 lundi … 6 samedi) : cockpit.lecture-5.css
-       masque les autres colonnes, et décide de la taille de la fenêtre, lue ici dans la page (têtes de jour visibles).
+       quatre au-delà, toute la semaine dès 816 px). data-de, sur #ck-plan, est le premier jour de la fenêtre (1 lundi …
+       6 samedi) : cockpit.lecture-5.css replie les autres colonnes, et décide de la taille de la fenêtre, lue ici dans la
+       page (têtes de jour visibles).
        La bande des jours (.ck-days) n'existe qu'en mode lecture : six boutons, ceux de la fenêtre allumés ; un appui
        amène le jour dans la fenêtre. Le dernier jour demandé (« vu ») y reste quand la fenêtre change de taille : à la
        rotation, on ne perd pas le jour qu'on regardait. Aux tailles figées data-de ne sert à rien, et la bande n'est
