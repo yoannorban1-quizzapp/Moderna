@@ -453,8 +453,17 @@
      390 × 681   téléphone (fenêtre de 390 × 760)          390 × 620   pliable tenu debout (690 × 700)
      360 × 561   petit téléphone (360 × 640)               440 × 480   pliable tenu couché (829 × 560)
    À l'arrivée, sans défiler, on voit ce que l'écran a à dire et le geste qui fait avancer ; ce qui reste à lire se voit coupé
-   franchement, jamais noyé dans le fondu. Quatre paliers, du plus haut au plus bas ; chacun ajoute aux précédents.
+   franchement, jamais noyé dans le fondu. Quatre paliers, du plus haut au plus bas ; chacun ajoute aux précédents. Avant eux, un
+   réglage pour l'écran un peu plus haut que le cadre ; après eux, un pour le téléphone couché.
    ============================================================================= */
+
+/* ---------- 0. Un peu plus haut que le cadre (pliable debout en plein écran, 390 × 749 ; grand téléphone) : les derniers restes de défilement rentrent ---------- */
+@container ec (min-height:720px) and (max-height:800px){
+  .ec-nowphoto{aspect-ratio:auto;height:116px}
+  .ec-resti .m-body{gap:9px;padding-bottom:8px}
+  .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
+  .ec-remise .m-body{gap:9px;padding-bottom:10px}
+}
 
 /* ---------- 1. Moins haut que le cadre : rien sous 12 px (11 px pour un surtitre), et les derniers restes de défilement rentrent ---------- */
 @container ec (max-height:710px){
@@ -512,8 +521,8 @@
   .ec-ref,.ec-recall{padding:10px 14px}
 }
 
-/* ---------- 2. Moins de 640 px : pliable debout, petit téléphone, pliable couché ---------- */
-@container ec (max-height:640px){
+/* ---------- 2. 670 px au plus : pliable debout, petit téléphone, pliable couché ---------- */
+@container ec (max-height:670px){
   .m-top,.ec-home .m-top{min-height:46px;padding-top:5px;padding-bottom:3px}
   .m-cta{padding-top:8px;padding-bottom:12px}
   .btn--lg{height:52px}
