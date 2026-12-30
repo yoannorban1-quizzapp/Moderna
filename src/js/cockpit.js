@@ -829,7 +829,7 @@
       map.innerHTML = flow.stages.map((s, k) => {
         const mine = cars.filter((c) => c[0] === k), n = mine.length, jam = n > s[1];
         return '<button type="button" data-stage="' + k + '"' + (jam ? ' class="is-jam"' : '') + ' aria-label="' +
-          esc(s[0] + ', ' + n + ' véhicule' + (n > 1 ? 's' : '') + ' pour ' + s[1] + ' places' + (jam ? ', goulot' : '')) + '"><b>' + n + '/' + s[1] + '</b>' +
+          esc(s[0] + ', ' + n + '/' + s[1] + (jam ? ', goulot' : '')) + '"><b>' + n + '/' + s[1] + '</b>' +
           mine.map((c, j) => (jam && j === s[1] ? '<u></u>' : '') + '<i class="is-' + c[7] + '" data-v="' + cars.indexOf(c) + '"></i>').join('') +
           '<i></i>'.repeat(Math.max(0, s[1] - n)) +
           (jam ? '<span>' + esc(s[0]) + '<span class="ck-jam">' + ico('alert') + 'Goulot</span></span>' : '') + '</button>';
