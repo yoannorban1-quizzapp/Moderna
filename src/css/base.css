@@ -449,7 +449,7 @@ svg{display:block}
 .player[data-kind="desk"] .note-kline{min-height:18px}
 .player[data-kind="desk"] .note-v{font-size:13.500px;line-height:1.4}
 .player[data-kind="desk"] .note-b .note-v{font-size:15px}
-.player[data-kind="desk"] .verdict{height:18px;font-size:11px}
+.player[data-kind="desk"] .notes .verdict{height:18px;font-size:11px}
 .player[data-kind="desk"] .verdict-note{margin-top:0;font-size:12px;line-height:1.4}
 
 /* barre du bas : une capsule de verre qui flotte */
@@ -542,7 +542,7 @@ svg{display:block}
   .home-top .demo-flag{padding:7px 10px;letter-spacing:0}
   .demo-for{display:none}
   .hero{flex:none;margin-bottom:-12px;container-type:normal}
-  .hero-car{width:100%}
+  .hero-car{width:min(100%,calc(46vh*400/164))} /* téléphone couché : la voiture laisse voir les produits */
   .products{grid-template-columns:minmax(0,1fr);gap:8px}
   .pcard{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:2px 9px;padding:11px 14px 12px 15px}
   .pcard-head{display:contents}
