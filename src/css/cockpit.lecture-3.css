@@ -13,8 +13,8 @@
 
    Ordre de lecture voulu, le même partout : 7,2 jours et où ils partent ; 5,6 jours si… ; levier par levier ; ce que
    l'atelier en ferait ; les durées mesurées.
-     s   une colonne. Les deux chiffres tiennent dans la première vue à 390 px. L'afficheur du délai simulé reste collé en haut
-         tant que les leviers défilent : on bascule un levier, le chiffre change sous les yeux. Un levier tient sur deux étages.
+     s   une colonne. Les deux chiffres tiennent dans la première vue à 390 px. Un levier tient sur deux étages, l'attente puis
+         son remède.
      m   la mesure à gauche du pli, la simulation à droite, ligne à ligne : 7,2 j et 5,6 j sur la même ligne de pied, la barre à
          hauteur de la jauge. Les leviers en tableau : les attentes à gauche du pli, les leviers à droite.
      l   la même chose ; la mesure prend la place que la simulation laisse. Tout tient au-dessus du fondu à 829 × 560.
@@ -25,6 +25,8 @@
      dans la petite barre de chaque rangée, à la même échelle d'une rangée à l'autre.
      Les réglages sont dans la carte qu'ils font bouger, sous la question qu'ils posent : elle remplace l'étiquette « Simuler »
      (le groupe garde son nom, « Leviers à simuler », pour un lecteur d'écran).
+     On bascule un levier, le délai simulé change sous les yeux, où que l'on soit dans la liste : l'afficheur collé en haut (s), le
+     total collé en bas (m, l).
      Rien ne bouge sous le doigt : ce qui change de longueur avec les leviers a sa place réservée, ou vient après eux.
      Un seul axe à droite en m et l : le résultat, les leviers, le total et le plafond des cabines partent du même trait.
    ============================================================================= */
@@ -85,7 +87,7 @@
 }
 /* le sur-titre en deux lignes se coupe à son second point médian (.ck-sep, posé par cockpit.js), qui disparaît */
 @media (max-width:381px),(min-width:617px) and (max-width:777px){
-  .player.is-read .ck-main--goul .ck-sep{display:block;height:0;overflow:hidden}
+  .player.is-read .ck-main--goul .ck-sep{display:block;height:0;visibility:hidden}
 }
 
 /* ---------- Les deux chiffres ----------
@@ -106,9 +108,8 @@
 }
 .player.is-read .ck-sim-was{gap:4px;padding:0;font-size:13px;line-height:1.3}
 .player.is-read:not([data-read="s"]) .screen[data-product="cockpit"] .ck-sim-was .chip{padding:0 8px;gap:4px;font-size:11.500px} /* « 2,6 jours de moins par véhicule » tient à droite du chiffre dès 686 px de fenêtre */
-/* s : l'afficheur. Il a sa place dans la carte (.ck-simc::after, 66 px), et reste en haut de la vue jusqu'au dernier levier */
-.player.is-read[data-read="s"] .ck-sim-d{position:sticky;top:8px;z-index:2;align-self:start;align-items:center;height:66px;margin-inline:7px;padding:0 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid)}
-.player.is-read[data-read="s"] :is(#ck-presets button,.ck-lever){scroll-margin-top:84px}
+/* s : l'afficheur a sa place dans la carte (.ck-simc::after, 66 px) */
+.player.is-read[data-read="s"] .ck-sim-d{align-self:start;align-items:center;height:66px;margin-inline:7px;padding:0 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow)}
 .player.is-read .ck-seg>span{scroll-margin-top:12px}
 
 /* ---------- La barre des sept temps ----------
@@ -159,8 +160,8 @@
 .player.is-read .ck-lev-row .ck-ba-v::before,.player.is-read .ck-lev-row .ck-ba-v::after{content:"";position:absolute;left:var(--x);bottom:3px;width:calc(var(--u)*var(--m));height:7px;border-radius:2px;background:var(--ck-ink)}
 .player.is-read .ck-lev-row .ck-ba-v::after{left:calc(var(--x) + var(--u)*(var(--m) - var(--g)));width:0;background:var(--ok);transition:width .6s var(--ease)}
 .player.is-read .ck-lev-row.is-on .ck-ba-v::after{width:calc(var(--u)*var(--g))}
-/* m, l : le total, sous les mêmes colonnes ; il ferme le tableau, la note n'a plus besoin de filet */
-.player.is-read .ck-lev-tot{display:grid;align-items:center;min-height:50px;margin:4px -8px 0;padding:4px 8px;border-radius:var(--r-m);background:var(--surface-2)}
+/* m, l : le total, sous les mêmes colonnes ; il ferme le tableau, la note n'a plus besoin de filet. Même pièce que l'afficheur du téléphone */
+.player.is-read .ck-lev-tot{display:grid;align-items:center;min-height:52px;margin:4px -8px 0;padding:4px 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow)}
 .player.is-read .ck-tot-d{display:flex;align-items:center;gap:10px}
 .player.is-read .ck-tot-d>b{font-size:24px;font-weight:500;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .player.is-read .ck-tot-d>span{font-size:12px;line-height:1.3;color:var(--text-2);text-wrap:balance}
@@ -177,6 +178,44 @@
 .player.is-read[data-read="s"] .ck-ba-v::before,.player.is-read[data-read="s"] .ck-ba-v::after{top:16px;bottom:auto}
 .player.is-read[data-read="s"] .ck-lever{grid-area:lever}
 .player.is-read[data-read="s"] .ck-lev-g{grid-area:g}
+
+/* ---------- Le délai simulé reste sous les yeux ----------
+   s : l'afficheur reste en haut tant que les leviers défilent. m, l : quand la carte du résultat s'en va, le total prend le relais au
+   bas de la vue, au-dessus du fondu, puis retrouve sa place dans le tableau. Il paraît sous le deuxième levier au pliable couché, sous
+   le quatrième au pliable debout (--avant ; ses deux marges se compensent, elles bornent sa course). Une fenêtre plus haute montre l'un
+   des deux sans rien coller. Téléphone couché : rien ne colle, un message dit le délai (cockpit.js). */
+@media (min-height:480px){
+  .player.is-read[data-read="s"] .ck-sim-d{position:sticky;top:8px;z-index:2}
+  .player.is-read[data-read="s"] :is(#ck-presets button,.ck-lever){scroll-margin-top:84px}
+}
+@media (min-height:480px) and (max-height:749px){
+  .player.is-read:not([data-read="s"]) .ck-lev{--avant:218px}
+  .player.is-read:not([data-read="s"]) .ck-lev-row[data-row="5"]{margin-bottom:calc(-1*var(--avant))}
+  .player.is-read:not([data-read="s"]) .ck-lev-tot{margin-top:calc(var(--avant) + 4px)}
+  .player.is-read:not([data-read="s"]) .viewport.is-cut-top .ck-lev-tot{position:sticky;bottom:44px;z-index:2}
+  .player.is-read:not([data-read="s"]) .ck-lever{scroll-margin-bottom:56px}
+}
+@media (min-height:480px) and (max-height:619px){
+  .player.is-read:not([data-read="s"]) .ck-lev{--avant:109px}
+}
+/* Ce qui passe sous une pièce collée s'efface avant d'en ressortir, et ne prend plus les appuis : rien ne dépasse au-dessus de
+   l'afficheur ni sous le total. L'afficheur s'en va de même avec la carte des leviers. Sans animation-timeline, tout reste plein. */
+@keyframes ck-passe{to{opacity:0;pointer-events:none}}
+@supports (animation-timeline:view()) and (timeline-scope:--ck-lev){
+  @media (min-height:480px){
+    .player.is-read[data-read="s"] .ck-main--goul{timeline-scope:--ck-lev}
+    .player.is-read[data-read="s"] .ck-lev{view-timeline:--ck-lev block;view-timeline-inset:36px 0}
+    .player.is-read[data-read="s"] .ck-lev :is(.ck-card-h,.ck-lev-n,.ck-ba-v,.ck-lever,.ck-lev-g,.ck-lev-foot){animation:ck-passe linear both;animation-timeline:view(block 74px 0);animation-range:exit 40% exit 100%}
+    .player.is-read[data-read="s"] .screen.is-active .ck-main--goul :is(.ck-gauge,.ck-sim-l,.ck-head-r){animation:rise .5s var(--ease) 60ms backwards,ck-passe linear both;animation-timeline:auto,view(block 74px 0);animation-range:normal,exit 40% exit 100%}
+    .player.is-read[data-read="s"] .screen.is-active .ck-sim>.ck-sim-d{animation:rise .5s var(--ease) 60ms backwards,ck-passe linear both;animation-timeline:auto,--ck-lev;animation-range:normal,exit calc(100% - 36px) exit 100%}
+  }
+  @media (min-height:480px) and (max-height:749px){
+    .player.is-read:not([data-read="s"]) .viewport.is-cut-top .ck-lev-row:is([data-row="4"],[data-row="5"]){animation:ck-passe linear both reverse;animation-timeline:view(block 0 96px);animation-range:entry 25% entry 95%}
+  }
+  @media (min-height:480px) and (max-height:619px){
+    .player.is-read:not([data-read="s"]) .viewport.is-cut-top .ck-lev-row:is([data-row="2"],[data-row="3"]){animation:ck-passe linear both reverse;animation-timeline:view(block 0 96px);animation-range:entry 25% entry 95%}
+  }
+}
 
 /* ---------- Ce que l'atelier en ferait ---------- */
 .player.is-read .ck-gains{padding:14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
@@ -206,11 +245,6 @@
   .player.is-read[data-read="s"] .ck-dur tbody th{font-size:14px;font-weight:600}
   .player.is-read[data-read="s"] .ck-dur tfoot th{grid-area:1/1/2/3}
   .player.is-read[data-read="s"] .ck-dur tfoot td{grid-area:1/3!important;text-align:right}
-}
-
-/* ---------- Téléphone couché : rien de collant ---------- */
-@media (max-height:479px){
-  .player.is-read[data-read="s"] .ck-sim-d{position:static}
 }
 
 /* ---------- Pliable étroit (m sous 686 px de fenêtre) ----------
