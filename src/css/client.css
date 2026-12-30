@@ -731,4 +731,7 @@
   .ec-chat-quick{flex-wrap:nowrap;margin:-6px -16px;padding:6px 16px;overflow-x:auto;scrollbar-width:none}
   .ec-chat-quick::-webkit-scrollbar{display:none}
   .ec-chat-quick .chip{flex:none}
+  /* paiement reçu : « Continuer » se voit en entier sans défiler */
+  .ec-paid{gap:6px;padding:12px 20px}
+  .ec-check{width:40px;height:40px}
 }
