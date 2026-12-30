@@ -497,7 +497,7 @@
       slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.', THU_SENT, 'n', 'send'],
       shift: ['Clients prévenus', 'G63 rendue mardi 22, MC20 mercredi 23. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mardi 22, MC20 à mercredi 23. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
-      call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
+      call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 10 h, fiche du devis ouverte.', 'Appel planifié à 10 h pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
       relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
@@ -940,7 +940,7 @@
        leviers 2,6. */
     const WAITS = [
       { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
-      { k: 'Sur place', name: 'Attente sur place', why: 'Arrivée sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Arrivée', name: "Attente à l'arrivée", why: 'Dépôt sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
       { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", mesure: 1.1, lever: 'Passages mieux répartis', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', mesure: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
       { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
@@ -1090,7 +1090,7 @@
           '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
-            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 9 h 30') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 9 h 30' : 'sur rendez-vous') + '</span></div>'
+            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 10 h') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 10 h' : 'sur rendez-vous') + '</span></div>'
             : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6] + (sent ? 1 : 0)) + '<span>' + t(sent ? "à l'instant" : q[7]) + '</span></div>') + '</div>' +
           (lead ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
             : rdv ? btn('data-invite', 'calendar', 'Inviter', 'Invité') : btn('data-nudge', 'send', 'Relancer', 'Envoyée')) + '</div>';
