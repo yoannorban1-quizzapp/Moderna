@@ -108,6 +108,12 @@
   .player.is-read[data-read="s"] #at-pl1{--key:46px;grid-template-columns:var(--col) minmax(0,1fr) 36cqi}
   .player.is-read[data-read="s"] #at-pl1 .at-qty{padding:3px}
 }
+/* étroit et court (320 × 568) : la page se resserre un peu, pour que « Conforme » finisse au-dessus du fondu */
+@media (max-width:355px) and (max-height:600px){
+  .player.is-read .at-main:has(>.at-prod){--py:10px;padding-top:8px}
+  .player.is-read[data-read="s"] .at-head:has(+.at-prod)>.at-head-t{gap:4px;margin-bottom:8px}
+  .player.is-read[data-read="s"] #at-pl1{--key:46px}
+}
 /* confirmé : le nombre reste franc, les deux touches s'effacent, le bouton porte l'état à lui seul (sa pastille dirait le même mot) */
 .player.is-read #at-pl1.is-ok .at-qty{justify-content:center;opacity:1;border-color:transparent;background:rgba(0,0,0,.16)}
 .player.is-read #at-pl1.is-ok .at-qty button,.player.is-read #at-pl1.is-ok .at-st{visibility:hidden}
