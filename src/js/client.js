@@ -228,15 +228,34 @@
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; backLeave(); });
 
-  /* Un fil de messages se lit par le bas : quand l'appareil tourne, il y reste, et sa dernière réponse se lit en entier, sauf si
-     le doigt l'a remonté. Le navigateur retouche le défilement pendant la rotation : seul compte ce qui se passe à la taille
-     connue de l'écran (dim), une fois celle-ci posée (calm). Rend la fonction qui pose le fil en bas. */
+  /* La mise en page bouge sans que personne ait touché l'écran : appareil tourné, fenêtre redimensionnée, polices arrivées. Le
+     lecteur retire et repose alors l'échelle du téléphone, et le navigateur rabat ou décale les défilements au passage. Ce qui
+     avait sa place (keepers : la liste du Suivi, les fils de messages) y revient aussitôt, et un défilement qui survient dans
+     les deux images d'après (stirs > 0) n'est pas un geste. */
+  var stirs = 0, keepers = [];
+  function stir() {
+    stirs++;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { stirs--; }); });
+    keepers.forEach(function (keep) { keep(); });
+  }
+  on(window, 'resize', stir);
+  on(window, 'orientationchange', function () { setTimeout(stir, 200); });   // core.js s'y reprend après le même délai
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(stir);
+    on(document.fonts, 'loadingdone', stir);
+  }
+  new MutationObserver(stir).observe($('.device[data-product="' + P + '"]'), { attributes: true, attributeFilter: ['style'] });
+  var sized = window.ResizeObserver ? new ResizeObserver(stir) : { observe: function () {} };
+
+  /* Un fil de messages se lit par le bas : quand la mise en page bouge, il y reste, et sa dernière réponse se lit en entier, sauf
+     si le doigt l'a remonté. Rend la fonction qui pose le fil en bas. */
   function thread(body, live) {
-    var m = $('.m', body.closest('.screen')), low = true, dim = '', calm = 0;
-    function size() { return m.offsetWidth + '/' + m.offsetHeight; }
+    var low = true;
     function down() { low = true; body.scrollTop = body.scrollHeight; }
-    on(body, 'scroll', function () { if (size() === dim && Date.now() > calm) low = body.scrollHeight - body.clientHeight - body.scrollTop < 4; });
-    if (window.ResizeObserver) new ResizeObserver(function () { dim = size(); calm = Date.now() + 400; if (low && live()) down(); }).observe(m);
+    function keep() { if (low && live()) down(); }
+    on(body, 'scroll', function () { if (stirs) keep(); else low = body.scrollHeight - body.clientHeight - body.scrollTop < 4; });
+    keepers.push(keep);
+    sized.observe($('.m', body.closest('.screen')));
     return down;
   }
 
@@ -368,11 +387,9 @@
   on(recRow, 'click', function () { s2Top = true; });
   on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
   /* La liste s'ouvre à sa place, sur l'étape en cours, la précédente juste au-dessus : elle ne glisse plus sous le doigt
-     après coup. Tant qu'on ne l'a pas fait défiler (tlAt : où elle a été posée), elle y revient quand l'écran change de
-     hauteur (pliable tourné) ou que les polices arrivent. Le navigateur retouche alors le défilement de lui-même : tant que
-     la liste n'a plus la taille où elle a été posée (tlFor), ce n'est pas un geste, et l'observateur la replace juste après. */
-  var tlBody = $('.m-body', s2), tl = $('.ec-tl', s2), tlAt = null, tlFor = '';
-  function tlDim() { return tlBody.clientHeight + '/' + tl.offsetHeight; }
+     après coup. Tant qu'on ne l'a pas fait défiler (tlAt : où elle a été posée), elle y revient quand la mise en page bouge :
+     pliable tourné, polices arrivées, échelle recalculée. */
+  var tlBody = $('.m-body', s2), tl = $('.ec-tl', s2), tlAt = null;
   function tlPlace() {
     if (!tlBody.clientHeight) return;
     var now = $('.is-now', tl), ref = now.previousElementSibling || now;
@@ -381,14 +398,14 @@
     var d = (ref.getBoundingClientRect().top - tlBody.getBoundingClientRect().top) / scaleOf(tlBody) - ty;
     tlBody.scrollTop = Math.max(0, tlBody.scrollTop + d - 6);
     tlAt = tlBody.scrollTop;
-    tlFor = tlDim();
   }
-  on(tlBody, 'scroll', function () { if (tlAt !== null && Math.abs(tlBody.scrollTop - tlAt) > 2 && tlDim() === tlFor) tlAt = null; });
-  if (window.ResizeObserver) {
-    var tlSize = new ResizeObserver(function () { if (tlAt !== null) tlPlace(); });
-    tlSize.observe(tlBody);
-    tlSize.observe(tl);
-  }
+  on(tlBody, 'scroll', function () {
+    if (tlAt === null || Math.abs(tlBody.scrollTop - tlAt) <= 2) return;
+    if (stirs) tlPlace(); else tlAt = null;
+  });
+  keepers.push(function () { if (tlAt !== null) tlPlace(); });
+  sized.observe(tlBody);
+  sized.observe(tl);
   MO.onEnter(P, 2, function () {
     lb.classList.remove('on');
     lbFrom = null;
