@@ -224,6 +224,7 @@
 .player.is-read .ck-gain b small{font-size:13px}
 .player.is-read .ck-gain>span{font-size:12.500px;color:var(--text-2)}
 .player.is-read .ck-sim-cap,.player.is-read .ck-sim-cap .ck-link{font-size:13px}
+.player.is-read .ck-lev-foot .ck-link{margin:-14px 0;padding:14px 0;font-size:inherit}
 .player.is-read:not([data-read="s"]) .ck-gains{display:grid;grid-template-columns:minmax(0,1fr) calc(50% - 23px);gap:0 18px;align-items:center}
 .player.is-read[data-read="l"] .ck-gains{grid-template-columns:minmax(0,1fr) max(282px,40% - 18px)}
 

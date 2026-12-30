@@ -51,7 +51,8 @@
        visible de la zone ;
      - écran 1 : les cases du point du jour portent data-k (l1 à l4, v1 à v4, t1 à t4, lc) pour se placer en grille ;
      - écran 3 : un message rappelle le résultat simulé quand un levier change et que la carte du résultat est hors
-       de la vue ;
+       de la vue ; les rangées portent leurs mesures en --m et --g, les noms trop longs pour leur segment se lisent debout
+       (.is-up), une rangée fait le total (.ck-lev-tot) et .ck-sep coupe le sur-titre ;
      - écran 5 : #ck-plan porte data-de (premier jour montré) et la bande des jours (.seg.ck-days) est créée ;
      - écran 6 : l'histogramme suit la largeur de sa carte et la hauteur --ck-chart-h.
    ============================================================================= */
@@ -85,6 +86,8 @@
             288 px dès que la zone le permet (un sur-titre y tient en deux lignes, coupées après un « · »),
             jamais moins de 240 px. Les commandes qui ne tiennent plus passent à la ligne, alignées à droite. */
 .player.is-read .device--desk{--ck-roles:300px}
+/* premier au clavier, comme à l'œil, là où un écran suit l'ordre de sa grille (reading-flow, écrans 6 et 7) */
+.player.is-read .ck-roles-c{reading-order:-1}
 .player.is-read .ck-roles-c{z-index:auto;justify-content:space-between;gap:12px}
 .player.is-read .ck-roles-c .seg{flex:1 1 auto;display:flex;padding:3px}
 .player.is-read .ck-roles-c .seg button{flex:1 1 auto}

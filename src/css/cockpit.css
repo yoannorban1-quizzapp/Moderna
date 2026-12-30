@@ -469,8 +469,8 @@
 /* Jeudi réglé : cabines pleines, sans dépassement. Ce n'est plus une alerte. */
 .ck-sim-cap.is-full>.i{color:var(--text-2)}
 .ck-sim-cap b{font-weight:600;color:var(--text)}
-.ck-sim-cap .ck-link{font-size:11.500px;vertical-align:baseline}
-.ck-sim-cap .ck-link .i{width:12px;height:12px}
+:is(.ck-sim-cap,.ck-lev-foot) .ck-link{font-size:11.500px;vertical-align:baseline}
+:is(.ck-sim-cap,.ck-lev-foot) .ck-link .i{width:12px;height:12px}
 .ck-gauge{position:relative;flex:none;height:34px;margin:14px 0 10px}
 .ck-gauge-tr{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--surface-3)}
 .ck-gauge-g{position:absolute;top:7px;height:4px;left:var(--a);right:calc(100% - var(--b));border-radius:2px;background:var(--ok);transition:left .6s var(--ease)}
