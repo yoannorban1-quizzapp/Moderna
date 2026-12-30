@@ -62,16 +62,16 @@
 .player.is-read .at-edl{grid-area:edl}
 
 /* ---------- La plaque : le premier regard ----------
-   Tout se règle sur sa largeur. Le numéro et le curseur se centrent ensemble, par marges auto, dans ce que laissent les
-   bandeaux (le pays à gauche ; le département à droite s'il est là), et ne bougent plus quand la voiture est reconnue. */
-.player.is-read .at-platein{flex:none;width:calc(var(--pl-w) - 6px);height:var(--pl-h);margin:3px;border-radius:calc(var(--pl-h)*.15)}
-.player.is-read :is(.at-platein-eu,.at-platein-dep){flex:none;width:calc((var(--pl-h) - 4px)*.4857);height:100%;padding:0;background:#1D4FB8}
-.player.is-read span.at-platein-eu{padding-bottom:calc(var(--pl-h)*.12);font-size:calc(var(--pl-h)*.21)}
-.player.is-read .at-platein-v{flex:none;margin:0 0 0 auto;padding:0 0 0 calc(.09em + 6px);font-size:calc(var(--pl-w)*.101)}
-.player.is-read .at-platein .at-caret{display:block;flex:none;height:calc(var(--pl-w)*.105);margin:0 auto 0 3px}
-.player.is-read .at-platein.is-done .at-caret{visibility:hidden}
-.player.is-read .at-platein-ph{position:static;margin:0 auto 0 5px;transform:none;font-size:calc(var(--pl-w)*.064)}
-.player.is-read .at-platein:not(.has-v) .at-caret{margin-right:0}
+   Elle est sa propre mesure (un conteneur, sans nom et sans panneau flottant dedans) : bandeaux, numéro et curseur se règlent en
+   cqw. Le numéro et le curseur se centrent ensemble, par marges auto, dans ce que laissent les bandeaux (le pays à gauche ; le
+   département à droite s'il est là), et ne bougent plus quand la voiture est reconnue. */
+.player.is-read .at-platein{container-type:inline-size;flex:none;width:calc(var(--pl-w) - 6px);max-width:none;height:var(--pl-h);margin:3px;border-radius:calc(var(--pl-h)*.15)}
+.player.is-read :is(.at-platein-eu,.at-platein-dep){width:10cqw;margin:0;padding:0 0 2.8cqw;font-size:max(12px,4.5cqw)}
+.player.is-read #at-platein .at-platein-v{flex:none;margin:0 0 0 auto;padding:0 0 0 calc(.06em + 5px);font-size:10.6cqw;letter-spacing:.06em}
+.player.is-read #at-platein .at-caret{display:block;flex:none;width:2px;height:10.6cqw;margin:0 auto 0 3px}
+.player.is-read #at-platein.is-done .at-caret{visibility:hidden}
+.player.is-read #at-platein:not(.has-v) .at-caret{margin-right:0}
+.player.is-read .at-platein-ph{position:static;margin:0 auto 0 5px;transform:none;font-size:6.6cqw}
 .player.is-read .at-pl-state{align-items:flex-start;gap:7px;min-height:0;margin:calc(var(--pl-h) + 11px + var(--air)/2) 0 0 3px;font-size:14.5px;line-height:1.35;text-wrap:balance}
 .player.is-read .at-pl-state .i{flex:none;margin-top:1px}
 
