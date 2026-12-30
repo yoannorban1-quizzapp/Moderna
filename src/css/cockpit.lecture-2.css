@@ -118,8 +118,9 @@
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car{grid-template-areas:"m m" "e e" "l l"}
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car-c{display:none}
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-lock{padding-left:9px;padding-right:9px}
+.player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car--bad .ck-eta .i{display:none}   /* « Retard 1 j » tient alors sur sa ligne ; le mot et la couleur disent l'état */
 @media (max-width:815px){
-  /* « dans 2 h 18 » et « Retard 1 j » prennent deux lignes quand il le faut, l'icône reste à la première */
+  /* « dans 2 h 18 » prend deux lignes quand il le faut, l'icône reste à la première */
   .player.is-read:not([data-read="s"]) .ck-board:not(.ck-board--wide) .ck-car .ck-eta{align-items:flex-start;min-height:0;padding:2px 0;white-space:normal}
   .player.is-read:not([data-read="s"]) .ck-car-c>span:first-child{letter-spacing:-.02em}
   .player.is-read:not([data-read="s"]) .ck-board--wide .ck-car{grid-template-areas:"m m" "c c" "e d" "l l"}
