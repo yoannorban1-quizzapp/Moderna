@@ -7,8 +7,8 @@
      MO.later(fn, ms) / MO.every(fn, ms)            minuteries annulées d'office en quittant l'écran
      MO.count(el, valeur, {from, dur, decimals, prefix, suffix})   compteur animé au format fr-FR
      MO.fmt(n, décimales)                            nombre au format fr-FR
-     MO.toast(html, ms)                              message éphémère dans l'écran actif, posé en bas de ce que l'on voit, au-dessus
-                                                     de la barre et de l'action principale ; il ne prend pas les appuis
+     MO.toast(html, ms)                              message éphémère en bas de l'écran actif, au-dessus de sa barre. Il ne bouge pas
+                                                     quand la page défile, ne prend pas les appuis et s'efface si l'on change d'écran
      MO.hush()                                       une demi-seconde sans appui dans l'appareil : à appeler quand une carte vient se
                                                      placer sous le doigt sans changer d'écran (la navigation le fait d'elle-même)
      MO.$ / MO.$$                                    sélecteurs
@@ -194,6 +194,7 @@
     // lu avant leave() : un crochet de départ peut retirer ce bouton du document (notification, tiroir refermé)
     const wasIn = !!(was && was.closest && was.closest('.screen, .home'));
     leave();
+    $$('.toast').forEach((n) => n.remove()); // un message parle de l'écran d'où il part : il ne suit pas sur le suivant
     closeSheet();
     if (product === 'home') {
       cur = { view: 'home', product: null, step: 0 };
@@ -225,7 +226,6 @@
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
-    seatToast(); // un message encore affiché se cale sur le nouvel écran
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -488,7 +488,7 @@
     return on;
   }
   const CUT = ['home', 'notes', 'sheet-body'];
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); if (n === viewport) seatToast(); }, true);
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   /* ---------- fiche de l'écran : les notes, quand elles n'ont pas leur place à côté de lui ----------
      Elle se pose en bas de la zone d'affichage, juste au-dessus du dock, et en prend la moitié au plus (un peu plus sur un petit
@@ -498,20 +498,20 @@
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
   /* barre du bas : celle d'un téléphone, ou ce qu'un écran de l'Atelier garde collé au bas de la zone (les états d'atelier-2, l'étape
-     en cours d'atelier-4). Un panneau collé à côté de la fiche, moins large que la moitié de la zone, n'en est pas une */
-  const BARS = '.m-cta,.tabbar,.at-flow,.at-now';
+     en cours d'atelier-4, le pied d'atelier-8). Un panneau collé à côté de la page, moins large que la moitié de la zone, n'en est pas une */
+  const BARS = '.m-cta,.tabbar,.at-flow,.at-now,.at-pc-lect';
   const isBar = (n, z) => seen(n) && (n.matches('.m-cta,.tabbar') || (getComputedStyle(n).position === 'sticky' && n.offsetWidth > z.width / 2 && Math.abs(n.getBoundingClientRect().bottom - z.bottom) < 90));
-  /* ce qui doit rester visible sous un élément posé sur l'écran. bar : cette barre ;
-     full : les boutons pleins que l'on voit quand cette barre n'en porte pas (et « Voir ce que reçoit la cliente », qui prend leur
-     place une fois la photo envoyée), ou tous les boutons du panneau ouvert. La fiche ne
-     compte que ceux que l'on voit presque entiers ; un message, tous (any) : il laisserait dépasser un bout de bouton */
-  function actions(z, panel, any) {
-    const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])';
-    const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
-    const n = s && $$(BARS, s).find((e) => isBar(e, z));
+  const box = (n, first) => { const r = n.getBoundingClientRect(); return { n: n, left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
+  /* ce que l'on doit continuer de voir quand un élément se pose sur l'écran. bars : ces barres ; full : les boutons pleins (et « Voir
+     ce que reçoit la cliente », qui prend leur place une fois la photo envoyée), ou tous ceux du panneau ouvert, à condition que l'on
+     en voie au moins la part « share » */
+  function actions(z, share, panel) {
+    const s = panel || $('.screen.is-active');
+    if (!s) return { bars: [], full: [] };
     return {
-      bar: n ? [box(n, n.matches('.m-cta') && $$('*', n).find(seen))] : [],
-      full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (any ? 2 : (r.bottom - r.top) * 0.6)),
+      bars: $$(BARS, s).filter((n) => isBar(n, z)).map((n) => box(n, n.matches('.m-cta') && $$('*', n).find(seen))),
+      full: $$(panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])', s).filter(seen).map((n) => box(n))
+        .filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * share),
     };
   }
   function seatSheet() {
@@ -521,8 +521,8 @@
     let max = cap, foot = lo;
     sheet.style.maxHeight = max + 'px';
     let h = sheet.offsetHeight;
-    const least = Math.min(h, h - body.clientHeight + 96), act = actions(z); // la poignée, les onglets, et cinq lignes de texte
-    act.bar.concat(act.full.slice(0, 1)).forEach((a) => {
+    const least = Math.min(h, h - body.clientHeight + 96), act = actions(z, 0.6); // la poignée, les onglets, et cinq lignes de texte
+    act.bars.concat(act.full.slice(0, 1).filter((f) => !act.bars.some((b) => b.n.contains(f.n)))).forEach((a) => {
       if (a.top >= foot || a.bottom <= foot - h - GAP) return;
       const under = foot - a.bottom - GAP, over = a.top - GAP - hi;
       if (under >= least) max = Math.min(max, under);
@@ -600,35 +600,32 @@
 
   /* ---------- message éphémère ----------
      Une capsule de verre fumé en bas de ce que l'on voit de l'écran, page défilée ou non : ni le titre ni la navigation ne sont couverts.
-     Elle se pose au-dessus de ce qui sert là : la barre du bas du téléphone, une feuille ouverte, le bouton plein, la fiche des notes.
+     Sa place est arrêtée avant qu'elle ne paraisse, et elle n'en bouge plus : la page défile dessous. Elle se pose sur ce qui tient au
+     bas de l'écran : la barre d'un téléphone, une feuille ouverte, la fiche des notes. Pour laisser voir un bouton plein, elle monte
+     d'une hauteur de bouton, pas plus : au-delà, elle tomberait sur le résultat qu'elle annonce.
      Elle ne reçoit aucun appui : ce qui est dessous répond toujours (base.css, .toast) */
+  /* une feuille qui se referme se voit encore le temps de glisser : sa transition de visibilité le dit */
+  const leaves = (n) => !!n.getAnimations && n.getAnimations().some((a) => a.transitionProperty === 'visibility');
   function seatToast() {
     const t = $('.device.is-on .toast');
     if (!t) return;
     const z = viewport.getBoundingClientRect(), host = t.parentNode, a = host.getBoundingClientRect(), k = a.height / host.offsetHeight || 1;
     const r = t.getBoundingClientRect(), h = t.offsetHeight * k, hi = Math.max(z.top, a.top), lo = Math.min(z.bottom, a.bottom);
-    const panel = $$('.screen.is-active [aria-modal="true"]').find(seen), act = actions(z, panel, true), pinned = act.bar;
+    const panel = $$('.screen.is-active [aria-modal="true"]').find((n) => seen(n) && !leaves(n)), act = actions(z, 0.5, panel), pinned = act.bars;
     if (panel) { // feuille ouverte au bas du téléphone : le message reste au-dessus d'elle, sur le voile
-      const p = panel.getBoundingClientRect();
+      const p = box(panel);
       if (p.top > hi + (lo - hi) * 0.2 && p.bottom > lo - 24) pinned.push(p);
     }
-    if (!sheet.hidden) pinned.push(sheet.getBoundingClientRect());
-    // ce que l'on vient de toucher, ou l'action qui prend sa suite, a le focus : le message ne tombe pas dessus
-    const f = document.activeElement;
-    if (f && f.closest && f.closest('.screen.is-active') && !f.matches('.screen')) act.full.push(f.getBoundingClientRect());
-    // il monte juste au-dessus de ce qu'il couvrirait ; null : pas de place sans dépasser « top »
-    const clear = (foot, list, top) => {
-      for (;;) {
-        const o = list.find((b) => b.top < foot + GAP && b.bottom > foot - h - GAP && b.left < r.right && b.right > r.left);
-        if (!o) return foot;
-        foot = o.top - Math.max(10 * k, GAP + 1); // toujours au-delà de GAP : réduit sous 0,8, le message retomberait sans fin sur le même bouton
-        if (foot - h < top) return null;
-      }
-    };
-    let foot = clear(lo - 12 * k, pinned, hi + GAP) || lo - 12 * k;
-    foot = clear(foot, pinned.concat(act.full), hi + (lo - hi) * 0.4) || foot; // les boutons de la page, tant qu'il reste dans la moitié basse
-    // fixé dans la fenêtre en mode lecture ; ailleurs posé sur la planche, dans ses unités à elle
-    t.style.bottom = (player.classList.contains('is-read') ? document.documentElement.clientHeight - foot : (a.bottom - foot) / k).toFixed(1) + 'px';
+    if (!sheet.hidden) pinned.push(Object.assign(box(sheet), { top: player.getBoundingClientRect().top + sheet.offsetTop })); // sa place d'arrivée : elle monte peut-être encore
+    const low = lo - 12 * k, air = Math.max(10 * k, GAP + 1);
+    const hit = (o, foot) => o.top < foot + GAP && o.bottom > foot - h - GAP && o.left < r.right && o.right > r.left;
+    // une seule passe, du plus bas au plus haut : chaque obstacle le fait monter, aucun redescendre (un aller et retour figeait la page)
+    let foot = pinned.sort((p, q) => q.bottom - p.bottom).reduce((y, o) => (hit(o, y) ? o.top - air : y), low);
+    if (foot - h < hi + GAP) foot = low; // aucune place au-dessus : il passe devant
+    const up = act.full.filter((o) => hit(o, foot)).reduce((y, o) => Math.min(y, o.top - air), foot);
+    if (foot - up <= (panel ? 150 : 80) * k && !act.full.some((o) => hit(o, up))) foot = up;
+    // fixé dans la fenêtre là où la page défile dessous, posé sur la planche ailleurs ; toujours dans les unités de l'appareil
+    t.style.bottom = (((getComputedStyle(t).position === 'fixed' ? document.documentElement.clientHeight : a.bottom) - foot) / k).toFixed(1) + 'px';
   }
   function toast(html, ms) {
     const host = $('.device.is-on .artboard');
@@ -641,8 +638,8 @@
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
     host.appendChild(t);
     seatToast();
-    setTimeout(seatToast, 60); // le bouton ou le panneau d'où il part vient parfois de changer
-    setTimeout(seatToast, 420);
+    // il paraît (.on) une fois sa place arrêtée : le bouton ou le panneau d'où il part vient souvent de changer
+    setTimeout(() => { seatToast(); void t.offsetWidth; t.classList.add('on'); }, 60);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
   }

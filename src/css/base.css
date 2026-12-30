@@ -266,10 +266,12 @@ svg{display:block}
 .screen.is-active .rise,.home .rise{animation:rise .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .screen.is-active .fade{animation:fade .5s ease backwards;animation-delay:calc(var(--i,0)*60ms)}
 .screen.is-active .pop{animation:pop .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
-/* message éphémère : une capsule de verre fumé, opaque (elle se lit sur n'importe quel fond), en bas de l'écran, au-dessus de l'action
-   principale (core.js, seatToast). Elle n'attrape aucun appui : ce qui est dessous répond toujours */
-.toast{position:absolute;left:14px;right:14px;bottom:14px;z-index:50;margin-inline:auto;width:fit-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:var(--toast);color:#fff;font-size:13.500px;font-weight:500;line-height:1.35;text-wrap:pretty;pointer-events:none;-webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -16px rgba(0,0,0,.6);animation:toast-in .4s var(--spring) backwards}
-.toast.out{opacity:0;transition:opacity .3s}
+/* message éphémère : une capsule de verre fumé, opaque (elle se lit sur n'importe quel fond), en bas de l'écran, au-dessus de ce qui y
+   tient (core.js, seatToast). Elle n'attrape aucun appui : ce qui est dessous répond toujours */
+.toast{position:absolute;left:14px;right:14px;bottom:14px;z-index:50;margin-inline:auto;width:fit-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:var(--toast);color:#fff;font-size:13.500px;font-weight:500;line-height:1.35;text-wrap:pretty;pointer-events:none;-webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -16px rgba(0,0,0,.6);opacity:0}
+/* .on : posé par core.js une fois la place arrêtée. Elle ne glisse ensuite que si la fiche des notes s'ouvre ou se ferme */
+.toast.on{opacity:1;transition:bottom .25s var(--ease);animation:toast-in .4s var(--spring) backwards}
+.toast.on.out{opacity:0;transition:opacity .3s}
 .todo{height:100%;display:grid;place-items:center;color:var(--text-3);font:500 13px var(--f-mono)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 
@@ -616,8 +618,10 @@ svg{display:block}
 .player.is-compact .viewport{display:flex;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:52px}
 /* la suite s'annonce : le bas se fond tant qu'il reste de quoi défiler (classe posée par core.js) */
 .player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
-/* un message éphémère se pose à cet endroit : le fondu l'effacerait avec la page, il se lève le temps de le lire */
+/* un message éphémère se pose à cet endroit : le fondu l'effacerait avec la page, il se lève le temps de le lire.
+   Le message est fixé dans la fenêtre (core.js lui donne sa hauteur) : la page défile dessous sans l'emporter */
 .player.is-compact .viewport.is-cut-bot:has(.toast){-webkit-mask-image:none;mask-image:none}
+.player.is-compact .toast{position:fixed}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
@@ -787,8 +791,8 @@ svg{display:block}
 /* l'ambiance reste à la hauteur de la zone, collée derrière la page qui défile : elle déborde de 5 % comme dans le cadre,
    sans prendre de place dans le flux (ses marges annulent sa hauteur). Sans cela le calque animé aurait la hauteur de la page */
 .player.is-read .device--desk>.amb,.player.is-read .device--tablet .artboard>.amb{position:sticky;inset:auto;top:calc(var(--view-h,0px)*-.05);width:110%;height:calc(var(--view-h,0px)*1.1);margin:calc(var(--view-h,0px)*-.05) -5% calc(var(--view-h,0px)*-1.05)}
-/* le message éphémère est fixé au bas de la zone (core.js lui donne sa hauteur) : il y reste si la page défile sous lui */
-.player.is-read .toast{position:fixed;left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + 12px);max-width:min(560px,calc(var(--view-w,100%) - 28px))}
+/* le message éphémère se centre sur la zone, et non sur la fenêtre */
+.player.is-read .toast{left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + 12px);max-width:min(560px,calc(var(--view-w,100%) - 28px))}
 /* taille m : l'appareil n'a plus de bord, c'est la zone qui porte le liseré et l'arrondi (ils ne défilent pas) */
 #app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
 #app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
