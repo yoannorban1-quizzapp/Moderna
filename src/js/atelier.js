@@ -264,7 +264,8 @@
      Volvo XC90, céramique, 10 h : lundi de 15 h à 18 h, la décontamination, avec Inès B. ; puis mardi de 8 h à 15 h, le polissage et
      l'application, avec Yanis T., au lavage jusque-là (sa rotation, à l'écran 3). Annoncée mercredi à 12 h.
      Classe G, déchromage, 4 h 30 : mardi de 15 h à 18 h, puis mercredi de 8 h à 9 h 30. Annoncée mercredi à 18 h.
-     Chaque date promise garde une demi-journée d'avance au moins, même en ajoutant la pause de midi. */
+     Ces trois dates promises gardent une demi-journée d'avance au moins, même en ajoutant la pause de midi. La BMW M4 fait exception :
+     ses jantes reviennent de chez le partenaire vers 15 h, elle passe au lavage à 16 h et se rend le jour même, à 18 h. */
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue à 9 h 00'], due: 'prête à 18 h', k: [0, 12],
