@@ -523,7 +523,7 @@
       box.classList.add('is-done', 'has-v');
       v.textContent = MINI_PLATE;
       s.classList.add('is-ok');
-      s.innerHTML = ico('check-circle') + t('Plaque reconnue · arrivée horodatée à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
+      s.innerHTML = ico('check-circle') + t('Plaque reconnue · arrivée notée à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
       $('#at-veh', el).classList.remove('is-off');
     };
     if (reduced()) {

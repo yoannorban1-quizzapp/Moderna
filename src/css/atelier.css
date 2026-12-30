@@ -525,7 +525,7 @@
 .at-stock-s .i{width:14px;height:14px}
 /* le branchement sur son application de stock reste à faire : une mention, pas un envoi réussi (pas d'état vert).
    Le filet pointillé est un contour, pas une bordure : il ne prend pas de place, la ligne garde sa place et sa taille à tous les zooms du lecteur */
-.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;outline:1px dashed var(--line-2);outline-offset:-1px;font-size:13.5px;color:var(--text-2)}
+.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;outline:1px dashed var(--line-2);outline-offset:-1px;font-size:13.5px;color:var(--text-2);text-wrap:balance}
 .at-stock-app .i{width:16px;height:16px;flex:none}
 .at-dict{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:14px 16px}
 .at-lockchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
