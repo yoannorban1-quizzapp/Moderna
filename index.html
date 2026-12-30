@@ -1104,7 +1104,7 @@ svg{display:block}
 
 
 .device--desk>.amb{opacity:.42}
-.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad-ink:#FF9494;--bad-fill:#CE2C31}
+.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad:#FF9494;--bad-fill:#CE2C31}
 .device--desk .desk-chrome{color:var(--text-2)}
 .screen[data-product="cockpit"]{
   --ck-mask:var(--solid,var(--bg));
@@ -1128,6 +1128,7 @@ svg{display:block}
 .ck-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;white-space:nowrap}
 .ck-link:hover{text-decoration-color:var(--text)}
 .screen.is-active .ck-in{animation:rise .45s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.screen.is-active .ck-still .ck-in{animation:none}
 .ck-ic-ok{color:var(--ok)}
 @keyframes ck-grow{from{transform:scaleX(0)}}
 @keyframes ck-slide{from{opacity:0;transform:translateX(26px)}}
@@ -1185,8 +1186,8 @@ svg{display:block}
 .ck-st .i{width:13px;height:13px;stroke-width:2}
 .ck-st--ok{color:var(--ok)}
 .ck-st--warn{color:var(--warn)}
-.ck-st--bad{color:var(--bad-ink)}
-.ck-st--bad .i{color:var(--bad)}
+.ck-st--bad{color:var(--bad)}
+:is(.ck-day,.ck-dr-k) .ck-st--bad{height:18px;padding:0 8px 0 6px;border-radius:999px;background:var(--bad-fill);color:#fff;font-weight:600;line-height:1}
 .ck-st--n{color:var(--text)}
 .ck-eta{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 5px;border-radius:999px;background:var(--surface-3);color:var(--text);font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
 .ck-eta .i{width:12px;height:12px;stroke-width:2.200}
@@ -1207,6 +1208,7 @@ svg{display:block}
 .ck-kpi-l{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-kpi-l .i{width:14px;height:14px;color:var(--text-2)}
 .ck-kpi-v{font:500 26px/1.150 var(--f-ui);letter-spacing:-.02em;white-space:nowrap}
+.ck-nb{white-space:nowrap}
 .ck-kpi-v small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--text-2)}
 .ck-kpi-s{font-size:11.500px;line-height:1.4;color:var(--text-2);white-space:nowrap}
 .ck-hbar{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1238,12 +1240,20 @@ svg{display:block}
 .ck-dr-id{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-dr-id .plate{flex:none}
 .ck-dr-id>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ck-dr-id--wrap>span:last-child{display:flex;flex-wrap:wrap;margin-left:-.8em;clip-path:inset(-4px -4px -4px .8em);white-space:normal;overflow-wrap:anywhere}
+.ck-dr-id--wrap>span:last-child>span{min-width:0;padding-left:.8em}
+.ck-dr-id--wrap i{display:inline-block;width:.8em;margin-left:-.8em;font-style:normal;text-align:center}
+.ck-dr-tel{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:-4px;font-size:12px;color:var(--text-2)}
+.ck-dr-tel .i{width:13px;height:13px;margin-right:-4px;color:var(--text-3)}
+.ck-dr-tel span{min-width:0;overflow-wrap:anywhere}
+.ck-drawer>.car{min-height:48px}
 .ck-dr-box{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
 .ck-dr-k--top{margin-top:3px;padding-top:8px;border-top:1px solid var(--line)}
-.ck-dr-m{text-align:right;color:var(--text)}
-.ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2)}
+.ck-dr-m{text-align:right;text-wrap:balance;color:var(--text)}
+.ck-dr-k>span:has(+.ck-dr-m){flex:none}
+.ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2);text-wrap:balance}
 .ck-dr-k--note{padding-top:2px;color:var(--text-2)}
 .ck-dr-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r-m);border:1px dashed var(--line-2);font-size:12px;color:var(--text-2)}
 .ck-dr-lock .i{width:14px;height:14px;flex:none}
@@ -1266,10 +1276,11 @@ svg{display:block}
 .ck-steps{position:relative;z-index:0}
 .ck-hours{position:relative;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .ck-hours i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:inherit;background:var(--ck-ink)}
-.ck-hours.is-over{background:var(--bad)}
+.ck-hours.is-over{background:var(--bad-fill)}
 .ck-dr-wait{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.4;color:var(--text-2)}
 .ck-dr-wait .i{width:16px;height:16px;margin-top:1px}
 .ck-dr-wait b{display:block;font-size:12.500px;font-weight:600;color:var(--text)}
+.ck-dr-wait .ck-link{outline-offset:0}
 .ck-dr-f{margin-top:auto;display:flex;gap:8px}
 .ck-dr-f .btn{flex:1}
 .ck-dr-f .btn[aria-disabled="true"]{opacity:.45;cursor:default}
@@ -1277,6 +1288,9 @@ svg{display:block}
 .player.is-compact .ck-drawer>*{flex-shrink:0}
 .player.is-compact .ck-drawer .ck-dr-h{position:sticky;top:0;z-index:1;margin:0 -16px;padding:16px 16px 10px;border-bottom:1px solid var(--line);background:var(--solid)}
 .player.is-compact .ck-drawer .ck-dr-f{position:sticky;bottom:0;z-index:1;margin:0 -16px;padding:10px 16px 14px;border-top:1px solid var(--line);background:var(--solid)}
+.player.is-compact:not(.is-read) #ck-drawer-4{gap:9px}
+.player.is-compact:not(.is-read) #ck-drawer-4>.car{flex-shrink:1}
+.player.is-compact:not(.is-read) #ck-drawer-4 .ck-dr-box{gap:4px;padding-top:9px;padding-bottom:9px}
 .player.is-compact .ck-modal{overflow-y:auto;overscroll-behavior:contain}
 .player.is-compact .viewport:has(.screen.is-active .ck-veil:not([hidden])){-webkit-mask-image:none;mask-image:none}
 .ck-main--today{gap:12px}
@@ -1325,7 +1339,7 @@ svg{display:block}
 .ck-dec-m{display:flex;align-items:center;gap:7px;margin-top:8px}
 .ck-slots{display:inline-flex;gap:3px;margin-right:2px}
 .ck-slots i{width:13px;height:13px;border-radius:3px;background:var(--ck-ink)}
-.ck-slots i.x{background:transparent;border:1.500px dashed var(--bad)}
+.ck-slots i.x{background:transparent;border:1.500px dashed var(--bad-fill)}
 .ck-dec-row.is-done .ck-slots i.x{border-color:var(--line-2)}
 .ck-dec-act{display:flex;flex-direction:column;gap:6px}
 .ck-dec-act .btn{width:100%}
@@ -1395,13 +1409,13 @@ svg{display:block}
 .ck-colm-c{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 11px/1 var(--f-mono);color:var(--text-2)}
 .ck-colm-c .meter{flex:1;height:3px}
 .ck-colm-c .meter>i{background:var(--ck-ink-2)}
-.ck-colm--jam{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
-.ck-colm--jam .ck-colm-c{color:var(--bad-ink)}
-.ck-colm--jam .ck-colm-c .meter>i{background:var(--bad)}
-.ck-jam{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--bad-ink)}
-.ck-jam .i{width:12px;height:12px;stroke-width:2.200;color:var(--bad)}
-.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--bad-ink);white-space:nowrap}
-.ck-queue::before,.ck-queue::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--bad) 45%,transparent)}
+.ck-colm--jam{border-color:var(--bad-fill);background:color-mix(in srgb,var(--bad-fill) 13%,var(--surface))}
+.ck-colm--jam .ck-colm-c{color:var(--text)}
+.ck-colm--jam .ck-colm-c .meter>i{background:var(--bad-fill)}
+.ck-jam{display:inline-flex;align-items:center;gap:2px;height:16px;margin:-1px -3px -1px 0;padding:0 5px 0 4px;border-radius:999px;background:var(--bad-fill);color:#fff;font-size:11px;font-weight:600;line-height:1}
+.ck-jam .i{width:11px;height:11px;stroke-width:2.200}
+.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--text);white-space:nowrap}
+.ck-queue::before,.ck-queue::after{content:"";flex:1;height:1px;background:var(--bad-fill)}
 .ck-none{flex:1;display:grid;place-items:center;font-size:11px;color:var(--text-3)}
 .ck-car{position:relative;flex:none;display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;padding:5px 6px 6px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2);text-align:left;transition:border-color .15s,background .15s,opacity .2s}
 .ck-car:hover{border-color:var(--line-2);background:var(--surface-3)}
@@ -1421,7 +1435,7 @@ svg{display:block}
 .ck-car .ck-eta{height:18px;font-size:11px}
 .ck-due{font-size:11px;color:var(--text-2);white-space:nowrap}
 .ck-car--warn{box-shadow:inset 2px 0 0 var(--warn)}
-.ck-car--bad{box-shadow:inset 2px 0 0 var(--bad)}
+.ck-car--bad{box-shadow:inset 2px 0 0 var(--bad-fill)}
 .ck-lock{display:flex;align-items:center;gap:3px;margin:1px -2px -1px;padding:2px 5px;border-radius:999px;background:var(--surface-3);font-size:11px;font-weight:500;line-height:1.2;color:var(--text);white-space:nowrap}
 .ck-lock .i{width:11px;height:11px;stroke-width:2.200;color:var(--text-2)}
 .ck-lock--wait{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -1445,16 +1459,15 @@ svg{display:block}
 .ck-seg>span:first-child{border-radius:5px 3px 3px 5px}
 .ck-seg>span:last-child{border-radius:3px 5px 5px 3px}
 .ck-seg .w{background:var(--ck-ghost);color:var(--text)}
-.ck-seg .a{background:var(--ck-ink);color:var(--bg)}
-.ck-seg .g{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok);font-weight:600}
-.ck-seg .g .i{width:12px;height:12px;stroke-width:2.200}
-.ck-seg .g.is-zero{display:none}
+.ck-seg .a{position:relative;background:var(--ck-ink);color:var(--bg)}
+.ck-seg .a i{position:absolute;top:0;right:0;bottom:0;width:0;background:var(--ok);transition:width .6s var(--ease)}
+.ck-seg .a b{position:relative;font-weight:600}
 .ck-legend{display:flex;align-items:center;gap:14px;margin-top:9px;font-size:11.500px;color:var(--text-2);white-space:nowrap}
 .ck-legend span{display:inline-flex;align-items:center;gap:6px}
 .ck-legend i{width:10px;height:10px;border-radius:2px}
 .ck-legend .w{background:var(--ck-ghost)}
 .ck-legend .a{background:var(--ck-ink)}
-.ck-legend .g{background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok)}
+.ck-legend .g{background:var(--ok)}
 .ck-dur{width:100%;border-collapse:collapse;font-size:12.500px;font-variant-numeric:tabular-nums}
 .ck-dur th,.ck-dur td{padding:3px 0 3px 10px;text-align:right;white-space:nowrap}
 .ck-dur th:first-child{padding-left:0;text-align:left}
@@ -1473,8 +1486,7 @@ svg{display:block}
 .ck-simc .ck-gains{margin-top:auto}
 .ck-sim-l{font-size:12px;color:var(--text-2);margin-bottom:4px}
 .ck-sim-d{display:flex;align-items:flex-end;gap:16px}
-.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-3);white-space:nowrap}
-.ck-sim-was s{text-decoration-thickness:1px}
+.ck-sim-was{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:3px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-gains{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
 .ck-gain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:nowrap}
 .ck-gain b{font:500 23px/1.15 var(--f-ui);letter-spacing:-.02em}
@@ -1496,7 +1508,7 @@ svg{display:block}
 .ck-gauge-t{position:absolute;top:20px;left:var(--p);transform:translateX(-50%);font-size:11px;color:var(--text-2);white-space:nowrap}
 .ck-gauge-t--r{transform:translateX(-100%);padding-right:0;margin-left:1px}
 .ck-gauge-t--l{left:0;transform:none;color:var(--text-3)}
-.ck-lev-head,.ck-lev-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 232px 50px;column-gap:12px;align-items:center}
+.ck-lev-head,.ck-lev-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 208px 62px;column-gap:12px;align-items:center}
 .ck-lev-head{flex:none;padding-bottom:6px;font-size:11px;color:var(--text-3);white-space:nowrap}
 .ck-lev-head span:last-child{text-align:right}
 .ck-lev-rows{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -1504,9 +1516,10 @@ svg{display:block}
 .ck-lev-n{min-width:0}
 .ck-lev-n b{display:block;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
 .ck-lev-n span{font-size:11.500px;color:var(--text-2);white-space:nowrap}
+.ck-lev-head span:last-child{justify-self:end}
 .ck-ba-v{font-size:12.500px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ck-ba-v s{margin-right:6px;color:var(--text-3);text-decoration-thickness:1px}
-.ck-ba-v b{font-weight:600}
+.ck-ba-v b{display:block;font-weight:600}
+.ck-ba-v span{font-size:11.500px;color:var(--ok)}
 .ck-lever{display:flex;align-items:center;gap:9px;min-width:0;width:calc(100% + 6px);padding:5px 6px;margin-left:-6px;border-radius:var(--r-m);text-align:left;transition:background .15s}
 .ck-lever:hover{background:var(--surface-2)}
 .ck-lever .switch{flex:none;width:34px;height:20px}
@@ -1553,6 +1566,7 @@ svg{display:block}
 .ck-q .btn{width:100%}
 .ck-q.is-lead{margin:0 -8px;padding:0 8px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
 .ck-q.is-lead+.ck-q{border-top-color:transparent}
+.ck-q.is-lead .ck-q-v>span{line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 .ck-q.is-lead .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--solid)}
 .ck-q.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}
 .ck-seq-foot{flex:none;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:11.500px;color:var(--text-2);white-space:nowrap}
@@ -1577,20 +1591,26 @@ svg{display:block}
 .ck-sug p{flex:1;min-width:0;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ck-sug p b{font-weight:600;color:var(--text)}
 .ck-sug.is-done{border-color:var(--line-2)}
-.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:30px repeat(2,minmax(0,1.450fr)) repeat(9,minmax(0,1fr)) 92px;gap:3px 4px}
+.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:28px repeat(2,minmax(0,1.480fr)) 24px repeat(9,minmax(0,1fr)) 89px;gap:3px 4px}
 .ck-day{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;white-space:nowrap}
 .ck-day small{font-size:11px;font-weight:400;color:var(--text-3)}
 .ck-day.is-today{background:var(--text);color:var(--bg)}
 .ck-day.is-today small{color:inherit;opacity:.65}
-.ck-res{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
+.ck-res{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
 .ck-res-t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.500px;font-weight:600;line-height:1.150;white-space:nowrap}
 .ck-res-t span{font-size:11.500px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-2)}
-.ck-res-t span.is-over{color:var(--bad-ink)}
+.ck-res-t span.is-over{color:var(--bad)}
 .ck-res small{font-size:11px;line-height:1.150;color:var(--text-2);white-space:nowrap}
-.ck-res .meter{height:3px;margin-top:2px}
+.ck-res .meter{flex:none;height:3px;margin-top:1px}
+.player:not(.is-read) .ck-res--fine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:0 4px}
+.player:not(.is-read) .ck-res--fine .ck-res-t{display:contents}
+.player:not(.is-read) .ck-res--fine .ck-res-t span{order:1}
+.player:not(.is-read) .ck-res--fine .meter{order:2;grid-column:1/-1}
 .ck-res .meter>i{background:var(--ck-ink-2);transition:width .5s var(--ease),background .3s}
 .ck-res .meter.is-over>i{background:var(--bad)}
-.ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:3px;border-radius:10px;background:var(--surface)}
+.player:not([data-read="s"]) .ck-res-t span.is-over{padding:1px 6px;border-radius:999px;background:var(--bad-fill);color:#fff;font-weight:600}
+.player:not([data-read="s"]) .ck-res .meter.is-over>i{background:var(--bad-fill)}
+.ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:2px 3px;border-radius:10px;background:var(--surface)}
 .ck-cell.is-past{opacity:.85}
 .ck-cell.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
 .ck-cell--eve{grid-template-columns:minmax(0,1fr) 56px}
@@ -1623,7 +1643,7 @@ svg{display:block}
 .ck-plan-n{display:flex;align-items:flex-start;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;font-weight:400;line-height:1.250;color:var(--text-2)}
 .ck-plan-n .i{width:12px;height:12px;flex:none;margin-top:1px}
 .ck-plan-n span{text-wrap:balance}
-.ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
+.ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:5px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
 .ck-lane.is-past{opacity:.85}
 .ck-lane.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
 .ck-lane b{font-size:11.500px;font-weight:600;color:var(--text);white-space:nowrap}
@@ -1631,8 +1651,7 @@ svg{display:block}
 .ck-lane li .i{width:12px;height:12px;stroke-width:2.200;flex:none}
 .ck-lane li.ok .i{color:var(--ok)}
 .ck-lane li.warn{color:var(--warn)}
-.ck-lane li.bad{color:var(--bad-ink)}
-.ck-lane li.bad .i{color:var(--bad)}
+.ck-lane li.bad{color:var(--bad)}
 .ck-lane li.hot{align-self:flex-start;padding:2px 8px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600}
 .ck-lane ul{display:flex;flex-direction:column;gap:2px}
 .ck-sites{flex:none;display:flex;align-items:center;gap:18px;padding:7px 16px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--ck-glass);font-size:12px;color:var(--text-2);white-space:nowrap}
@@ -1655,10 +1674,10 @@ svg{display:block}
 .ck-stp-t i{display:block;height:5px;width:calc(48px*var(--k));min-width:2px;border-radius:0 3px 3px 0;background:var(--ck-ink-2)}
 .ck-stp.is-jam{margin:0 -8px;padding:0 8px;border-radius:var(--r-s);border-top-color:transparent;background:color-mix(in srgb,var(--bad) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 50%,transparent)}
 .ck-stp.is-jam+.ck-stp{border-top-color:transparent}
-.ck-stp.is-jam .ck-stp-t{color:var(--bad-ink);font-weight:600}
+.ck-stp.is-jam .ck-stp-t{color:var(--bad);font-weight:600}
 .ck-stp.is-jam .ck-stp-t i{background:var(--bad)}
-.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad-ink);white-space:nowrap}
-.ck-stp-note .i{width:14px;height:14px;stroke-width:2;color:var(--bad)}
+.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad);white-space:nowrap}
+.ck-stp-note .i{width:14px;height:14px;stroke-width:2}
 .ck-stp-note span{color:var(--text-2)}
 .ck-op-list{flex:1;display:flex;flex-direction:column;min-height:0}
 .ck-op{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 104px;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-content:center;align-items:center;border-top:1px solid var(--line);font-size:12px}
@@ -1715,7 +1734,7 @@ svg{display:block}
 .ck-pay-r{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:12px;row-gap:10px;align-content:center;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
 .ck-pay-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
 .ck-pay-n span{font-size:11.500px;color:var(--text-2)}
-.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad-ink);font-variant-numeric:tabular-nums;text-align:right}
+.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums;text-align:right}
 .ck-pay-f{grid-column:1/3;display:flex;flex-direction:column;gap:6px;margin:0;padding:0 0 0 10px;border-left:2px solid color-mix(in srgb,var(--bad) 45%,transparent);list-style:none}
 .ck-pay-f li{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;column-gap:10px;font-size:12px;line-height:1.3;color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-pay-f li>:nth-child(n+2){text-align:right}
@@ -1760,6 +1779,7 @@ svg{display:block}
 .player.is-read .screen[data-product="cockpit"] .seg{padding:3px}
 .player.is-read .screen[data-product="cockpit"] .seg button{height:var(--ck-tap);padding:0 13px;font-size:13px}
 .player.is-read .screen[data-product="cockpit"] .seg button b{font-size:11.500px}
+.player.is-read .screen[data-product="cockpit"] .ck-card .seg button.on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg{display:flex}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{flex:1 1 auto;padding:0 8px;text-align:center}
 .player.is-read .ck-x{width:var(--ck-tap);height:var(--ck-tap)}
@@ -1793,7 +1813,7 @@ svg{display:block}
 #app[data-size="m"] .player.is-read .ck-veil{border-radius:17px}
 #app[data-size="n"] .player.is-read .ck-veil{border-radius:0 0 26px 26px}
 .player.is-read .ck-drawer{position:fixed;top:calc(var(--view-y) + 8px);right:auto;bottom:auto;left:calc(var(--view-x) + var(--view-w) - 8px - min(400px,var(--view-w) - 16px));width:min(400px,calc(var(--view-w) - 16px));height:calc(var(--view-h) - 16px)}
-.player.is-read .ck-dr-f{flex-wrap:wrap}
+.player.is-read .ck-drawer .ck-dr-f{flex-wrap:wrap;margin-top:auto}   
 .player.is-read .ck-dr-f .btn{flex:1 1 150px;height:44px}
 .player.is-read .ck-modal{position:fixed;left:calc(var(--view-x) + var(--view-w)/2);top:calc(var(--view-y) + var(--view-h)/2);width:min(480px,calc(var(--view-w) - 16px));max-height:calc(var(--view-h) - 16px)}
 .player.is-read[data-read="s"] .ck-modal{padding:16px}
@@ -1840,82 +1860,158 @@ svg{display:block}
 }
 
 
+.player.is-read .ck-main--today .ck-head>div:first-child{grid-column:1/-1}
+.player.is-read .ck-main--today .ck-head .eyebrow{max-width:408px;text-wrap:balance}
+.player.is-read:not([data-read="s"]) .ck-main--today .ck-head .eyebrow{min-height:46px;margin-right:calc(var(--ck-roles) + 16px);align-content:center}
+.player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{margin-bottom:8px}
+@media (min-width:382px){
+  .player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{letter-spacing:clamp(.500px,calc((var(--view-w) - 26px)/50 - 6.620px),1.320px)}
+}
+.player.is-read[data-read="s"] .ck-main--today .ck-head .d-title{font-size:min(23px,calc((var(--view-w) - 24px)/15.250))}
+.player.is-read[data-read="s"] .ck-main--today .ck-head .d-title>span[data-only]{display:block}
+.player.is-read .ck-main--today .ck-head-r{grid-column:1/-1;justify-content:flex-start;padding-top:0}
+.player.is-read .ck-main--today .ck-head-r:not(:has(>*)){display:none}
+.player.is-read .ck-notif-host{top:calc(var(--view-y) + var(--ck-g))}
+.player.is-read .ck-notif{min-height:46px;padding:4px 16px 4px 8px;box-shadow:var(--shadow-s)}
+.player.is-read[data-read="s"] .ck-notif{width:100%;justify-content:center;padding-right:12px;font-size:min(13.500px,calc((var(--view-w) - 92px)/18.200))}
 .player.is-read .ck-pdj{padding:14px}
-.player.is-read .ck-pdj .ck-card-h{margin-bottom:10px}
-.player.is-read .ck-pdj-h{flex-wrap:wrap;gap:2px 12px}
-.player.is-read .ck-pdj-r{flex-wrap:wrap}
-.player.is-read[data-read="s"] .ck-pdj-r,.player.is-read[data-read="s"] .ck-pdj-r .seg{flex:1 1 100%}
+.player.is-read :is(.ck-pdj,.ck-dec) .ck-card-h{margin-bottom:8px}
+.player.is-read :is(.ck-pdj-h,.ck-pdj-r){display:contents}
+.player.is-read #ck-pdj-s{line-height:1.3;text-wrap:pretty}
+.player.is-read:not([data-read="s"]) .ck-pdj .ck-card-h{display:grid;grid-template:"t c s" minmax(24px,auto) "u u s" auto/auto minmax(0,1fr) auto;gap:2px 10px}
+.player.is-read:not([data-read="s"]) #ck-pdj-t{grid-area:t;align-self:end}
+.player.is-read:not([data-read="s"]) #ck-pdj-chip{grid-area:c;justify-self:start}
+.player.is-read:not([data-read="s"]) #ck-pdj-s{grid-area:u;align-self:start}
+.player.is-read:not([data-read="s"]) #ck-sites{grid-area:s;align-self:start}
+.player.is-read[data-read="s"] .ck-pdj .ck-card-h{gap:6px 8px}
+.player.is-read[data-read="s"] #ck-pdj-t{flex:none}
+.player.is-read[data-read="s"] #ck-sites{order:1;flex:1 1 calc(100% - 120px);min-width:208px}
+.player.is-read[data-read="s"] #ck-pdj-chip{order:2}
+.player.is-read[data-read="s"] #ck-pdj-s{order:3;flex:1 1 100%}
+.player.is-read #ck-sites .on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
 .player.is-read .ck-pdj-b{height:auto}
-.player.is-read .ck-pdj-g{height:auto;grid-template-rows:none}
+.player.is-read .ck-pdj-g{height:auto;grid-template-rows:none;gap:0 14px}
+.player.is-read .ck-pdj-g>:first-child,.player.is-read .ck-pdj-g>.ck-pdj-k:not(.ck-pdj-k--t){display:none}
+.player.is-read .ck-pdj-l{line-height:1.3}
+.player.is-read .ck-pdj-v>b{font-size:28px;line-height:30px}
 .player.is-read .ck-pdj-v>span{font-size:12px;line-height:1.3;white-space:normal}
 .player.is-read .ck-pdj-v>span+span{margin-top:0;line-height:1.3}
-.player.is-read .ck-pdj-t{font-size:12.500px;line-height:1.3;white-space:normal}
-.player.is-read .ck-canal li{grid-template-columns:106px minmax(0,1fr) 16px;font-size:12px}
-.player.is-read:not([data-read="s"]) .ck-pdj-g{grid-template-columns:auto repeat(4,minmax(0,1fr));row-gap:6px}
-.player.is-read:not([data-read="s"]) .ck-pdj-g>[data-k="lc"]{order:1;grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
-.player.is-read:not([data-read="s"]) .ck-canal{order:2;grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 28px;padding-left:0;border-left:0}
-.player.is-read[data-read="l"] .ck-canal{grid-template-columns:repeat(3,minmax(0,1fr))}
-.player.is-read:not([data-read="s"]) .ck-pdj-k--t,.player.is-read:not([data-read="s"]) .ck-pdj-t{min-height:28px;padding-top:6px}
-.player.is-read[data-read="s"] .ck-pdj-g{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:2px}
-.player.is-read[data-read="s"] .ck-pdj-g>:first-child,.player.is-read[data-read="s"] .ck-pdj-k{display:none}
+.player.is-read .ck-pdj-t{display:block;min-height:0;padding:0;border:0;font-size:13px;line-height:1.3;white-space:normal}
+.player.is-read .ck-pdj-t .ck-fin-m{margin:-4px 0;vertical-align:top}
+.player.is-read .ck-pdj-g>:is(.ck-pdj-k--t,[data-k="lc"]){display:flex;align-items:center;gap:10px;min-height:0;margin:7px 0 3px;padding:0;border:0;font:400 12px/1.3 var(--f-ui);letter-spacing:0;text-transform:none;color:var(--text-2)}
+.player.is-read .ck-pdj-g>:is(.ck-pdj-k--t,[data-k="lc"])::after{content:"";flex:1;height:1px;background:var(--line)}
+.player.is-read .ck-canal{padding-left:0;border-left:0}
+.player.is-read .ck-canal li{grid-template-columns:95px minmax(0,1fr) 8px;font-size:12px;line-height:1.3}
+.player.is-read:not([data-read="s"]) .ck-pdj-g{grid-template-columns:repeat(4,auto)}
+.player.is-read:not([data-read="s"]) .ck-pdj-g>.ck-pdj-l:not([data-k="lc"]){grid-row:1}
+.player.is-read:not([data-read="s"]) .ck-pdj-v{grid-row:2}
+.player.is-read:not([data-read="s"]) .ck-pdj-g>.ck-pdj-k--t{grid-area:3/1/4/5}
+.player.is-read:not([data-read="s"]) .ck-pdj-t{grid-row:4}
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]{display:block;font-size:12px;line-height:1.3}
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]>b{display:block;margin-bottom:1px}
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]>b+span::after{content:", "}
+.player.is-read[data-read="m"] .ck-pdj-g>[data-k="lc"]{grid-area:5/1/6/5;margin-top:12px}
+.player.is-read[data-read="m"] .ck-canal{grid-area:6/1/7/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px}
+.player.is-read[data-read="l"] .ck-pdj-g{grid-template-columns:repeat(4,auto) clamp(180px,calc(48% - 135px),280px)}
+.player.is-read[data-read="l"] .ck-pdj-g::before{content:"";grid-area:1/5/5/6;align-self:stretch;border-left:1px solid var(--line)}
+.player.is-read[data-read="l"] .ck-pdj-g>[data-k="lc"]{grid-area:1/5/2/6;margin:0;padding-left:16px}
+.player.is-read[data-read="l"] .ck-pdj-g>[data-k="lc"]::after{display:none}
+.player.is-read[data-read="l"] .ck-canal{grid-area:2/5/5/6;padding:5px 0 0 16px}
+.player.is-read[data-read="s"] .ck-pdj-g{--ck-canal:clamp(44px,calc((var(--view-w) - 70px)/2 - 88px),120px);grid-template-columns:minmax(min(148px,52%),1.100fr) minmax(0,1fr)}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="l1"]{grid-area:1/1}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="l2"]{grid-area:1/2}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="v1"]{grid-area:2/1}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="v2"]{grid-area:2/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t1"]{grid-area:3/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]{grid-area:3/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l3"]{grid-area:4/1;margin-top:12px}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l4"]{grid-area:4/2;margin-top:12px}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v3"]{grid-area:5/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v4"]{grid-area:5/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t3"]{grid-area:6/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t4"]{grid-area:6/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="lc"]{grid-area:7/1/8/3;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.player.is-read[data-read="s"] .ck-canal{grid-area:8/1/9/3;gap:7px;padding-left:0;border-left:0}
-.player.is-read[data-read="s"] .ck-pdj-t{display:block;align-self:start;min-height:0;margin-top:4px;padding-top:5px}
-.player.is-read[data-read="s"] .ck-pdj-t::before{content:"Aujourd'hui\00a0: ";font-weight:400;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l3"]{grid-area:3/1;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l4"]{grid-area:3/2;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v3"]{grid-area:4/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v4"]{grid-area:4/2}
+.player.is-read[data-read="s"] .ck-pdj-g>.ck-pdj-k--t{grid-area:5/1/6/3}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t1"]{grid-area:6/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]{grid-area:6/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t3"]{grid-area:7/1;margin-top:5px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t4"]{grid-area:7/2;margin-top:5px}
+.player.is-read[data-read="s"] .ck-pdj-g>:is([data-k="t1"],[data-k="t2"]){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px}
+.player.is-read[data-read="s"] .ck-pdj-g>:is([data-k="t1"],[data-k="t2"])::before{content:"Demandes";font-size:12px;font-weight:400;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]::before{content:"Clients"}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="lc"]{grid-area:8/1/9/3;margin-top:12px}
+.player.is-read[data-read="s"] .ck-canal{grid-area:9/1/10/3;display:grid;grid-auto-flow:column;grid-template:repeat(3,auto)/repeat(2,minmax(0,1fr));gap:5px 16px}
+.player.is-read[data-read="s"] .ck-canal li{grid-template-columns:57px minmax(0,1fr) 8px}
+.player.is-read[data-read="s"] .ck-canal li:nth-child(n+4){grid-template-columns:95px minmax(0,1fr) 8px}
+.player.is-read[data-read="s"] .ck-canal i{width:calc(var(--ck-canal)*var(--k))}
 .player.is-read .ck-proj{font-size:13px}
 .player.is-read .ck-proj th,.player.is-read .ck-proj td{height:26px}
-.player.is-read .ck-proj thead th{padding-bottom:5px;line-height:1.25;white-space:normal;vertical-align:bottom}
-.player.is-read[data-read="s"] .ck-proj,.player.is-read[data-read="s"] .ck-proj tbody{display:block}
-.player.is-read[data-read="s"] .ck-proj thead{display:none}
-.player.is-read[data-read="s"] .ck-proj tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:end;padding:10px 0}
-.player.is-read[data-read="s"] .ck-proj tbody tr:first-child{border-top:0;padding-top:0}
-.player.is-read[data-read="s"] .ck-proj tbody th{grid-column:1/-1;height:auto;font-size:13.500px}
-.player.is-read[data-read="s"] .ck-proj td{height:auto;padding:0;text-align:left;white-space:normal}
-.player.is-read[data-read="s"] .ck-proj td:last-child{grid-column:span 2}
-.player.is-read[data-read="s"] .ck-proj td::before{display:block;margin-bottom:1px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-2)}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(2)::before{content:"Demandes"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(3)::before{content:"dont curieux"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(4)::before{content:"Clients venus"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(5)::before{content:"Panier moyen"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(6)::before{content:"Prestations faites"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(7)::before{content:"encaissées"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(8)::before{content:"Canal principal"}
+.player.is-read .ck-proj thead th{height:auto;padding-bottom:6px;line-height:1.25;white-space:normal;vertical-align:bottom}
+.player.is-read .ck-proj thead th:nth-child(7)::before{content:"dont "}
+.player.is-read:not([data-read="s"]) .ck-proj :is(th,td):not(:last-child){padding-right:clamp(10px,calc((var(--view-w) - 530px)/8),16px)}
+.player.is-read[data-read="s"] .ck-proj,.player.is-read[data-read="s"] .ck-proj :is(thead,tbody){display:block}
+.player.is-read[data-read="s"] .ck-proj tr{display:grid;grid-template-columns:minmax(clamp(58px,calc(var(--view-w)/3 - 48px),64px),62fr) minmax(40px,64fr) minmax(54px,68fr) minmax(86px,86fr);gap:3px 8px;align-items:baseline;padding:9px 0}
+.player.is-read[data-read="s"] .screen[data-ck-role="garage"] .ck-proj tr{grid-template-columns:minmax(58px,62fr) minmax(40px,64fr) 0 minmax(86px,86fr)}
+.player.is-read[data-read="s"] .ck-proj thead tr{row-gap:0;padding:0 0 8px}
+.player.is-read[data-read="s"] .ck-proj tbody tr:last-child{padding-bottom:0}
+.player.is-read[data-read="s"] .ck-proj :is(th,td){height:auto;padding:0;text-align:left;white-space:normal}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):is(:nth-child(2),:nth-child(3)){grid-area:2/1}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):nth-child(4){grid-area:2/2}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):nth-child(5){grid-area:2/3}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):is(:nth-child(6),:nth-child(7)){grid-area:2/4}
+.player.is-read[data-read="s"] .ck-proj thead th:is(:nth-child(3),:nth-child(7)){grid-row:3;white-space:nowrap}
+.player.is-read[data-read="s"] .ck-proj thead th:is(:nth-child(4),:nth-child(5)){grid-row:2/4}
+.player.is-read[data-read="s"] .ck-proj th:first-child{grid-area:1/1/2/4}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):last-child{grid-area:1/3/2/5;text-align:right}
+.player.is-read[data-read="s"] .ck-proj tbody th{align-items:baseline;font-size:13.500px}
+.player.is-read[data-read="s"] .ck-proj tbody th .i{align-self:center}
+.player.is-read[data-read="s"] .ck-proj td{justify-self:start;min-width:18px;font-size:15px;text-align:right;white-space:nowrap}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(5){min-width:52px}
+.player.is-read[data-read="s"] .ck-proj td:is(:nth-child(3),:nth-child(7)){margin-left:24px;font-size:12px;font-weight:400;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-proj td:last-child{justify-self:end;font-size:12px}
+.player.is-read[data-read="s"] .ck-proj td:is(:nth-child(3),:nth-child(7))::before{content:"dont "}
 .player.is-read .ck-today{grid-template-columns:minmax(0,1fr)}
 .player.is-read .ck-today .ck-card{padding:14px}
-.player.is-read:not([data-read="s"]) .ck-today>aside.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.player.is-read .ck-dec-row{grid-template-columns:30px minmax(0,1fr);row-gap:12px;align-items:start;padding:14px 0}
+.player.is-read .ck-dec-row{grid-template-columns:30px minmax(0,1fr) 232px;gap:0 14px;align-items:start;padding:14px 0}
 .player.is-read .ck-dec-row:last-child{padding-bottom:2px}
-.player.is-read .ck-dec-n{margin-top:-4px}
+.player.is-read :is(.ck-dec-n,.ck-dec-body,.ck-dec-done){align-self:baseline;margin:0}
+.player.is-read .ck-dec-body{display:flex;flex-direction:column}
 .player.is-read .ck-dec-t{font-size:15px;white-space:normal;text-wrap:balance}
-.player.is-read .ck-dec-p{margin-top:4px;font-size:13px;line-height:1.45}
-.player.is-read .ck-dec-m{flex-wrap:wrap;margin-top:10px}
-.player.is-read .ck-dec-act,.player.is-read .ck-dec-done{grid-column:2}
+.player.is-read .ck-dec-m{order:1;flex-wrap:wrap;margin-top:8px}
+.player.is-read .ck-dec-p{order:2;margin-top:8px;font-size:13px;line-height:1.45}
 .player.is-read .ck-dec-act{gap:8px}
-.player.is-read .ck-dec-done{font-size:13px}
-.player.is-read .ck-dec-done .ck-st{font-size:14px}
-.player.is-read[data-read="m"] .ck-dec-act{flex-direction:row;flex-wrap:wrap}
-.player.is-read[data-read="m"] .ck-dec-act .btn{flex:1 1 200px;width:auto}
-.player.is-read[data-read="l"] .ck-dec-row{grid-template-columns:30px minmax(0,1fr) 256px;column-gap:16px}
-.player.is-read[data-read="l"] .ck-dec-act,.player.is-read[data-read="l"] .ck-dec-done{grid-column:3;align-self:center}
+.player.is-read .ck-dec-act .ck-btn{padding:0 12px}
+.player.is-read .ck-dec-done{font-size:13px;text-wrap:pretty}
+.player.is-read .ck-dec-done .ck-st{align-items:baseline;font-size:14px}
+.player.is-read .ck-dec-done .ck-st .i{align-self:center}
+.player.is-read .ck-dec-row:not(.is-done):has(.chip--bad){margin:0 -8px 2px;padding:13px 7px;border:1px solid color-mix(in srgb,var(--bad) 42%,transparent);border-radius:var(--r-m);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.player.is-read .ck-dec-row:not(.is-done):has(.chip--bad)+.ck-dec-row{border-top-color:transparent}
+@media (max-width:683px){
+  .player.is-read .ck-dec-row{grid-template-columns:18px minmax(0,1fr);gap:0 8px}
+  .player.is-read .ck-dec-body{display:contents}
+  .player.is-read .ck-dec-n{font-size:26px;line-height:22px}
+  .player.is-read .ck-dec-t{align-self:baseline}
+  .player.is-read :is(.ck-dec-m,.ck-dec-p,.ck-dec-act,.ck-dec-done){grid-column:1/-1}
+  .player.is-read :is(.ck-dec-act,.ck-dec-done){order:3;margin-top:12px}
+  .player.is-read .ck-dec-act{flex-direction:row;flex-wrap:wrap}
+  .player.is-read .ck-dec-act .btn{flex:1 1 auto;width:auto}
+  .player.is-read .ck-dec-row.is-done :is(.ck-dec-t,.ck-dec-m,.ck-dec-p){opacity:.85}
+}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-dec-m .chip{padding:0 7px;gap:4px}
+.player.is-read[data-read="s"] .ck-dec-m{gap:6px}
+@media (min-width:684px){
+  .player.is-read .ck-today>aside.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .player.is-read .ck-deliv li{grid-template-columns:52px minmax(0,1fr) auto;padding:8px 0}
+.player.is-read .ck-deliv li:first-child{padding-top:0}
+.player.is-read .ck-deliv li:last-child{padding-bottom:0}
 .player.is-read .ck-time{font-size:13px}
-.player.is-read .ck-deliv small,.player.is-read .ck-feed small{font-size:12px;line-height:1.4;white-space:normal}
-.player.is-read .ck-feed li{padding:8px 0}
+.player.is-read .ck-deliv small,.player.is-read .ck-feed small{font-size:12px;line-height:1.4;white-space:normal;text-wrap:pretty}
+.player.is-read .ck-feed ul{flex:1}
+.player.is-read .ck-feed li{flex:1 1 auto;align-content:center;padding:8px 0}
+.player.is-read .ck-feed li:last-child{padding-bottom:0}
+.player.is-read .ck-feed li.is-out{display:grid}
 .player.is-read .ck-feed b{white-space:normal}
-.player.is-read .ck-feed time{font-size:12px}
-.player.is-read .ck-feed li.is-new{padding:9px 8px}
+.player.is-read .ck-feed time{font-size:12px;color:var(--text-2)}
+.player.is-read .ck-feed li.is-new{flex:none;padding:9px 8px}
+.player.is-read .ck-atl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 7px 7px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read .screen[data-product="cockpit"] .ck-atl .chip{height:auto;padding:0;gap:9px;border:0;background:none;color:var(--text);font-size:13px;line-height:1.3;white-space:normal;text-wrap:balance}
+.player.is-read .ck-atl .btn{flex:none}
 
 
 .player.is-read .ck-states{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;padding:12px 4px}
@@ -2012,7 +2108,7 @@ svg{display:block}
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(2)::before{content:"Référence"}
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(3)::before{content:"Réel"}
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(4)::before{content:"Écart"}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Avant démarrage"}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Attente sur place"}
 .player.is-read[data-read="s"] .ck-dur tfoot tr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .player.is-read[data-read="s"] .ck-dur tfoot th,.player.is-read[data-read="s"] .ck-dur tfoot td{padding:10px 0 0;white-space:normal}
 
@@ -2303,7 +2399,7 @@ svg{display:block}
 .player.is-read[data-read="s"] .seg.ck-days button.is-alert{position:relative}
 .player.is-read[data-read="s"] .seg.ck-days button.is-alert::after{position:absolute;top:6px;right:6px}
 .player.is-read .ck-plan{flex:none;grid-template-rows:none;grid-auto-rows:auto;gap:4px}
-.player.is-read[data-read="s"] .ck-plan{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read[data-read="s"] .ck-plan{grid-template-columns:118px minmax(0,1fr)}
 .player.is-read[data-read="m"] .ck-plan{grid-template-columns:132px repeat(3,minmax(0,1fr))}
 .player.is-read[data-read="l"] .ck-plan{grid-template-columns:146px repeat(4,minmax(0,1fr))}
 .player.is-read[data-read="s"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2)),
@@ -4518,11 +4614,11 @@ svg{display:block}
     <main class="d-main ck-main--today">
       <header class="ck-head">
         <div>
-          <p class="eyebrow">Mardi 15 décembre 2026&nbsp;· <span class="nocaps">8&nbsp;h&nbsp;12</span>&nbsp;· accueil à <span class="nocaps">9&nbsp;h</span></p>
+          <p class="eyebrow">Après 90&nbsp;jours d'usage&nbsp;· <span class="ck-nb">mardi 15 décembre, <span class="nocaps">8&nbsp;h&nbsp;12</span></span></p>
           <h1 class="d-title"><span data-only="direction">Bonjour <span data-ck-boss>Mathieu</span>.</span><span data-only="garage">Bonjour Sarah.</span> Le point du jour, puis trois décisions.</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Atelier en direct&nbsp;· équipe dès 8&nbsp;h</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Accueil à 9&nbsp;h, équipe dès 8&nbsp;h</span>
           <button class="btn ck-btn" type="button" data-go="cockpit-2">Voir l'atelier<svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         </div>
       </header>
@@ -4554,7 +4650,7 @@ svg{display:block}
                 <span class="ck-dec-n display" aria-hidden="true">1</span>
                 <div class="ck-dec-body">
                   <h3 class="ck-dec-t">Cabines de peinture saturées jeudi</h3>
-                  <p class="ck-dec-p">Sans action, deux restitutions glissent à la semaine suivante. La&nbsp;G63 de M.&nbsp;Ruiz peut passer en cabine le soir&nbsp;; la MC20 de M.&nbsp;Darmon attend l'accord de son client.</p>
+                  <p class="ck-dec-p">Sans action, deux restitutions glissent à la semaine suivante. La&nbsp;G63 de M.&nbsp;Ruiz peut passer en cabine le soir&nbsp;; la MC20 attend l'accord de M.&nbsp;Darmon sur un supplément.</p>
                   <div class="ck-dec-m"><span class="ck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span class="chip chip--bad" id="ck-thu-chip"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>6 véhicules pour 4 créneaux</span></div>
                 </div>
                 <div class="ck-dec-act">
@@ -4597,9 +4693,9 @@ svg{display:block}
           <section class="ck-card" aria-label="Restitutions du jour">
             <div class="ck-card-h"><h2 class="ck-h">Restitutions du jour</h2><span class="ck-hs">Temps avant restitution</span></div>
             <ul class="ck-deliv">
-              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="8280">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer&nbsp;· prête&nbsp;· à l'heure</small></li>
-              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="20880">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad&nbsp;· prête&nbsp;· à l'heure</small></li>
-              <li><span class="ck-time">16&nbsp;h&nbsp;30</span><b>Jaguar F-Type R</b><span class="ck-eta ck-eta--warn" title="À risque"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span data-ck-cd="29880">dans 8&nbsp;h&nbsp;18</span></span><small>M.&nbsp;Garnier&nbsp;· contrôle final à faire&nbsp;· à risque</small></li>
+              <li><span class="ck-time">10&nbsp;h&nbsp;30</span><b>Maserati Ghibli</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="10:30">dans 2&nbsp;h&nbsp;18</span></span><small>Mme Royer&nbsp;· prête&nbsp;· à l'heure</small></li>
+              <li><span class="ck-time">14&nbsp;h&nbsp;00</span><b>Audi RS6 Avant</b><span class="ck-eta ck-eta--ok" title="À l'heure"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-ck-cd="14:00">dans 5&nbsp;h&nbsp;48</span></span><small>M.&nbsp;Haddad&nbsp;· prête&nbsp;· à l'heure</small></li>
+              <li><span class="ck-time">16&nbsp;h&nbsp;30</span><b>Jaguar F-Type R</b><span class="ck-eta ck-eta--warn" title="À risque"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span data-ck-cd="16:30">dans 8&nbsp;h&nbsp;18</span></span><small>M.&nbsp;Garnier&nbsp;· contrôle final à faire&nbsp;· à risque</small></li>
               <li><span class="ck-time">17&nbsp;h&nbsp;30</span><b>Mercedes-AMG GT</b><span class="ck-eta ck-eta--bad" title="En retard"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Retard 1&nbsp;j</span></span><small>M.&nbsp;Vasseur&nbsp;· reprise peinture&nbsp;· promise hier</small></li>
             </ul>
           </section>
@@ -4618,7 +4714,7 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue du flux complet, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
+<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue d'ensemble, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--tight">
@@ -4641,18 +4737,18 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place avant le début et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est chiffrée, jusqu'au temps passé sur place avant le début, et chaque prestation est comparée à sa durée de référence." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
+<section class="screen" data-product="cockpit" data-step="3" data-title="Les goulots, mesurés puis simulés" data-goulot="L'attente sur place et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est mesurée, jusqu'au temps passé sur place, et chaque prestation est comparée à sa durée de référence. Puis vous simulez ce qu'un levier ferait gagner." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--goul">
       <header class="ck-head">
         <div>
           <p class="eyebrow">Goulots&nbsp;· 90 derniers jours&nbsp;· tablettes de l'Atelier</p>
-          <h1 class="d-title">Où part le temps, et ce qu'on y gagne</h1>
+          <h1 class="d-title">Où part le temps, et ce qu'on y gagnerait</h1>
         </div>
         <div class="ck-head-r">
-          <span class="ck-hs">Scénario</span>
-          <div class="seg" id="ck-presets" role="group" aria-label="Scénario de leviers">
+          <span class="ck-hs">Simuler</span>
+          <div class="seg" id="ck-presets" role="group" aria-label="Leviers à simuler">
             <button type="button" data-preset="none">Aucun levier</button>
             <button type="button" data-preset="client" class="on">Accès client</button>
             <button type="button" data-preset="all">Tous les leviers</button>
@@ -4661,18 +4757,18 @@ svg{display:block}
       </header>
       <div class="ck-goul">
         <section class="ck-card ck-g-time rise" aria-label="Où part le temps">
-          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture&nbsp;· 204&nbsp;dossiers</span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Où part le temps&nbsp;?</h2><span class="ck-hs">Carrosserie-peinture&nbsp;· 204&nbsp;dossiers, tous canaux</span></div>
           <div class="ck-time-top">
             <b class="ck-hero"><span data-count="7.2" data-decimals="1">7,2</span><small>j</small></b>
-            <p><b>Avant, 4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution&nbsp;: 64&nbsp;% du temps à attendre.</p>
+            <p><b>Mesuré&nbsp;: 4,6&nbsp;jours d'attente pour 2,6&nbsp;jours de travail.</b><br>De la demande à la restitution&nbsp;: 64&nbsp;% du temps à attendre.</p>
           </div>
-          <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai moyen de 7,2 jours"></div>
-          <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span><i class="g"></i>Temps gagné par les leviers actifs</span></div>
+          <div class="ck-seg" id="ck-seg" role="group" aria-label="Décomposition du délai mesuré, 7,2 jours"></div>
+          <div class="ck-legend"><span><i class="w"></i>Travail effectif</span><span><i class="a"></i>Attentes</span><span id="ck-seg-g"><i class="g"></i><span>Simulé&nbsp;: 1,6&nbsp;j de moins avec ces leviers</span></span></div>
         </section>
-        <section class="ck-card ck-g-dur rise" style="--i:1" aria-label="Durée réelle et attente avant démarrage, par prestation">
-          <div class="ck-card-h"><h2 class="ck-h">Durée réelle et attente, par prestation</h2><span class="ck-hs">face à la durée atelier</span></div>
+        <section class="ck-card ck-g-dur rise" style="--i:1" aria-label="Durée réelle et attente sur place, par prestation">
+          <div class="ck-card-h"><h2 class="ck-h">Durée réelle et attente, par prestation</h2><span class="ck-hs">mesurées, face à la référence</span></div>
           <table class="ck-dur" id="ck-dur">
-            <thead><tr><th scope="col">Prestation</th><th scope="col">Référence</th><th scope="col">Réel</th><th scope="col">Écart</th><th scope="col">Avant démarrage</th></tr></thead>
+            <thead><tr><th scope="col">Prestation</th><th scope="col">Référence</th><th scope="col">Réel</th><th scope="col">Écart</th><th scope="col">Attente sur place</th></tr></thead>
             <tbody></tbody>
             <tfoot><tr><th scope="row" colspan="4">Moyenne, toutes prestations</th><td>1&nbsp;h&nbsp;50</td></tr></tfoot>
           </table>
@@ -4680,26 +4776,26 @@ svg{display:block}
         </section>
         <section class="ck-card ck-lev rise" style="--i:2" aria-label="Six attentes, six leviers">
           <div class="ck-card-h"><h2 class="ck-h">Six attentes, six leviers</h2><span class="ck-hs">Activez un levier&nbsp;: tout se recalcule</span></div>
-          <div class="ck-lev-head"><span>Attente mesurée</span><span>Par véhicule</span><span>Levier</span><span>Gain</span></div>
+          <div class="ck-lev-head"><span>Attente mesurée</span><span>Par véhicule</span><span>Et si…</span><span>Gain simulé</span></div>
           <div class="ck-lev-rows" id="ck-levers"></div>
-          <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Gains estimés, à confirmer sur quatre semaines. Manœuvres de véhicules&nbsp;: à mesurer pendant l'étude.</span></p>
+          <p class="ck-lev-foot"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Gains estimés, à confirmer sur quatre semaines d'essai. Manœuvres de véhicules&nbsp;: pas encore mesurées.</span></p>
         </section>
         <section class="ck-card ck-simc rise" style="--i:3" aria-label="Résultat simulé">
-          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers actifs sur 6</span></div>
+          <div class="ck-card-h"><h2 class="ck-h">Résultat simulé</h2><span class="ck-hs" id="ck-sim-n">4 leviers activés sur 6</span></div>
           <div class="ck-sim" aria-live="polite">
-            <p class="ck-sim-l">Délai moyen par véhicule, carrosserie-peinture</p>
+            <p class="ck-sim-l" id="ck-sim-l">Et si les quatre accès client servaient à tous les dossiers&nbsp;?</p>
             <div class="ck-sim-d">
               <b class="ck-hero"><span id="ck-sim-d">5,6</span><small>j</small></b>
-              <div class="ck-sim-was"><s>7,2&nbsp;j</s><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;jour de moins par véhicule</span></span></div>
+              <div class="ck-sim-was"><span>au lieu de 7,2&nbsp;j mesurés</span><span class="chip chip--ok" id="ck-sim-dd"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg><span>1,6&nbsp;jour de moins par véhicule</span></span></div>
             </div>
           </div>
-          <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé par rapport à l'objectif de 5,5 jours">
+          <div class="ck-gauge" id="ck-gauge" style="--a:44.400%;--b:88.900%" role="img" aria-label="Délai simulé 5,6&nbsp;jours, mesuré 7,2&nbsp;jours, objectif 5,5&nbsp;jours">
             <i class="ck-gauge-tr"></i><i class="ck-gauge-g"></i>
             <i class="ck-gauge-mk" style="--p:41.700%"></i><i class="ck-gauge-mk ck-gauge-mk--now" style="--p:88.900%"></i>
             <i class="ck-gauge-dot"></i>
             <span class="ck-gauge-t ck-gauge-t--l">4&nbsp;j</span>
             <span class="ck-gauge-t" style="--p:41.700%">Objectif 5,5&nbsp;j</span>
-            <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Avant 7,2&nbsp;j</span>
+            <span class="ck-gauge-t ck-gauge-t--r" style="--p:88.900%">Mesuré 7,2&nbsp;j</span>
           </div>
           <div class="ck-gains">
             <div class="ck-gain"><b><span id="ck-sim-v">+1</span> <small>véhicule par mois, au plus</small></b><span class="ck-gain-w" id="ck-sim-vs">Temps d'atelier libéré par&nbsp;: accord client en ligne.</span></div>
@@ -4710,7 +4806,7 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="4" data-title="Aucun devis ne dort" data-goulot="Les demandes arrivent sur votre portable, sur WhatsApp et par e-mail&nbsp;: sans suivi commun, un devis envoyé reste sans réponse." data-effet="Relances automatiques pour les devis en ligne&nbsp;; pour le PPF, une invitation à venir voir et toucher." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: le PPF se vend sur rendez-vous&nbsp;; pour ces demandes, on invite à venir voir plutôt que de relancer.">
+<section class="screen" data-product="cockpit" data-step="4" data-title="Aucun devis ne dort" data-goulot="Les demandes arrivent sur votre portable, sur WhatsApp et par e-mail&nbsp;: sans suivi commun, un devis envoyé reste sans réponse." data-effet="Relances automatiques pour chaque devis envoyé&nbsp;; pour le PPF, une invitation à venir voir et toucher." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: le PPF se vend sur rendez-vous&nbsp;; pour ces demandes, on invite à venir voir plutôt que de relancer.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -4720,15 +4816,15 @@ svg{display:block}
           <h1 class="d-title">Aucun devis ne dort</h1>
         </div>
         <div class="ck-head-r">
-          <span class="chip"><i class="live"></i>Relances automatiques&nbsp;: devis en ligne</span>
-          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>PPF&nbsp;: sur rendez-vous</span>
+          <span class="chip"><i class="live"></i>Relances automatiques</span>
+          <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>PPF&nbsp;: sur rendez-vous, sans relance</span>
         </div>
       </header>
       <div class="ck-kpis ck-kpis--4">
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">129&nbsp;700&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Temps de réponse moyen<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v">1&nbsp;h&nbsp;52</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg>avant&nbsp;: 1,2&nbsp;j, photo sur WhatsApp</span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Réponse à une demande en ligne<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span tabindex="0" data-tv="1&nbsp;h&nbsp;52" data-tl="Demandes en ligne (Devis Express), 13&nbsp;% des devis. Tous canaux&nbsp;: 1,2&nbsp;j, comme dans Goulots">1&nbsp;h&nbsp;52</span></b><span class="ck-kpi-s">WhatsApp, e-mail, <span class="ck-nb">téléphone&nbsp;: <b>1,4&nbsp;j</b></span></span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis transformés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
-        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Relances parties seules<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
+        <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Devis relancés<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
       <div class="ck-sales">
         <div class="ck-col">
@@ -4737,7 +4833,7 @@ svg{display:block}
             <div class="ck-fun" style="--room:82px">
               <div class="ck-fun-r"><span>Demandes</span><div class="ck-hbar" tabindex="0" data-tv="164 demandes" data-tl="Tous canaux&nbsp;: téléphone, site, WhatsApp, e-mail, recommandation, comptes pros"><i style="--k:1;--i:0"></i><b>164</b></div></div>
               <div class="ck-fun-r"><span>Devis envoyés</span><div class="ck-hbar" tabindex="0" data-tv="151 devis envoyés" data-tl="92&nbsp;% des demandes"><i style="--k:.921;--i:1"></i><b>151</b><span>92&nbsp;%</span></div></div>
-              <div class="ck-fun-r"><span>Relancés</span><div class="ck-hbar" tabindex="0" data-tv="96 devis relancés" data-tl="64&nbsp;% des devis envoyés, sans intervention"><i style="--k:.585;--i:2"></i><b>96</b><span>64&nbsp;%</span></div></div>
+              <div class="ck-fun-r"><span>Relancés</span><div class="ck-hbar" tabindex="0" data-tv="96 devis relancés" data-tl="64&nbsp;% des devis envoyés, relancés sans action de l'équipe"><i style="--k:.585;--i:2"></i><b>96</b><span>64&nbsp;%</span></div></div>
               <div class="ck-fun-r is-on"><span>Acceptés</span><div class="ck-hbar is-on" tabindex="0" data-tv="62 devis acceptés" data-tl="41&nbsp;% des devis envoyés"><i style="--k:.378;--i:3"></i><b>62</b><span>41&nbsp;% des devis envoyés</span></div></div>
             </div>
           </section>
@@ -4760,7 +4856,7 @@ svg{display:block}
           <div class="ck-tbl-h"><span>Véhicule, client, prestation</span><span>Montant TTC</span><span>Âge et suite</span><span></span></div>
           <div class="ck-q-list" id="ck-quotes"></div>
           <div class="ck-seq-foot">
-            <p><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Devis en ligne&nbsp;: <b>J+1</b> SMS <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+3</b> e-mail <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+6</b> appel de Sarah&nbsp;D., si le devis a été rouvert</p>
+            <p><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Relances automatiques&nbsp;: <b>J+1</b> SMS <svg class="i ck-arrow" aria-hidden="true"><use href="#i-arrow-r"/></svg> <b>J+3</b> e-mail. Puis <b>J+6&nbsp;:</b> Sarah&nbsp;D. appelle, si le devis a été rouvert</p>
             <p><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Sur rendez-vous&nbsp;: pas de relance, une invitation à venir voir et toucher les films</p>
           </div>
         </section>
@@ -4770,7 +4866,7 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, à lire dans votre planning si votre outil l'exporte, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
+<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, à lire dans votre planning si votre outil le permet, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main" style="gap:12px">
@@ -4780,7 +4876,7 @@ svg{display:block}
           <h1 class="d-title">La charge se lit par poste</h1>
         </div>
         <div class="ck-head-r">
-          <div class="ck-fil" id="ck-fil" role="group" aria-label="Fil rouge&nbsp;: la 911 Carrera S de Camille Laurent">
+          <div class="ck-fil" id="ck-fil" role="group" aria-label="Fil rouge&nbsp;: la 911 Carrera S, Camille Laurent">
             <dl>
               <dt><span class="ck-fil-car">911 Carrera S</span></dt><dd data-fil="in">dépôt jeu. 17, 9&nbsp;h&nbsp;00</dd>
               <dt>Durée atelier</dt><dd data-fil="ready">prête mar. 22 vers 13&nbsp;h</dd>
@@ -4792,7 +4888,7 @@ svg{display:block}
       </header>
       <div class="ck-sug" id="ck-sug">
         <svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>
-        <p id="ck-sug-t"><b>Créneau possible&nbsp;: jeudi de 18&nbsp;h à 21&nbsp;h&nbsp;30, en cabine&nbsp;1, pour la G63.</b> Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien&nbsp;: elle passe à la semaine suivante.</p>
+        <p id="ck-sug-t"><b>Créneau possible&nbsp;: jeudi de 18&nbsp;h à 21&nbsp;h&nbsp;30, en cabine&nbsp;1, pour la G63.</b> M.&nbsp;Ruiz a donné son accord&nbsp;: elle sortirait vendredi, comme promis. La MC20 attend l'accord de M.&nbsp;Darmon sur un supplément&nbsp;: elle passe à mercredi&nbsp;23.</p>
         <button class="btn ck-btn btn--primary" type="button" id="ck-sug-go">Proposer aux peintres</button>
       </div>
       <div class="ck-plan" id="ck-plan"></div>
@@ -4813,7 +4909,7 @@ svg{display:block}
             <button type="button" data-set="pros" class="on">Clients pros</button>
             <button type="button" data-set="garages">Garages partenaires</button>
           </div>
-          <button class="btn ck-btn btn--primary" type="button" id="ck-invite"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Inviter un compte</button>
+          <button class="btn ck-btn btn--primary" type="button" id="ck-invite"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Inviter un client pro</button>
         </div>
       </header>
       <div class="ck-kpis ck-kpis--4" id="ck-acc-kpis"></div>
@@ -4914,7 +5010,7 @@ svg{display:block}
     <aside class="at-drawer" id="at-drawer-1" role="dialog" aria-modal="true" aria-labelledby="at-dr-t" hidden></aside>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et, si votre outil l'exporte, sa réservation. L'attente se compte dès l'arrivée." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: le véhicule et la plaque se saisissent à la main, et l'année exacte manque parfois.">
+<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et, si votre outil le permet, sa réservation. L'attente se compte dès l'arrivée." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: le véhicule et la plaque se saisissent à la main, et l'année exacte manque parfois.">
   <div class="at">
     <header class="at-bar" data-at-bar="accueil"></header>
     <main class="at-main">
@@ -4924,7 +5020,7 @@ svg{display:block}
           <h1 class="at-title">Une plaque, et la voiture est reconnue</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Rien à ressaisir, si votre outil exporte la réservation</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Rien à ressaisir, si votre outil partage la réservation</span>
         </div>
       </div>
       <div class="at-arr">
@@ -6774,6 +6870,53 @@ svg{display:block}
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
 
+  const fresh = () => ({
+    role: 'direction',
+    jeudi: '',
+    ppf: '',
+    transmis: false,
+    signe: false,
+    fourchette: false,
+    arrive: false,
+    leviers: null,
+    faits: {},
+    invite: null,
+    site: 'one', flux: 'car', filtre: 'all', comptes: 'pros',
+  });
+  MO.state.cockpit = Object.assign(fresh(), MO.state.cockpit);
+  const ck = () => MO.state.cockpit;
+  const watchers = [];
+  const watch = (fn) => watchers.push(fn);
+  function set(patch) { Object.assign(ck(), patch); watchers.forEach((fn) => safe('état', fn)); }
+  const done = (k) => !!ck().faits[k];
+  const mark = (k) => set({ faits: Object.assign({}, ck().faits, { [k]: 1 }) });
+  let fromHome = true;
+  const app = $('#app');
+  if (app && window.MutationObserver) new MutationObserver(() => { fromHome = app.dataset.view === 'home'; }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  const renew = () => { if (fromHome) set(fresh()); };
+  MO.onEnter('cockpit', '*', renew);
+  MO.onEnter('devis', 1, renew);
+
+  function still(host, draw) {
+    const i = $$('button', host).indexOf(document.activeElement);
+    host.classList.toggle('ck-still', host.getClientRects().length > 0);
+    draw();
+    const b = i < 0 ? null : $$('button', host)[i];
+    if (b) b.focus({ preventScroll: true });
+  }
+  const put = (el, html) => { if (el.ckHtml !== html) { el.ckHtml = html; el.innerHTML = html; } };
+
+  function once(root, sel, group) {
+    let at = 0, last = null;
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest(sel);
+      if (!b || !e.detail) return;
+      const g = group ? b.closest(group) : b;
+      if (g === last && Date.now() - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
+      at = Date.now(); last = g;
+    }, true);
+  }
+
   function count(el, to, o) {
     o = o || {};
     const from = o.from || 0, dur = o.dur || 900, d = o.decimals || 0, pre = o.prefix || '', suf = o.suffix || '';
@@ -6793,6 +6936,12 @@ svg{display:block}
     $$('[data-ck-count]', el).forEach((n) => count(n, parseFloat(n.dataset.ckCount), { decimals: +(n.dataset.decimals || 0) }));
     names(el);
   });
+
+  const SCENE = 8 * 60 + 12;
+  const inTime = (at) => {
+    const p = /(\d{1,2})\D+(\d{2})/.exec(at), left = +p[1] * 60 + +p[2] - SCENE, h = Math.floor(left / 60);
+    return 'dans ' + (h ? h + ' h ' + String(left % 60).padStart(2, '0') : left + ' min');
+  };
   const ETA = { ok: ['check-circle', "À l'heure"], warn: ['clock', 'À risque'], bad: ['alert', 'En retard'], n: ['clock', ''] };
   const pill = (st, label, big) => '<span class="ck-eta ck-eta--' + st + (big ? ' ck-eta--l' : '') + '"' + (ETA[st][1] ? ' title="' + ETA[st][1] + '"' : '') + '>' +
     ico(ETA[st][0]) + '<span>' + t(label) + '</span>' + (ETA[st][1] ? '<span class="ck-sr"> · ' + ETA[st][1] + '</span>' : '') + '</span>';
@@ -6890,7 +7039,8 @@ svg{display:block}
       close: (quiet) => {
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
-        if (quiet !== true && opener && opener.isConnected) opener.focus({ preventScroll: true });
+        const back = typeof opener === 'function' ? opener() : opener;
+        if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
         opener = null;
       },
     };
@@ -6938,8 +7088,10 @@ svg{display:block}
         : '<path class="ck-colr" d="M' + f(x) + ' ' + f(T + ih - 1.5) + 'H' + f(x + bw) + 'V' + f(T + ih) + 'H' + f(x) + 'Z"/>';
       if (o.xs[i]) s += '<text x="' + f(L + slot * i + slot / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(o.xs[i]) + '</text>';
     });
+    let e = n;
+    while (e > 6 && o.vals[e - 1] > o.goal[0]) e--;
     s += '<line class="ck-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(o.goal[0])) + '" y2="' + f(Y(o.goal[0])) + '"/>' +
-      '<text class="ck-ref-t" x="' + (W - R) + '" y="' + f(Y(o.goal[0]) - 6) + '" text-anchor="end">' + esc(o.goal[1]) + '</text></svg>' +
+      '<text class="ck-ref-t" x="' + (e === n ? W - R : f(L + slot * e)) + '" y="' + f(Y(o.goal[0]) - 6) + '" text-anchor="end">' + esc(o.goal[1]) + '</text></svg>' +
       '<table class="ck-sr"><caption>' + esc(o.label) + '</caption><tbody>' +
       o.vals.map((v, i) => '<tr><th scope="row">' + esc(o.tip(i)[1]) + '</th><td>' + v + '</td></tr>').join('') + '</tbody></table>';
     host.innerHTML = s;
@@ -6949,9 +7101,7 @@ svg{display:block}
     direction: { who: BOSS, what: 'Direction', av: BOSS.charAt(0), seg: 'Direction' },
     garage: { who: 'Sarah D.', what: 'Responsable du garage', av: 'S', seg: 'Responsable du garage' },
   };
-  MO.state.cockpit = MO.state.cockpit || { role: 'direction' };
-  const roleOf = () => (MO.state.cockpit && MO.state.cockpit.role === 'garage' ? 'garage' : 'direction');
-  const roleHooks = [];
+  const roleOf = () => (ck().role === 'garage' ? 'garage' : 'direction');
 
   let dropNotif = () => {};
   function applyRole() {
@@ -6961,13 +7111,11 @@ svg{display:block}
       const on = b.dataset.ckRolePick === r;
       b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on);
     });
-    roleHooks.forEach((fn) => safe('rôle', () => fn(r)));
   }
+  watch(applyRole);
   function setRole(r) {
     if (r === roleOf()) return;
-    MO.state.cockpit = MO.state.cockpit || {};
-    MO.state.cockpit.role = r;
-    applyRole();
+    set({ role: r });
     dropNotif();
     MO.toast(ico(r === 'garage' ? 'lock' : 'eye') + '<span>' + t(r === 'garage'
       ? 'Vue de Sarah D., responsable du garage : arrivées, attentes, véhicules et tâches. Les finances restent à la direction.'
@@ -6979,18 +7127,28 @@ svg{display:block}
   });
   const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Vue direction') + '</span>';
 
-  const thuOf = () => { const v = (MO.state.cockpit || {}).jeudi; return v === 'soir' || v === 'report' ? v : ''; };
-  const thuHooks = [];
-  function setThu(v) {
-    MO.state.cockpit = MO.state.cockpit || {};
-    MO.state.cockpit.jeudi = v === 'soir' || v === 'report' ? v : '';
-    thuHooks.forEach((fn) => safe('jeudi', () => fn(thuOf())));
-  }
+  const thuOf = () => { const v = ck().jeudi; return v === 'soir' || v === 'report' ? v : ''; };
+  const TAKEN = {
+    a: () => ({ soir: 'slot', report: 'shift' }[thuOf()] || ''),
+    b: () => ck().ppf,
+    c: () => ck().signe ? 'sign' : ck().transmis && roleOf() === 'garage' ? 'relay' : '',
+  };
+  const toTake = () => Object.keys(TAKEN).filter((k) => !TAKEN[k]()).length;
   const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
   const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
 
+  const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
+  function caller() {
+    const S = (MO.state.devis || {}).contact || {}, c = String(S.nom || '').trim() ? S : WHO, v = (k) => String(c[k] || '').trim();
+    return {
+      name: (v('prenom') || v('civilite')) + ' ' + v('nom'),
+      she: v('civilite') !== 'Monsieur',
+      reach: [v('mobile').replace(/\D/g, '').length >= 10 ? v('mobile') : '', /^\S+@\S+\.\S+$/.test(v('email')) ? v('email') : ''].filter(Boolean),
+    };
+  }
+
   const devisArr = () => ((MO.state.devis || {}).arrivee || "Jeudi 17 déc., 9 h 00, dépôt à l'atelier").replace(/,\s*par jockey\s*$/, ", dépôt à l'atelier");
-  const devisRes = () => ((MO.state.devis || {}).livraison || 'Mardi 22 déc., 17 h 30').replace(/,\s*(?:à partir de\s*)?(\d{1,2}\s*h\s*\d{2})\s*$/, ', à partir de $1');
+  const devisRes = () => ((MO.state.devis || {}).livraison || 'Mardi 22 déc., 17 h 30').replace(/,\s*(?:à partir de\s*)?(\d{1,2}\s*h\s*\d{2})\s*$/, ', à\u00a0partir de $1');
 
   const NAV = [["Aujourd'hui", 'gauge', '3', 1], ['Atelier', 'wrench', '31'], ['Goulots', 'funnel'], ['Ventes', 'trend', '38'], ['Planning', 'calendar'], ['Comptes', 'building'], ['Rentabilité', 'euro', '', 0, 1]];
   const picks = (cls) => Object.keys(ROLES).map((k) => {
@@ -7022,6 +7180,9 @@ svg{display:block}
     });
     $$('[data-ck-boss]').forEach((n) => { n.textContent = BOSS; });
     applyRole();
+    const hot = () => { const n = toTake(); $$('.ck-nav-n--hot').forEach((b) => { b.textContent = n; b.style.visibility = n ? '' : 'hidden'; }); };
+    watch(hot);
+    hot();
   });
   MO.onEnter('cockpit', '*', applyRole);
 
@@ -7037,13 +7198,12 @@ svg{display:block}
       ['Site 4', 16, 6, 10, 1510, 12, 10, 'Téléphone'],
       ['Site 5', 6, 1, 4, 860, 5, 4, 'Recommandation'],
     ];
-    let site = 'one';
     function renderPdj() {
-      const all = site === 'all';
+      const all = ck().site === 'all';
       pdjChip.hidden = !all;
       pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Tous les chiffres sont fictifs, Courbevoie compris' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
       $$('#ck-sites [role="radio"]', root).forEach((b) => {
-        const on = b.dataset.site === site;
+        const on = b.dataset.site === ck().site;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
@@ -7075,49 +7235,45 @@ svg{display:block}
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-site]');
-      if (s && s.dataset.site !== site) { site = s.dataset.site; renderPdj(); }
+      if (s && s.dataset.site !== ck().site) { ck().site = s.dataset.site; renderPdj(); }
     });
     const DONE = {
-      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20.', THU_SENT, 'n', 'send'],
-      shift: ['Clients prévenus', 'G63 et MC20 rendues la semaine suivante. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', 'G63 et MC20 reportées à la semaine suivante. M. Ruiz et M. Darmon sont prévenus par SMS.'],
+      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.', THU_SENT, 'n', 'send'],
+      shift: ['Clients prévenus', 'G63 rendue mardi 22, MC20 mercredi 23. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mardi 22, MC20 à mercredi 23. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
       relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
-    const rowA = $('[data-dec="a"]', root), chipA = $('#ck-thu-chip');
-
-    function refresh() {
-      const left = $$('.ck-dec-row:not(.is-done)', root).length, rest = 3 - (thuOf() ? 1 : 0);
-      decCount.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
-      decCount.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
-      $$('.screen[data-product="cockpit"]').forEach((sc) => {
-        const n = sc === root ? left : rest;
-        $$('.ck-nav-n--hot', sc).forEach((b) => { b.textContent = n; b.style.visibility = n ? '' : 'hidden'; });
+    const WRITE = { slot: { jeudi: 'soir' }, shift: { jeudi: 'report' }, invite: { ppf: 'invite' }, call: { ppf: 'call' }, sign: { signe: true }, relay: { transmis: true } };
+    const ERASE = { slot: { jeudi: '' }, shift: { jeudi: '' }, invite: { ppf: '' }, call: { ppf: '' }, sign: { signe: false }, relay: { transmis: false } };
+    const rowOf = (k) => $('[data-dec="' + k + '"]', root), chipA = $('#ck-thu-chip'), chipC = $('.chip--ok', rowOf('c'));
+    function draw() {
+      const n = toTake(), v = roleOf(), ok = ck().fourchette;
+      decCount.className = 'chip ' + (n ? 'chip--solid' : 'chip--ok');
+      put(decCount, n ? n + ' à prendre' : ico('check-circle') + 'Journée cadrée');
+      Object.keys(TAKEN).forEach((k) => {
+        const act = TAKEN[k](), d = DONE[act], row = rowOf(k);
+        row.classList.toggle('is-done', !!act);
+        put($('.ck-dec-done', row), !act ? '' : state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span>' +
+          (act === 'sign' && v === 'garage' ? '' : '<button type="button" class="ck-link" data-undo>Annuler</button>'));
       });
+      chipA.classList.toggle('chip--bad', !thuOf());
+      put(chipC, ico('doc-check') + t(ck().transmis && !ck().signe && v !== 'garage' ? 'Transmis par Sarah D.' : 'Contrat prêt'));
+      put($('.ck-fi', lead), ico(ok ? 'check' : 'zap'));
+      put($('b', lead), ok ? 'Fourchette confirmée' : 'Nouveau devis web');
+      put($('time', lead), t(ok ? "à l'instant" : 'il y a 2 min'));
     }
-    const fill = (row, act) => {
-      const d = DONE[act];
-      $('.ck-dec-done', row).innerHTML = state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
-      row.classList.add('is-done');
-    };
-
-    function syncThu() {
-      const v = thuOf();
-      if (v) fill(rowA, v === 'soir' ? 'slot' : 'shift'); else rowA.classList.remove('is-done');
-      chipA.classList.toggle('chip--bad', !v);
-      refresh();
-    }
-    thuHooks.push(syncThu);
+    watch(draw);
+    once(root, '[data-act],[data-undo]', '.ck-dec-row');
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
         dropNotif();
-        if (act === 'account') { MO.state.ckAccounts = 'pros'; MO.go('cockpit-6'); return; }
+        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); return; }
         const d = DONE[act], had = document.activeElement === b;
-        if (row === rowA) setThu(act === 'slot' ? 'soir' : 'report');
-        else { fill(row, act); refresh(); }
+        set(WRITE[act]);
         MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
         const u = $('[data-undo]', row);
         if (u && had) u.focus({ preventScroll: true });
@@ -7126,22 +7282,12 @@ svg{display:block}
       const u = e.target.closest('[data-undo]');
       if (u) {
         const row = u.closest('.ck-dec-row');
-        if (row === rowA) setThu('');
-        else { row.classList.remove('is-done'); refresh(); }
+        set(ERASE[TAKEN[row.dataset.dec]()]);
         const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
         if (first) first.focus({ preventScroll: true });
       }
     });
-    function countdowns() {
-      const t0 = Date.now(), nodes = $$('[data-ck-cd]', root);
-      const render = () => nodes.forEach((n) => {
-        const left = Math.max(0, +n.dataset.ckCd - Math.floor((Date.now() - t0) / 1000));
-        const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
-        n.textContent = 'dans ' + (h ? h + N + 'h' + N + String(m).padStart(2, '0') : m + N + 'min');
-      });
-      render();
-      MO.every(render, 1000);
-    }
+    $$('[data-ck-cd]', root).forEach((n) => { n.textContent = fr(inTime(n.dataset.ckCd)); });
 
     let notif = null;
     dropNotif = () => {
@@ -7165,25 +7311,44 @@ svg{display:block}
       MO.later(() => { if (notif) notif.classList.add('out'); }, 5200);
       MO.later(dropNotif, 5600);
     }
+
+    const tete = $('.ck-head-r', root), prises = Array.from(tete.children);
+    let pied = null;
+    function seat() {
+      if (reading() === !!pied) return;
+      const f = document.activeElement;
+      if (pied) {
+        tete.append(...prises);
+        pied.remove(); pied = null;
+      } else {
+        pied = document.createElement('div');
+        pied.className = 'ck-atl';
+        pied.append(...prises);
+        $('.ck-today', root).appendChild(pied);
+      }
+      if (prises.includes(f)) f.focus({ preventScroll: true });
+    }
+    onWidth(1, seat);
+    MO.onEnter('cockpit', 1, seat);
     MO.onEnter('cockpit', 1, () => {
-      $$('.ck-dec-row', root).forEach((r) => { if (r !== rowA) r.classList.remove('is-done'); });
-      syncThu();
       dropNotif();
-      site = 'one';
       renderPdj();
-      lead.classList.add('is-wait'); lead.classList.remove('is-in'); oldest.classList.remove('is-out');
-      MO.later(() => {
+
+      const soon = !ck().arrive && !ck().fourchette;
+      lead.classList.toggle('is-wait', soon); lead.classList.remove('is-in'); oldest.classList.toggle('is-out', !soon);
+      if (soon) MO.later(() => {
+        ck().arrive = true;
         lead.classList.remove('is-wait'); lead.classList.add('is-in'); oldest.classList.add('is-out');
         arrive();
       }, 2000);
-      countdowns();
     });
     MO.onLeave('cockpit', 1, dropNotif);
     renderPdj();
-    syncThu();
+    draw();
   });
 
-  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', SD: 'Sarah D.' };
+
+  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', IB: 'Inès B.', SD: 'Sarah D.' };
   const BLOCK = {
     devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin, dès 8 h. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
     pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
@@ -7197,7 +7362,7 @@ svg{display:block}
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
         [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
-        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
+        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'LM', 'J-6', 'ok', 'lun. 21', '', 1243],
         [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
         [2, 'Audi', 'RS Q8', 'GH-116-TC', 'Flotte Altéa', 'LM', 'J-3', 'ok', 'ven. 18', '', 1239],
@@ -7209,22 +7374,22 @@ svg{display:block}
         [4, 'Bentley', 'Bentayga', 'FY-282-GM', 'M. Okafor', 'SA', 'J-2', 'ok', 'jeu. 17', '', 1233],
         [4, 'Porsche', 'Cayenne GTS', 'GG-609-DA', 'Groupe Étoile', 'JP', 'J-2', 'ok', 'jeu. 17', '', 1234],
         [4, 'BMW', 'X5 M', 'GH-375-RB', 'VTC Prestige', 'JP', 'J-3', 'ok', 'ven. 18', '', 1237],
-        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, "À risque : en file d'attente pour une cabine."],
-        [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'JP', 'J-3', 'ok', 'ven. 18', '', 1225],
+        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'JP', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, "À risque : en file d'attente pour une cabine."],
+        [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'SA', 'J-3', 'ok', 'ven. 18', '', 1225],
         [5, 'Lamborghini', 'Huracán EVO', 'GB-961-MT', 'M. Elbaz', 'TR', 'J-1', 'ok', 'mer. 16', '', 1230],
         [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
         [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, "En retard : reprise peinture. Restitution reportée à aujourd'hui, 17 h 30."],
-        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
-        [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
-        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10],
+        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', '', 'warn', '16 h 30', '', 1228, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
+        [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', '', 'ok', '10 h 30', '', 1226],
+        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', '', 'ok', '14 h 00', '', 1229, 11, 10],
       ] },
     { id: 'ppf', tab: 'PPF et films', full: 'PPF et films',
       stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage et finitions', 2], ['Restitution', 3]],
       cars: [
-        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'SD', 'J-4', 'ok', 'sam. 19', '', 1222],
-        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'YT', 'J-3', 'ok', 'ven. 18', '', 1221],
-        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'YT', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19],
-        [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'YT', 'J-1', 'ok', 'mer. 16', '', 1216],
+        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'IB', 'J-4', 'ok', 'sam. 19', '', 1222],
+        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'IB', 'J-3', 'ok', 'ven. 18', '', 1221],
+        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'IB', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19],
+        [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'SD', 'J-1', 'ok', 'mer. 16', '', 1216],
       ] },
     { id: 'cer', tab: 'Céramique', full: 'Céramique',
       stages: [['Réception', 2], ['Décontamination', 2], ['Polissage', 2], ['Application', 1], ['Séchage', 2], ['Restitution', 3]],
@@ -7239,38 +7404,70 @@ svg{display:block}
   ];
 
   const SITU = {
-    1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
-    1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
-    1222: ['wait', 'Pas commencé', "Sur place depuis 8 h 05, remis à l'équipe. Décontamination à 9 h 00."],
+    1247: ['wait', 'Pas commencé', 'depuis hier, 17 h 40', 'Démontage à 14 h.'],
+    1246: ['wait', 'Pas commencé', 'depuis hier, 9 h 00', 'Devis à établir.'],
+    1222: ['wait', 'Pas commencé', 'depuis 8 h 05', "Remis à l'équipe, décontamination à 14 h."],
     1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
   };
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
-  const OPEN = ['mar. 15', 'mer. 16', 'jeu. 17', 'ven. 18', 'sam. 19', 'lun. 21', 'mar. 22', 'mer. 23'];
+  const TODAY = 'mar. 15';
   const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
+  const short = (c) => c[2].replace(/^(AMG|BMW) (?=[A-Z]\d)/, '');
+
+  const MOVED = {
+    1235: {
+      soir: ['J-3', 'warn', 'ven. 18', "À risque tant qu'aucun peintre n'a répondu : passage du soir proposé jeudi, de 18 h à 21 h 30."],
+      report: ['J-7', 'ok', 'mar. 22', 'Reportée à mardi 22, M. Ruiz a sa nouvelle date : cabine lundi matin, remontage lundi après-midi.'],
+    },
+    1238: {
+      soir: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      report: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+    },
+  };
+  const live = (c) => {
+    const m = (MOVED[c[10]] || {})[thuOf()], d = c.slice();
+    if (m) { d[6] = m[0]; d[7] = m[1]; d[8] = m[2]; d[13] = m[3]; }
+    else if (!c[6]) d[6] = inTime(c[8]);
+    return d;
+  };
+  const carsOf = (f) => f.cars.map(live);
+
+  let planOf = () => ({ next: null, ready: null });
   const START = ['35 min', '1 h 10', '50 min', '2 h 20', '25 min', '1 h 45', '40 min', '3 h 05', '1 h 20'];
   safe('atelier', () => {
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend'), band = $('#ck-states');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
-    let flow = FLOWS[0], filter = 'all', open = null;
-    const sent2 = new Set();
-    const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
-    FLOWS.forEach((f) => f.cars.forEach((c) => {
-      all[c[7]]++;
-      const S = SITU[c[10]];
-      st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
-    }));
-    band.innerHTML = [
-      ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, PPF face avant, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
-      ['clock', 'Sur place, pas commencés', st.wait, 'attente 1 h 50', 'attente moyenne avant démarrage : 1 h 50'],
-      ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
-      ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
-      ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
-      ['key', 'Rendus', 0, '4 prévus', 'aucun pour l\'instant, 4 restitutions prévues aujourd\'hui'],
-    ].map((s, i) => '<div class="ck-state ck-in" style="--i:' + i + '" title="' + esc(fr(s[4])) + '"><span class="ck-state-l">' + ico(s[0]) + t(s[1]) + '</span>' +
-      '<span class="ck-state-v"><b>' + s[2] + '</b><span aria-hidden="true">' + t(s[3]) + '</span><span class="ck-sr">' + t(', ' + s[4]) + '</span></span></div>').join('');
+    const flowOf = () => FLOWS.find((f) => f.id === ck().flux) || FLOWS[0];
+    let flow = flowOf(), cars = carsOf(flow), open = null;
+    function totals() {
+      const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 }, here = [];
+      FLOWS.forEach((f) => carsOf(f).forEach((c) => {
+        all[c[7]]++;
+        const S = SITU[c[10]];
+        st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
+        if (S && S[0] === 'wait') {
+          const p = /(\d+) h (\d+)/.exec(S[2]);
+          here.push([+p[1] * 60 + +p[2] - (/hier/.test(S[2]) ? 1440 : 0), short(c), S[2]]);
+        }
+      }));
+      here.sort((a, b) => a[0] - b[0]);
+      legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
+        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
+        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
+        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
+      band.innerHTML = [
+        ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, rénovation des jantes, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
+        ['clock', 'Sur place, pas commencés', st.wait, here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
+        ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
+        ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
+        ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
+        ['key', 'Rendus', 0, '4 prévus', 'aucun pour l\'instant, 4 restitutions prévues aujourd\'hui'],
+      ].map((s, i) => '<div class="ck-state ck-in" style="--i:' + i + '" title="' + esc(fr(s[4])) + '"><span class="ck-state-l">' + ico(s[0]) + t(s[1]) + '</span>' +
+        '<span class="ck-state-v"><b>' + s[2] + '</b><span aria-hidden="true">' + t(s[3]) + '</span><span class="ck-sr">' + t(', ' + s[4]) + '</span></span></div>').join('');
+    }
     function card(c, k) {
       const S = SITU[c[10]];
-      return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
+      return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + cars.indexOf(c) + '" aria-label="' +
         esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1] + (S ? ', ' + S[1].toLowerCase() : '')) + '">' +
         '<span class="ck-car-m">' + esc(c[2]) + '</span>' +
         '<span class="ck-car-c"><span>' + t(c[4]) + '</span><span class="ck-av" title="' + TEAM[c[5]] + '">' + c[5] + '</span></span>' +
@@ -7279,66 +7476,74 @@ svg{display:block}
           : S ? '<span class="ck-lock ck-lock--' + S[0] + '">' + ico(S[0] === 'out' ? 'truck' : 'clock') + S[1] + '</span>' : '') + '</button>';
     }
     function render() {
-      const n = { ok: 0, warn: 0, bad: 0 };
-      flow.cars.forEach((c) => { n[c[7]]++; });
-      const blocked = flow.cars.filter((c) => c[9]).length;
+      flow = flowOf(); cars = carsOf(flow);
+      const n = { ok: 0, warn: 0, bad: 0 }, filter = ck().filtre;
+      cars.forEach((c) => { n[c[7]]++; });
+      const blocked = cars.filter((c) => c[9]).length;
       tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" tabindex="' + (f === flow ? 0 : -1) + '" data-flow="' + f.id + '" aria-label="' + esc(f.tab) + ', ' + f.cars.length + ' véhicule' + (f.cars.length > 1 ? 's' : '') + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
-      legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
-        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
-        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
-        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
-      filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
+      filterEl.innerHTML = [['all', 'Tous', cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
         '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '" aria-label="' + f[1] + ', ' + f[2] + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
       board.classList.toggle('ck-board--wide', flow.stages.length < 8);
       board.innerHTML = flow.stages.map((s, k) => {
-        const cars = flow.cars.filter((c) => c[0] === k), jam = cars.length > s[1];
+        const mine = cars.filter((c) => c[0] === k), jam = mine.length > s[1];
         let h = '<section class="ck-colm' + (jam ? ' ck-colm--jam' : '') + '" aria-label="' + esc(s[0]) + '"><div class="ck-colm-h"><div class="ck-colm-t"><span>' + esc(s[0]) + '</span>' +
-          (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + cars.length + '/' + s[1] + '</span>' +
-          '<div class="meter"><i style="--v:' + Math.min(100, cars.length / s[1] * 100) + '%"></i></div></div></div>';
-        cars.forEach((c, j) => {
-          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (cars.length - s[1]) + '</div>';
+          (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + mine.length + '/' + s[1] + '</span>' +
+          '<div class="meter"><i style="--v:' + Math.min(100, mine.length / s[1] * 100) + '%"></i></div></div></div>';
+        mine.forEach((c, j) => {
+          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (mine.length - s[1]) + '</div>';
           h += card(c, k);
         });
-        if (!cars.length) h += '<div class="ck-none">Aucun véhicule</div>';
+        if (!mine.length) h += '<div class="ck-none">Aucun véhicule</div>';
         return h + '</section>';
       }).join('');
       dim();
     }
     function dim() {
+      const filter = ck().filtre;
       $$('.ck-car', board).forEach((b) => {
-        const c = flow.cars[+b.dataset.car];
+        const c = cars[+b.dataset.car];
         b.classList.toggle('is-dim', filter === 'watch' ? c[7] === 'ok' : filter === 'block' ? !c[9] : false);
       });
       $$('button', filterEl).forEach((b) => { b.classList.toggle('on', b.dataset.f === filter); b.setAttribute('aria-pressed', b.dataset.f === filter); });
     }
     function figures(c) {
-      const i = flow.cars.indexOf(c), n = flow.stages.length;
+      const i = cars.indexOf(c), n = flow.stages.length;
       const hv = c[11] != null ? c[11] : 12 + (i * 7) % 17 + (i % 2 ? 0.5 : 0);
       const ratio = [0.04, 0.16, 0.38, 0.55, 0.72, 0.86, 0.95, 1][Math.round(c[0] * 7 / (n - 1))];
       const hp = c[12] != null ? c[12] : SITU[c[10]] && SITU[c[10]][0] === 'wait' ? 0 : Math.round(hv * ratio * 0.97 * 2) / 2;
       return [hv, hp];
     }
 
-
-    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance seulement"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
     function twoDur(c) {
-      if (READY[c[10]]) return READY[c[10]];
-      const last = c[0] === flow.stages.length - 1;
-      if (last) return ['Prête', "prête avant l'heure annoncée"];
-      if (c[7] === 'bad') return ["Aujourd'hui, vers 16 h 30", "promise hier : en retard sur l'annonce"];
-      if (!/^J-/.test(c[6])) return ["Aujourd'hui, vers 16 h", c[7] === 'warn' ? "30 min d'avance seulement" : "en avance sur l'heure annoncée"];
-      const i = OPEN.indexOf(c[8]);
-      if (c[7] === 'warn') return [c[8] + ', vers 17 h', "30 min d'avance seulement"];
-      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "une demi-journée d'avance au moins sur l'annonce"];
+      if (c[0] === flow.stages.length - 1) return ['Prête', "prête avant l'heure annoncée"];
+      const r = planOf(c).ready;
+      if (!r) return ['À caler', 'pas de passage en cabine jeudi'];
+      const p = /^(\d+) h (\d+)/.exec(c[8]);
+      if (p) r[1] = Math.min(r[1], Math.floor((+p[1] * 60 + +p[2] - 30) / 60));
+      const at = (r[0] === TODAY ? "Aujourd'hui" : r[0]) + ', vers ' + r[1] + ' h';
+      if (c[7] === 'bad') return [at, "promise hier : en retard sur l'annonce"];
+      const left = r[0] === (p ? TODAY : c[8]) ? (p ? +p[1] * 60 + +p[2] : 1050) - r[1] * 60 : 1440;
+      return [at, left < 60 ? left + " min d'avance seulement"
+        : left < 240 ? Math.floor(left / 60) + ' h ' + String(left % 60).padStart(2, '0') + " d'avance seulement"
+        : (c[7] === 'warn' ? "si l'un des peintres accepte : " : '') + (left < 1440 ? "une demi-journée d'avance sur l'annonce" : "une journée d'avance au moins sur l'annonce")];
+    }
+
+    function doing(c) {
+      const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
+      if (S && S[0] === 'wait') return 'pas commencé';
+      const what = c[9] ? 'bloqué' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'prête à rendre'
+        : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
+        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
+      return TEAM[c[5]] + ' · ' + what;
     }
     function sheet(c, from) {
       const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
       const due = DUE[c[8]] ? DUE[c[8]] + ', à partir de 17 h 30' : c[8] === 'hier' ? 'Lundi 14 décembre, à partir de 17 h 30' : "Aujourd'hui, " + c[8];
       const left = st.length - 1 - k;
       const note = c[13] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
-      const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
+      const start = !S ? START[(c[10] * 7) % START.length] + ' avant la première étape' : S[3] ? S[2].charAt(0).toUpperCase() + S[2].slice(1) + '. ' + S[3] : S[2];
       open = c;
-      const done = sent2.has(c[10]);
+      const sent = done('voiture|' + c[10]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + N + '· dossier <span class="nocaps">MP-26-' + c[10] + '</span></p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
@@ -7346,10 +7551,10 @@ svg{display:block}
         '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Annoncée au client</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
         '<div class="ck-dr-k ck-dr-k--top"><span>Prête côté atelier</span><b>' + t(D2[0]) + '</b></div>' +
         '<p class="ck-dr-sub">' + t(D2[1]) + '</p>' +
-        '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente avant démarrage') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
+        '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente sur place') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
         '<p class="ck-dr-k ck-dr-k--note"><span>' + t(note) + '</span></p></div>' +
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
-          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + N + (B ? '· bloqué' : S && S[0] === 'out' ? '· partenaire' : '· en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+          '<span>' + (j < k ? 'terminé' : j === k ? t(doing(c)) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
         '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
@@ -7357,42 +7562,48 @@ svg{display:block}
             (fg[1] > fg[0] ? '<div class="ck-dr-k"><span>Temps vendu dépassé</span>' + state('bad', dec(fg[1] - fg[0]) + ' h de plus') + '</div>' : '')) + '</div>' +
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
-          ? (done ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
+          ? (sent ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
         '<div class="ck-dr-f">' + (B
-          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (done ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell' + (done ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
+          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (sent ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
+          : '<button type="button" class="btn ck-btn" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
             '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-flow]');
       if (tab) {
         const next = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0];
-        if (next !== flow) { flow = next; filter = 'all'; render(); }
+        if (next !== flow) {
+          const had = tabs.contains(document.activeElement);
+          ck().flux = next.id; ck().filtre = 'all'; render();
+          if (had) $('[aria-selected="true"]', tabs).focus({ preventScroll: true });
+        }
         return;
       }
       const f = e.target.closest('[data-f]');
-      if (f) { filter = f.dataset.f; dim(); return; }
+      if (f) { ck().filtre = f.dataset.f; dim(); return; }
       const car = e.target.closest('[data-car]');
-      if (car) { sheet(flow.cars[+car.dataset.car], car); return; }
+      if (car) { sheet(cars[+car.dataset.car], car); return; }
       if (e.target.closest('[data-unblock]') && open) {
         if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
         e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
-        sent2.add(open[10]);
+        mark('voiture|' + open[10]);
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
         if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
         e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
-        sent2.add(open[10]);
+        mark('voiture|' + open[10]);
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
+    totals();
     render();
-    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; sent2.clear(); flow = FLOWS[0]; filter = 'all'; render(); });
+    watch(() => { if (!here(2)) { totals(); render(); } });
+    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; totals(); render(); });
   });
 
   safe('goulots', () => {
@@ -7417,54 +7628,57 @@ svg{display:block}
     }).join('');
 
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', before: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, now: '1 h 52' },
-      { k: 'Sur place', name: 'Sur place avant démarrage', why: 'Arrivée sans créneau planifié', before: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
-      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", before: 1.1, lever: 'Lissage du planning', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', before: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', before: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', before: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
+      { k: 'Sur place', name: 'Attente sur place', why: 'Arrivée sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", mesure: 1.1, lever: 'Passages mieux répartis', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', mesure: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', mesure: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
     const jours = (v) => dec(v) + N + (v < 2 ? 'jour' : 'jours');
-    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0 };
+    const start = () => WAITS.map((w) => !!w.client);
+    let on = ck().leviers || start(), last = { d: DELAI, v: 0 };
     rowsEl.innerHTML = WAITS.map((w, i) =>
       '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
       '<div class="ck-ba-v" data-bav></div>' +
       '<button type="button" class="ck-lever" role="switch" aria-checked="false" data-lever="' + i + '"><span class="switch"></span>' +
       '<span class="ck-lever-t"><b>' + t(w.lever) + '</b><span>' + ico(w.client ? 'user' : 'wrench') + t(w.tag) + '</span></span></button>' +
       '<div class="ck-lev-g" title="' + esc(fr(w.veh
-        ? "Libère du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
-        : "Raccourcit l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
+        ? "Libérerait du temps d'atelier : " + w.veh + ' véhicule' + (w.veh > 1 ? 's' : '') + ' de plus par mois au plus, si la cabine suit'
+        : "Raccourcirait l'attente du client, sans libérer de temps d'atelier")) + '"><b>−' + dec(w.gain) + N + 'j</b></div></div>').join('');
     seg.innerHTML = '<span class="w" tabindex="0" data-tv="' + dec(WORK) + N + 'j" data-tl="Travail effectif' + N + ': mains et cabine" style="--f:' + WORK + '">' + t('Travail effectif ' + dec(WORK) + ' j') + '</span>' +
-      WAITS.map((w, i) => '<span class="a" tabindex="0" data-seg="' + i + '"></span>').join('') + '<span class="g is-zero" tabindex="0" data-gain></span>';
+      WAITS.map((w, i) => '<span class="a" tabindex="0" style="--f:' + w.mesure + '" data-seg="' + i + '"><i></i><b></b></span>').join('');
+
     function sim(animate) {
       let gain = 0, veh = 0;
       segW = segNow();
-      const px1 = (segW - 2 * (WAITS.length + 1)) / DELAI;
+      const px1 = (segW - 2 * WAITS.length) / DELAI;
       $('.w', seg).textContent = WORK * px1 >= 128 ? fr('Travail effectif ' + dec(WORK) + ' j') : WORK * px1 >= 34 ? dec(WORK) + N + 'j' : '';
       WAITS.forEach((w, i) => {
-        const after = on[i] ? +(w.before - w.gain).toFixed(1) : w.before;
-        const afterT = on[i] && w.now ? fr(w.now) : dec(after) + N + 'j';
+        const lu = dec(w.mesure) + N + 'j', vu = w.simule ? fr(w.simule) : dec(w.mesure - w.gain) + N + 'j';
         if (on[i]) { gain += w.gain; veh += w.veh; }
         const row = $('[data-row="' + i + '"]', rowsEl);
         row.classList.toggle('is-on', on[i]);
         const sw = $('.ck-lever', row);
         sw.setAttribute('aria-checked', on[i]);
         $('.switch', sw).classList.toggle('on', on[i]);
-        $('[data-bav]', row).innerHTML = on[i] ? '<s>' + dec(w.before) + N + 'j</s><b>' + afterT + '</b>' : '<b>' + dec(w.before) + N + 'j</b>';
-        const s = $('[data-seg="' + i + '"]', seg), px = after * px1;
-        s.style.setProperty('--f', after);
-        s.textContent = px >= 62 ? w.k + ' ' + afterT : px >= 28 ? afterT : '';
-        s.dataset.tv = afterT; s.dataset.tl = w.name + (on[i] ? N + '· ' + dec(w.before) + N + 'j avant le levier' : '');
+        $('[data-bav]', row).innerHTML = '<b>' + lu + '</b>' + (on[i] ? '<span>simulé' + N + ': ' + vu + '</span>' : '');
+        const s = $('[data-seg="' + i + '"]', seg), px = w.mesure * px1;
+        $('b', s).textContent = px >= 62 ? w.k + ' ' + lu : px >= 28 ? lu : '';
+        $('i', s).style.width = on[i] ? (w.gain / w.mesure * 100).toFixed(1) + '%' : 0;
+        s.dataset.tv = lu + ' · mesuré'; s.dataset.tl = w.name + (on[i] ? ' ; simulé : ' + vu : '').replace(/ ([;:])/g, N + '$1');
       });
       gain = +gain.toFixed(1);
-      const d = +(DELAI - gain).toFixed(1), g = $('[data-gain]', seg), n = on.filter(Boolean).length;
-      g.classList.toggle('is-zero', !gain);
-      g.style.setProperty('--f', gain);
-      g.innerHTML = gain * px1 >= 92 ? ico('check') + dec(gain) + N + 'j gagnés' : gain * px1 >= 40 ? '−' + dec(gain) + N + 'j' : '';
-      g.dataset.tv = dec(gain) + N + 'j gagnés'; g.dataset.tl = n + ' levier' + (n > 1 ? 's actifs' : ' actif');
+      const d = +(DELAI - gain).toFixed(1), n = on.filter(Boolean).length;
+      $('#ck-seg-g span').textContent = fr(gain ? 'Simulé : ' + dec(gain) + ' j de moins avec ' + (n > 1 ? 'ces leviers' : 'ce levier') : 'Simulé : aucun levier activé');
       gauge.style.setProperty('--a', pos(d));
+      gauge.setAttribute('aria-label', fr('Délai simulé ' + dec(d) + ' jours, mesuré ' + dec(DELAI) + ' jours, objectif 5,5 jours'));
+      $('#ck-sim-l').textContent = fr(!n ? "Aucun levier activé : c'est le délai mesuré."
+        : n === WAITS.length ? 'Et si les six leviers servaient à tous les dossiers ?'
+        : WAITS.every((w, i) => !!w.client === on[i]) ? 'Et si les quatre accès client servaient à tous les dossiers ?'
+        : n > 1 ? 'Et si ces ' + n + ' leviers servaient à tous les dossiers ?' : 'Et si ce levier servait à tous les dossiers ?');
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
 
@@ -7475,13 +7689,14 @@ svg{display:block}
       } });
       last = { d: d, v: veh };
       const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
-      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier actif.'
+      $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier activé.'
         : free.length ? "Temps d'atelier libéré par : " + free.join(', ') + '.'
-        : (n > 1 ? 'Ces leviers raccourcissent' : 'Ce levier raccourcit') + " l'attente du client, pas le temps d'atelier.");
+        : (n > 1 ? 'Ces leviers raccourciraient' : 'Ce levier raccourcirait') + " l'attente du client, pas le temps d'atelier.");
       const chip = $('#ck-sim-dd');
+      chip.previousElementSibling.textContent = fr(gain ? 'au lieu de ' + dec(DELAI) + ' j mesurés' : 'mesuré sur 90 jours');
       chip.className = 'chip ' + (gain ? 'chip--ok' : '');
-      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>aucun levier actif</span>';
-      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's actifs' : ' actif') + ' sur ' + WAITS.length;
+      chip.innerHTML = gain ? ico('arrow-down') + '<span>' + jours(gain) + ' de moins par véhicule</span>' : '<span>rien de simulé</span>';
+      $('#ck-sim-n').textContent = n + ' levier' + (n > 1 ? 's activés' : ' activé') + ' sur ' + WAITS.length;
       $$('#ck-presets button', root).forEach((b) => {
         const hit = WAITS.every((w, i) => !!PRESET[b.dataset.preset](w) === on[i]);
         b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit);
@@ -7498,26 +7713,22 @@ svg{display:block}
     };
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
-      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); recall(); return; }
+      if (l) { ck().leviers = on = on.map((v, i) => i === +l.dataset.lever ? !v : v); sim(true); recall(); return; }
       const p = e.target.closest('[data-preset]');
-      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
+      if (p) { ck().leviers = on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
     onWidth(3, () => { if (segNow() !== segW) sim(false); });
 
-    const capThu = (v) => {
+    const capThu = () => {
+      const v = thuOf();
       $('#ck-sim-capt').textContent = fr('Cabines à ' + (v ? '100' : '109') + ' % cette semaine :');
       $('#ck-sim-cap').classList.toggle('is-full', !!v);
       $('#ck-sim-cap use').setAttribute('href', v ? '#i-info' : '#i-alert');
     };
-    thuHooks.push(capThu);
-    capThu(thuOf());
+    watch(capThu);
+    capThu();
     sim(false);
-    MO.onEnter('cockpit', 3, () => {
-      on = WAITS.map((w) => !!w.client);
-      last = { d: DELAI, v: 0 };
-      capThu(thuOf());
-      sim(true);
-    });
+    MO.onEnter('cockpit', 3, () => { on = ck().leviers || start(); last = { d: DELAI, v: 0 }; sim(true); });
   });
 
   safe('ventes', () => {
@@ -7525,7 +7736,7 @@ svg{display:block}
     const ov = overlay(4, $('#ck-veil-4'), $('#ck-drawer-4'));
 
     const QUOTES = [
-      ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
+      ['Porsche 911 Carrera S', '', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
       ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
       ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
       ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
@@ -7534,82 +7745,95 @@ svg{display:block}
       ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
-    let validated = false;
-    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par la cliente. Sarah D. l\'accueille à l\'atelier et fait l\'état des lieux. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
+      (ck().fourchette ? t('Confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
+    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière'];
+    const OPT = { courtoisie: 'Véhicule de courtoisie', assureur: 'Dossier pour son assureur' };
+
     function render() {
       list.innerHTML = QUOTES.map((q, i) => {
-        const rdv = q[9] === 'rdv';
-        return '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
-          '<div class="ck-q-v"><b>' + esc(q[0]) + (q[8] === 'lead' ? '<span class="chip chip--solid">Nouveau</span>' : q[8] === 'hot' ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
-          '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
+        const rdv = q[9] === 'rdv', lead = q[8] === 'lead', hot = q[8] === 'hot';
+        const sent = hot ? ck().ppf === 'invite' : done('devis|' + q[0]), call = hot && ck().ppf === 'call';
+        const btn = (attr, icon, label, after) => '<button type="button" class="btn ck-btn" ' + attr + (sent ? ' aria-disabled="true">' + ico('check') + after : '>' + ico(icon) + label) + '</button>';
+        return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
+          '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
+            : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
+          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
-            ? '<div class="ck-seq ck-seq--rdv" title="Sur rendez-vous : pas de relance automatique">' + ico('calendar') + '<span>sur rendez-vous</span></div>'
-            : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6]) + '<span>' + t(q[7]) + '</span></div>') + '</div>' +
-          (q[8] === 'lead'
-            ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
-            : rdv ? '<button type="button" class="btn ck-btn" data-invite>' + ico('calendar') + 'Inviter</button>'
-            : '<button type="button" class="btn ck-btn" data-nudge>' + ico('send') + 'Relancer</button>') + '</div>';
+            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 9 h 30') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 9 h 30' : 'sur rendez-vous') + '</span></div>'
+            : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6] + (sent ? 1 : 0)) + '<span>' + t(sent ? "à l'instant" : q[7]) + '</span></div>') + '</div>' +
+          (lead ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
+            : rdv ? btn('data-invite', 'calendar', 'Inviter', 'Invité') : btn('data-nudge', 'send', 'Relancer', 'Envoyée')) + '</div>';
       }).join('');
     }
-    function lead(from) {
-      const D = MO.state.devis || {};
-      const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
+    function lead() {
+
+      const D = MO.state.devis || {}, C = caller(), Z = Array.isArray(D.zones) ? D.zones : ZONES;
+      const same = Z.length === ZONES.length && ZONES.every((z) => Z.indexOf(z) > -1);
+      const line = (a) => a.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ');
+      const opts = Object.keys(OPT).filter((k) => (D.opts || {})[k]).map((k) => OPT[k]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
-        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
+        '<div class="ck-dr-id ck-dr-id--wrap"><span class="plate plate--s"><span>GH-482-KD</span></span>' +
+        '<span><span>' + t(C.name) + '</span><span><i> · </i>' + t('2021 · Craie M9A') + '</span></span></div>' +
+        (C.reach.length ? '<p class="ck-dr-tel">' + ico('phone') + C.reach.map((x) => '<span>' + t(x) + '</span>').join('') + '</p>' : '') +
         '<svg class="car" viewBox="0 0 400 128" style="margin:2px 0 -4px" aria-hidden="true"><use href="#car-side"/></svg>' +
-        '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
-        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(zones) + '</b></div>' +
+        '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée ' + (C.she ? 'à la cliente' : 'au client') + '</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(line(Z.length ? Z : ZONES)) + '</b></div>' +
+        (same ? '' : '<p class="ck-dr-sub">' + t("Pour la démonstration, l'estimation reprend les 2 zones du scénario.") + '</p>') +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Options demandées</span><b>' + t(opts.length ? line(opts) : 'Aucune') + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(devisArr()) + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
         '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
-        '<div class="ck-dr-f">' + (validated
-          ? '<button type="button" class="btn ck-btn btn--primary" disabled>' + ico('check') + 'Devis validé</button>'
-          : '<button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>') +
-        '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
+        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok></button>' +
+        '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>',
+        () => $('[data-lead]', root));
+      okState();
+    }
+    function okState() {
+      const ok = $('[data-ok]', root), yes = ck().fourchette;
+      if (!ok) return;
+      ok.disabled = yes;
+      ok.innerHTML = ico('check') + (yes ? 'Fourchette confirmée' : 'Confirmer la fourchette');
+      put($('[data-lead-note]', root), leadNote());
     }
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lead]');
-      if (l) { lead(l); return; }
+      if (l) { lead(); return; }
       const ok = e.target.closest('[data-ok]');
       if (ok) {
-        validated = true;
-        ok.setAttribute('disabled', '');
-        ok.innerHTML = ico('check') + 'Devis validé';
-        ok.nextElementSibling.focus({ preventScroll: true });
-        const note = $('[data-lead-note]', root), c = $('.ck-q.is-lead .chip', list);
-        if (note) note.innerHTML = leadNote();
-        if (c) { c.className = 'chip chip--ok'; c.textContent = 'Validé'; }
-        MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
+        set({ fourchette: true });
+        $('[data-unok]', root).focus();
+        MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. ' + caller().name + ' reçoit sa confirmation et son lien de suivi.') + '</span>');
+        return;
+      }
+      if (e.target.closest('[data-unok]')) {
+        set({ fourchette: false });
+        $('[data-ok]', root).focus({ preventScroll: true });
         return;
       }
       const inv = e.target.closest('[data-invite]');
       if (inv) {
         const row = inv.closest('.ck-q'), q = QUOTES[+row.dataset.q];
         if (row.classList.contains('is-sent')) return;
-        row.classList.add('is-sent');
-        inv.setAttribute('aria-disabled', 'true');
-        inv.innerHTML = ico('check') + 'Invité';
-        $('.ck-seq span', row).textContent = fr('invitation envoyée');
+        if (q[8] === 'hot') set({ ppf: 'invite' }); else mark('devis|' + q[0]);
         MO.toast(ico('calendar') + '<span>' + t('Invitation envoyée à ' + q[1] + ' : trois créneaux pour venir voir les films.') + '</span>');
         return;
       }
       const b = e.target.closest('[data-nudge]');
       if (!b) return;
-      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], last = q[6] >= 3;
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q];
       if (row.classList.contains('is-sent')) return;
-      row.classList.add('is-sent');
-      b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = ico('check') + 'Envoyée';
-      const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on');
-      $('.ck-seq span', row).textContent = fr("à l'instant");
-      MO.toast(ico('send') + '<span>' + t(last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+      mark('devis|' + q[0]);
+      const then = q[6] >= 3 ? ', en plus des trois déjà faites.' : q[6] === 2 ? '. Sarah D. appelle ' + q[7].split(' ')[1] + ', si le devis a été rouvert.' : '. La suivante partira seule, à sa date.';
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + q[1] + then) + '</span>');
     });
     render();
-    MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
+    watch(() => { still(list, render); okState(); });
+    MO.onEnter('cockpit', 4, () => { ov.close(); list.classList.remove('ck-still'); render(); });
   });
 
   safe('planning', () => {
@@ -7617,21 +7841,22 @@ svg{display:block}
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
 
     const ROWS = [
-      ['Cabine 1', 'Peinture', ['109 %', '100 %', '100 %'], ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture', ['110 %', '100 %', '100 %'], ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
-      ['Marbre', 'Redressage', '33 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', 'TR'],
-      ['Lucas M.', 'Carrossier', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur peinture', '92 %', 'MK'],
-      ['Sofiane A.', 'Peintre, cabine du jour', '100 %', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
-      ['Julien P.', 'Peintre, cabine du jour', '100 %', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
-      ['Karim B.', "Chef d'atelier", ['91 %', '100 %', '91 %'], ['AMG GT|contrôle/2 contrôles', 'DB11, AMG GT/F-Type R|contrôle', '=Roma|remontage, contrôle', 'Macan GTS|remontage/4 contrôles', '-Libre/5 contrôles', '3 contrôles/-Repos'], 'rem'],
-      ['Yanis T.', 'Préparateur esthétique', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
-      ['Sarah D.', 'Responsable du garage', '98 %', ['2 dépôts/3 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution']],
+      ['Cabine 1', 'Peinture', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
+      ['Cabine 2', 'Peinture', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre'], 'fine'],
+      ['Thomas R.', 'Carrossier', 'TR'],
+      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
+      ['Mehdi K.', 'Préparateur peinture', 'MK'],
+      ['Sofiane A.', 'Peintre, cabine du jour', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
+      ['Julien P.', 'Peintre, cabine du jour', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
+      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@Examen de la DB11 pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@Roma toute la journée ; en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS|remontage', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
+      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', "=Purosangue, DBX|application@Purosangue le matin, DBX l'après-midi ; BMW M4, lavage essentiel", 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
+      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@Range Rover Sport, décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@Range Rover Sport, finitions/-Repos']],
+      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@Dépôts : DB11 à 9 h 00, BMW M3, Urus, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@Dépôts : Range Rover Velar à 9 h 30, Porsche Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
 
     const BASE = {
-      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['Taycan 4S|démontage', 'G63|tôlerie'], ['G63|tôlerie', 'Huracán EVO|finitions'], ['-Libre', 'BMW M3|tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
+      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
       MK: [['Roma', 'Bentayga'], ['911 Turbo S', 'Model S'], ['~MC20|accord client', 'RS Q8'], ['G63', 'MC20'], ['Range Rover', 'BMW M3'], ['-Libre', '-Repos']],
     };
 
@@ -7665,34 +7890,66 @@ svg{display:block}
       const a = F.cells[who][i + ':0'] || pair[0], b = F.cells[who][i + ':1'] || pair[1];
       return a === b ? '=' + a : a + '/' + b;
     });
+    const weekOf = (F) => ROWS.map((r) => typeof r[2] === 'string' ? cellsOf(r[2], F) : r[2]);
+    const halves = (cell) => cell[0] === '=' ? [cell.slice(1), cell.slice(1)] : cell.split('/');
 
-    const LANES = [
-      ['3 restitutions', [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
-      ['4 restitutions', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
-      ['6 restitutions', [['warn', 'Roma · à risque'], ['ok', "5 à l'heure"]]],
-      ['6 restitutions', [['warn', 'Vantage · à risque'], ['ok', "5 à l'heure"]]],
-      null,
-      ['1 restitution', [['ok', 'Range Rover Sport']]],
+    function load(r, cells) {
+      const v = thuOf(), eve = r[3] === 'G63' || r[3] === 'MC20', soir = v === 'soir' && (r[3] === 'G63' || r[3] === 'rem');
+      const h = [].concat.apply([], cells.map(halves)).filter((x) => !/^-(Repos|Fermée)/.test(x));
+      return [h.filter((x) => x[0] !== '-').length + (soir || (eve && !v) ? 1 : 0), h.length + (soir && eve ? 1 : 0)];
+    }
+
+    const SUITE = { 1244: ['lun. 21', 16], 1247: ['mar. 22', 13], 1246: ['mer. 23', 13], 1235: ['lun. 21', 17], 1238: ['mar. 22', 17] };
+    planOf = (c) => {
+      const v = thuOf(), late = MOVED[c[10]];
+      let next = null, last = v === 'soir' && c[10] === 1235 ? 8 : -1;
+      weekOf(fil()).forEach((cells, i) => cells.forEach((cell, d) => halves(cell).forEach((h, j) => {
+        const p = h.replace(/^[*~-]/, '').split('@'), q = p[0].split('|'), k = d * 2 + j;
+        let names = q[0].split(', ');
+        if (cell[0] === '=' && names[1]) names = [names[j]];
+        if (!names.concat((p[1] || '').split(', ')).some((x) => x === c[2] || x === short(c))) return;
+        if (k > 1 && ROWS[i][1] !== 'Redressage' && (!next || k < next.k)) next = { k: k, day: DAYS[d][0], what: q[1] || '' };
+        last = Math.max(last, k + (ROWS[i][1] === 'Peinture' || /\b(application|pose)\b/.test(q[1] || '') ? 1 : 0));
+      })));
+      const far = SUITE[c[10]] && !(late && v === 'soir' && c[10] === 1235);
+      return { next: next, ready: late && !v ? null : far ? SUITE[c[10]].slice() : last < 0 ? null : [DAYS[last >> 1][0], last & 1 ? 17 : 13] };
+    };
+
+    const MON_TUE = [
+      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
+      [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
-    const friday = (v) => ['8 restitutions', [
-      v === 'soir' ? ['wait', 'G63 · soir proposé'] : v ? ['gone', 'G63 · reportée'] : ['warn', 'G63 · à risque'],
-      v ? ['gone', 'MC20 · reportée'] : ['warn', 'MC20 · à risque'],
-      ['ok', "6 autres à l'heure"]]];
+    function lanes(i) {
+      if (MON_TUE[i]) return MON_TUE[i];
+      const day = DAYS[i][0], all = [].concat.apply([], FLOWS.map((f) => f.cars)), out = [];
+      let n = 0, ok = 0, one = '';
+      all.forEach((c) => {
+        const now = live(c);
+        if (c[8] !== day) return;
+        if (now[8] !== day) { out.push(['gone', short(c) + ' · reportée']); return; }
+        n++;
+        if (now[7] === 'ok') { ok++; one = c[2]; }
+        else out.push(now[10] === 1235 && thuOf() ? ['wait', 'G63 · soir proposé'] : ['warn', short(c) + ' · à risque']);
+      });
+      if (ok) out.push(['ok', n === 1 ? one : ok + (out.length > 1 ? ' autres' : '') + " à l'heure"]);
+      return [n, out];
+    }
+    const many = (n) => n + ' restitution' + (n > 1 ? 's' : '');
     const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
-    let F = fil();
-    const lane = (i, v) => {
-      const l = i === 4 ? friday(v) : LANES[i];
+    let F = fil(), week = weekOf(F);
+    const lane = (i) => {
+      const l = lanes(i);
       const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
-      if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S de Camille Laurent, déposée à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
-      return '<b>' + t(l[0]) + '</b><ul>' + items.join('') + '</ul>';
+      if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S, ' + caller().name + ' : dépôt à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
+      return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
-      const p = s.split('|');
-      return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
+      const x = s.split('@'), p = x[0].split('|');
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' title="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
 
@@ -7733,23 +7990,22 @@ svg{display:block}
       win();
     }
     function build() {
-      F = fil();
+      F = fil(); week = weekOf(F);
       let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
         DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
           (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
       ROWS.forEach((r, k) => {
-        const cells = typeof r[3] === 'string' ? cellsOf(r[3], F) : r[3];
-        h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
-        cells.forEach((c, i) => {
-          const eve = i === 3 && (r[4] === 'G63' || r[4] === 'MC20'), full = c[0] === '=';
+        h += '<div class="ck-res' + (r[3] === 'fine' ? ' ck-res--fine' : '') + '"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
+        week[k].forEach((c, i) => {
+          const eve = i === 3 && (r[3] === 'G63' || r[3] === 'MC20'), full = c[0] === '=';
           const parts = full ? [c.slice(1)] : c.split('/');
-          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[4] + '"' : '') + '>' +
+          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[3] + '"' : '') + '>' +
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
       h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
         '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
-        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, '') + '</div>').join('');
+        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i) + '</div>').join('');
       plan.innerHTML = h;
       eves = $$('[data-eve]', plan).map((cell) => {
         const slot = document.createElement('div'), over = document.createElement('span');
@@ -7759,13 +8015,14 @@ svg{display:block}
       });
 
       ROWS.forEach((r, k) => {
-        if (r[4] !== 'soir') return;
+        if (r[3] !== 'soir') return;
         const cell = $$('.ck-cell', plan)[k * 6 + 3], x = document.createElement('span');
         cell.classList.add('ck-cell--ask');
         x.className = 'ck-b ck-b--if ck-b--ask';
         x.innerHTML = '<span>' + t('18 h–21 h 30') + '</span><small>proposé</small>';
         cell.appendChild(x);
       });
+      $('#ck-fil').setAttribute('aria-label', fr('Fil rouge : la 911 Carrera S, ' + caller().name));
       $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
       $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 13 h');
       $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
@@ -7777,7 +8034,8 @@ svg{display:block}
       report: ['n', 'Cabines 100 %', 'check', 'Jeudi : cabines à 100 %', 'check-circle'],
     };
     function apply(v, animate) {
-      const T = THU5[v], li = v === 'soir' ? 1 : v ? 2 : 0;
+      const T = THU5[v];
+      shown = v;
       plan.classList.toggle('is-eve', v === 'soir');
       const k = TIPS[5] ? TIPS[5].scale() : 1;
       eves.forEach((e) => {
@@ -7807,36 +8065,44 @@ svg{display:block}
         }
       });
       ROWS.forEach((r, i) => {
-        const txt = Array.isArray(r[2]) ? r[2][li] : r[2], over = parseInt(txt, 10) > 100;
+        const L = load(r, week[i]), pct = Math.round(L[0] / L[1] * 100);
         const el = $('[data-load="' + i + '"]', plan), m = $('[data-meter="' + i + '"]', plan);
-        el.textContent = fr(txt); el.classList.toggle('is-over', over);
-        m.classList.toggle('is-over', over);
-        m.firstElementChild.style.width = Math.min(100, parseInt(txt, 10)) + '%';
-        if (r[4] === 'rem') {
+        el.textContent = pct + N + '%'; el.classList.toggle('is-over', pct > 100);
+        el.title = fr(L[0] + ' demi-journées prises sur ' + L[1]);
+        m.classList.toggle('is-over', pct > 100);
+        m.firstElementChild.style.width = Math.min(100, pct) + '%';
+        if (r[3] === 'rem') {
           const b = $('.ck-b', $$('.ck-cell', plan)[i * 6 + 4]);
           b.className = 'ck-b ' + (v === 'soir' ? 'ck-b--if' : 'ck-b--off');
           b.innerHTML = v === 'soir' ? '<span>G63</span><small>remontage</small>' : '<span>Libre</span>';
         }
+        if (r[3] === 'rend') $$('.ck-b', $$('.ck-cell', plan)[i * 6 + 4])[1].firstElementChild.textContent = many(lanes(4)[0]);
       });
       $('[data-thu]', plan).innerHTML = state(T[0], T[1], T[2]);
       chip.className = 'chip' + (v ? '' : ' chip--bad');
       chip.innerHTML = ico(T[2]) + '<span>' + fr(T[3]) + '</span>';
-      $('#ck-fri').innerHTML = lane(4, v);
+      $('#ck-fri').innerHTML = lane(4);
       sug.classList.toggle('is-done', !!v);
       $('use', sug).setAttribute('href', '#i-' + T[4]);
       $('#ck-sug-t').innerHTML = v === 'soir'
-        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20.")
-        : v ? '<b>' + t('G63 et MC20 reportées à la semaine suivante.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
-        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien : elle passe à la semaine suivante.");
+        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
+        : v ? '<b>' + t('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
       btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
     }
+    once(root, '#ck-sug-go');
     $('#ck-sug-go').addEventListener('click', () => {
-      setThu(thuOf() ? '' : 'soir');
+      set({ jeudi: thuOf() ? '' : 'soir' });
       if (thuOf()) MO.toast(ico('send') + '<span>' + t(THU_SENT) + '</span>');
     });
-    thuHooks.push((v) => { if (here(5)) { win(4); apply(v, true); } });
+    let shown = '';
+    watch(() => {
+      if (shown === thuOf()) return;
+      if (here(5)) win(4);
+      apply(thuOf(), here(5));
+    });
     root.addEventListener('click', (e) => {
       const j = e.target.closest('[data-jour]');
       if (j) win(+j.dataset.jour);
@@ -7856,34 +8122,34 @@ svg{display:block}
     const SETS = {
       garages: {
         eye: 'Comptes' + N + '· garages partenaires : exemple, à brancher sur votre outil',
-        kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
+        kpis: [['Garages partenaires actifs', '9', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'bad', '', 'refresh'], ["Délai d'ouverture moyen", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, jamT: 'La marche qui bloque :', jamS: '9 comptes ouverts, sans agenda en ligne.',
-        chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
+        jam: 3, stop: "l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
+        chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
-          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à paramétrer', 'Direction', 'Paramétrer', "Assistant de paramétrage envoyé à Atelier Lumière. L'agenda se règle sans vous."],
-          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à importer', 'Direction', 'Paramétrer', 'Assistant de paramétrage envoyé à Detail Factory.'],
+          ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à saisir', 'Direction', 'Aider', "Guide envoyé à Atelier Lumière : l'agenda se règle en 15 minutes, sans vous."],
+          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à saisir', 'Direction', 'Aider', 'Guide envoyé à Detail Factory : la grille tarifaire se remplit en ligne.'],
           ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
           ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', 'Direction', 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
           ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Partager la page de réservation', 'Sarah D.', 'Partager', 'Lien de réservation envoyé à Reflet Auto, prêt à publier.'],
-          ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
-          ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Qualifier, proposer une démo', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
+          ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Date de démo à confirmer', 'Sarah D.', 'Rappeler', 'Rappel envoyé à Garage du Parc : date de démo à confirmer.'],
+          ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Proposer une date de démo', 'Sarah D.', 'Proposer', 'Trois dates de démo proposées à Nord Covering.'],
         ],
         inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage partenaire', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
-          incl: ["Assistant de paramétrage de l'agenda, 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
+          incl: ["Un guide pour régler l'agenda en 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
           ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
         eye: 'Comptes' + N + '· clients pros : concessions, loueurs, flottes',
-        kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
+        kpis: [['Comptes pros actifs', '14', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'warn', '', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main.',
-        chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
+        jam: 4, stop: 'le portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
+        chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
@@ -7891,10 +8157,10 @@ svg{display:block}
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
           ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
-          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
+          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Grille loueur à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
           ['Monceau Conciergerie', 'Conciergerie', 'Rendez-vous', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
-          ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Seine Ouest Mobilité.'],
+          ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Proposer un premier rendez-vous', 'Sarah D.', 'Proposer', 'Trois dates de rendez-vous proposées à Seine Ouest Mobilité.'],
         ],
         inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
           incl: ['Contrat et grille tarifaire signés en ligne', 'Portail de dépôt et de suivi des véhicules', 'Facturation mensuelle regroupée'],
@@ -7902,7 +8168,13 @@ svg{display:block}
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
-    let key = 'pros', extra = null;
+
+    const keyOf = () => (ck().comptes === 'garages' ? 'garages' : 'pros');
+    const guest = () => { const g = ck().invite; return g && g.key === keyOf() ? g : null; };
+    const signed = () => keyOf() === 'pros' && ck().signe;
+    const stepsOf = () => SETS[keyOf()].steps.map((s, i) => [s[0], s[1] + (!i && guest() ? 1 : 0) + (signed() && (i === 3 || i === 4) ? 1 : 0), s[2]]);
+    const weeksOf = () => SETS[keyOf()].weeks.map((v, i, a) => v + (signed() && i === a.length - 1 ? 1 : 0));
+    const rowsOf = () => (guest() ? [guest().row] : []).concat(SETS[keyOf()].rows).slice(0, 8);
 
     const CHART_W = 412, CHART_H = 132;
     const chartNow = () => {
@@ -7913,52 +8185,56 @@ svg{display:block}
     let chartW = CHART_W, chartH = CHART_H;
     const chartMoved = () => { const n = chartNow(); return n[0] !== chartW || n[1] !== chartH; };
     function chart() {
-      const d = SETS[key], n = chartNow();
+      const d = SETS[keyOf()], w = weeksOf(), n = chartNow();
       chartW = n[0]; chartH = n[1];
       colChart($('#ck-acc-cols'), {
-        w: chartW, h: chartH, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
-        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
+        w: chartW, h: chartH, vals: w, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        xs: WEEKS.map((x, i) => WX[i] || ''), tip: (i) => [w[i] + ' ' + d.unit[w[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
       });
     }
 
-    const done6 = new Map();
+    const rowKey = (r, isGuest) => 'compte|' + keyOf() + '|' + (isGuest ? '+' : '') + r[0];
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
     const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const blocked = r[4] !== 'n', g = done6.get(key + '|' + (fresh ? '+' : '') + r[0]), sent = g === 'sent';
-      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : g === 'relayed' ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+      const lux = r[7] === 'Signer', blocked = r[4] !== 'n', sent = lux ? ck().signe : done(rowKey(r, fresh)), relayed = lux && ck().transmis && !sent;
+      const step = lux && sent ? 'Actif' : r[2], who = lux && sent ? 'Direction' : r[6], next = !lux ? r[5] : sent ? 'Contrat signé, accès et tarifs envoyés' : relayed ? 'Signer le contrat, transmis par Sarah D.' : r[5];
+      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : relayed ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : g === 'relayed' && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
-        '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
+        (lux ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
+        '<div class="ck-op-a"><span class="chip">' + esc(step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
     }
     function render() {
-      const d = SETS[key], max = d.steps[0][1], tmax = Math.max.apply(null, d.steps.map((s) => s[2]));
-      const bump = extra && extra.key === key;
+      const key = keyOf(), d = SETS[key], steps = stepsOf(), weeks = weeksOf(), max = steps[0][1], tmax = Math.max.apply(null, steps.map((s) => s[2]));
+
+      const active = steps[5][1], opening = steps[1][1] - active, stuck = steps[d.jam - 1][1] - steps[d.jam][1];
+      const kpis = d.kpis.map((k, i) => i === 0 ? [k[0], k[1], k[2], '+' + active + ' depuis septembre', k[4], k[5]]
+        : i === 1 ? [k[0], String(opening), k[2], (stuck > 1 ? 'dont ' + stuck + ' arrêtées avant ' : 'dont ' + stuck + ' arrêtée avant ') + d.stop, k[4]] : k);
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
-      $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
-        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1])) + '</b>' +
+      $('#ck-acc-kpis').innerHTML = kpis.map((k, i) =>
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(k[1])) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
-        '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
-        d.steps.map((s, i) => {
-          const pass = i ? Math.round(s[1] / d.steps[i - 1][1] * 100) : 0, jam = i === d.jam;
+        '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps moyen</span></div><div class="ck-stp-list">' +
+        steps.map((s, i) => {
+          const pass = i ? Math.round(s[1] / steps[i - 1][1] * 100) : 0, jam = i === d.jam;
           return '<div class="ck-stp' + (jam ? ' is-jam' : '') + '"><b>' + t(s[0]) + '</b>' +
             '<div class="ck-hbar' + (jam ? ' is-on' : '') + '" tabindex="0" data-tv="' + s[1] + ' comptes" data-tl="' + esc(fr(s[0] + (i ? ' · ' + pass + ' % de la marche précédente, ' + s[2] + ' j pour la franchir' : ' · point de départ'))) + '">' +
             '<i style="--k:' + (s[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + s[1] + '</b></div>' +
             '<span class="ck-stp-p">' + (i ? pass + N + '%' : '') + '</span>' +
             '<span class="ck-stp-t">' + (i ? '<i style="--k:' + (s[2] / tmax).toFixed(3) + '"></i>' + s[2] + N + 'j' : '') + '</span></div>';
-        }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
-      $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
+        }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
+      $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
-        rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
+        rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
+    const main = $('.d-main', root), redraw = () => { main.classList.remove('ck-still'); render(); };
     function invite(from) {
-      const v = SETS[key].inv;
+      const v = SETS[keyOf()].inv;
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
@@ -7971,14 +8247,15 @@ svg{display:block}
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-set]');
-      if (s) { if (s.dataset.set !== key) { key = s.dataset.set; render(); } return; }
+      if (s) { if (s.dataset.set !== keyOf()) { ck().comptes = s.dataset.set; redraw(); } return; }
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
       if (e.target.closest('[data-send]')) {
-        const v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
-        extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
-        done6.delete(key + '|+' + name);
-        render();
+        const key = keyOf(), v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
+        const row = [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'];
+        const faits = Object.assign({}, ck().faits);
+        delete faits['compte|' + key + '|+' + name];
+        set({ invite: { key: key, row: row }, faits: faits });
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
         const x = $('[data-close]', $('#ck-modal-6'));
@@ -7987,33 +8264,19 @@ svg{display:block}
       }
       const go = e.target.closest('[data-op-go]');
       if (go) {
-        const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
-        const k6 = key + '|' + (extra && extra.key === key && +r.dataset.op === 0 ? '+' : '') + d[0];
-        if (r.classList.contains('is-sent') || go.getAttribute('aria-disabled') === 'true') return;
+        const i = +go.closest('.ck-op').dataset.op, d = rowsOf()[i];
+        if (go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
-        if (relay) {
-          done6.set(k6, 'relayed');
-          r.classList.add('is-relayed');
-          go.innerHTML = ico('check') + 'Transmis';
-          go.setAttribute('aria-disabled', 'true');
-        } else {
-          done6.set(k6, 'sent');
-          r.classList.add('is-sent');
-          $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Signé' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
-        }
+        if (relay) set({ transmis: true });
+        else if (d[7] === 'Signer') set({ signe: true });
+        else mark(rowKey(d, !!guest() && i === 0));
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
     onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
-    MO.onEnter('cockpit', 6, () => {
-      ov.close();
-      extra = null;
-      done6.clear();
-      key = MO.state.ckAccounts === 'garages' ? 'garages' : 'pros';
-      MO.state.ckAccounts = null;
-      render();
-    });
+    watch(() => still(main, render));
+    MO.onEnter('cockpit', 6, () => { ov.close(); redraw(); });
   });
 
   safe('rentabilité', () => {
@@ -8053,10 +8316,11 @@ svg{display:block}
     const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
     const bills = (n) => n > 1 ? n + ' factures' : '1 facture';
     function payers() {
+      const sent = (p) => done('facture|' + p[0]);
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
-        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
+        '<div class="ck-pay-r' + (sent(p) ? ' is-sent' : '') + '" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
         '<b class="ck-pay-v">' + t(fmt(due(p)) + ' €') + '</b>' +
-        '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' +
+        '<button type="button" class="btn ck-btn" data-dun' + (sent(p) ? ' aria-disabled="true">' + ico('check') + 'Envoyée' : '>' + ico('send') + 'Relancer') + '</button>' +
         '<ul class="ck-pay-f" aria-label="' + esc(fr(bills(p[2].length) + ' à plus de 45 jours')) + '">' +
         p[2].map((f) => '<li><span>' + t('Facture du ' + f[0]) + '</span><span>' + t(f[1] + ' jours') + '</span><b>' + t(fmt(f[2]) + ' €') + '</b></li>').join('') +
         '</ul></div>').join('');
@@ -8074,12 +8338,11 @@ svg{display:block}
       if (!b) return;
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
       if (r.classList.contains('is-sent')) return;
-      r.classList.add('is-sent');
-      b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = ico('check') + 'Envoyée';
+      mark('facture|' + p[0]);
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
     payers();
+    watch(() => still($('#ck-pay'), payers));
     MO.onEnter('cockpit', 7, payers);
   });
 })();
