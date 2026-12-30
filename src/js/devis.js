@@ -7,6 +7,7 @@
    et livraison (« Mardi 22 déc., 17 h 30 », l'heure à partir de laquelle la
    voiture est rendue), en espaces ordinaires, la typographie étant posée à
    l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
+   opts (assureur, courtoisie), aucune cochée d'avance ;
    contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
 (function () {
@@ -474,10 +475,11 @@
       $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
         + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       $('#dv-ref', s7).hidden = S.reference !== false; // autre créneau : l'Atelier et l'Espace Client gardent celui de référence, le Cockpit suit le choix
-      /* on s'adresse à la cliente par sa civilité et son nom, tels que saisis ; autre nom que celui du fil rouge : la suite garde Camille Laurent, et le dit */
+      /* on s'adresse à la cliente par sa civilité et son nom, tels que saisis. Autre nom que celui du fil rouge : l'Atelier et
+         l'Espace Client gardent Camille Laurent, le Cockpit suit la saisie, et la page le dit ; sans nom saisi, rien à dire */
       const c = S.contact;
       $('#dv-thanks', s7).textContent = c.nom ? 'Merci, ' + c.civilite + ' ' + c.nom : 'Merci';
-      $('#dv-ref-who', s7).hidden = ['civilite', 'prenom', 'nom'].every((k) => c[k] === WHO[k]);
+      $('#dv-ref-who', s7).hidden = !c.nom || ['civilite', 'prenom', 'nom'].every((k) => c[k] === WHO[k]);
     });
   }
 
