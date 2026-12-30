@@ -644,7 +644,7 @@
   /* Le créneau retenu suit le dossier (MO.state.client.retour = { day, h }). Les écrans 6 et 7 en tirent leur jour et leur heure :
      les clés deux minutes après le rendez-vous, l'avis un quart d'heure après. Sans choix, c'est le parcours de référence :
      mardi 22 à 17 h 30, clés à 17 h 32. Écrit dès le choix, et non à l'arrivée sur l'écran 6 : le lecteur lit l'heure de la
-     barre d'état (data-clock) avant d'afficher l'écran. */
+     barre d'état (data-clock) et le jour des notes (data-day) avant d'afficher l'écran. */
   var REF5 = { day: 'mar', h: '1730' };
   var DAY_S = { mar: 'mar. 22', mer: 'mer. 23' };
   var slotOf = function (r) { return $('.ec-slot[data-day="' + r.day + '"][data-h="' + r.h + '"]', slots); };
@@ -654,8 +654,12 @@
     var r = book.retour || REF5, d = DAY_S[r.day];
     var at = function (min) { var m = +r.h.slice(0, 2) * 60 + +r.h.slice(2) + min; return [Math.floor(m / 60), ('0' + m % 60).slice(-2)]; };
     var keys = at(2), opinion = at(15);
-    scr(6).setAttribute('data-clock', keys.join(':'));
-    scr(7).setAttribute('data-clock', opinion.join(':'));
+    [[6, keys], [7, opinion]].forEach(function (s) {
+      var el = scr(s[0]);
+      el.setAttribute('data-clock', s[1].join(':'));
+      /* et le jour, que le lecteur écrit dans les notes (data-day) : sans lui, ces écrans se jouent mardi 22 */
+      if (r.day === 'mer') el.setAttribute('data-day', 'Mercredi 23 décembre'); else el.removeAttribute('data-day');
+    });
     tail('cles', d + ' · ' + hm(keys[0], keys[1]));
     tail('apres', NB + '· ' + d);
     tail('pv', 'Signé · ' + hm(keys[0], keys[1]));
