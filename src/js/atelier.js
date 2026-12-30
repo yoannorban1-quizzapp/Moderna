@@ -71,6 +71,7 @@
     accueil: { dev: "Tablette de l'accueil", ic: 'building', who: ['SD', 'Sarah D.', 'Responsable du garage'] },
     lavage: { dev: 'Tablette du poste lavage', ic: 'sparkle', lock: true },
     yanis: { dev: 'Tablette du poste lavage', ic: 'sparkle', who: ['YT', 'Yanis T.', 'Préparateur esthétique'] },
+    ines: { dev: 'Tablette du poste lavage', ic: 'sparkle', who: ['IB', 'Inès B.', 'Poseuse de films'] },
     /* pas de tablette dans une cabine de peinture : celle-ci est au poste préparation, le peintre s'y connecte par son code */
     prepa: { dev: 'Tablette de préparation', ic: 'spray', who: ['SA', 'Sofiane A.', 'Peintre · connecté par son code'] },
   };
@@ -676,6 +677,21 @@
      3 · Un code par personne, pas par cabine
      ===================================================================== */
   let code3 = '', auto3 = [], done3 = false;
+  /* Deux personnes se connectent à cette tablette, et aucun code n'est refusé : pas de message d'erreur pendant une démonstration.
+     2719, le code qui se tape seul à l'arrivée, est celui de Yanis T. Un code nouveau ouvre la personne qui n'était pas connectée juste
+     avant (Yanis T. si personne ne l'a été) et reste le sien. codes3 : à qui est chaque code tapé ; last3 : la dernière personne connectée.
+     Tout repart de zéro à chaque arrivée sur l'écran */
+  let codes3 = {}, last3 = '';
+  const whose3 = (code) => codes3[code] || (last3 === 'yanis' ? 'ines' : 'yanis');
+  /* La carte est la même pour les deux : le bonjour, la rotation et les tâches de l'une prennent la place de ceux de l'autre, qui attendent
+     dans #at-ines (atelier.html). Le surtitre des tâches, la note et le bouton restent en place */
+  let shown3 = 'yanis';
+  function show3(el, id) {
+    if (id === shown3) return;
+    shown3 = id;
+    const page = $('#at-hello-on', el), off = $('#at-ines', el).content;
+    ['.at-hi-h', '.at-rot', '.at-tasks'].forEach((q) => { const was = $(q, page); was.replaceWith($(q, off)); off.append(was); });
+  }
   function stop3() { auto3.forEach((x) => clearTimeout(x)); auto3 = []; }
   function dots3(el) {
     $$('#at-dots i', el).forEach((d, k) => d.classList.toggle('on', k < code3.length));
@@ -698,19 +714,22 @@
   }
   function login3(el, auto) {
     done3 = true;
+    last3 = codes3[code3] = whose3(code3);
+    const who = BARS[last3].who;
     /* focus dans le pavé (désactivé juste après) : il passe au bonjour, même quand le code s'est tapé seul */
     const inPad = $('#at-pad', el).contains(document.activeElement);
     const lock = $('.at-lock', el);
     lock.classList.add('is-ok');
     $('#at-lock-t', el).textContent = 'Code reconnu';
-    $('#at-lock-s', el).textContent = fr('Yanis T. · tablette du poste lavage');
+    $('#at-lock-s', el).textContent = fr(who[1] + ' · tablette du poste lavage');
     $$('#at-pad .at-key', el).forEach((k) => { k.disabled = true; });
+    show3(el, last3);
     $('#at-hi-when', el).textContent = hm(now());
     $('#at-hello-off', el).hidden = true;
     $('#at-hello-on', el).hidden = false;
-    setWho(el, BARS.yanis.who);
+    setWho(el, who);
     const live = $('#at-code-live', el);
-    if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
+    if (live) live.textContent = 'Code reconnu. ' + $('#at-hi', el).textContent + '.';
     /* mode lecture : le code s'est tapé seul et la page vient de s'allonger ; le lecteur remesure son fondu du bas sans attendre un geste */
     if (readVp()) readVp().dispatchEvent(new Event('scroll'));
     /* et « Tablette verrouillée » n'est plus vrai : le message s'efface avec le verrou */
@@ -776,6 +795,7 @@
       if (readVp()) reveal($('.at-lock', el), 8);
     });
     MO.onEnter(P, 3, () => {
+      codes3 = { 2719: 'yanis' }; last3 = '';
       lock3(el);
       if (reduced()) { code3 = '2719'; dots3(el); login3(el, true); return; }
       const seq = '2719';

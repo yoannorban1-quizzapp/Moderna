@@ -119,6 +119,8 @@
   .player.is-read .at-lock.is-ok{grid-area:1 / 1 / 5 / 2}
   .player.is-read .at-rot{gap:calc(8px + var(--air)/2) 8px;margin:calc(14px + var(--air)*5) var(--at-pad) calc(60px + var(--at-pad))}
   .player.is-read .at-rot-i{padding-block:calc(6px + var(--air)/2)}
+  /* deux tâches (Inès B.) : chacune garde la hauteur qu'elle aurait à trois, celle des tâches de Yanis T. ; la troisième place reste vide */
+  .player.is-read .at-tasks li:first-child:nth-last-child(2),.player.is-read .at-tasks li:first-child:nth-last-child(2)+li{flex:0 1 calc(100%/3)}
   .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:rot;margin:0 var(--at-pad) var(--at-pad)}
 }
 /* de 616 à 671 px de zone : mêmes lignes qu'à 690 px, un cran plus serré */
