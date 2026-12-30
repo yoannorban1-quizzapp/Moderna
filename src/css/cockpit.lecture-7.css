@@ -28,7 +28,8 @@
 .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{min-height:46px;margin:0 calc(var(--ck-roles) + 16px) 4px 0;align-content:center}
 .player.is-read[data-read="l"] .screen[data-step="7"] .d-title{font-size:min(25px,calc((100vw - 364px)/16.300))}
 .player.is-read .screen[data-step="7"] .ck-head-r{align-self:auto;justify-content:flex-start;padding-top:0}
-.player.is-read .screen[data-product="cockpit"][data-step="7"] .ck-head-r .chip{min-height:0;gap:7px;padding:0;border:0;border-radius:0;background:none;font-size:12.500px;font-weight:400;line-height:1.35}
+.player.is-read .screen[data-product="cockpit"][data-step="7"] .ck-head-r .chip{min-height:0;gap:7px;padding:0;border:0;border-radius:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;text-wrap:balance}
+.player.is-read .screen[data-step="7"] .ck-head-r .chip .i{align-self:flex-start;margin-top:2px}
 
 /* ---------- La marge, prestation par prestation ---------- */
 .player.is-read #ck-rt-t,.player.is-read #ck-pay-t,.player.is-read .ck-rt thead th:nth-child(1),.player.is-read .ck-rt thead th:nth-child(4),.player.is-read .ck-rt tbody td:nth-child(4),.player.is-read .ck-rt tr.is-full~tr+tr small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;white-space:nowrap}
@@ -40,7 +41,7 @@
 .player.is-read .ck-rt :is(th,td){padding:0;text-align:left}
 .player.is-read .ck-rt :is(th,td):nth-child(5){text-align:right}
 .player.is-read .ck-rt thead tr{grid-template-columns:60px minmax(0,1fr) auto;align-items:end;padding-bottom:11px}
-.player.is-read .ck-rt thead th{padding:0;font-size:11.500px;line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read .ck-rt thead th{padding:0;font-size:clamp(11px,calc((100cqi - 76px)/17.900),11.500px);line-height:15px;white-space:normal;color:var(--text-2)}
 .player.is-read .ck-rt tbody tr{--ck-rt-p:7px;padding:var(--ck-rt-p) 0}
 .player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(7px,calc(100vh/14 - 55px),18px)}
 .player.is-read .ck-rt tbody th{grid-area:1/1/2/3}
@@ -51,12 +52,13 @@
 .player.is-read .ck-rt tbody td b{font-weight:500}
 .player.is-read .ck-rt-tm{flex:none;min-width:98px;margin:0;line-height:17px}
 .player.is-read .ck-rt td .ck-hours{flex:1 1 0;height:4px;max-width:120px}
+.player.is-read .ck-rt .ck-hours i{background:var(--ck-ink-2)}
 .player.is-read .ck-rt-m b{font-size:17px;line-height:20px}
 .player.is-read .ck-rt tbody small,.player.is-read .ck-rt-todo{font-size:12px;line-height:16px;color:var(--text-2)}
 /* le calcul s'ouvre en touchant la rangée, du côté de la marge */
 .player.is-read .ck-rt-m::before{content:"";position:absolute;inset:0 0 0 auto;width:100px}
 /* la fiche complète */
-.player.is-read .ck-rt tr.is-full{margin:0 -7px;padding:7px 7px 9px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
+.player.is-read .ck-rt tr.is-full{margin:0 -7px;padding:7px 6px 9px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
 .player.is-read .ck-rt tr.is-full>*{padding:0;border-radius:0}
 .player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/3;display:grid;grid-template-rows:subgrid;align-items:baseline}
 .player.is-read .ck-rt tr.is-full th b{font-size:15px}
@@ -67,20 +69,35 @@
 .player.is-read .ck-rt tr.is-full .ck-rt-m::before{width:auto;left:0}
 .player.is-read .ck-rt tr.is-full .ck-rt-m b{grid-area:1/1/2/-1;font-size:40px;line-height:40px;letter-spacing:-.03em}
 .player.is-read .ck-rt tr.is-full .ck-rt-m small{grid-area:2/1/3/-1}
-.player.is-read .ck-rt tr.is-full .ck-rt-m::after{content:attr(data-tl);grid-area:4/1/5/-1;justify-self:start;margin-top:5px;font-size:12px;line-height:16px;text-align:left;text-wrap:balance;color:var(--text)}
+/* ce que devient son prix HT : le temps, les produits, et ce qui reste, en clair sous le pourcentage. Les traits sont ceux de la
+   barre du temps de l'écran 3 ; les produits, trop minces pour porter leur montant, l'ont dessous. */
+.player.is-read .ck-rt-cut{display:grid!important;grid-area:4/1/5/-1;grid-template-columns:var(--t) var(--p) minmax(0,1fr);row-gap:3px;margin-top:9px;font-size:12px;line-height:16px;text-align:left;white-space:nowrap;pointer-events:none}
+.player.is-read .ck-rt-cut i{height:20px;margin-right:2px;padding:0 7px;border-radius:3px;background:var(--ck-ghost);font-style:normal;line-height:20px;color:var(--text)}
+.player.is-read .ck-rt-cut i:nth-child(1){border-radius:5px 3px 3px 5px}
+.player.is-read .ck-rt-cut i:nth-child(2){padding:0;background:var(--ck-ink-2)}
+.player.is-read .ck-rt-cut i:nth-child(3){margin:0;border-radius:3px 5px 5px 3px;background:var(--ck-ink);font-weight:600;text-align:right;color:var(--bg)}
+.player.is-read .ck-rt-cut span{grid-area:2/1;justify-self:start}
+.player.is-read .ck-rt-cut span:last-child{grid-column:1/3;justify-self:end;margin-right:2px}
 /* les six autres : ce qu'elles ont en commun est dit une fois, au-dessus de la première */
 .player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
 .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){position:absolute;top:8px;width:auto;height:auto;overflow:visible;clip-path:none;opacity:1;line-height:16px}
 .player.is-read .ck-rt tr.is-full+tr td:nth-child(4){right:0}
 .player.is-read .ck-rt tr.is-full+tr td small{right:7.200em}
 .player.is-read .ck-fin>:first-child .ck-hs{order:1;margin-top:auto;padding-top:10px;font-size:12px;line-height:1.4}
-.player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4}
-/* colonne étroite : la barre passe sous le temps */
-@container (max-width:278px){
+.player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4;text-wrap:pretty}
+/* colonne étroite : la barre passe sous le temps ; puis les libellés se resserrent */
+@container (max-width:279px){
   .player.is-read .ck-rt tbody td:nth-child(3){display:block}
   .player.is-read .ck-rt td .ck-hours{margin-top:3px}
+}
+@container (max-width:273px){
+  .player.is-read .ck-rt thead th{letter-spacing:-.01em}
+  .player.is-read .ck-rt thead th:nth-child(3){margin-right:-4px}
+  .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4) *{font-size:11.500px}
+}
+@container (max-width:264px){
   .player.is-read .ck-rt-todo .i{display:none}
-  .player.is-read .ck-rt tr.is-full+tr td small{right:5.900em}
+  .player.is-read .ck-rt tr.is-full+tr td small{right:6em}
 }
 /* une ligne par prestation dès que la carte en a la place */
 @container (min-width:430px){
@@ -94,12 +111,12 @@
   .player.is-read .ck-rt tbody td:nth-child(3){grid-area:1/3;display:block}
   .player.is-read .ck-rt tbody td:nth-child(5){grid-area:1/4;align-self:baseline}
   .player.is-read .ck-rt td .ck-hours{max-width:none;margin-top:4px}
-  .player.is-read .ck-rt tr.is-full{padding:7px 7px 9px}
+  .player.is-read .ck-rt tr.is-full{padding:7px 6px 9px}
   .player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/2}
   .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-area:1/2;margin:0}
-  .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-area:1/3;margin:0}
+  .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-area:1/3;margin:0 0 -8px}
   .player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/4/-1;align-self:stretch}
-  .player.is-read .ck-rt tr.is-full .ck-rt-m::after{grid-row:3}
+  .player.is-read .ck-rt-cut{grid-row:3}
   .player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
 }
 
@@ -113,6 +130,11 @@
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{grid-row:5;margin-top:15px;font-size:14px;font-weight:600;line-height:18px;color:var(--text)}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>.ck-kpi-v{grid-row:7;font-size:40px;line-height:40px;letter-spacing:-.03em}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:last-child{grid-row:8;margin-bottom:8px;font-size:12.500px;line-height:16px}
+/* jusqu'à 654 px de fenêtre, la tête du tableau d'en face prend deux lignes : la page de droite descend d'autant, les deux
+   grands chiffres restent sur la même ligne */
+@media (max-width:654px){
+  .player.is-read[data-read="m"] .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{margin-top:30px}
+}
 .player.is-read .ck-pay{display:grid;align-content:stretch}
 .player.is-read .ck-pay-r{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;font-size:13px}
 .player.is-read .ck-pay-n{display:contents}
@@ -126,7 +148,7 @@
 
 /* ---------- Les pieds de page : d'un seul tenant avec la carte au-dessus ---------- */
 .player.is-read .ck-fin>.ck-card{border-bottom-width:0;border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
-.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4)){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:1px 8px;padding:9px 14px;border-width:0 1px;border-radius:0;box-shadow:none}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4)){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:1px 8px;padding:9px 14px;border-width:0 1px;border-radius:0;box-shadow:none;animation:none}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(n+2):not(:nth-child(4)){border-bottom-width:1px;border-radius:0 0 var(--r-l) var(--r-l);box-shadow:var(--shadow-s)}
 .player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4))::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
 .player.is-read .screen[data-step="7"] .ck-kpi-l .i{display:none}
@@ -138,3 +160,8 @@
 .player.is-read .ck-lockp{flex:none;justify-content:flex-start;padding:28px 16px}
 .player.is-read[data-read="s"] .ck-lockp-a{align-self:stretch}
 .player.is-read[data-read="s"] .ck-lockp-a .btn{flex:1 1 100%}
+@media (max-height:479px){
+  .player.is-read:not([data-read="s"]) .ck-lockp{display:grid;grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;align-items:start;gap:8px 16px;padding:14px 16px 16px}
+  .player.is-read:not([data-read="s"]) .ck-lockp :is(.ck-lockp-t,.ck-lockp-a){grid-column:1/-1}
+  .player.is-read:not([data-read="s"]) .ck-lockp-i{display:none}
+}
