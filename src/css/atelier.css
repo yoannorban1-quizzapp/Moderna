@@ -105,12 +105,10 @@
 .at-trk>:last-child{flex:1}
 .at-col--enc .at-col-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 .at-col--enc .at-col-none{grid-column:1 / -1}
-/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte, la plaque et le libellé se resserrent de quelques pixels */
+/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte et le libellé se resserrent de quelques pixels, la plaque reste celle des autres colonnes */
 .at-col--enc .at-card{padding-inline:7px}
 .at-col--enc .at-card-top{gap:5px}
 .at-col--enc .at-card-k{font-size:12px}
-.at-col--enc .at-plate{letter-spacing:.03em}
-.at-col--enc .at-plate>span{padding:0 4px}
 .at-col{--c:var(--text-2);min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:8px 7px 8px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-col--att{--c:var(--at-att)}
 .at-col--sur{--c:var(--at-sur)}
@@ -175,12 +173,13 @@
 .at-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--c)}
 .at-dep-s{grid-column:2;padding-left:16px;font-size:13.5px;line-height:1.25;color:var(--text-2)}
 .at-dep-s--warn{color:var(--warn)}
-/* plaque d'immatriculation de l'atelier : lisible à 12 px et plus */
-.at-plate{display:inline-flex;align-items:stretch;flex:none;height:23px;border-radius:4px;overflow:hidden;border:1px solid #15171A;background:#fff;color:#15171A;font:600 12.5px/1 var(--f-mono);letter-spacing:.05em;white-space:nowrap}
-.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:11px;padding-bottom:3px;background:#1D4FB8;color:#fff;font:600 7px/1 var(--f-ui);letter-spacing:0}
-.at-plate>span{display:flex;align-items:center;padding:0 6px}
-.at-plate--l{height:30px;border-radius:5px;font-size:15px}
-.at-plate--l::before{width:14px;font-size:8px}
+/* plaque d'immatriculation : une seule famille, celle de l'Espace Client (.plate--s, .plate dans base.css). Sur les cartes, les proportions
+   de la petite, au corps de 12 px (lisible sur la tablette) ; dans les tiroirs, la grande à l'identique */
+.at-plate{display:inline-flex;align-items:stretch;flex:none;height:23px;border-radius:4px;overflow:hidden;border:1px solid #15171A;background:#fff;color:#15171A;font:600 12px/1 var(--f-mono);white-space:nowrap}
+.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:10.5px;padding-bottom:2px;background:#1D4FB8;color:#fff;font:600 6.5px/1 var(--f-ui)}
+.at-plate>span{display:flex;align-items:center;padding:0 6px;letter-spacing:.08em}
+.at-plate--l{height:30px;border-radius:5px;border-width:1.5px;font-size:15px}
+.at-plate--l::before{width:15px;padding-bottom:3px;font-size:8px}
 .at-plate--l>span{padding:0 9px}
 
 /* tiroir du véhicule */
@@ -217,13 +216,19 @@
 .at-arr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px}
 .at-arr-l,.at-arr-r{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;min-height:0}
 .at-plate-row{display:flex;align-items:center;gap:12px}
-.at-platein{position:relative;flex:1;display:flex;align-items:center;height:70px;border-radius:12px;overflow:hidden;border:2px solid #15171A;background:#fff;color:#15171A;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 14px 30px -18px rgba(0,0,0,.8)}
-.at-platein-eu{align-self:stretch;width:34px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;background:#1D4FB8;color:#fff;font:600 15px/1 var(--f-ui)}
-.at-platein-v{padding-left:20px;font:600 38px/1 var(--f-mono);letter-spacing:.09em;white-space:nowrap}
-.at-caret{width:3px;height:40px;margin-left:3px;border-radius:2px;background:#1D4FB8;animation:at-blink 1s steps(1) infinite}
-.at-platein.is-done .at-caret{display:none}
-.at-platein-ph{position:absolute;left:58px;top:50%;transform:translateY(-50%);font:500 24px/1 var(--f-ui);color:#6B6E75;pointer-events:none}
+/* la plaque tapée à l'arrivée : celle de Devis Express (.dv-plate, 316 × 68), étoiles et « F » à gauche, blason et département à droite,
+   numéro centré. Tout se mesure sur sa largeur (cqw) : le dessin garde ses proportions à 364 px, numéro de 38 px, comme à 270 px sur téléphone */
+.at-platein{position:relative;flex:1;min-width:0;max-width:364px;aspect-ratio:316 / 68;container-type:inline-size;display:flex;align-items:center;border-radius:12px;overflow:hidden;border:3px solid #15171A;background:#fff;color:#15171A;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 14px 30px -18px rgba(0,0,0,.8)}
+.at-platein-eu,.at-platein-dep{align-self:stretch;flex:none;width:10.6cqw;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3.15cqw;background:#1D4FB8 center/contain no-repeat;color:#fff;font:600 4.65cqw/1 var(--f-ui)}
+.at-platein-eu{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 70'%3E%3Ccircle cx='17' cy='20' r='8' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='.001 4.1878'/%3E%3C/svg%3E")}
+.at-platein-dep{margin-left:auto;font-size:4.35cqw;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 70'%3E%3Cpath d='M17 11l7.5 3.5v7c0 5-3.2 8.5-7.5 10.5-4.3-2-7.5-5.5-7.5-10.5v-7z' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#at-platein .at-platein-v{margin-left:auto;padding:0;font:600 10.6cqw/1 var(--f-mono);letter-spacing:.06em;white-space:nowrap}
+/* le curseur ne compte pas dans la largeur : le numéro reste centré pendant la frappe, et ne bouge pas quand il s'éteint */
+.at-caret{flex:none;width:2px;height:10.3cqw;margin:0 -5px 0 3px;background:#15171A;animation:at-blink 1s steps(1) infinite}
+.at-platein.is-done .at-caret,.at-platein:not(.has-v) .at-caret{display:none}
+.at-platein-ph{position:absolute;inset:0;display:grid;place-items:center;font:500 6.7cqw/1 var(--f-ui);color:#6B6E75;pointer-events:none}
 .at-platein.has-v .at-platein-ph{display:none}
+#at-pl-replay{margin-left:auto}
 .at-pl-state{display:flex;align-items:center;gap:8px;min-height:22px;font-size:15px;color:var(--text-2)}
 .at-pl-state .i{width:17px;height:17px;color:var(--ok)}
 .at-pl-state.is-ok{color:var(--text)}
