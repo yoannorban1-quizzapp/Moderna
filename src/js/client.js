@@ -267,7 +267,7 @@
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
     visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de <span class="ec-nb">9 h à 19 h.</span>',
-    paiement: 'Aucun débit avant la restitution. Mardi, une fois votre 911 prête, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
+    paiement: 'Rien à payer avant que votre 911 soit prête. Mardi, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
     report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi <span class="ec-nb">à partir de 17 h 30,</span> ou mercredi matin.'
   };
   function bubble(cls, html) {
@@ -303,12 +303,12 @@
       chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, chat.scrollTop + d - 4);
     }, 900);
   });
-  /* « dans 1 j 07 h » se compte depuis l'heure de la scène (lundi 21, barre d'état), pas depuis la vraie montre :
+  /* « dans 1 j 7 h » se compte depuis l'heure de la scène (lundi 21, barre d'état), pas depuis la vraie montre :
      sous une heure d'écran qui ne bouge pas, le délai ne bouge pas */
   (function () {
     var c = scr(1).getAttribute('data-clock').split(':'), left = (24 + 17) * 60 + 30 - c[0] * 60 - c[1];   // en minutes, jusqu'à mardi 22 à 17 h 30
     $('.ec-cd-in [data-cd="d"]').textContent = Math.floor(left / 1440);
-    $('.ec-cd-in [data-cd="h"]').textContent = ('0' + Math.floor(left % 1440 / 60)).slice(-2);
+    $('.ec-cd-in [data-cd="h"]').textContent = Math.floor(left % 1440 / 60);
   })();
 
   /* le supplément, une fois accepté sur l'écran 4 : la carte, sa notification et sa ligne du dossier le disent. Sinon, le texte de la page */
@@ -498,6 +498,7 @@
       if (t) t.focus({ preventScroll: true });
     }
   });
+  on($('#ec-not-today'), 'click', function () { MO.toast(icon('i-phone') + 'C\'est noté. Karim' + NB + 'B. vous appelle avant midi.'); });
   on(rdvCal, 'click', function () {
     MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': <span class="nowrap">lundi 21' + NB + 'déc.,</span> ' + HOUR[st3.h] + ', Modena Courbevoie');
   });
@@ -646,18 +647,19 @@
      Le paiement en ligne est proposé, jamais demandé : « Sur place » confirme la venue sans rien régler.
      ========================================================================= */
   var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
+  var sooner = $('#ec-sooner');
   var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payI = $('#ec-paybtn-i'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
   var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
   var RECU = { k: 'Paiement reçu', t: 'Reçu R-26-1248', ico: 'i-doc-check', btn: 'i-lock', busy: 'Paiement en cours…', wait: 1100 };
   function pay(o) { for (var k in RECU) if (!(k in o)) o[k] = RECU[k]; return o; }
   var PAY = {
-    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire' + NB + 'libérée',
+    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents',
       note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' }),
-    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire' + NB + 'libérée',
+    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents',
       note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' }),
     /* échéances comptées à partir du mardi 22 */
-    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire' + NB + 'libérée',
+    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3',
       note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 22 janvier et le 22 février.' }),
     /* rien n'est réglé en ligne : le bouton confirme la venue, le voile le dit */
     place: pay({ amount: TOTAL, k: 'À régler sur place', t: 'Rien à payer en ligne', ico: 'i-card', btn: 'i-calendar', busy: 'Confirmation…', wait: 600,
@@ -682,7 +684,7 @@
     scr(6).setAttribute('data-clock', keys.join(':'));
     scr(7).setAttribute('data-clock', opinion.join(':'));
     tail('cles', d + ' · ' + hm(keys[0], keys[1]));
-    tail('apres', 'Après · ' + d);
+    tail('apres', NB + '· ' + d);
     tail('pv', 'Signé · ' + hm(keys[0], keys[1]));
     tail('recup', 'Récupérée ' + d);
   }
@@ -696,10 +698,11 @@
       b.classList.toggle('on', b === st5.slot);
       b.setAttribute('aria-pressed', String(b === st5.slot));
     });
+    sooner.hidden = st5.day !== 'mar';
     payL.textContent = payLabel();
     payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
-    /* « À partir de 17 h 30 aujourd'hui » ne se lit pas sous un créneau du mercredi */
+    /* « À partir de 17 h 30 » ne se lit pas sous un créneau du mercredi */
     tail('prete', st5.day === 'mer' ? 'Prête comme annoncé, elle vous attend mercredi.' : READY0);
     book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') };
     paintSlot();
@@ -716,6 +719,8 @@
     var b = e.target.closest('.ec-slot');
     if (b) { st5.slot = b; apply5(); }
   });
+  /* la 911 est prête à 13 h 05 : qui veut venir plus tôt le demande, une voiture finie n'attend pas dans la cour */
+  on(sooner, 'click', function () { MO.toast(icon('i-send') + 'C\'est noté. Sarah' + NB + 'D. vous propose une heure.'); });
   on(methods, 'click', function (e) {
     var b = e.target.closest('button[data-method]');
     if (b) { st5.method = b.getAttribute('data-method'); apply5(); }
@@ -760,7 +765,10 @@
   var BA_START = 6;
   var baPt = null, baTok = 0, baHeld = false;   // geste en cours { id, x0, y0, on } ; baHeld : quelqu'un a déplacé le trait
   /* au repos, le trait laisse lire les deux étiquettes : au tiers du schéma, près du milieu quand il est étroit (pliable couché) */
-  function baRest() { return ba.clientWidth && ba.clientWidth < 300 ? 47 : 36; }
+  function baRest() {
+    var z = $('.ec-zone', ba).getBoundingClientRect(), r = ba.getBoundingClientRect();
+    return r.width ? 100 * (z.left + z.width / 2 - r.left) / r.width : 50;
+  }
 
   function setP(p) {
     p = Math.max(4, Math.min(96, p));
@@ -768,11 +776,16 @@
     baHandle.setAttribute('aria-valuenow', String(Math.round(p)));
     baHandle.setAttribute('aria-valuetext', Math.round(p) + ' % avant, ' + (100 - Math.round(p)) + ' % après');
   }
-  function getP() { return parseFloat(ba.style.getPropertyValue('--ec-p')) || 36; }
+  function getP() { return parseFloat(ba.style.getPropertyValue('--ec-p')) || 50; }
   function baStop() { baTok++; ba.classList.remove('is-auto'); }
   function baMine() { baHeld = true; baStop(); }
   /* pliable tourné : le trait au repos suit la largeur du schéma ; celui qu'on a déplacé reste où on l'a mis */
-  if (window.ResizeObserver) new ResizeObserver(function () { if (!baHeld && !ba.classList.contains('is-auto') && ba.clientWidth) setP(baRest()); }).observe(ba);
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    if (!ba.clientWidth) return;
+    /* le schéma rapetisse avec l'écran : ses numéros, eux, gardent leur taille (12 px, dessinés pour 196 px de haut) */
+    ba.style.setProperty('--ec-num', Math.max(1, 196 * scaleOf(ba) / $('svg', ba).getBoundingClientRect().height).toFixed(3));
+    if (!baHeld && !ba.classList.contains('is-auto')) setP(baRest());
+  }).observe(ba);
   function baFrom(e) { var r = ba.getBoundingClientRect(); if (r.width) setP(100 * (e.clientX - r.left) / r.width); }
   on(ba, 'pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1121,7 +1134,8 @@
     pub.classList.remove('btn--primary');
     pub.classList.add('is-done');
     pub.setAttribute('aria-disabled', 'true');   // ni effet d'appui ni main (base.css), le focus reste
-    pub.innerHTML = icon('i-check') + '<span>Avis publié. Merci, Madame Laurent.</span>';
+    /* trois étoiles ou moins : l'avis part tel quel, et quelqu'un rappelle le jour même */
+    pub.innerHTML = icon('i-check') + (note > 3 ? '<span>Avis publié. Merci, Madame Laurent.</span>' : '<span>Publié. Sarah' + NB + 'D. vous rappelle aujourd\'hui.</span>');
     MO.toast(icon('i-star') + 'Votre avis est en ligne.');
   });
   on($('#ec-code'), 'click', function () {
@@ -1150,13 +1164,4 @@
     stars.classList.remove('is-call');
     setStars(0);
   });
-
-  /* Appareil tourné, barre du navigateur repliée : quand les mouvements sont réduits, core.js recalcule le fondu du bas avant que
-     le téléphone ait pris sa nouvelle taille. Un écran qui tient en entier garderait un bas estompé sans raison : on redemande le
-     calcul, par l'événement que core.js écoute déjà, dès que le corps d'un écran change de taille.
-     Posé en dernier, donc servi en dernier : la liste du Suivi s'est déjà remise à sa place (tlPlace). */
-  if (window.ResizeObserver) {
-    var cutSize = new ResizeObserver(function (l) { l.forEach(function (e) { e.target.dispatchEvent(new Event('scroll')); }); });
-    $$('.screen[data-product="' + P + '"] .m-body').forEach(function (n) { cutSize.observe(n); });
-  }
 })();

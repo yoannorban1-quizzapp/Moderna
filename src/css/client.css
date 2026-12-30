@@ -6,7 +6,7 @@
    (.ec-smoke), feuilles et voiles en verre flottant (flou d'arrière-plan réel), anneaux et
    découpes en aplat --solid.
    ============================================================================= */
-@property --ec-p{syntax:"<percentage>";inherits:true;initial-value:36%}
+@property --ec-p{syntax:"<percentage>";inherits:true;initial-value:50%}
 [data-product="client"] i,[data-product="client"] em{font-style:normal}
 
 /* ---------- Communs ---------- */
@@ -302,11 +302,11 @@
 .ec-slot:active,.ec-hour:active{transform:scale(.96)}
 .ec-slot.on,.ec-hour.on{border-color:transparent;background:var(--cta-fill,var(--text));color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 22px -12px rgba(0,0,0,.6)}
 .ec-ready{display:flex;align-items:center;gap:6px;font-size:12.500px;color:var(--text-2)}
+.ec-ready .ec-link{margin-left:2px}
+.ec-ready .ec-link[hidden]{display:none}
 .ec-place{display:flex;align-items:center;gap:12px}
 .ec-place .ico{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
 .ec-pay{display:flex;flex-direction:column;gap:12px}
-.ec-imprint{display:flex;align-items:flex-start;gap:7px;margin-top:-4px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
-.ec-imprint .i{flex:none;margin-top:1px}
 .ec-pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ec-pay-total{margin-top:3px;font:600 30px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
 .ec-pay-detail{font-size:12px;line-height:1.38;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
@@ -353,16 +353,24 @@
 /* un schéma, pas une photo : fond uni, la silhouette commune, la zone reprise cerclée */
 .ec-ba-layer{background:#DADCE0}
 .ec-ba-after{clip-path:inset(0 0 0 var(--ec-p))}
-.ec-zone{fill:none;stroke:#1C1D20;stroke-width:1.400;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.ec-zone{fill:none;stroke:#1C1D20;stroke-width:1.200;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 .ec-zone--ok{stroke:var(--ok)}
-.ec-zone-marks{fill:none;stroke:#1C1D20;stroke-width:1.600;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.ec-zone-marks circle{stroke-dasharray:2 2.500;stroke-width:1.200}
+.ec-scr{fill:none;stroke:#F7F6F2;stroke-width:.95;stroke-linecap:round}
+.ec-scr-o{fill:none;stroke:#2B2C30;stroke-width:.8;stroke-linecap:round;opacity:.62}
+.ec-scr.is-fine{stroke-width:.5;opacity:.85}
+.ec-scr-o.is-fine{stroke-width:.4}
+/* le numéro du devis, puis la coche ; quand le schéma rapetisse (écran bas), --ec-num le garde à sa taille, sans mordre sur sa zone */
+.ec-num{transform-box:fill-box;transform-origin:100% 100%;transform:scale(var(--ec-num,1))}
+.ec-num circle{fill:#0B0C0E}
+.ec-num text{font:600 6px/1 var(--f-ui);fill:#fff;text-anchor:middle}
+.ec-num--ok circle{fill:var(--ok)}
+.ec-num--ok path{fill:none;stroke:#fff;stroke-width:1.100;stroke-linecap:round;stroke-linejoin:round}
 .ec-ba-cap{margin-top:-6px;font-size:12px;line-height:1.3;color:var(--text-2);text-align:center}
 /* éclats du vernis : deux scintillements et demi, puis ils restent allumés (aucun saut à la fin, rien ne bouge au repos) */
 .ec-glint{fill:#fff;transform-box:fill-box;transform-origin:center;animation:ec-glint 1.200s ease-in-out 5 alternate both}
 .ec-glint--s{animation-delay:.9s}
 @keyframes ec-glint{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
-.ec-ba .shot-tag{z-index:2}
+.ec-ba .shot-tag{z-index:2;gap:0}
 .ec-ba-tag-r{left:auto;right:8px}
 /* chaque étiquette reste sur son image : sa fenêtre la rogne au trait (posé dans l'image « après », son verre adoucirait le dessin) */
 .ec-ba-win{position:absolute;top:0;bottom:0;z-index:2;overflow:hidden;pointer-events:none}
@@ -713,16 +721,11 @@
     .ec-pay-total{margin-top:0}
     .ec-pay-detail{line-height:1.3}
     .ec-methods button{height:44px}
-    .ec-imprint{margin-top:-3px}
   }
   @container ec (max-width:423px) and (max-height:680px){
     /* un cran de plus : la carte du paiement tient, ou se coupe entre deux lignes */
     .ec-resti .m-body{gap:7px;padding-bottom:5px}
     .ec-pay{gap:6px;padding:9px 14px 11px}
-  }
-  @container ec ((max-width:423px) and (max-height:637px)) or (max-height:500px){
-    /* 5 : le paiement est coupé net après ce qui se choisit ; l'empreinte se lit en faisant défiler */
-    .ec-imprint{margin-top:14px}
   }
   @container ec ((max-width:423px) and ((max-height:545px) or ((min-height:579px) and (max-height:595px)))) or ((min-width:424px) and (max-height:550px)){
     /* l'adresse passe après le paiement : son nom dépasse et annonce la suite. À 561 px (petit téléphone) il ne dépasserait pas : elle
@@ -749,7 +752,7 @@
     .ec-pay-detail{text-align:left}
     .ec-pay-lead{grid-area:1/1/2/3;font-size:12.500px;line-height:1.35}
     .ec-methods{display:grid;grid-template-columns:1fr 1fr;border-radius:25px}
-    .ec-pay>.row-sub,.ec-imprint{grid-column:1/-1}
+    .ec-pay>.row-sub{grid-column:1/-1}
     .ec-welcome .row-sub,.ec-pay>.row-sub{font-size:12px}
   }
   @container ec (min-width:424px) and (max-height:584px){
@@ -762,8 +765,9 @@
     .ec-remise .m-body{gap:9px;padding-bottom:10px}
   }
   @container ec (max-height:740px) or ((min-width:424px) and (max-height:762px)){
-    /* le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
-    .ec-ba{aspect-ratio:auto;height:160px}
+    /* le schéma prend la place que l'écran laisse, sans dépasser sa taille d'origine (--reste : tout ce qui n'est pas lui). Il rétrécit au
+       lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
+    .ec-ba{--reste:510px;aspect-ratio:auto;height:clamp(108px,calc(100cqh - var(--reste)),calc(56cqw - 22px))}
     .ec-ba-layer svg{position:absolute;left:5%;top:0;width:auto;height:100%;aspect-ratio:172/96;overflow:visible}
     .ec-qc{padding:11px 14px}
     .ec-qc-dots,.ec-qc-incl{margin-top:6px}
@@ -772,7 +776,7 @@
     .ec-sign{height:84px}
   }
   @container ec (max-height:670px) or ((max-width:359px) and (max-height:702px)){
-    .ec-ba{height:130px}
+    .ec-ba{--reste:490px}
     .ec-ba-layer svg{left:11%}
     .ec-qc{padding:10px 14px}
     .ec-qc-dots,.ec-qc-incl{margin-top:5px}
@@ -780,13 +784,25 @@
   }
   @container ec (max-height:617px) or ((max-width:359px) and (max-height:652px)){
     .ec-remise .m-body{gap:7px;padding-bottom:4px}
-    .ec-ba{height:108px}
-    /* la voiture descend un peu : ni les feux ni la zone ne passent sous les étiquettes */
-    .ec-ba-layer svg{top:10px;height:calc(100% - 10px)}
+    .ec-ba{--reste:451px}
     .ec-qc{padding:8px 14px}
     .ec-qc-dots{display:none}
     .ec-pv{gap:6px;padding:9px 14px 11px}
     .ec-sign{height:68px}
+  }
+  /* téléphone large (pliable couché) : les textes tiennent sur moins de lignes, le schéma prend ce qu'ils rendent */
+  @container ec (min-width:424px) and (max-height:762px){.ec-ba{--reste:494px}}
+  @container ec (min-width:424px) and (max-height:670px){.ec-ba{--reste:474px}}
+  @container ec (min-width:424px) and (max-height:617px){.ec-ba{--reste:435px}}
+  /* téléphone étroit : ils en prennent plus */
+  @container ec (max-width:359px) and (max-height:702px){.ec-ba{--reste:535px}}
+  @container ec (max-width:359px) and (max-height:652px){.ec-ba{--reste:481px}}
+  @container ec (max-height:590px){
+    /* schéma bas : la date quitte les étiquettes, le bouton descend sous la zone qu'il compare */
+    .ec-ba .shot-tag span{display:none}
+    .ec-ba-handle{place-items:end center;padding-bottom:5px}
+    /* la voiture descend un peu : ni les feux ni la zone ne passent sous les étiquettes */
+    .ec-ba-layer svg{top:10px;height:calc(100% - 10px)}
   }
   @container ec (min-width:424px) and (max-height:540px){
     /* le schéma à gauche, sa légende et la plaquette à droite */
