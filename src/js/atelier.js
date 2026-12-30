@@ -832,21 +832,21 @@
   safe('fiche, mode lecture', () => {
     const el = scr(4), list = $('.at-steps-p', el), now4 = $('#at-now', el), go = $('#at-go', el);
     const prog = $('.at-prog-l', el), next = $('#at-next', el), facts = $('.at-now-f', el);
-    /* la pose du panneau, dite par la feuille : « bas », « cote », « carte » (il défile avec la page) ; vide hors du mode lecture */
-    const pose = () => readVp() ? getComputedStyle(now4).getPropertyValue('--at-pose').trim() : '';
+    /* la pose du panneau, dite par la feuille : bas ou cote (il reste en vue), carte (il défile avec la page) ; pied : l'attente et l'heure au pied de la fiche */
+    const pose = (mot) => !!readVp() && getComputedStyle(now4).getPropertyValue('--at-pose').split(' ').includes(mot);
     let last = 0, endAt = 0, wide = 0;
     const place = () => {
-      const read = !!readVp(), foot = pose() === 'bas';
+      const read = !!readVp(), foot = pose('pied');
       if (read !== list.contains(prog)) { if (read) { list.prepend(prog); $('#at-steps', el).after(next); } else go.after(prog, next); }
       if (foot !== list.contains(facts)) (foot ? list : now4).append(facts);
     };
     /* la fiche suit : la ligne de l'étape en cours, et la suivante si les deux tiennent, reviennent dans la partie visible */
     const follow = () => {
-      const vp = readVp(), p = pose();
-      if (!vp || p === 'carte') return;
+      const vp = readVp();
+      if (!vp || pose('carte')) return;
       const v = vp.getBoundingClientRect(), rows = $$('#at-steps .at-step', el).concat(next);
       const a = rows[s4.cur].getBoundingClientRect(), b = (rows[s4.cur + 1] || rows[s4.cur]).getBoundingClientRect();
-      const top = v.top + 8, bot = p === 'bas' ? now4.getBoundingClientRect().top - 8 : v.bottom - 52;
+      const top = v.top + 8, bot = pose('bas') ? now4.getBoundingClientRect().top - 8 : v.bottom - 52;
       let d = Math.max(0, b.bottom - bot);
       if (a.top - d < top) d = a.top - top;
       if (d) vp.scrollBy({ top: d, behavior: reduced() ? 'auto' : 'smooth' });
