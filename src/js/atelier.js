@@ -846,7 +846,7 @@
       const vp = readVp();
       if (!vp || pose('carte')) return;
       const at = (x) => x.getBoundingClientRect(), v = at(vp), rows = $$('#at-steps .at-step', el), b = rows[s4.cur + 1];
-      const top = v.top + prog.offsetHeight + 2, bot = pose('bas') ? at(now4).top - 8 : v.bottom - (b ? 52 : 8);
+      const top = v.top + prog.offsetHeight + 2, bot = pose('bas') ? at(now4).top - 8 : v.bottom - (b ? 52 : 4);
       const far = at(rows[s4.cur] || next).top - top, near = at(b || list).bottom - bot;
       if (far > -1 && near <= 0) return;
       const stops = [at(head).top - v.top - 8, at(list).top - v.top].concat(rows.map((x) => at(x).top - top)).filter((y) => y >= near);
