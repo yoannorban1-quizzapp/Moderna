@@ -237,6 +237,11 @@
      6 pour le PPF et la céramique, 5 pour les jantes. Le déchromage n'a pas d'étapes : k sans total.
      Les voitures du Cockpit gardent ses plaques, ses échéances et ses heures ; le planning de la semaine 51 dit
      qui a peint quoi : la M3 en cabine 1 samedi matin, l'Urus et la Taycan 4S en cabine 2 vendredi, la F8 et le Range Rover en cabine 1 vendredi. */
+  /* Le poste films, du lundi 21 au mercredi 23, aux durées du catalogue (celles du Cockpit), équipe de 8 h à 18 h :
+     Taycan GTS, PPF face avant, 7 h : lundi de 8 h 08 à 15 h, avec Inès B., poseuse de films. Annoncée mardi à 12 h.
+     Volvo XC90, céramique, 10 h : lundi de 15 h à 18 h, puis mardi de 8 h à 15 h. Annoncée mercredi à 12 h.
+     Classe G, déchromage, 4 h 30 : mardi de 15 h à 18 h, puis mercredi de 8 h à 9 h 30. Annoncée mercredi à 18 h.
+     Chaque date promise garde une demi-journée d'avance au moins, même en ajoutant la pause de midi. */
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
@@ -245,16 +250,16 @@
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
-      cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
+      cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '4 h 30', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
+      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi vers 15 h, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
     /* la céramique déposée à 8 h 05 pour un poste pris jusqu'à 15 h : ce n'est pas un raté de l'écran, c'est l'attente qu'il met au jour
        (au Cockpit : « Sur place avant démarrage », arrivée sans créneau planifié) */
     { id: 'xc90', st: 'sur', fam: 'est', mk: 'Volvo', md: 'XC90', pl: 'GL-472-SX', pr: 'Céramique',
-      w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 6],
-      cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
+      w: 'Poste films · occupé', since: 485, due: 'prête mer. 23, 12 h', k: [0, 6],
+      cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '10 h, sur deux jours', annonce: 'mercredi 23 déc. à 12 h, la céramique sèche une nuit',
       arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la plaque' },
+      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
@@ -276,10 +281,10 @@
       arr: [['Arrivée', 'lundi 14 déc. à 17 h 40'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'vendredi 18 déc. après-midi, en cabine 2']],
       now: 'À faire : remontage, avec Thomas R., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
-      w: 'Poste films', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
+      w: 'Poste films · Inès B.', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
-      now: 'En cours : décontamination, au poste films', next: 'Ensuite : découpe des films' },
+      now: 'En cours : décontamination, avec Inès B., poseuse de films (PPF)', next: 'Ensuite : découpe des films' },
     { id: 'giulia', st: 'enc', fam: 'est', mk: 'Alfa Romeo', md: 'Giulia', pl: 'GE-829-HM', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
@@ -841,9 +846,9 @@
       /* la Giulia : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
       '<section class="at-panel at-tc at-in" id="at-giulia" style="--i:1" aria-label="Alfa Romeo Giulia, poste lavage">' + giulia5(false) + '</section>' +
       /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue.
-         Pas de nom au poste films : le Cockpit n'a qu'un préparateur esthétique, Yanis T., et il est au lavage ce matin */
+         Inès B., poseuse de films (PPF), a sa ligne au Planning du Cockpit ; Yanis T. est au lavage ce matin */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Inès B.') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
         '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -861,9 +866,9 @@
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
-          row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
+          row('Deux durées', t('atelier 10 h, sur deux jours · annoncée : mer. 23 à 12 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer : cette attente, l\'écran la fait voir.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque.') + '</span></p>' +
       '</section>';
   }
   function giulia5(closed) {
