@@ -950,7 +950,7 @@
         : n > 1 ? 'Et si ces ' + n + ' leviers servaient à tous les dossiers ?' : 'Et si ce levier servait à tous les dossiers ?');
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
-      /* Le résultat se dit d'abord en délai. Les véhicules en plus ne comptent que ce que les leviers actifs libèrent
+      /* Le résultat se dit d'abord en délai. Les véhicules en plus ne comptent que ce que les leviers activés libèrent
          en temps d'atelier, et restent un plafond (« au plus ») : la ligne du dessous renvoie à la charge des cabines.
          L'accord suit le nombre affiché pendant l'animation : jamais « +5 véhicule » ni « +1 véhicules ».
          Le « + » reste tant que le nombre affiché n'est pas nul, aussi pendant la descente vers zéro ; jamais « +0 ». */
