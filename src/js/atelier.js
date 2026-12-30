@@ -1091,8 +1091,8 @@
     btn.classList.add('is-rec');
     btn.lastElementChild.textContent = 'Dictée en cours…';
     $('#at-dict-ex', el).hidden = true;
-    /* mode lecture : une seconde dictée garde la place de la première, la page ne se replie pas sous le doigt */
-    log.style.minHeight = readVp() && log.children.length ? log.offsetHeight + 'px' : '';
+    /* mode lecture : une seconde dictée garde la place de la première (--tenu, que lit atelier.lecture-6.css), la page ne se replie pas sous le doigt */
+    log.style.setProperty('--tenu', readVp() && log.children.length ? log.offsetHeight + 'px' : '0px');
     log.innerHTML = '';
     const step = reduced() ? 0 : 900;
     DICT.forEach((d, k) => run6.push(MO.later(() => {
@@ -1120,6 +1120,7 @@
       li.className = 'is-sum';
       li.textContent = fr('Fiche Lavage intégral : ' + DICT.length + ' quantités dictées, à relire avec vous.');
       log.appendChild(li);
+      log.style.removeProperty('--tenu');
       follow6(li, btn);
       MO.toast(t('Quantités dictées pour la fiche Lavage intégral : exemple à relire avec vous.'), 3600);
     }, 300 + DICT.length * step + 200));
