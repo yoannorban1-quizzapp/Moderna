@@ -33,7 +33,7 @@
 .player.is-read .screen[data-product="cockpit"][data-step="2"] .ck-head-r .chip{min-height:22px;padding-top:0;padding-bottom:0;font-size:12.500px}
 .player.is-read .screen[data-product="cockpit"][data-step="2"] .ck-head-r .chip:not(.chip--bad){padding:0;border:0;background:none}
 .player.is-read[data-read="s"] .screen[data-step="2"] .ck-head-r .ck-hs{flex:1 0 100%}
-@media (min-width:430px){.player.is-read[data-read="s"] .screen[data-step="2"] .ck-head-r .ck-hs{flex:0 1 auto}}
+@media (min-width:456px){.player.is-read[data-read="s"] .screen[data-step="2"] .ck-head-r .ck-hs{flex:0 1 auto}}
 /* m étroit : le sur-titre à côté du choix de la vue, le titre dessous, sur une ligne */
 @media (max-width:673px){
   .player.is-read[data-read="m"] .screen[data-step="2"] .ck-head>div:first-child{grid-column:1/-1}
@@ -50,9 +50,11 @@
 .player.is-read .ck-state-v>span:not(.ck-sr){grid-area:2/2;font-size:12px;line-height:1.3;white-space:normal}
 /* le filet ouvre chaque case, sauf la première de sa rangée */
 .player.is-read .ck-state:nth-child(4){border-left:0}
-.player.is-read[data-read="s"] .ck-states{grid-template-columns:auto auto}
-.player.is-read[data-read="s"] .ck-state:nth-child(4){border-left:1px solid var(--line)}
-.player.is-read[data-read="s"] .ck-state:nth-child(odd){border-left:0}
+@media (max-width:519px){
+  .player.is-read[data-read="s"] .ck-states{grid-template-columns:auto auto}
+  .player.is-read[data-read="s"] .ck-state:nth-child(4){border-left:1px solid var(--line)}
+  .player.is-read[data-read="s"] .ck-state:nth-child(odd){border-left:0}
+}
 
 /* ---------- Prestations et filtre ---------- */
 .player.is-read .ck-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:8px;min-width:0}
@@ -63,7 +65,8 @@
   .player.is-read[data-read="m"] .screen[data-product="cockpit"][data-step="2"] .d-main{grid-template-rows:auto auto auto auto 1fr auto}
   .player.is-read[data-read="m"] :is(.ck-tabs,#ck-filter){grid-column:1/-1}
   .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter{display:flex}
-  .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter button{flex:1 1 auto}
+  .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter button{flex:1 1 auto;text-align:center}
+  .player.is-read[data-read="m"] .ck-tab{flex-direction:row;gap:7px;height:40px;border-radius:999px}
 }
 
 /* ---------- Un véhicule ---------- */
@@ -92,17 +95,36 @@
 .player.is-read:not([data-read="s"]) .ck-colm-t{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:33px;font-size:12px;line-height:15px;white-space:normal}
 .player.is-read:not([data-read="s"]) .ck-colm--jam{background:color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill)}
 .player.is-read:not([data-read="s"]) .ck-jam{margin:0}
-.player.is-read:not([data-read="s"]) .ck-queue{display:block;margin:0 3px;padding-top:6px;border-top:1px solid var(--bad-fill);font-size:11.500px;line-height:1.25;white-space:normal}
+.player.is-read:not([data-read="s"]) .ck-queue{display:block;margin:0 3px;padding-top:6px;border-top:1px solid var(--bad-fill);font-size:11.500px;line-height:1.25;white-space:normal;text-wrap:balance}
 .player.is-read:not([data-read="s"]) .ck-queue::before,.player.is-read:not([data-read="s"]) .ck-queue::after{display:none}
-.player.is-read:not([data-read="s"]) .ck-none{flex:none;height:68px;font-size:12px;color:var(--text-2);text-align:center}
+.player.is-read:not([data-read="s"]) :is(.ck-none,.ck-slot){flex:none;height:68px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--text) 17%,transparent);font-size:12px;color:var(--text-2);text-align:center}   /* une place libre, une case */
+.player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-slot{height:50px}
+.player.is-read:not([data-read="s"]) .ck-board--wide :is(.ck-none,.ck-slot){height:60px}
 .player.is-read:not([data-read="s"]) .ck-car{grid-template-areas:"m m" "c c" "e e" "l l"}
 .player.is-read:not([data-read="s"]) .ck-board--wide .ck-car{grid-template-areas:"m m" "c a" "e d" "l l"}
 .player.is-read:not([data-read="s"]) .ck-board:not(.ck-board--wide) :is(.ck-av,.ck-due){display:none}
-/* m, huit colonnes : le modèle et le temps. « Retard 1 j » et « dans 2 h 18 » prennent deux lignes, l'icône reste à la première */
+/* cinq ou six colonnes : la place de tout dire ; « Décontamination » prend la largeur de son mot */
+.player.is-read:not([data-read="s"]) .ck-board--wide{grid-auto-columns:minmax(min-content,1fr)}
+/* huit colonnes en m : le modèle et le temps */
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car{grid-template-areas:"m m" "e e" "l l"}
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car-c{display:none}
-.player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car .ck-eta{align-items:flex-start;white-space:normal}
 .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-lock{padding-left:9px;padding-right:9px}
+@media (max-width:815px){
+  /* « dans 2 h 18 » et « Retard 1 j » prennent deux lignes quand il le faut, l'icône reste à la première */
+  .player.is-read:not([data-read="s"]) .ck-board:not(.ck-board--wide) .ck-car .ck-eta{align-items:flex-start;min-height:0;padding:2px 0;white-space:normal}
+  .player.is-read:not([data-read="s"]) .ck-car-c>span:first-child{letter-spacing:-.02em}
+  .player.is-read:not([data-read="s"]) .ck-board--wide .ck-car{grid-template-areas:"m m" "c c" "e d" "l l"}
+  .player.is-read:not([data-read="s"]) .ck-board--wide .ck-av{display:none}
+}
+@media (max-width:673px){
+  .player.is-read[data-read="m"] .ck-colm-h{margin:0 -2px 0 -1px;letter-spacing:-.015em}
+  .player.is-read[data-read="m"] .ck-queue{margin:0}
+  .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car{padding-left:5px;padding-right:4px}
+  .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car-m{letter-spacing:-.025em}
+  .player.is-read[data-read="m"] .ck-board:not(.ck-board--wide) .ck-car .ck-eta{gap:3px}
+  .player.is-read[data-read="m"] .ck-board--wide .ck-car{grid-template-areas:"m m" "c c" "e e" "d d" "l l"}
+  .player.is-read[data-read="m"] .ck-board--wide .ck-due{justify-self:start}
+}
 
 /* ---------- l, dès 816 px : une ligne pour les états, une pour les réglages, et la date dite au client dans la vignette ---------- */
 @media (min-width:816px){
@@ -119,6 +141,15 @@
   .player.is-read[data-read="l"] .ck-board:not(.ck-board--wide) .ck-due{display:block}
 }
 
+/* ---------- Fenêtre couchée : ce qui précède le mur se serre, l'en-tête des étapes entre dans le premier regard ---------- */
+@media (max-height:479px){
+  .player.is-read:not([data-read="s"]) .screen[data-product="cockpit"][data-step="2"] .d-main{row-gap:10px}
+  .player.is-read:not([data-read="s"]) .ck-states{row-gap:6px;padding-top:7px;padding-bottom:8px}
+  .player.is-read:not([data-read="s"]) .ck-tabs{align-items:center}
+  .player.is-read:not([data-read="s"]) .ck-tab{height:40px}
+  .player.is-read:not([data-read="s"]) .ck-board{margin-top:-2px}
+}
+
 /* ---------- s : une bande par étape ---------- */
 .player.is-read[data-read="s"] .ck-board{display:flex;flex-direction:column;gap:14px}
 .player.is-read[data-read="s"] .ck-colm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
@@ -130,15 +161,18 @@
 .player.is-read[data-read="s"] .ck-queue{grid-column:1/-1;font-size:12px}
 .player.is-read[data-read="s"] .ck-car{grid-template:"m e e" "c d a" "l l l"/minmax(0,1fr) auto auto;gap:3px 6px;padding:7px 9px 8px}
 .player.is-read[data-read="s"] .ck-car-m{font-size:13.500px}
+@media (min-width:360px){.player.is-read[data-read="s"] .ck-car:has(.ck-due) .ck-car-m{margin-right:-28px}}   /* « J-2 » est plus court que la date et les initiales dessous : le modèle prend cette place */
 .player.is-read[data-read="s"] .ck-car .ck-eta{justify-self:end;min-height:0}
 .player.is-read[data-read="s"] .ck-av{margin:-1px 0 -2px}
 .player.is-read[data-read="s"] .ck-lock{margin:2px -9px -8px;padding:4px 9px 5px;font-size:12px}
-/* une étape vide tient sur une ligne */
+/* une place libre ne se montre que si elle complète la rangée d'un véhicule seul ; une étape vide tient sur une ligne */
+.player.is-read[data-read="s"] .ck-slot{display:none;border-radius:10px;border:1px dashed color-mix(in srgb,var(--text) 17%,transparent)}
+.player.is-read[data-read="s"] .ck-car+.ck-slot:nth-child(odd){display:block}
 .player.is-read[data-read="s"] .ck-none{display:block;grid-area:1/2;align-self:center;font-size:12px;color:var(--text-2)}
 .player.is-read[data-read="s"] .ck-colm:has(.ck-none) .ck-colm-c{flex:none}
 .player.is-read[data-read="s"] .ck-colm:has(.ck-none) .meter{display:none}
 /* le filtre retire : la page se réduit à ce qu'on cherche. Quand il ne trouve rien, tout reste, estompé */
-.player.is-read[data-read="s"] .ck-board:has(.ck-car:not(.is-dim)) .ck-car.is-dim,.player.is-read[data-read="s"] .ck-board:has(.ck-car:not(.is-dim)) .ck-colm:has(.is-dim):not(:has(.ck-car:not(.is-dim))){display:none}
+.player.is-read[data-read="s"] .ck-colm:has(.is-dim) .ck-slot,.player.is-read[data-read="s"] .ck-board:has(.ck-car:not(.is-dim)) .ck-car.is-dim,.player.is-read[data-read="s"] .ck-board:has(.ck-car:not(.is-dim)) .ck-colm:has(.is-dim):not(:has(.ck-car:not(.is-dim))){display:none}
 
 /* ---------- Fiche d'un véhicule ---------- */
 @keyframes ck-lire-fiche{from{opacity:0;transform:translateY(24px)}}
@@ -162,12 +196,12 @@
 .player.is-read #ck-drawer-2 .ck-steps li:last-child::after{display:none}
 
 /* m, l : deux pages. À gauche ce qui est promis et les heures ; à droite où en est la voiture, et quoi faire */
-.player.is-read:not([data-read="s"]) #ck-drawer-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr auto auto;gap:0 24px;padding-bottom:16px}
+.player.is-read:not([data-read="s"]) #ck-drawer-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto);gap:0 24px;padding-bottom:16px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{grid-area:1/1/2/3}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-id{grid-area:2/1;margin-top:14px}
-.player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:3/1/5/2;align-self:start;min-height:min-content;margin-top:12px}
+.player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:3/1/5/2;align-self:start;margin-top:12px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){grid-area:5/1/7/2;align-self:end;margin-top:12px}
-.player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-steps{grid-area:2/2/5/3;min-height:min-content;margin-top:12px}
+.player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-steps{grid-area:2/2/5/3;margin-top:12px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-wait{grid-area:5/2;margin-top:12px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-f{grid-area:6/2;position:static;margin:14px 0 0;padding:0;border:0;background:none}
 @media (max-width:779px){
@@ -205,12 +239,12 @@
 @media (max-width:617px) and (max-height:819px),(max-width:737px) and (max-height:559px),(max-height:479px){
   .player.is-read #ck-drawer-2 .ck-steps{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(0,1fr);align-content:start;column-gap:16px}
   .player.is-read #ck-drawer-2 .ck-steps:has(li:nth-child(7)){grid-template-rows:repeat(4,auto)}
-  .player.is-read #ck-drawer-2 .ck-steps li{flex-wrap:wrap;align-content:flex-start;row-gap:0;min-height:24px}
+  .player.is-read #ck-drawer-2 .ck-steps li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;row-gap:0;min-height:24px}
   .player.is-read #ck-drawer-2 .ck-steps li::before{margin-top:7.500px;margin-bottom:7.500px}
   .player.is-read #ck-drawer-2 .ck-steps li.now::before{margin-top:6.500px;margin-bottom:6.500px}
   .player.is-read #ck-drawer-2 .ck-steps li::after{top:12px;bottom:-12px}
   .player.is-read #ck-drawer-2 .ck-steps li.done span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .player.is-read #ck-drawer-2 .ck-steps li.now span{flex:0 0 calc(100% - 24px);margin:-3px 0 3px 24px;line-height:1.3;white-space:normal}
+  .player.is-read #ck-drawer-2 .ck-steps li.now span{grid-area:2/2/3/4;margin:-3px 0 3px;line-height:1.3;white-space:normal}
   .player.is-read #ck-drawer-2 .ck-steps:has(li:nth-child(7)) li:nth-child(4)::after,.player.is-read #ck-drawer-2 .ck-steps:not(:has(li:nth-child(7))) li:nth-child(3)::after{display:none}
 }
 @media (max-height:819px){
@@ -225,14 +259,15 @@
   .player.is-read:not([data-read="s"]) #ck-drawer-2{padding-bottom:12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{padding:8px 16px 6px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-id{grid-area:1/1/2/3;z-index:2;align-self:center;justify-self:end;justify-content:flex-end;max-width:calc(100% - 300px);gap:3px 8px;margin:0 52px 0 0}
+  .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-id>span:nth-child(3){display:inline}
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-id>span:last-child{flex:0 1 auto}
-  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){margin-top:8px;padding:0 12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:2/1/6/2;margin-top:8px;padding:0 12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-eta{gap:4px;padding:6px 0 7px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-eta .ck-eta{height:22px;font-size:12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-k--top{padding-top:6px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-sub+.ck-dr-k{padding-top:5px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-k--note{padding:1px 0 6px;line-height:1.3}
-  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){gap:4px;margin-top:8px;padding:5px 12px 7px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){grid-area:6/1;gap:4px;margin-top:8px;padding:5px 12px 7px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-steps{margin-top:8px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-wait{margin-top:6px;line-height:1.3}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-f{margin-top:8px}
@@ -245,7 +280,15 @@
   .player.is-read #ck-drawer-2 .ck-steps li::before{margin-top:6px;margin-bottom:6px}
   .player.is-read #ck-drawer-2 .ck-steps li.now::before{margin-top:5px;margin-bottom:5px}
   .player.is-read #ck-drawer-2 .ck-steps li::after{top:10.500px;bottom:-10.500px}
-  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{padding:6px 16px 4px}
+}
+@media (max-height:399px){
+  .player.is-read:not([data-read="s"]) #ck-drawer-2{padding-bottom:9px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{padding:4px 16px 3px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h .eyebrow{margin-bottom:0;line-height:1.3}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-t{font-size:20px;line-height:1.15}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-sub+.ck-dr-k{padding-top:3px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-k--note{padding-bottom:4px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-dr-box:has(.ck-dr-eta),.ck-steps,.ck-steps~.ck-dr-box,.ck-dr-lock){margin-top:6px}
 }
 @media (max-width:379px){
   .player.is-read[data-read="s"] .ck-states{padding-left:3px;padding-right:3px}
@@ -273,6 +316,9 @@
 @media (max-width:359px){
   .player.is-read[data-read="s"] .ck-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .player.is-read[data-read="s"] .ck-tab{flex-direction:row;gap:6px;height:40px;border-radius:999px;font-size:12.500px}
-  .player.is-read[data-read="s"] .ck-board .ck-car{padding-left:7px;padding-right:7px}
+  .player.is-read[data-read="s"] .ck-board .ck-car{column-gap:3px;padding-left:6px;padding-right:6px}
+  .player.is-read[data-read="s"] .ck-board .ck-car-m{font-size:13px;letter-spacing:-.025em}
+  .player.is-read[data-read="s"] .ck-board .ck-car .ck-eta{gap:3px;letter-spacing:-.02em}
+  .player.is-read[data-read="s"] .ck-board .ck-lock{margin-left:-6px;margin-right:-6px}
   .player.is-read[data-read="s"] .ck-av{display:none}
 }
