@@ -827,11 +827,11 @@
   }
   /* Mode lecture (atelier.lecture-4.css) : le panneau de l'étape en cours reste en vue, la fiche défile à côté ou au-dessus.
      Il garde ce qui sert au geste ; ce qui parle de la fiche entière la rejoint : l'avancement en tête, « Ensuite » après la
-     douzième étape et, quand le panneau est posé au bas de la zone (--at-pose:bas), l'attente et l'heure annoncée au pied.
+     douzième étape et, quand le panneau n'a pas la hauteur de les porter (--at-pose : pied), l'attente et l'heure annoncée.
      Hors du mode lecture, chaque bloc est à sa place dans le panneau */
   safe('fiche, mode lecture', () => {
     const el = scr(4), list = $('.at-steps-p', el), now4 = $('#at-now', el), go = $('#at-go', el);
-    const prog = $('.at-prog-l', el), next = $('#at-next', el), facts = $('.at-now-f', el);
+    const head = $('.at-head', el), prog = $('.at-prog-l', el), next = $('#at-next', el), facts = $('.at-now-f', el);
     /* la pose du panneau, dite par la feuille : bas ou cote (il reste en vue), carte (il défile avec la page) ; pied : l'attente et l'heure au pied de la fiche */
     const pose = (mot) => !!readVp() && getComputedStyle(now4).getPropertyValue('--at-pose').split(' ').includes(mot);
     let last = 0, endAt = 0, wide = 0;
@@ -840,16 +840,17 @@
       if (read !== list.contains(prog)) { if (read) { list.prepend(prog); $('#at-steps', el).after(next); } else go.after(prog, next); }
       if (foot !== list.contains(facts)) (foot ? list : now4).append(facts);
     };
-    /* la fiche suit : la ligne de l'étape en cours, et la suivante si les deux tiennent, reviennent dans la partie visible */
+    /* la fiche suit : la ligne de l'étape en cours, et la suivante si les deux tiennent, reviennent dans la partie visible.
+       Elle s'arrête sur un bloc entier (la tête, la fiche ou l'une de ses lignes), pas au milieu d'une ligne */
     const follow = () => {
       const vp = readVp();
       if (!vp || pose('carte')) return;
-      const v = vp.getBoundingClientRect(), rows = $$('#at-steps .at-step', el).concat(next);
-      const a = rows[s4.cur].getBoundingClientRect(), b = (rows[s4.cur + 1] || rows[s4.cur]).getBoundingClientRect();
-      const top = v.top + 8, bot = pose('bas') ? now4.getBoundingClientRect().top - 8 : v.bottom - 52;
-      let d = Math.max(0, b.bottom - bot);
-      if (a.top - d < top) d = a.top - top;
-      if (d) vp.scrollBy({ top: d, behavior: reduced() ? 'auto' : 'smooth' });
+      const at = (x) => x.getBoundingClientRect(), v = at(vp), rows = $$('#at-steps .at-step', el), b = rows[s4.cur + 1];
+      const top = v.top + prog.offsetHeight + 2, bot = pose('bas') ? at(now4).top - 8 : v.bottom - (b ? 52 : 8);
+      const far = at(rows[s4.cur] || next).top - top, near = at(b || list).bottom - bot;
+      if (far > -1 && near <= 0) return;
+      const stops = [at(head).top - v.top - 8, at(list).top - v.top].concat(rows.map((x) => at(x).top - top)).filter((y) => y >= near);
+      vp.scrollBy({ top: far < 0 ? far : Math.min(far, ...stops), behavior: reduced() ? 'auto' : 'smooth' });
     };
     go.addEventListener('click', () => {
       const vp = readVp();
