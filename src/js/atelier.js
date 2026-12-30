@@ -22,6 +22,7 @@
     .replace(/(\d) (h|min|s|ml|L|€|%)(?![A-Za-zÀ-ÿ])/g, '$1' + NB + '$2')
     .replace(/(\d\u00A0h) (\d)/g, '$1' + NB + '$2')
     .replace(/(\d) (sur) (\d)/g, '$1' + NB + '$2' + NB + '$3')
+    .replace(/([a-zà-ÿ])-(?=[a-zà-ÿ])/gi, '$1-\u2060')
     // « 3 phases », « 17 lavages » : le nombre reste avec son nom (pas avec « à », « et », « de », « par »…)
     .replace(/(\d) (?!(?:à|au|aux|de|des|du|en|et|ou|par|pour)(?:[\s\u00A0]|$))(?=[a-zà-ÿ])/g, '$1' + NB)
     // « mar. 22 », « cabine 2 », « étape 12 », « M. Mercier », « Yanis T. » ne se coupent pas ; une ligne ne commence jamais par « · »
@@ -314,10 +315,10 @@
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
       now: 'En cours : décontamination, avec Inès B., poseuse de films (PPF)', next: 'Ensuite : découpe des films' },
     { id: 'giulia', st: 'enc', fam: 'est', mk: 'Alfa Romeo', md: 'Giulia', pl: 'GE-829-HM', pr: 'Lavage essentiel',
-      w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
+      w: 'Poste lavage', i: ['alert', 'en cours depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
       arr: [['Arrivée', 'samedi 19 déc. à 9 h 10'], ['Démarrage', '9 h 22, après 12 min d\'attente']],
-      now: 'Reste ouverte : étape 12, contrôle final', next: 'Étape 11 validée samedi à 11 h 27, par Yanis T.' },
+      now: 'Reste à valider : étape 12, contrôle final', next: 'Étape 11 validée samedi à 11 h 27, par Yanis T.' },
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
       cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, deux jours chez le partenaire', annonce: "aujourd'hui à 18 h",
@@ -352,7 +353,7 @@
   let drawer1 = null, fam1 = 'all';
   /* départs du jour, à l'heure annoncée au client */
   const DEPARTS = [
-    ['12 h', 'giulia', 'étape 12 encore ouverte', 'warn'],
+    ['12 h', 'giulia', 'étape 12 à valider', 'warn'],
     ['17 h 30', 'm3', 'remontage en cours'],
     ['17 h 30', 'urus', "terminée · clés à l'accueil"],
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
@@ -533,7 +534,7 @@
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r at-dr-r--two">' +
         '<div><dt>Durée atelier</dt><dd><b>' + tied(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
         '<div><dt>Annoncée au client</dt><dd><b>' + tied(c.annonce) + '</b></dd></div></dl>' +
-        '<p class="at-dr-note">' + ico('info') + '<span>' + t("L'équipe voit les deux. Le client ne voit que la date annoncée, avec sa marge.") + '</span></p></section>' +
+        '<p class="at-dr-note">' + ico('info') + '<span>' + t("L'équipe voit les deux. Le client ne voit que la seconde, plus prudente.") + '</span></p></section>' +
       '<section class="at-dr-s"><p class="eyebrow">Arrivée et attente</p><dl class="at-dr-r">' + rows + '</dl></section>' +
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t(done) + '</p>' +
         (c.k[1] ? '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' : '') +
@@ -935,7 +936,7 @@
         s4.run = false;
         s4.cur++;
         if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
-        else if (s4.cur >= SHEET.length) { mark = tap(e); MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
+        else if (s4.cur >= SHEET.length) { mark = tap(e); if (!readVp()) MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -1043,7 +1044,7 @@
       '</section>' +
       /* la Volvo XC90, sur place sans démarrage : l'attente que l'écran met au jour, comptée dès la plaque */
       '<section class="at-panel at-tc at-tc--sur at-in" style="--i:3" aria-label="Volvo XC90, sur place, pas commencé">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Parking') + '</span>' + stChip('sur') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('pin') + t('Dans la cour') + '</span>' + stChip('sur') + '</div>' +
         '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Volvo XC90</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -1069,7 +1070,7 @@
         '<p class="at-tc-flag is-ok">' + ico('check-circle') + '<span>' + t('Étape 12, « contrôle final », close avec son motif. La voiture passe à « Terminé ».') + '</span></p>';
     }
     return head + '<dl class="at-tc-rows">' +
-        row('Reste ouverte', t('étape 12, contrôle final')) +
+        row('Reste à valider', t('étape 12, contrôle final')) +
         row('Étape 11 validée', t('samedi à 11 h 27, par Yanis T.')) +
         row('Durée des 11 étapes', t('2 h 05 pour 1 h 55 de fiche')) +
       '</dl>' +
@@ -1200,7 +1201,7 @@
         '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Prélavage en 3 phases') + '</b><span>' + t('faite à ' + said(miniEnd(0)) + ' par Yanis T. · ' + MINI_REAL1 + ' min') + '</span></div>' +
           (s6.ok ? stChip('ter', 'Confirmé') : stChip('sur', 'À confirmer')) + '</div>' +
         '<div class="at-pl-line">' +
-          '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + ', retiré du stock' : 'quantité de la fiche : 120 ml') + '</span></div>' +
+          '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + (s6.q ? ', retiré du stock' : ', aucun produit utilisé') : 'quantité de la fiche : 120 ml') + '</span></div>' +
           '<div class="at-qty" role="group" aria-label="Quantité de mousse active">' +
             '<button type="button" data-q="-10" aria-label="Moins 10 millilitres"' + bound6(s6.q <= 0) + '>' + ico('minus') + '</button>' +
             '<output id="at-q" aria-live="polite">' + s6.q + NB + 'ml</output>' +
@@ -1388,7 +1389,7 @@
       send.disabled = true;
       send.innerHTML = ico('check-circle') + '<span>' + t('Envoyé à ' + SENT_H) + '</span>';
       /* les trois créneaux de l'invitation : aucun ne décale la cabine, réservée à 14 h */
-      $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' : 12 h 30, 13 h 00 ou 13 h 30');
+      $('#at-sub-val', el).textContent = fr('Invitée pour 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
       see.focus({ preventScroll: true });

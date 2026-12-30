@@ -178,7 +178,7 @@
   /* ---------- les mots ---------- */
   function dire(s, f) {
     const e = $('#at-pc-now'), nb = s ? s.bouge.length : 0, r = R[mode]; let a, b, c, d, cl = ''; e.setAttribute('aria-live', joue ? 'off' : 'polite');
-    if (!s) { a = heure(D1); b = 'La journée est finie'; c = mode === 'fil' ? 'chacune là où il restait une place' : 'la cour est rangée pour mardi'; d = 'demain matin' + NB + ': ' + pl(r.matin.total, 'sortie') + '<u> pour rien</u>'; cl = mode === 'fil' ? '' : 'is-bien'; } else {
+    if (!s) { a = heure(D1); b = 'La journée est finie'; c = mode === 'fil' ? 'voitures garées où il restait une place' : 'la cour est rangée pour mardi'; d = 'demain matin' + NB + ': ' + pl(r.matin.total, 'sortie') + '<u> pour rien</u>'; cl = mode === 'fil' ? '' : 'is-bien'; } else {
       a = heure(s.t); b = s.type === 'rendues' ? pl(s.ids.length, 'client') + ' au comptoir' : nom(s.id);
       c = s.type === 'arrivee' ? V[s.id].dit : s.type === 'rendues' ? 'repartent avec leur voiture' : 'entre au pôle' + NB + (s.pole + 1) + ', ' + POLES[s.pole];
       if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d\'autre à bouger'; cl = 'is-bien'; } else if (f === 3) d = pl(nb, 'autre') + (nb > 1 ? ' sorties et remises' : ' sortie et remise'); else d = f === 1 || f === 2 ? pl(nb, 'autre') + ' dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l\'arrêt' : '') : pl(nb, 'voiture') + ' à sortir d\'abord';

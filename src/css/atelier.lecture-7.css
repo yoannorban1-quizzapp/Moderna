@@ -61,6 +61,7 @@
 .player.is-read .at-head:has(+.at-cab) .at-title{line-height:1.15}
 /* sur le plus étroit des téléphones, le surtitre se resserre plutôt que de prendre une troisième ligne */
 @container at (max-width:335px){.player.is-read .at-head:has(+.at-cab) .eyebrow{letter-spacing:.03em}}
+@container at (max-width:530px){.player.is-read .at-head:has(+.at-cab) .eyebrow{--coupe:block}}   /* la voiture, puis son dossier */
 .player.is-read .at-head:has(+.at-cab)>.at-head-r{grid-area:mention;margin-top:4px}
 .player.is-read .at-head:has(+.at-cab) .at-tag{min-height:0;padding:0;border:0;background:none}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-cab)>.at-head-t{grid-column:1 / -1}
