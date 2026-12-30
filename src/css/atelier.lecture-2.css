@@ -19,8 +19,9 @@
    Variables  posées sur .at-main selon la fenêtre : --air (l'air que laisse la hauteur, 0 à 14 px), --gap entre deux cartes,
               --py dans une carte, --pl-w et --pl-h la plaque (520 × 110 mm), --ph-h un cliché, --act la barre, --cta et
               --cta-w le bouton, --flow-b l'assise des trois états, --lab la colonne des titres (bandes).
-   Tient      le bouton est visible dès l'arrivée à toutes les fenêtres de 320 à 1047 px ; aucun texte sous 12 px, aucune
-              troncature ; pendant la recherche les champs attendent en gris à leur place, puis se remplissent sans saut.
+   Tient      de 320 à 1047 px, le bouton est visible dès l'arrivée (seule exception : le téléphone couché de moins de 360 px
+              de haut ou de moins de 650 px de large, où il suit juste sous la zone) ; aucun texte sous 12 px, aucune troncature ;
+              pendant la recherche les champs attendent en gris à leur place, puis se remplissent sans que la page bouge.
    ============================================================================= */
 /* ---------- Le gabarit : une seule grille, celle de .at-main ---------- */
 .player.is-read .at-main>.at-head:has(+.at-arr),.player.is-read :is(.at-arr,.at-arr-l,.at-arr-r,.at-plate-row){display:contents}
@@ -74,6 +75,7 @@
 .player.is-read .at-platein-ph{position:static;margin:0 auto 0 5px;transform:none;font-size:6.6cqw}
 .player.is-read .at-pl-state{align-items:flex-start;gap:7px;min-height:0;margin:calc(var(--pl-h) + 11px + var(--air)/2) 0 0 3px;font-size:14.5px;line-height:1.35;text-wrap:balance}
 .player.is-read .at-pl-state .i{flex:none;margin-top:1px}
+.player.is-read[data-read="m"] .at-pl-state{font-size:14px}
 
 /* ---------- La réponse : la voiture, puis sa réservation ---------- */
 .player.is-read .at-veh,.player.is-read :is(.at-arr-l,.at-arr-r)::before{border:1px solid var(--edge);border-radius:var(--r-l);background:var(--at-glass);box-shadow:var(--rim),var(--shadow-s)}
@@ -240,11 +242,7 @@
   .player.is-read .at-flow b{font-size:12.5px}
   .player.is-read .at-flow span{font-size:12px}
 }
-/* à 320 px l'état de la plaque prend deux lignes : leur place est gardée d'avance */
-@media (max-width:339px){
-  .player.is-read .at-pl-state{min-height:2.7em}
-  .player.is-read .at-head:has(+.at-arr) .at-title{font-size:21px}
-}
+@media (max-width:339px){.player.is-read .at-head:has(+.at-arr) .at-title{font-size:21px} .player.is-read .at-pl-state{font-size:13.5px}}
 /* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture, et le message en haut de la zone */
 @media (max-height:479px){
   .player.is-read .artboard:has(.screen.is-active .at-arr)>.toast[style*="bottom"]{top:calc(var(--view-y,0px) + 12px);bottom:auto!important}
@@ -254,7 +252,7 @@
   .player.is-read[data-read] .at-flow{grid-area:barre;align-self:center;position:static;margin-top:var(--gap);margin-bottom:0}
   .player.is-read[data-read] .screen[data-product="atelier"] #at-arrive{grid-area:barre;align-self:center;position:static;margin:var(--gap) 0 0}
 }
-@media (max-height:479px) and (max-width:599px){
+@media (max-height:479px) and (max-width:615px){
   .player.is-read[data-read] .at-main:has(>.at-arr){--pl-w:calc(50cqi - 6px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"tete tete" "plaque veh" "etats etats" "barre barre" "resa photos" "mention edl" "note note" "pied pied"}
   .player.is-read[data-read] .at-flow{grid-area:etats}
@@ -276,9 +274,10 @@
   .player.is-read .at-head:has(+.at-arr) .eyebrow{line-height:15px}
   .player.is-read #at-pl-replay{margin-bottom:5px}
 }
-/* zone de 600 à 650 px : les quatre quarts, d'un cran plus serrés */
-@media (min-width:600px){
+/* zone de 600 à 650 px : les quatre quarts, d'un cran plus serrés (dès 600 px de fenêtre, la zone fait 16 px de moins) */
+@media (min-width:616px){
   @container at (max-width:619px){
+    .player.is-read[data-read="m"] .at-pl-state{font-size:13.5px}
     .player.is-read .at-veh-h b{font-size:24px}
     .player.is-read .at-resa-who{font-size:14.5px}
     .player.is-read .at-resa-g b{font-size:15px}
