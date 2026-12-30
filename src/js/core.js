@@ -477,14 +477,14 @@
   /* ---------- typographie française : espaces insécables posées à l'affichage ----------
      (devant : ; ! ? », après «, entre un nombre et son unité, dans les milliers) pour qu'aucune
      ponctuation ni unité ne se retrouve seule en début de ligne, y compris dans le contenu créé par script.
-     « e-mail » ne se coupe pas non plus à son trait d'union (U+2060, un joint sans largeur). */
+     Un mot composé (« pare-chocs », « rendez-vous », « e-mail ») ne se coupe pas à son trait d'union (U+2060, un joint sans largeur). */
   function typo(root) {
     if (!root) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
       const t = n.nodeValue;
-      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]|\u202F|e-mail/i.test(t)) continue;
+      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]|\u202F|[a-zà-ÿ]-[a-zà-ÿ]/i.test(t)) continue;
       const p = n.parentNode && n.parentNode.nodeName;
       if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
       const r = t
@@ -494,7 +494,7 @@
         .replace(/(\d) (\d{3})(?!\d)/g, '$1\u00A0$2')
         .replace(/(\d) (€|%|h|min|j|km|ch)(?![A-Za-zÀ-ÿ])/g, '$1\u00A0$2')
         .replace(/(\d\u00A0h) (\d)/g, '$1\u00A0$2')
-        .replace(/(e)-(mail)/gi, '$1-\u2060$2');
+        .replace(/([a-zà-ÿ])-(?=[a-zà-ÿ])/gi, '$1-\u2060');
       if (r !== t) n.nodeValue = r;
     }
   }
@@ -523,7 +523,59 @@
     return on;
   }
   const CUT = ['home', 'notes', 'sheet-body'];
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
+  document.addEventListener('scroll', (e) => {
+    const n = e.target;
+    if (!n || !n.matches) return;
+    if (n.matches('.artboard,.phone-screen')) { n.scrollTop = n.scrollLeft = 0; return; } // le cadre du téléphone ne défile pas, même vers un bouton encore hors champ
+    const page = n === viewport || n.id === 'home' || n.classList.contains('m-body');
+    if (page || CUT.indexOf(n.id) >= 0) cut(n);
+    if (page) hold(n);
+  }, true);
+
+  /* ---------- plier, déplier, tourner l'appareil : la ligne que l'on lisait reste sous les yeux ----------
+     Quand le défilement s'arrête, on retient ce qui passe au milieu de la zone : le plus petit bloc touché et ceux qui le portent,
+     chacun avec la fraction de sa hauteur à cet endroit. Quand la zone change de largeur, la page se recompose, puis défile pour
+     ramener ce bloc au même endroit ; disparu de la nouvelle mise en page, c'est celui qui le portait. L'ancrage du navigateur,
+     qui vise parfois la mauvaise ligne, est suspendu le temps du calcul. Tout en haut, il n'y a rien à retenir : on y reste. */
+  let spot = null, rest = 0, moving = false;
+  function hold(zone) {
+    clearTimeout(rest);
+    rest = setTimeout(() => {
+      if (moving || $$('[aria-modal="true"]').some(seen)) return;
+      spot = null;
+      if (zone.scrollTop < 3) return;
+      const z = zone.getBoundingClientRect();
+      // la colonne de gauche d'abord : c'est elle qui vient en tête quand les colonnes s'empilent
+      [.3, .7].some((x) => {
+        [.5, .46, .54].forEach((f) => {
+          const y = z.top + f * z.height, line = [];
+          let e = document.elementFromPoint(z.left + x * z.width, y);
+          for (; e && zone.contains(e) && !e.matches('.screen,#home'); e = e.parentElement) {
+            const r = e.getBoundingClientRect();
+            if (r.height) line.push([e, (y - r.top) / r.height]);
+          }
+          const h = line.length ? line[0][0].getBoundingClientRect().height : Infinity;
+          if (h < (spot ? spot.h : Infinity)) spot = { zone: zone, w: zone.clientWidth, y: f, h: h, line: line };
+        });
+        return spot && spot.h < z.height / 4;
+      });
+    }, 150);
+  }
+  function regain() {
+    const s = spot;
+    if (moving || !s || !seen(s.zone) || s.zone.clientWidth === s.w) return;
+    moving = true;
+    s.zone.style.overflowAnchor = 'none';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const hit = s.line.find((l) => l[0].isConnected && seen(l[0]));
+      if (hit) {
+        const z = s.zone.getBoundingClientRect(), r = hit[0].getBoundingClientRect();
+        s.zone.scrollTop += (r.top + hit[1] * r.height - z.top - s.y * z.height) * s.zone.clientHeight / (z.height || 1);
+      }
+      s.zone.style.overflowAnchor = '';
+      moving = false;
+    }));
+  }
 
   /* ---------- fiche de l'écran : les notes, quand elles n'ont pas leur place à côté de lui ----------
      Elle se tient en bas, contre le dock, ou contre la barre du bas de l'écran quand il en a une ; jamais au milieu de ce qu'elle
@@ -719,6 +771,7 @@
     ms = ms || 2600;
     const t = document.createElement('div');
     t.className = 'toast';
+    t.born = performance.now();
     t.setAttribute('role', 'status');
     t.innerHTML = html;
     // l'icône, puis une phrase d'un seul tenant : une date insécable au milieu du texte y ferait sinon sa propre colonne
@@ -743,6 +796,11 @@
   }
 
   /* ---------- événements ---------- */
+  /* un appui dans l'appareil efface le message du geste précédent ; celui que cet appui pose lui-même arrive après, et le second
+     appui d'un double appui ne l'emporte pas */
+  document.addEventListener('click', (e) => {
+    if (e.isTrusted && e.target.closest && e.target.closest('.device')) $$('.toast').filter((o) => e.timeStamp - o.born > 500).forEach((o) => { o.classList.add('out'); setTimeout(() => o.remove(), 300); });
+  }, true);
   document.addEventListener('click', (e) => {
     if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(true); return; }
     if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(!e.target.closest('[data-go]')); // le dock navigue, et referme la fiche
@@ -760,6 +818,14 @@
      du doigt (les curseurs et la signature répondent dès qu'il se pose) ; un glissé, lui, fait toujours défiler cet écran.
      Le dock reste actif : on passe à l'écran suivant sans refermer d'abord */
   const beside = (e) => !sheet.hidden && !!e.target.closest && !e.target.closest('#sheet,.dock');
+  let away = null; // contact posé à côté de la fiche : où. Un glissé de côté (curseur, comparateur) n'atteint pas l'écran : il referme la fiche
+  const PASS = { capture: true, passive: true };
+  document.addEventListener('touchstart', (e) => { away = beside(e) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, PASS);
+  document.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], dx = away ? Math.abs(t.clientX - away[0]) : 0;
+    if (dx > 12 && dx > Math.abs(t.clientY - away[1])) setTimeout(() => { if (!sheet.hidden) closeSheet(true); }, 60); // après le clic éventuel, arrêté lui aussi
+    away = null;
+  }, PASS);
   ['pointerdown', 'mousedown', 'touchstart'].forEach((type) => {
     document.addEventListener(type, (e) => { if (beside(e)) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   });
@@ -893,7 +959,7 @@
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
     const settle = () => { fit(); cutAll(); };
-    window.addEventListener('resize', settle);
+    window.addEventListener('resize', () => { settle(); regain(); });
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
     // les polices arrivent parfois après l'écran : le texte change de hauteur, l'échelle et le fondu du bas se recalculent
     if (document.fonts && document.fonts.ready) {
