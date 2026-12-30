@@ -1015,7 +1015,7 @@
   function cut5(el) {
     if (!readVp()) return;
     const sep = '<span class="at-sep">$1</span>';
-    $$('.at-tc-r dd,.at-ref .eyebrow', el).forEach((n) => {
+    $$('.at-tc-r dd,.at-ref .eyebrow,.at-modal-s', el).forEach((n) => {
       if ($('.at-sep', n)) return; // déjà fait
       n.innerHTML = n.innerHTML.replace(/&nbsp;/g, NB).replace(/^vers [^,]+/, '<span class="at-nb">$&</span>').replace(/(\u00A0· )/g, sep).replace(/(, )(?=quand|toujours)/, sep);
     });
@@ -1041,7 +1041,7 @@
     const el = scr(5);
     modal5 = overlay(5, $('#at-veil-5', el), $('#at-modal-5', el), '.at-motif');
     el.addEventListener('click', (e) => {
-      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force'), e); return; }
+      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force'), e); cut5(el); return; }
       const m = e.target.closest('.at-motif');
       if (m) {
         motif5 = MOTIFS[+m.dataset.m];
@@ -1058,14 +1058,16 @@
         card.innerHTML = giulia5({ at: at, motif: motif });
         cut5(el);
         card.classList.remove('is-closed'); void card.offsetWidth; card.classList.add('is-closed');
-        card.setAttribute('aria-label', 'Alfa Romeo Giulia, terminée');
+        /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
+        const msg = 'Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.';
+        card.setAttribute('aria-label', readVp() ? fr(msg) : 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
         /* lecteur compact et mode lecture : la carte terminée, qui a le focus, revient en haut de la partie visible et se lit
            en entier (le message, lui, se pose en bas) */
         reveal(card, 8);
-        /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
-        MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
+        /* mode lecture : la carte montre déjà l'heure et le motif, et son étiquette les dit ; le message couvrirait les deux mesures */
+        if (!readVp()) MO.toast(t(msg), 3600);
       }
     });
     MO.onEnter(P, 5, () => {
