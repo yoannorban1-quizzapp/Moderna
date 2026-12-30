@@ -26,6 +26,13 @@
 .player.is-read .screen[data-step="7"] .ck-head{gap:6px}
 .player.is-read:not([data-read="s"]) .screen[data-step="7"] .ck-head{grid-template-columns:minmax(0,1fr)}
 .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{min-height:46px;margin:0 calc(var(--ck-roles) + 16px) 4px 0;align-content:center}
+/* le surtitre tient sur une ligne : ses blancs se resserrent plutôt que de finir la première sur un point */
+@media (min-width:327px) and (max-width:380px){
+  .player.is-read[data-read="s"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.06em,calc((100vw - 298px)/44),.12em)}
+}
+@media (min-width:669px) and (max-width:716px){
+  .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.06em,calc((100vw - 640px)/44),.12em)}
+}
 .player.is-read[data-read="l"] .screen[data-step="7"] .d-title{font-size:min(25px,calc((100vw - 364px)/16.300))}
 .player.is-read .screen[data-step="7"] .ck-head-r{align-self:auto;justify-content:flex-start;padding-top:0}
 .player.is-read .screen[data-product="cockpit"][data-step="7"] .ck-head-r .chip{min-height:0;gap:7px;padding:0;border:0;border-radius:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;text-wrap:balance}
@@ -41,7 +48,7 @@
 .player.is-read .ck-rt :is(th,td){padding:0;text-align:left}
 .player.is-read .ck-rt :is(th,td):nth-child(5){text-align:right}
 .player.is-read .ck-rt thead tr{grid-template-columns:60px minmax(0,1fr) auto;align-items:end;padding-bottom:11px}
-.player.is-read .ck-rt thead th{padding:0;font-size:clamp(11px,calc((100cqi - 76px)/17.900),11.500px);line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read .ck-rt thead th{padding:0;font-size:clamp(11px,calc((100cqi - 84px)/17.900),11.500px);line-height:15px;white-space:normal;color:var(--text-2)}
 .player.is-read .ck-rt tbody tr{--ck-rt-p:7px;padding:var(--ck-rt-p) 0}
 .player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(7px,calc(100vh/14 - 55px),18px)}
 .player.is-read .ck-rt tbody th{grid-area:1/1/2/3}
@@ -54,7 +61,7 @@
 .player.is-read .ck-rt td .ck-hours{flex:1 1 0;height:4px;max-width:120px}
 .player.is-read .ck-rt .ck-hours i{background:var(--ck-ink-2)}
 .player.is-read .ck-rt-m b{font-size:17px;line-height:20px}
-.player.is-read .ck-rt tbody small,.player.is-read .ck-rt-todo{font-size:12px;line-height:16px;color:var(--text-2)}
+.player.is-read .ck-rt tbody small{font-size:12px;line-height:16px;color:var(--text-2)}
 /* le calcul s'ouvre en touchant la rangée, du côté de la marge */
 .player.is-read .ck-rt-m::before{content:"";position:absolute;inset:0 0 0 auto;width:100px}
 /* la fiche complète */
@@ -65,7 +72,7 @@
 .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-row:3;margin-top:5px}
 .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-row:3;margin-top:5px}
 .player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/5/-1;align-self:stretch;display:grid;grid-template:subgrid/subgrid}
-.player.is-read .ck-rt tr.is-full .ck-rt-m{grid-area:1/1/-1/-1;display:grid;grid-template:subgrid/subgrid;align-items:baseline;justify-items:end}
+.player.is-read .ck-rt tr.is-full .ck-rt-m{grid-area:1/1/-1/-1;display:grid;grid-template:subgrid/subgrid;align-items:baseline;justify-items:end;border-radius:calc(var(--r-m) - 8px);outline-offset:8px}
 .player.is-read .ck-rt tr.is-full .ck-rt-m::before{width:auto;left:0}
 .player.is-read .ck-rt tr.is-full .ck-rt-m b{grid-area:1/1/2/-1;font-size:40px;line-height:40px;letter-spacing:-.03em}
 .player.is-read .ck-rt tr.is-full .ck-rt-m small{grid-area:2/1/3/-1}
@@ -80,20 +87,21 @@
 .player.is-read .ck-rt-cut span:last-child{grid-column:1/3;justify-self:end;margin-right:2px}
 /* les six autres : ce qu'elles ont en commun est dit une fois, au-dessus de la première */
 .player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
-.player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){position:absolute;top:8px;width:auto;height:auto;overflow:visible;clip-path:none;opacity:1;line-height:16px}
+.player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){position:absolute;top:8px;width:auto;height:auto;overflow:visible;clip-path:none;opacity:1;font-size:12px;line-height:16px}
 .player.is-read .ck-rt tr.is-full+tr td:nth-child(4){right:0}
+.player.is-read .ck-rt-todo{font-size:inherit;color:var(--text-2)}
 .player.is-read .ck-rt tr.is-full+tr td small{right:7.200em}
 .player.is-read .ck-fin>:first-child .ck-hs{order:1;margin-top:auto;padding-top:10px;font-size:12px;line-height:1.4}
-.player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4;text-wrap:pretty}
-/* colonne étroite : la barre passe sous le temps ; puis les libellés se resserrent */
+.player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4;text-wrap:balance}
+/* colonne étroite : la barre passe sous le temps, les libellés se resserrent ; puis celui du temps prend deux lignes */
 @container (max-width:279px){
   .player.is-read .ck-rt tbody td:nth-child(3){display:block}
   .player.is-read .ck-rt td .ck-hours{margin-top:3px}
-}
-@container (max-width:273px){
   .player.is-read .ck-rt thead th{letter-spacing:-.01em}
-  .player.is-read .ck-rt thead th:nth-child(3){margin-right:-4px}
-  .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4) *{font-size:11.500px}
+}
+@container (max-width:271px){
+  .player.is-read .ck-rt thead th:nth-child(3){padding-right:12px}
+  .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){font-size:11.500px}
 }
 @container (max-width:264px){
   .player.is-read .ck-rt-todo .i{display:none}
@@ -129,11 +137,12 @@
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>*{grid-column:-2/-1;z-index:1;margin:0 15px}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{grid-row:5;margin-top:15px;font-size:14px;font-weight:600;line-height:18px;color:var(--text)}
 .player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>.ck-kpi-v{grid-row:7;font-size:40px;line-height:40px;letter-spacing:-.03em}
-.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:last-child{grid-row:8;margin-bottom:8px;font-size:12.500px;line-height:16px}
-/* jusqu'à 654 px de fenêtre, la tête du tableau d'en face prend deux lignes : la page de droite descend d'autant, les deux
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:last-child{grid-row:8;margin-bottom:8px;font-size:13px;line-height:16px}
+/* jusqu'à 668 px de fenêtre, la tête du tableau d'en face prend deux lignes : la page de droite descend d'autant, les deux
    grands chiffres restent sur la même ligne */
-@media (max-width:654px){
+@media (max-width:668px){
   .player.is-read[data-read="m"] .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{margin-top:30px}
+  .player.is-read[data-read="m"] .ck-fin>:first-child .ck-hs{letter-spacing:-.025em}
 }
 .player.is-read .ck-pay{display:grid;align-content:stretch}
 .player.is-read .ck-pay-r{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;font-size:13px}
@@ -145,6 +154,9 @@
 .player.is-read .ck-pay-f{grid-area:3/1/4/3;gap:3px;margin-top:4px}
 .player.is-read .ck-pay-f li{font-size:12px;line-height:16px}
 .player.is-read .ck-pay-r:last-child{padding-bottom:0}
+/* m : la page d'en face est plus longue, les lignes de facture prennent l'air qu'elle laisse */
+.player.is-read[data-read="m"] .ck-pay-r{row-gap:5px}
+.player.is-read[data-read="m"] .ck-pay-f{gap:7px;margin-top:6px}
 
 /* ---------- Les pieds de page : d'un seul tenant avec la carte au-dessus ---------- */
 .player.is-read .ck-fin>.ck-card{border-bottom-width:0;border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
@@ -157,7 +169,8 @@
 .player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4))>:last-child{font-size:12px;line-height:16px;text-wrap:balance}
 
 /* ---------- Vue garage ---------- */
-.player.is-read .ck-lockp{flex:none;justify-content:flex-start;padding:28px 16px}
+.player.is-read .screen[data-product="cockpit"][data-step="7"][data-ck-role="garage"] .d-main{align-self:stretch;align-content:stretch;grid-template-rows:auto auto 1fr}
+.player.is-read .ck-lockp{padding:28px 16px;justify-content:center}
 .player.is-read[data-read="s"] .ck-lockp-a{align-self:stretch}
 .player.is-read[data-read="s"] .ck-lockp-a .btn{flex:1 1 100%}
 @media (max-height:479px){
