@@ -31,11 +31,11 @@
 
     vito: { n: 'Mercedes Classe V', s: 'Classe V', k: 'van', c: '#17181A', v: [[H(16, 45), 0, 0], [H(8, 0, 1), 0]] },
     pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(11, 0, 1), 2]] },
-    macan: { n: 'Porsche Macan', s: 'Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] },
+    macan: { n: 'Mercedes-AMG G63', s: 'G63', k: 'g', c: '#A9AEB2', v: [[H(14, 0, 1), 3]] }, // ou un Macan : voir REPORTEES
     evoque: { n: 'Range Rover Evoque', s: 'Evoque', k: 'suv', c: '#6E7A76', v: [[H(8, 0, 2), 1]] },
-    cs: { n: 'Mercedes Classe S', s: 'Classe S', k: 'berline', c: '#3A3D44', v: [[H(9, 0, 2), 3]] },
+    cs: { n: 'Mercedes Classe S', s: 'Classe S', k: 'berline', c: '#3A3D44', v: [[H(14, 0, 2), 3]] },
     cgt: { n: 'Bentley Continental GT', s: 'Continental', k: 'gt', c: '#26463A', v: [[H(9, 0, 2), 2]] },
-    r8: { n: 'Audi R8', s: 'R8', k: 'sport', c: '#1F56A6', v: [[H(10, 0, 2), 0]] },
+    mc20: { n: 'Maserati MC20', s: 'MC20', k: 'sport', c: '#1F56A6', v: [[H(9, 0, 2), 3]] },
     cul: { n: 'Rolls-Royce Cullinan', s: 'Cullinan', k: 'suv', c: '#6C1420', v: [[H(14, 0, 2), 1]] },
     golf: { n: 'Volkswagen Golf', s: 'Golf', k: 'citadine', c: '#D9DCDD', v: [[H(15, 0, 2), 2]] },
     cay: { n: 'Porsche 718 Cayman', s: 'Cayman', k: 'sport', c: '#4B3A73', v: [[H(8, 0, 3), 1]] },
@@ -47,8 +47,14 @@
     m4: { n: 'BMW M4', s: 'M4', k: 'berline', c: '#2B62A8', arr: H(15, 5), dit: 'revient du partenaire', v: [[H(16), 0, 45], [H(18), null]] },
     etron: { n: 'Audi e-tron GT', s: 'e-tron GT', k: 'gt', c: '#BFC4C8', arr: H(15, 40), dit: 'arrive sans rendez-vous', v: [[H(11, 0, 2), 1]] },
   };
+  /* REPORTEES. Jeudi 17, les cabines débordaient (Cockpit, écrans 1 et 5) : la MC20 et la G63 attendent la leur ici. La G63 n'y est plus si
+     le passage du soir a été proposé : rendue vendredi, sa place est à un Macan qui ressort le même jour, si bien que le placement, les
+     trajets et le compte restent les mêmes. À lire en entrant sur l'écran 1 ou 8 ; rend les noms à dire. */
+  const G63 = V.macan, MACAN = { n: 'Porsche Macan', s: 'Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] };
+  const reportees = () => { const soir = !!root.MO && (root.MO.state.cockpit || {}).jeudi === 'soir'; V.macan = soir ? MACAN : G63; return soir ? ['MC20'] : ['G63', 'MC20']; };
+
   /* ordre dans lequel les 20 voitures ont été garées, la plus ancienne d'abord */
-  const ORDRE = ('cs pana clio vito macan cul t4s art cay f8 rr xc90 cgt a6 g golf r8 mini db11 evoque').split(' ');
+  const ORDRE = ('cs pana clio vito macan cul t4s art cay f8 rr xc90 cgt a6 g golf mc20 mini db11 evoque').split(' ');
 
   /* Les faits de l'après-midi : une voiture attendue à un pôle, une arrivée, des clients qui viennent chercher la leur (regroupés par heure) */
   const FAITS = [], REND = {};
@@ -131,6 +137,6 @@
   /* les trajets de chaque passage, sans contact, dans les deux façons de se garer (voir atelier.parc-2-ballet.js) */
   const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,1,2],["f8",2,1,1,33],["urus",3,0,1,37]],[["t4s",0,1,3,0],["vito",0,0,3,3],["pana",0,1,0,6],["m3",1,0,1,8],["t4s",2,1,3,27],["vito",3,0,3,28],["m3",3,0,1,40],["pana",3,1,0,42]],[["grec",5,0,0,0]],[["rr",0,0,1,0],["m3",0,1,2,3],["f8",1,0,-9,4],["rr",2,0,1,26],["m3",3,1,2,41],["f8",3,1,-9,40]],[["xc90",0,0,0,0],["cul",0,0,3,3],["cs",0,1,2,6],["tgts",1,1,0,10],["xc90",2,0,0,30],["cs",3,1,2,37],["cul",3,0,3,43],["tgts",3,1,0,49]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["m4",0,1,2,3],["rr",1,0,-9,4],["m3",2,0,1,26],["rr",3,1,-9,40],["m4",3,1,2,45]],[["etron",5,0,0,0]],[["m4",0,0,1,0],["rr",0,0,-9,3],["m3",1,1,1,6],["m4",2,0,1,26],["rr",3,0,-9,36],["m3",3,1,1,43]],[["vito",0,1,0,0],["m3",0,0,-9,3],["rr",0,0,2,6],["rr",3,0,2,42],["m4",1,0,1,8],["vito",2,1,0,31],["m4",3,0,1,49],["m3",3,1,-9,51]],[["rr",4,0,9,0],["f8",4,0,9,18],["urus",4,0,9,38],["m3",4,0,-9,20]],[["mini",4,0,9,0],["m4",4,0,9,6]]]};
 
-  const api = { J, H, FILES, PROF, POLES, V, ORDRE, FAITS, PLAN, BALLETS, derouler, prochain, acces };
+  const api = { J, H, FILES, PROF, POLES, V, ORDRE, FAITS, PLAN, BALLETS, derouler, prochain, acces, reportees };
   if (root.MO) root.MO.parc = api; else root.PARC = api;
 })(typeof window === 'undefined' ? globalThis : window);

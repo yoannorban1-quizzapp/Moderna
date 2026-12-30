@@ -408,13 +408,14 @@
   const TRACKS_READ_L = [['sur', 'att', 'hors'], ['enc', 'cour'], ['dep', 'ter', 'ren']];
   const tracks = () => !readVp() ? TRACKS : $('#player').dataset.read === 'l' ? TRACKS_READ_L : TRACKS_READ;
   const group1 = (el, id) => $(id === 'dep' ? '.at-dep' : '.at-col--' + id, el);
-  /* La cour, rappelée à l'entrée : les voitures garées pour un autre jour, qu'aucun groupe ne montre, et la première manœuvre de l'après-midi.
+  /* La cour, rappelée à l'entrée : les voitures garées pour un autre jour, qu'aucun groupe ne montre (dont celles que le Cockpit a reportées
+     jeudi), et la première manœuvre de l'après-midi.
      Tout vient du calcul de l'écran 8 (atelier.parc-1-calcul.js), chargé après ce fichier : il est lu au moment d'afficher.
      Le plan : huit files de trois places, la rue à gauche, les quatre pôles à droite ; en blanc la voiture attendue, en orange celles à sortir */
   function yardHtml(n) {
     const Y = MO.parc;
     if (!Y) return '';
-    const names = CARS.map((c) => carName(c).replace(/\u00A0/g, ' '));
+    const late = Y.reportees(), names = CARS.map((c) => carName(c).replace(/\u00A0/g, ' '));
     const others = Object.values(Y.V).filter((v) => !v.arr && !names.includes(v.n)).length;
     const day = Y.derouler('fil'), s = day.suite[0], out = s.bouge.map((b) => b[0]), nb = out.length;
     const box = (x, y, w, h, c) => '<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h > 12 ? 4 : 3) + '"/>';
@@ -423,7 +424,7 @@
       Y.POLES.map((p, i) => box(84, 26 * i + 1, 27, 24, 'at-cour-b' + (i === s.pole ? ' is-la' : ''))).join('') + '</svg>';
     const who = Y.V[s.id].n, when = said(s.t), what = nb + (nb > 1 ? ' voitures' : ' voiture') + ' à sortir d\'abord', post = Y.POLES[s.pole].toLowerCase();
     return '<section class="at-col at-col--cour" aria-labelledby="at-col-cour">' +
-      '<header class="at-col-h">' + ico('car') + '<h2 id="at-col-cour">' + t('Dans la cour, pour un\u00A0autre\u00A0jour') + '</h2><b class="at-col-n">' + others + '</b></header>' +
+      '<header class="at-col-h">' + ico('car') + '<h2 id="at-col-cour">' + t('Dans la cour, pour un\u00A0autre\u00A0jour') + ' <small>' + t('dont ' + late.join(' et ') + (late.length > 1 ? ', reportées' : ', reportée')) + '</small></h2><b class="at-col-n">' + others + '</b></header>' +
       '<div class="at-col-b"><button type="button" class="at-cour at-in" style="--i:' + n + '" data-go="atelier-8" aria-label="' + esc('Prochaine manœuvre : ' + who + ', attendue au pôle ' + post + ' à ' + when.replace(/\u00A0/g, ' ') + ', ' + what + '. Voir la cour') + '">' + plan +
       '<span class="at-cour-t"><span>' + t('À ' + when + ', au' + NB + post) + '</span><b>' + t(who) + '</b><strong>' + t(what) + '</strong></span>' +
       '<span class="at-cour-v">Voir la cour' + ico('arrow-r') + '</span></button></div></section>';

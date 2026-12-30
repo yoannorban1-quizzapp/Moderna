@@ -238,7 +238,7 @@
   const piles = () => { const q = ($('#at-pc-cols').clientWidth || 0) * 15 / (D1 - D0), w = Math.max(7, Math.min(16, Math.floor((q - 3.5) / 1.5))); if (q) { frise.style.setProperty('--pile', w + 'px'); frise.style.setProperty('--pas', w + 3 + 'px'); } };
   if (window.ResizeObserver) new ResizeObserver(piles).observe(frise);
   if (window.ResizeObserver) new ResizeObserver(() => { if (plan.clientWidth) requestAnimationFrame(() => { plan.classList.remove('is-glisse'); image(); }); }).observe(plan);
-  MO.onEnter(P, ECRAN, () => { cle = ''; aller('fil', 0, false); });
+  MO.onEnter(P, ECRAN, () => { PARC.reportees(); car.macan.style.setProperty('--paint', V.macan.c); car.macan.querySelector('use').setAttribute('href', '#v-' + V.macan.k); cle = ''; aller('fil', 0, false); });
   MO.onLeave(P, ECRAN, () => { clearTimeout(glisse); joue = false; if (image0) cancelAnimationFrame(image0); image0 = 0; });
   PARC.ecran = { aller, lire, arret, R, prepare, etat: () => ({ mode, n, tau, joue, fini: fini() }), au: (m, k, t) => { aller(m, k, false); tau = t; image(); } }; // pour les essais
 })();

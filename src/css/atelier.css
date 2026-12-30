@@ -162,6 +162,7 @@
 .at-trk>.at-col--enc{flex:1}
 .at-trk>.at-col--cour{flex:none}
 .at-col--cour .at-col-h{min-height:30px;padding:1px 4px 5px 5px}
+.at-col--cour small{margin-left:4px;font-size:12px;font-weight:400;white-space:nowrap;color:var(--text-2)}
 .at-cour{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:2px 5px;border-radius:11px;text-align:left;transition:background .15s}
 .at-cour:hover{background:rgba(255,255,255,.06)}
 .at-cour-p{width:73px;height:68px;fill:rgba(255,255,255,.2)}

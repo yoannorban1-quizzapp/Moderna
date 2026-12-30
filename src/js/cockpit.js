@@ -510,8 +510,8 @@
 
     /* Décision : [état, détail, message, puis pour une décision encore en attente de réponse : 'n' (état neutre) et l'icône du message] */
     const DONE = {
-      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.', THU_SENT, 'n', 'send'],
-      shift: ['Clients prévenus', 'G63 rendue mardi 22, MC20 mercredi 23. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mardi 22, MC20 à mercredi 23. M. Ruiz et M. Darmon sont prévenus par SMS.'],
+      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, jeudi 24.', THU_SENT, 'n', 'send'],
+      shift: ['Clients prévenus', 'G63 rendue mercredi 23, MC20 jeudi 24. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mercredi 23, MC20 à jeudi 24. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 10 h, fiche du devis ouverte.', 'Appel planifié à 10 h pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
@@ -712,20 +712,21 @@
     1222: ['wait', 'Pas commencé', 'depuis 8 h 05', "Remis à l'équipe, décontamination à 14 h."],
     1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
   };
-  const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
+  const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre', 'jeu. 24': 'Jeudi 24 décembre' };
   const TODAY = 'mar. 15';
   const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
   const short = (c) => c[2].replace(/^(AMG|BMW) (?=[A-Z]\d)/, '');   // « G63 », « M5 »
   /* Ce que la décision du jeudi change à la G63 et à la MC20, partout où on les lit : cartes, fiches et compteurs de l'Atelier,
-     restitutions du Planning. [temps avant restitution, état, échéance, commentaire] */
+     restitutions du Planning. Reportées, elles attendent leur cabine dans la cour (Atelier, lundi 21, écrans 1 et 8 : REPORTEES dans
+     atelier.parc-1-calcul.js) : la G63 y passe mardi à 14 h, la MC20 mercredi à 9 h. [temps avant restitution, état, échéance, commentaire] */
   const MOVED = {
     1235: {
       soir: ['J-3', 'warn', 'ven. 18', "À risque tant qu'aucun peintre n'a répondu : passage du soir proposé jeudi, de 18 h à 21 h 30."],
-      report: ['J-7', 'ok', 'mar. 22', 'Restitution reportée à mardi 22 : M. Ruiz a sa nouvelle date. Cabine lundi matin, remontage lundi après-midi.'],
+      report: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Ruiz a sa nouvelle date. Cabine mardi après-midi, remontage mercredi matin.'],
     },
     1238: {
-      soir: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
-      report: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      soir: ['J-9', 'ok', 'jeu. 24', 'Restitution reportée à jeudi 24 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      report: ['J-9', 'ok', 'jeu. 24', 'Restitution reportée à jeudi 24 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
     },
   };
   const live = (c) => {
@@ -1139,11 +1140,11 @@
       if (p) { ck().leviers = on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
     onWidth(3, () => { if (segNow() !== segW || reading() !== !!tot) sim(false); });
-    /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
+    /* Le plafond suit la décision du jeudi : les deux cabines à 110 % (23 demi-journées prises sur 21) tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
        proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
     const capThu = () => {
       const v = thuOf();
-      $('#ck-sim-capt').textContent = fr('Cabines à ' + (v ? '100' : '109') + ' % cette semaine :');
+      $('#ck-sim-capt').textContent = fr('Cabines à ' + (v ? '100' : '110') + ' % cette semaine :');
       $('#ck-sim-cap').classList.toggle('is-full', !!v);
       $('#ck-sim-cap use').setAttribute('href', v ? '#i-info' : '#i-alert');
     };
@@ -1176,7 +1177,7 @@
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
       (ck().fourchette ? t('Confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
-    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière'];   // les zones du scénario, celles de l'estimation
+    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière'], TYPES = ['Rayure', 'Choc ou bosse'];   // les zones et les dégâts du scénario, ceux de l'estimation
     const OPT = { courtoisie: 'Véhicule de courtoisie', assureur: 'Dossier pour son assureur' };
     /* Chaque ligne se dessine d'après l'état partagé : le PPF de M. Delacroix est la décision n° 2 de l'écran 1 (invité, ou appelé
        par Sarah D.), la fourchette de la 911 se confirme dans son dossier, les autres gestes sont dans « faits ». */
@@ -1200,10 +1201,11 @@
     function lead() {
       /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis) : ses coordonnées, les zones touchées, les
          options demandées (aucune n'est cochée d'avance), le créneau. Sans ce passage, le dossier de référence.
-         L'estimation, elle, est toujours celle des deux zones du scénario : si d'autres ont été choisies, la même phrase le dit
-         qu'à l'écran 5 de Devis Express. */
+         L'estimation, elle, est toujours celle des zones et des dégâts du scénario : si d'autres ont été choisis, la même phrase le
+         dit qu'à l'écran 5 de Devis Express, et des dégâts d'un autre type s'écrivent après les zones. */
       const D = MO.state.devis || {}, C = caller(), Z = Array.isArray(D.zones) ? D.zones : ZONES;
-      const same = Z.length === ZONES.length && ZONES.every((z) => Z.indexOf(z) > -1);
+      const T = Array.isArray(D.types) && D.types.length ? D.types : TYPES, as = (a, b) => a.length === b.length && b.every((z) => a.indexOf(z) > -1);
+      const kinds = as(T, TYPES) ? '' : ' · ' + T.join(', ').toLowerCase(), same = !kinds && as(Z, ZONES);
       const line = (a) => a.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ');
       const opts = Object.keys(OPT).filter((k) => (D.opts || {})[k]).map((k) => OPT[k]);
       ov.open(
@@ -1215,8 +1217,8 @@
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
         '<svg class="car" viewBox="0 0 400 128" style="margin:2px 0 -4px" aria-hidden="true"><use href="#car-side"/></svg>' +
         '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée ' + (C.she ? 'à la cliente' : 'au client') + '</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
-        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(line(Z.length ? Z : ZONES)) + '</b></div>' +
-        (same ? '' : '<p class="ck-dr-sub">' + t("Pour la démonstration, l'estimation reprend les 2 zones du scénario.") + '</p>') +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(line(Z.length ? Z : ZONES) + kinds) + '</b></div>' +
+        (same ? '' : '<p class="ck-dr-sub">' + t("Pour la démonstration, l'estimation reprend les zones et les dégâts du scénario.") + '</p>') +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Options demandées</span><b>' + t(opts.length ? line(opts) : 'Aucune') + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(devisArr()) + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
@@ -1372,7 +1374,7 @@
        Semaine 52, que cette semaine-ci ne montre pas : la M3 est peinte samedi matin et remontée lundi, elle n'a que 1 h 30 d'avance
        (sa fiche le dit) ; la Taycan 4S passe après elle, finie et contrôlée mardi matin (Atelier, lundi 21) ; la DB11 est démontée
        vendredi ; la G63 et la MC20, une fois reportées. */
-    const SUITE = { 1244: ['lun. 21', 16], 1247: ['mar. 22', 13], 1246: ['mer. 23', 13], 1235: ['lun. 21', 17], 1238: ['mar. 22', 17] };
+    const SUITE = { 1244: ['lun. 21', 16], 1247: ['mar. 22', 13], 1246: ['mer. 23', 13], 1235: ['mer. 23', 13], 1238: ['mer. 23', 17] };
     planOf = (c) => {
       const v = thuOf(), late = MOVED[c[10]];
       let next = null, last = v === 'soir' && c[10] === 1235 ? 8 : -1;   // G63 : remontée vendredi matin
@@ -1504,9 +1506,10 @@
         });
       });
       /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler avec le garage. Et beaucoup de voitures vont de la
-         cabine au contrôle sans case de remontage : les courts, une heure ou deux, se glissent entre deux cases */
+         cabine au contrôle sans case de remontage, ou y entrent sans case de préparation : les travaux courts, une heure ou deux, se
+         glissent entre deux cases */
       h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
-        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler avec vous. Seuls les remontages longs ont une case.') + '</span></span></div>' +
+        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler avec vous. Seuls les travaux longs ont une case.') + '</span></span></div>' +
         DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i) + '</div>').join('');
       plan.innerHTML = h;
       names(plan);
@@ -1598,9 +1601,9 @@
       sug.classList.toggle('is-done', !!v);
       $('use', sug).setAttribute('href', '#i-' + T[4]);
       $('#ck-sug-t').innerHTML = v === 'soir'
-        ? '<b>' + tight(THU_ASK + '.') + '</b> ' + tight("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
-        : v ? '<b>' + tight('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + tight('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
-        : '<b>' + tight('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + tight("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
+        ? '<b>' + tight(THU_ASK + '.') + '</b> ' + tight("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, jeudi 24.")
+        : v ? '<b>' + tight('G63 reportée à mercredi 23, MC20 à jeudi 24.') + '</b> ' + tight('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + tight('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + tight("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à jeudi 24.");
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
       btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
@@ -1761,7 +1764,7 @@
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t((rowsOf().length - (guest() ? 1 : 0)) + ' affichées, ' + d.listS) + '</span></div><div class="ck-op-list">' +
+      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(rowsOf().length + ' affichées, ' + (guest() ? 'la nouvelle en tête' : d.listS)) + '</span></div><div class="ck-op-list">' +
         rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
