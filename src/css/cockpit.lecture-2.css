@@ -22,7 +22,8 @@
      - la fiche est une feuille posée en bas de la zone, comme celle de l'écran 4 : deux pages en m et l, une seule en s. Elle se
        lit sans défiler ; quand la hauteur manque, les étapes passent en deux colonnes.
    Largeurs : s, m, l, et 816 px de fenêtre, où les états, les prestations et le filtre tiennent chacun sur une ligne.
-   Hauteur : sous 480 px (fenêtre couchée), ce qui précède le mur se serre et la fiche met l'identité dans son en-tête.
+   Hauteur : sous 480 px (fenêtre couchée), ce qui précède le mur se serre. La fiche se serre plus tôt, dès que la barre du
+   navigateur paraît sur le pliable couché (sous 560 px) : l'identité monte dans son en-tête.
    ============================================================================= */
 
 /* ---------- Gabarit : en m et l, une grille ; les réglages partagent une rangée, le mur prend la hauteur qui reste ---------- */
@@ -267,7 +268,7 @@
 
 /* Moins de huit lignes de place (téléphone de hauteur courante, fenêtre couchée) : les étapes en deux colonnes. « terminé »
    s'efface devant le point plein ; ce que fait le compagnon passe sous l'étape en cours. */
-@media (max-width:617px) and (max-height:819px),(max-width:737px) and (max-height:559px),(max-height:479px){
+@media (max-width:615px) and (max-height:819px),(max-height:499px){
   .player.is-read #ck-drawer-2 .ck-steps{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:minmax(0,1fr);align-content:start;column-gap:16px}
   .player.is-read #ck-drawer-2 .ck-steps:has(li:nth-child(7)){grid-template-rows:repeat(4,auto)}
   .player.is-read #ck-drawer-2 .ck-steps li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;row-gap:0;min-height:24px}
@@ -285,28 +286,35 @@
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-eta{padding-bottom:10px}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-steps~.ck-dr-box{padding-top:9px;padding-bottom:10px}
 }
-/* fenêtre couchée : l'identité monte dans l'en-tête, à côté de Fermer */
-@media (max-width:737px) and (max-height:559px),(max-height:479px){
+/* fenêtre basse (couchée, ou la barre du navigateur affichée) : l'identité monte dans l'en-tête, à côté de Fermer, et tout se serre */
+@media (max-width:735px) and (max-height:611px),(max-width:779px) and (max-height:579px),(max-height:559px){
   .player.is-read:not([data-read="s"]) #ck-drawer-2{padding-bottom:12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{padding:8px 16px 6px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-id{grid-area:1/1/2/3;z-index:2;align-self:center;justify-self:end;justify-content:flex-end;max-width:calc(100% - 300px);gap:3px 8px;margin:0 52px 0 0}
+  .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-h .eyebrow{letter-spacing:.06em}
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-id>span:nth-child(3){display:inline}
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-id>span:last-child{flex:0 1 auto}
-  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:2/1/6/2;margin-top:8px;padding:0 12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:2/1/5/2;margin-top:8px;padding:0 12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-eta{gap:4px;padding:6px 0 7px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-eta .ck-eta{height:22px;font-size:12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-k--top{padding-top:6px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-sub+.ck-dr-k{padding-top:5px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-k--note{padding:1px 0 6px;line-height:1.3}
-  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){grid-area:6/1;gap:4px;margin-top:8px;padding:5px 12px 7px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){gap:4px;margin-top:8px;padding:5px 12px 7px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-steps{margin-top:8px}
+  .player.is-read #ck-drawer-2 .ck-steps li{min-height:24px}
+  .player.is-read #ck-drawer-2 .ck-steps li::after{top:12px;bottom:-12px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-wait{margin-top:6px;line-height:1.3}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-f{margin-top:8px}
   .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-f .btn{height:40px}
 }
+@media (max-height:499px){   /* les étapes en deux colonnes : la page de gauche est la plus haute, les heures descendent à côté des boutons */
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:2/1/6/2}
+  .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-steps~.ck-dr-box,.ck-dr-lock){grid-area:6/1}
+}
 
 /* ---------- Téléphones étroits, téléphones bas ---------- */
-@media (max-width:617px) and (max-height:759px),(max-height:399px){
+@media (max-width:615px) and (max-height:759px),(max-height:399px){
   .player.is-read #ck-drawer-2 .ck-steps li{min-height:21px}
   .player.is-read #ck-drawer-2 .ck-steps li::before{margin-top:6px;margin-bottom:6px}
   .player.is-read #ck-drawer-2 .ck-steps li.now::before{margin-top:5px;margin-bottom:5px}
