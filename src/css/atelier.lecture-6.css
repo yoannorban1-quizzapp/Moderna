@@ -185,9 +185,10 @@
 .player.is-read #at-dict :is(.at-dict-ex,.at-dict-log){grid-area:ex;margin-top:calc(12px + var(--air)*.4)}
 .player.is-read #at-dict .at-dict-ex span{font-size:calc(13.5px + var(--air)*.05);text-wrap:pretty}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-ex{grid-template-columns:calc(var(--split) - 34px) minmax(0,1fr);gap:0 20px;padding-block:calc(11px + var(--air)*.2)}
-/* le journal prend la place de l'exemple, à sa hauteur (--ex) : la page ne raccourcit pas en attendant la première phrase. Puis il grandit ;
-   3 px de reste à son pied, parce que le script compare des hauteurs arrondies au pixel et retirait une phrase pour un demi-pixel */
-.player.is-read #at-dict .at-dict-log{min-height:calc(var(--ex) + 3px);overflow:visible;padding-bottom:3px;margin-bottom:-3px}
+/* le journal prend la place de l'exemple, à sa hauteur (--ex), ou celle de la dictée d'avant (--tenu, posée par le script) : la page ne se
+   replie pas en attendant la première phrase. Puis il grandit ; 3 px de reste à son pied, parce que le script compare des hauteurs
+   arrondies au pixel et retirait une phrase pour un demi-pixel */
+.player.is-read #at-dict .at-dict-log{min-height:max(calc(var(--ex) + 3px),var(--tenu,0px));overflow:visible;padding-bottom:3px;margin-bottom:-3px}
 .player.is-read #at-dict .at-dict-ex:not([hidden])+.at-dict-log{display:none}
 .player.is-read #at-dict .at-dict-log li{padding-inline:14px;text-wrap:pretty}
 .player.is-read #at-dict .at-dict-log .is-sum{text-wrap:balance}
