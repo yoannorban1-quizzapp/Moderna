@@ -17,7 +17,8 @@
               couché  fenêtre d'au moins 560 px de large et de moins de 480 px de haut : le geste sur une rangée, le stock dessous.
    Variables  posées sur .at-main : --air (ce que laisse la hauteur, de -3 à 30 px : les tablettes debout remplissent leur zone, textes
               compris), --gap entre deux cartes, --px et --py dans une carte, --col et --split les deux axes, --key une touche − ou +,
-              --ok-w « Conforme ». Sur #at-dict : --ex, la place de l'exemple, que le journal reprend.
+              --ok-w « Conforme ». Sur #at-dict : --ex, la place de l'exemple, que le journal reprend. Sur un texte en deux parties :
+              --coupe, une ligne ou deux (cut6() dans atelier.js pose la balise .at-sep qui les sépare).
    Tient      de 320 à 1047 px : « Conforme » est dans le premier regard, le nombre du stock aussi dès 360 px ; rien ne bouge quand
               on règle, quand on confirme ni quand le stock n'a plus rien à annoncer (0 ml) ; aucun texte sous 12 px, aucune troncature.
    ============================================================================= */
@@ -136,6 +137,18 @@
 .player.is-read .at-head:has(+.at-prod) .at-tag .i{margin-top:1px}
 .player.is-read[data-read="l"] .at-head:has(+.at-prod)>.at-head-r{grid-area:tete;place-self:end;width:176px;margin:0 0 calc(13px + var(--air)*.5);padding:0}
 
+/* ---------- Les textes en deux parties ----------
+   Quand une ligne ne leur suffit plus, --coupe les met sur deux, une partie par ligne, et le point médian qui pendrait au bout de la
+   première s'efface. Les largeurs sont celles où chacun cesse de tenir sur une ligne */
+.player.is-read .at-sep{display:var(--coupe,inline);height:0;clip-path:inset(0)}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-prod) .at-tag,.player.is-read #at-dict .at-dict-log{--coupe:block}
+@container at (max-width:600px){.player.is-read[data-read="m"] #at-dict .at-dict-ex{--coupe:block}}
+@container at (max-width:593px){.player.is-read .at-pl.is-wip{--coupe:block}}
+@container at (max-width:428px){.player.is-read .at-head:has(+.at-prod) .eyebrow{--coupe:block}}
+@container at (max-width:355px){.player.is-read .at-head:has(+.at-prod) .at-tag{--coupe:block}}
+@container at (max-width:307px){.player.is-read #at-dict .at-dict-ex{--coupe:block}}
+@container at (min-width:452px){.player.is-read[data-read="s"] #at-dict .at-dict-log{--coupe:inline}}
+
 /* ---------- La suite de la fiche ---------- */
 .player.is-read .at-pl.is-wip{margin:1px 1px 0;padding:calc(9px + var(--air)*.4) calc(var(--px) - 1px);border:0;border-bottom:1px solid var(--line);border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;background:color-mix(in srgb,var(--at-enc) 9%,transparent)}
 .player.is-read .at-pl.is-wip .at-pl-h{display:grid;grid-template-columns:var(--col) minmax(0,1fr) auto;gap:0 12px}
@@ -145,10 +158,6 @@
 .player.is-read .at-pl.is-wip .at-pl-wip{font-size:calc(13px + var(--air)*.06);line-height:1.35;white-space:normal}
 .player.is-read[data-read="s"] .at-pl.is-wip .at-pl-wip{grid-column:2 / 4;margin-top:3px}
 .player.is-read[data-read="s"] .at-pl.is-wip .at-picto{align-self:start}
-/* le produit de l'étape 2 passe à la ligne après « jantes, », jamais au milieu de son nom */
-@container at (max-width:593px){
-  .player.is-read .at-pl.is-wip .at-pl-h div>span{max-width:256px}
-}
 .player.is-read .at-plist-h{display:block;padding:calc(13px + var(--air)*.4) var(--px) calc(6px + var(--air)*.1)}
 .player.is-read .at-plist-h span:not(:first-child){display:none}
 .player.is-read #at-plist{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;padding:0 var(--px) calc(6px + var(--air)*.2)}
@@ -184,6 +193,7 @@
 .player.is-read[data-read="s"] .screen[data-product="atelier"] #at-dict-go{margin-top:12px}
 .player.is-read #at-dict :is(.at-dict-ex,.at-dict-log){grid-area:ex;margin-top:calc(12px + var(--air)*.4)}
 .player.is-read #at-dict .at-dict-ex span{font-size:calc(13.5px + var(--air)*.05);text-wrap:pretty}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-ex p:last-child span{font-size:calc(13px + var(--air)*.05);line-height:1.5}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-ex{grid-template-columns:calc(var(--split) - 34px) minmax(0,1fr);gap:0 20px;padding-block:calc(11px + var(--air)*.2)}
 /* le journal prend la place de l'exemple, à sa hauteur (--ex), ou celle de la dictée d'avant (--tenu, posée par le script) : la page ne se
    replie pas en attendant la première phrase. Puis il grandit ; 3 px de reste à son pied, parce que le script compare des hauteurs
@@ -192,17 +202,18 @@
 .player.is-read #at-dict .at-dict-ex:not([hidden])+.at-dict-log{display:none}
 .player.is-read #at-dict .at-dict-log li{padding-inline:14px;text-wrap:pretty}
 .player.is-read #at-dict .at-dict-log .is-sum{text-wrap:balance}
-.player.is-read #at-dict .at-dict-log li small{font-size:13px;line-height:1.35;text-wrap:balance}
+.player.is-read #at-dict .at-dict-log li small{font-size:13px;line-height:1.35}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-log li:not(.is-sum){display:grid;grid-template-columns:calc(var(--split) - 34px) minmax(0,1fr);gap:0 20px;align-items:center}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-log li small{margin:0}
 
 /* ---------- Téléphone couché : le geste sur une rangée, son effet dessous ---------- */
 @media (max-height:479px) and (min-width:560px){
   .player.is-read[data-read] .at-main:has(>.at-prod){
-    --py:10px;--ok-w:128px;--split:50cqi;padding-top:8px;
+    --py:10px;--ok-w:128px;--split:51cqi;padding-top:8px;
     grid-template:"tete" auto "geste" auto "stock" auto "mention" auto "." var(--gap) "encours" auto "titre" auto "suite" auto "." var(--gap) "dictee" auto / minmax(0,1fr)}
   .player.is-read[data-read="l"] .at-main:has(>.at-prod){--split:48cqi}
   .player.is-read[data-read="l"] .at-prod::before{grid-row-end:mention-end}
+  .player.is-read[data-read="m"] .at-head:has(+.at-prod) .at-tag{--coupe:inline}
   .player.is-read .at-head:has(+.at-prod)>.at-head-t{gap:3px;margin-bottom:7px}
   .player.is-read[data-read] #at-pl1{--key:46px;grid-template:"nom fiche etat" auto "nom qte ok" 54px / minmax(0,1fr) auto var(--ok-w);gap:5px 10px;padding:9px var(--px) 10px}
   .player.is-read #at-pl1 .at-picto{display:none}
