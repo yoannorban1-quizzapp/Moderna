@@ -801,7 +801,21 @@
         if (!mine.length) h += '<div class="ck-none">Aucun véhicule</div>';
         return h + '</section>';
       }).join('');
+      places();
       dim();
+    }
+    /* Mode lecture : le mur montre aussi les places libres d'une étape, une case en pointillé chacune (« 2/4 », deux cases).
+       « Aucun véhicule » est la première. Aux tailles figées, rien n'est ajouté. */
+    function places() {
+      $$('.ck-slot', board).forEach((n) => n.remove());
+      if (!reading()) return;
+      $$('.ck-colm', board).forEach((col, k) => {
+        for (let i = Math.max(1, cars.filter((c) => c[0] === k).length); i < flow.stages[k][1]; i++) {
+          const e = document.createElement('i');
+          e.className = 'ck-slot'; e.setAttribute('aria-hidden', 'true');
+          col.appendChild(e);
+        }
+      });
     }
     function dim() {
       const filter = ck().filtre;
@@ -916,6 +930,7 @@
     });
     totals();
     render();
+    onWidth(2, places);   // la fenêtre passe au mode lecture, ou le quitte, écran ouvert
     /* À l'écran, rien d'autre que la fiche ouverte ne change (elle s'écrit sur place) ; masqué, il se redessine d'après l'état */
     watch(() => { if (!here(2)) { totals(); render(); } });
     MO.onEnter('cockpit', 2, () => { ov.close(); open = null; totals(); render(); });
