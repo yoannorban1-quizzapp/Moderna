@@ -576,8 +576,7 @@
   .dv-s2 .m-cta{gap:8px;padding-bottom:10px}
   #dv-replate{width:auto;height:48px;flex:none;padding-inline:10px}
 
-  /* 3 · le schéma garde 300 px de long (en dessous, une zone passe sous 44 px) et profite de la hauteur s'il y en a ;
-         les quatre types sur une seule rangée, la note à côté du surtitre */
+  /* 3 · le schéma grandit avec la hauteur, de 298 à 340 px de long ; les quatre types sur une seule rangée, la note à côté du surtitre */
   .dv-s3 .m-body{gap:7px}
   .dv-zones{gap:6px;padding:7px}
   .dv-zmap{--b:clamp(22px,43px - (100cqh - 480px)*.4,43px);padding:12px var(--b)}
