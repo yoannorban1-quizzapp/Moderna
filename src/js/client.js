@@ -393,6 +393,9 @@
   function tlPlace() {
     if (!tlBody.clientHeight) return;
     var now = $('.is-now', tl), ref = now.previousElementSibling || now;
+    /* petit téléphone : l'étape en cours ne tiendrait pas en entier sous la précédente, la liste s'ouvre donc sur elle et
+       « Choisir mon créneau » se voit sans défiler (mesures de mise en page : l'entrée des lignes ne les fausse pas) */
+    if (now.offsetTop - ref.offsetTop + $('.ec-now', now).offsetHeight + 6 > tlBody.clientHeight) ref = now;
     /* les lignes entrent encore en montant : leur décalage du moment est retiré de la mesure */
     var t = getComputedStyle(ref).transform, ty = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
     var d = (ref.getBoundingClientRect().top - tlBody.getBoundingClientRect().top) / scaleOf(tlBody) - ty;
