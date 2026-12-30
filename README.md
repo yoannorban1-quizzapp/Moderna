@@ -87,7 +87,7 @@ node tools/parc.cjs                      # la cour : recompte les voitures à so
 - `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit (devis, cockpit, atelier, client).
 - `src/css/cockpit.lecture-0.css` à `cockpit.lecture-7.css`, et de même pour l'Atelier : le mode lecture, 0 pour l'habillage commun, puis une feuille par écran. L'assemblage ajoute toute feuille `src/css/<produit>.<suite>.css` après celle du produit, dans l'ordre des noms ; de même pour les scripts `src/js/<produit>.<suite>.js`.
 - `src/js/atelier.parc-1-calcul.js` : la cour de l'écran 8 de l'Atelier ; les voitures, les pôles, qui bloque qui, et le compte. `atelier.parc-2-ballet.js` : les trajets ; `atelier.parc-3-ecran.js` : l'écran. Après un changement de voitures ou d'horaires, `node tools/parc.cjs placement --ecrire` puis `node tools/parc.cjs ballet --ecrire` refont le placement et les trajets.
-- `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`, `data-day`).
+- `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`, `data-day`, `data-souple`).
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.
 
 ## Crédits

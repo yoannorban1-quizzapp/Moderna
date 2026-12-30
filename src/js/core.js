@@ -25,6 +25,8 @@
      data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
      data-clock="9:42"                          heure affichée par le téléphone sur cet écran
      data-day="Mardi 22 décembre"               jour de la scène, si ce n'est pas celui du produit (voir dayOf)
+     data-souple="440"                          tablette de l'Atelier, fenêtre d'ordinateur basse : l'écran ne défile pas, l'appareil prend la
+                                                hauteur que l'on voit (440 px au moins) et la feuille de l'écran le recompose (voir place)
 
    Clavier
      flèches gauche et droite, PageUp et PageDown   écran précédent, suivant ; 1 à 4 : produit ; Échap : fiche, puis accueil
