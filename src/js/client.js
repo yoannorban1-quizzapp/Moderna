@@ -1,9 +1,10 @@
 /* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
-   Tout est remis à l'état de départ à chaque entrée d'écran (la maquette se rejoue).
+   Les gestes d'un écran se rejouent à chaque entrée (la maquette se rejoue).
    Le dossier de Camille Laurent suit le parcours de référence (dépôt jeudi 17 déc. à 9 h 00, teinte vue à l'atelier
    lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
-   Un seul fait passe d'un écran à l'autre, par MO.state.client.rdv : l'heure de venue confirmée sur l'écran 3,
-   que l'écran 4 reprend (« Le voir à 13 h 00 »). */
+   Ce qui passe d'un écran à l'autre est dans MO.state.client :
+   - rdv : l'heure de venue confirmée sur l'écran 3, que l'écran 4 reprend (« Le voir à 13 h 00 ») ;
+   - retour : le créneau de restitution choisi sur l'écran 5, que les écrans 6 et 7 reprennent (jour, heure des clés). */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -549,6 +550,25 @@
   };
   /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
+  /* Le créneau retenu suit le dossier (MO.state.client.retour = { day, h }). Les écrans 6 et 7 en tirent leur jour et leur heure :
+     les clés deux minutes après le rendez-vous, l'avis un quart d'heure après. Sans choix, c'est le parcours de référence :
+     mardi 22 à 17 h 30, clés à 17 h 32. Écrit dès le choix, et non à l'arrivée sur l'écran 6 : le lecteur lit l'heure de la
+     barre d'état (data-clock) avant d'afficher l'écran. */
+  var REF5 = { day: 'mar', h: '1730' };
+  var DAY_S = { mar: 'mar. 22', mer: 'mer. 23' };
+  var slotOf = function (r) { return $('.ec-slot[data-day="' + r.day + '"][data-h="' + r.h + '"]', slots); };
+  function tail(k, txt) { $('[data-ec-at="' + k + '"]').lastChild.nodeValue = txt; }   // le texte seul : l'icône de la pastille reste
+  function keepSlot() {
+    var r = book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') }, d = DAY_S[r.day];
+    var at = function (min) { var m = +r.h.slice(0, 2) * 60 + +r.h.slice(2) + min; return [Math.floor(m / 60), ('0' + m % 60).slice(-2)]; };
+    var keys = at(2), opinion = at(15);
+    scr(6).setAttribute('data-clock', keys.join(':'));
+    scr(7).setAttribute('data-clock', opinion.join(':'));
+    tail('cles', d + ' · ' + hm(keys[0], keys[1]));
+    tail('apres', 'Après · ' + d);
+    tail('pv', 'Signé · ' + hm(keys[0], keys[1]));
+    tail('recup', 'Récupérée ' + d);
+  }
   function payLabel() { return st5.method === 'place' ? 'Confirmer ma venue à ' + st5.slot.textContent : PAY[st5.method].label; }
 
   function apply5() {
@@ -562,6 +582,7 @@
     payL.textContent = payLabel();
     payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
+    keepSlot();
   }
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
@@ -602,7 +623,9 @@
     }, PAY[st5.method].wait);
   });
   MO.onEnter(P, 5, function () {
-    st5 = { mode: 'atelier', day: 'mar', slot: $('.ec-slot[data-day="mar"]', slots), method: 'mobile', busy: false };
+    /* le paiement se rejoue ; le créneau choisi reste choisi */
+    var r = book.retour || REF5;
+    st5 = { mode: 'atelier', day: r.day, slot: slotOf(r), method: 'mobile', busy: false };
     paid.classList.remove('on');
     payBtn.classList.remove('is-busy');
     apply5();

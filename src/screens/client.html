@@ -2,7 +2,7 @@
      ESPACE CLIENT (produit 04) · 7 écrans mobiles · lundi 21 déc. 2026 à 9 h 42, puis mardi 22
      Ce qui se passe après le dépôt : suivi en photos, teinte vue à l'atelier avant
      la mise en peinture, supplément (lundi, 9 h 42) ; puis mardi 22 : la 911 est prête,
-     restitution et paiement (13 h 05), remise des clés (17 h 32), avis (17 h 45).
+     restitution et paiement (13 h 05), remise des clés (17 h 32), avis (17 h 45), ou à l'heure choisie sur l'écran 5.
      Le client ne voit qu'une date de restitution prudente, jamais les horaires internes.
      ===================================================================== -->
 
@@ -404,12 +404,12 @@
         </div>
       </div>
       <div class="ec-slots" id="ec-slots" role="group" aria-label="Heure de restitution">
-        <button class="ec-slot on" data-day="mar" aria-pressed="true">17&nbsp;h&nbsp;30</button>
-        <button class="ec-slot" data-day="mar" aria-pressed="false">18&nbsp;h&nbsp;00</button>
-        <button class="ec-slot" data-day="mar" aria-pressed="false">18&nbsp;h&nbsp;30</button>
-        <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>9&nbsp;h&nbsp;00</button>
-        <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>10&nbsp;h&nbsp;30</button>
-        <button class="ec-slot" data-day="mer" aria-pressed="false" hidden>12&nbsp;h&nbsp;00</button>
+        <button class="ec-slot on" data-day="mar" data-h="1730" aria-pressed="true">17&nbsp;h&nbsp;30</button>
+        <button class="ec-slot" data-day="mar" data-h="1800" aria-pressed="false">18&nbsp;h&nbsp;00</button>
+        <button class="ec-slot" data-day="mar" data-h="1830" aria-pressed="false">18&nbsp;h&nbsp;30</button>
+        <button class="ec-slot" data-day="mer" data-h="0900" aria-pressed="false" hidden>9&nbsp;h&nbsp;00</button>
+        <button class="ec-slot" data-day="mer" data-h="1030" aria-pressed="false" hidden>10&nbsp;h&nbsp;30</button>
+        <button class="ec-slot" data-day="mer" data-h="1200" aria-pressed="false" hidden>12&nbsp;h&nbsp;00</button>
       </div>
       <p class="ec-ready"><svg class="i i--s"><use href="#i-key"/></svg>À partir de 17&nbsp;h&nbsp;30 aujourd'hui, comme annoncé.</p>
     </div>
@@ -461,13 +461,14 @@
 </div>
 </section>
 
-<!-- 6 · Remise des clés -->
+<!-- 6 · Remise des clés. Le jour et l'heure ci-dessous sont ceux du parcours de référence ; ici et sur l'écran 7, client.js les remplace
+     par ceux du créneau choisi sur l'écran 5 (barre d'état, pastilles, étiquette « Après », heure de signature). -->
 <section class="screen" data-product="client" data-step="6" data-clock="17:32" data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous&nbsp;: le PV de restitution peut-il se signer sur le téléphone du client, ou reste-t-il sur papier&#8239;?" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="Avant&nbsp;/&nbsp;après et PV signés dans le dossier, consultables à tout moment.">
 <div class="m ec-remise">
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
     <h1 class="ec-top-title">Remise des clés</h1>
-    <span class="chip">mar. 22 · 17&nbsp;h&nbsp;32</span>
+    <span class="chip" data-ec-at="cles">mar. 22 · 17&nbsp;h&nbsp;32</span>
   </header>
 
   <div class="m-body">
@@ -495,7 +496,7 @@
         </svg>
       </div>
       <span class="ec-ba-win ec-ba-win-l"><span class="shot-tag ec-ba-tag-l">Avant · jeu. 17</span></span>
-      <span class="ec-ba-win ec-ba-win-r"><span class="shot-tag ec-ba-tag-r">Après · mar. 22</span></span>
+      <span class="ec-ba-win ec-ba-win-r"><span class="shot-tag ec-ba-tag-r" data-ec-at="apres">Après · mar. 22</span></span>
       <div class="ec-ba-handle" id="ec-ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après la réparation, sur le schéma de la zone reprise" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36">
         <span class="ec-ba-knob"><svg class="i"><use href="#ec-drag"/></svg></span>
       </div>
@@ -518,7 +519,7 @@
       <div class="ec-pv-head">
         <p class="ec-h">PV de restitution</p>
         <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
-        <span class="chip chip--ok ec-pv-ok"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
+        <span class="chip chip--ok ec-pv-ok" data-ec-at="pv"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
       </div>
       <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte validée sur place.</p>
       <div class="ec-sign-box" id="ec-sign-box">
@@ -563,7 +564,7 @@
   <header class="m-top">
     <button class="back" data-go="prev" aria-label="Retour"><svg class="i"><use href="#i-chev-l"/></svg></button>
     <h1 class="ec-top-title">Votre avis</h1>
-    <span class="chip chip--ok"><svg class="i"><use href="#i-check"/></svg>Récupérée mar. 22</span>
+    <span class="chip chip--ok" data-ec-at="recup"><svg class="i"><use href="#i-check"/></svg>Récupérée mar. 22</span>
   </header>
 
   <div class="m-body">
