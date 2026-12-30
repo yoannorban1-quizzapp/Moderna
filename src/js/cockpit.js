@@ -233,6 +233,8 @@
       /* Ouvre le panneau ou, s'il est déjà ouvert, en remplace le contenu */
       open: (html, from) => {
         opener = from || null; last = now;
+        /* mode lecture : un message encore affiché couvrirait le pied du panneau qui s'ouvre */
+        if (panel.hidden && reading()) $$('.device.is-on .toast').forEach((n) => n.remove());
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         fit();
@@ -1385,10 +1387,11 @@
 
     /* Restitutions : [nombre, [état, texte]…]. Hier et aujourd'hui sont écrits ; la suite se compte sur les voitures de l'Atelier
        (carsOf), et suit donc la décision du jeudi. Une restitution reportée sort du compte du jour où elle était promise et y
-       reste écrite, « reportée », comme l'AMG GT du lundi. Hier, neuf autres prestations se sont faites dans la journée, sans date
-       promise : deux et neuf font les onze du point du jour (écran 1). */
+       reste écrite, « reportée », comme l'AMG GT du lundi. Hier, neuf clients sont venus (écran 1) : quatre dépôts et deux
+       restitutions sur rendez-vous, plus trois voitures lavées et rendues dans la journée, sans date promise. Les onze prestations du
+       point du jour ne sont pas onze voitures : plusieurs se font sur une voiture qui reste. */
     const MON_TUE = [
-      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée'], ['day', '9 dans la journée']]],
+      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée'], ['day', '3 dans la journée']]],
       [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
     function lanes(i) {
@@ -1686,7 +1689,7 @@
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
     /* La marche à franchir, dite sur la ligne d'un compte comme une chose à faire : « Contrat signé » s'y lirait comme un état */
     const TODO = { 'Rendez-vous': 'Rendez-vous à caler', 'Essai, 1er véhicule': 'Essai à faire', 'Contrat signé': 'Contrat à signer', 'Portail et tarifs': 'Portail à ouvrir', Actif: 'Compte à activer',
-      'Démo': 'Démo à faire', 'Compte ouvert': 'Compte à ouvrir', 'Agenda en ligne': 'Agenda à régler', 'Première réservation': '1re réservation à venir' };
+      'Démo': 'Démo à faire', 'Compte ouvert': 'Compte à ouvrir', 'Agenda en ligne': 'Agenda à régler', 'Première réservation': 'Réservation à venir' };
     /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider.
        Ce qui a été fait pendant la démonstration s'y ajoute : un compte invité est une demande de plus, en tête de liste ; le
        contrat LuxDrive signé (ici ou sur « Aujourd'hui ») passe deux marches, le contrat et le portail qui le suit, et compte
@@ -1755,7 +1758,7 @@
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t((rowsOf().length - (guest() ? 1 : 0)) + ' sur ' + opening + ', ' + d.listS) + '</span></div><div class="ck-op-list">' +
+      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t((rowsOf().length - (guest() ? 1 : 0)) + ' affichées, ' + d.listS) + '</span></div><div class="ck-op-list">' +
         rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
