@@ -28,12 +28,12 @@
 /* ---------- Gabarit : en m et l, une grille ; les réglages partagent une rangée, le mur prend la hauteur qui reste ---------- */
 .player.is-read .ck-bar{display:contents}
 .player.is-read:not([data-read="s"]) .screen[data-product="cockpit"][data-step="2"] .d-main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto}
-.player.is-read .screen[data-step="2"] :is(.ck-head,.ck-states,.ck-board){grid-column:1/-1;min-width:0}
+.player.is-read .screen[data-step="2"] :is(.ck-head,.ck-states,.ck-board){grid-column:1/-1}
 .player.is-read .ck-src-note{order:1;grid-column:1/-1;flex:none;justify-content:flex-start;font-size:12px;line-height:1.35;white-space:normal}
 
 /* ---------- Tête ---------- */
 .player.is-read .screen[data-step="2"] .ck-head{gap:5px}
-.player.is-read .screen[data-step="2"] .ck-head-r{grid-column:1/-1;align-self:auto;justify-content:flex-start;gap:3px 14px;padding-top:0}
+.player.is-read .screen[data-step="2"] .ck-head-r{grid-column:1/-1;justify-content:flex-start;gap:3px 14px;padding-top:0}
 .player.is-read .screen[data-step="2"] .ck-head-r .ck-hs{font-size:12.500px}
 .player.is-read .screen[data-product="cockpit"][data-step="2"] .ck-head-r .chip{min-height:22px;padding-top:0;padding-bottom:0;font-size:12.500px}
 .player.is-read .screen[data-product="cockpit"][data-step="2"] .ck-head-r .chip:not(.chip--bad){padding:0;border:0;background:none}
@@ -67,14 +67,13 @@
 @media (max-width:389px){.player.is-read[data-read="s"] .ck-state:nth-child(odd){--n:14px}}   /* faute de place, « 24 » pousse son libellé */
 
 /* ---------- Prestations et filtre ---------- */
-.player.is-read .ck-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:8px;min-width:0}
-.player.is-read .ck-tab{flex-direction:column;justify-content:center;gap:2px;height:46px;padding:0 6px;border-radius:16px;font-size:12.500px;line-height:1.15}
+.player.is-read .ck-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
+.player.is-read .ck-tab{flex-direction:column;justify-content:center;gap:2px;height:46px;padding:0 6px;border-radius:16px;line-height:1.15}
 .player.is-read .ck-tab b{font-size:11.500px}
 .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter button{padding:0 9px}
 @media (max-width:665px){
   .player.is-read[data-read="m"] .screen[data-product="cockpit"][data-step="2"] .d-main{grid-template-rows:auto auto auto auto 1fr auto}
   .player.is-read[data-read="m"] :is(.ck-tabs,#ck-filter){grid-column:1/-1}
-  .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter{display:flex}
   .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-filter button{flex:1 1 auto;text-align:center}
   .player.is-read[data-read="m"] .ck-tab{flex-direction:row;gap:7px;height:40px;border-radius:999px}
 }
@@ -84,9 +83,9 @@
 .player.is-read .ck-car:active{transform:scale(.975)}
 .player.is-read .ck-car-m,.player.is-read .ck-board--wide .ck-car-m{grid-area:m;font-size:12.500px;letter-spacing:-.01em;white-space:normal;overflow:visible;text-wrap:balance}
 .player.is-read :is(.ck-car-c,.ck-car-e){display:contents}
-.player.is-read .ck-car-c>span:first-child{grid-area:c;font-size:12px;line-height:1.3;color:var(--text-2);white-space:normal;overflow:visible}
+.player.is-read .ck-car-c>span:first-child{grid-area:c;font-size:12px;line-height:1.3;white-space:normal;overflow:visible}
 .player.is-read .ck-av{grid-area:a;justify-self:end}
-.player.is-read .ck-car .ck-eta{grid-area:e;justify-self:start;height:auto;min-height:20px;padding:0;background:none;font-size:12px;line-height:1.15}
+.player.is-read .ck-car .ck-eta{grid-area:e;justify-self:start;height:auto;min-height:20px;padding:0;background:none;line-height:1.15}
 .player.is-read .ck-due{grid-area:d;justify-self:end;font-size:12px;letter-spacing:-.01em}
 /* ce qui se surveille se voit de loin : la vignette entière prend la couleur de l'état, que l'icône et les mots disent aussi */
 .player.is-read .ck-car--warn{border-color:color-mix(in srgb,var(--warn) 36%,transparent);background:color-mix(in srgb,var(--warn) 18%,transparent);box-shadow:none}
@@ -98,11 +97,11 @@
 .player.is-read .ck-lock .i{display:none}
 
 /* ---------- m, l : le mur ---------- */
-.player.is-read:not([data-read="s"]) .ck-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:-6px}
+.player.is-read:not([data-read="s"]) .ck-board{gap:2px;margin-top:-6px}
 .player.is-read:not([data-read="s"]) .ck-colm{gap:8px;padding:5px 3px 3px;border:0;background:linear-gradient(color-mix(in srgb,var(--text) 6%,transparent),color-mix(in srgb,var(--text) 2.500%,transparent));box-shadow:none}
 /* l'en-tête : le nom sur deux lignes au plus, posé sur la charge ; les vignettes de toutes les colonnes partent de la même ligne */
 .player.is-read:not([data-read="s"]) .ck-colm-h{padding:0 3px}
-.player.is-read:not([data-read="s"]) .ck-colm-t{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:33px;font-size:12px;line-height:15px;white-space:normal}
+.player.is-read:not([data-read="s"]) .ck-colm-t{flex-direction:column-reverse;align-items:flex-start;gap:2px;min-height:33px;font-size:12px;line-height:15px;white-space:normal}
 .player.is-read:not([data-read="s"]) .ck-colm--jam{background:color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill)}
 .player.is-read:not([data-read="s"]) .ck-jam{margin:0}
 .player.is-read:not([data-read="s"]) .ck-queue{display:block;margin:0 3px;padding-top:6px;border-top:1px solid var(--bad-fill);font-size:11.500px;line-height:1.25;white-space:normal;text-wrap:balance}
@@ -143,7 +142,7 @@
   .player.is-read[data-read="l"] .ck-state{display:flex;justify-content:space-between;gap:1px}
   .player.is-read[data-read="l"] .ck-state:nth-child(4){border-left:1px solid var(--line)}
   .player.is-read[data-read="l"] .ck-state-l{color:var(--text-2)}
-  .player.is-read[data-read="l"] .ck-state-v{display:flex;align-items:last baseline;gap:7px}
+  .player.is-read[data-read="l"] .ck-state-v{display:flex;align-items:last baseline}
   .player.is-read[data-read="l"] .ck-state-v b{min-width:0;font-size:24px;line-height:24px}
   .player.is-read[data-read="l"] .ck-tabs{display:flex}
   .player.is-read[data-read="l"] .ck-tab{flex-direction:row;gap:7px;padding:0 13px;border-radius:999px;font-size:13px}
@@ -165,8 +164,8 @@
    ses voisines, rouge, et se nomme au-dessus d'elles. Un appui mène à la bande de l'étape. */
 .player.is-read .ck-map{display:none}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0;border-radius:0;background:none}
-.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button{position:relative;display:flex;flex-direction:column-reverse;gap:2px;height:auto;padding:5px 4px 4px;border-radius:9px;color:var(--text-2)}
-.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button b{margin:3px 0 0;font:600 12px/14px var(--f-ui);color:inherit;text-align:center;transition:opacity .2s}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button{position:relative;display:flex;flex-direction:column-reverse;gap:2px;height:auto;padding:5px 4px 4px;border-radius:9px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button b{margin:3px 0 0;font:600 12px/14px var(--f-ui);color:inherit;transition:opacity .2s}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button:is(:hover,:active):not(:disabled){background:color-mix(in srgb,var(--text) 8%,transparent)}
 .player.is-read[data-read="s"] .ck-map i{height:5px;border-radius:2px;background:color-mix(in srgb,var(--text) 11%,transparent);transition:opacity .2s}
 .player.is-read[data-read="s"] .ck-map .is-ok{background:color-mix(in srgb,var(--text) 42%,transparent)}
@@ -227,7 +226,7 @@
 .player.is-read #ck-drawer-2 .ck-steps li:last-child::after{display:none}
 
 /* m, l : deux pages. À gauche ce qui est promis et les heures ; à droite où en est la voiture, et quoi faire */
-.player.is-read:not([data-read="s"]) #ck-drawer-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto);gap:0 24px;padding-bottom:16px}
+.player.is-read:not([data-read="s"]) #ck-drawer-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;padding-bottom:16px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-h{grid-area:1/1/2/3}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-id{grid-area:2/1;margin-top:14px}
 .player.is-read:not([data-read="s"]) #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){grid-area:3/1/5/2;align-self:start;margin-top:12px}
@@ -248,7 +247,7 @@
 .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-f .btn .i{display:none}
 /* m, pliable debout : la hauteur le permet, un fait par rangée et des étapes qui respirent */
 @media (min-height:680px){
-  .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){display:flex;gap:0}
+  .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){display:flex}
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-eta{flex-flow:row wrap;align-items:center;justify-content:space-between;padding-bottom:9px}
   .player.is-read[data-read="m"] #ck-drawer-2 :is(.ck-dr-eta,.ck-dr-k--top) b{font-size:14px}
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-k--top{border-top:1px solid var(--line)}
