@@ -251,8 +251,8 @@
         last = now;
         MO.uncover(byBack);
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
-        const back = typeof opener === 'function' ? opener() : opener;
-        if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
+        const back = quiet === true ? null : typeof opener === 'function' ? opener() : opener;
+        if (back && back.isConnected) back.focus({ preventScroll: true });
         opener = null;
       },
     };
@@ -327,7 +327,8 @@
 
   /* =====================================================================
      Qui regarde : la direction voit tout ; la responsable du garage voit les arrivées, les attentes,
-     les véhicules en cours et les tâches, sans les finances. Le choix vit dans l'état partagé (role).
+     les véhicules en cours, les tâches et le prix d'un devis, qu'elle annonce au client. Les totaux, les
+     encaissements et les marges restent à la direction (fin). Le choix vit dans l'état partagé (role).
      ===================================================================== */
   const ROLES = {
     direction: { who: BOSS, what: 'Direction', av: BOSS.charAt(0), seg: 'Direction' },
@@ -351,7 +352,7 @@
     set({ role: r });
     dropNotif();
     MO.toast(ico(r === 'garage' ? 'lock' : 'eye') + '<span>' + t(r === 'garage'
-      ? 'Vue de Sarah D., responsable du garage : arrivées, attentes, véhicules et tâches. Les finances restent à la direction.'
+      ? 'Vue de Sarah D. : arrivées, attentes, véhicules, tâches et prix des devis. Totaux, encaissements et marges restent à la direction.'
       : 'Vue direction : tout le Cockpit, finances comprises.') + '</span>', 3600);
   }
   document.addEventListener('click', (e) => {
@@ -522,7 +523,8 @@
     /* Ce que chaque bouton écrit dans l'état partagé, et ce que « Annuler » y remet */
     const WRITE = { slot: { jeudi: 'soir' }, shift: { jeudi: 'report' }, invite: { ppf: 'invite' }, call: { ppf: 'call' }, sign: { signe: true }, relay: { transmis: true } };
     const ERASE = { slot: { jeudi: '' }, shift: { jeudi: '' }, invite: { ppf: '' }, call: { ppf: '' }, sign: { signe: false }, relay: { transmis: false } };
-    const rowOf = (k) => $('[data-dec="' + k + '"]', root), chipA = $('#ck-thu-chip'), chipC = $('.chip--ok', rowOf('c'));
+    const rowOf = (k) => $('[data-dec="' + k + '"]', root), chipA = $('#ck-thu-chip'), chipB = $('.chip--warn', rowOf('b')), chipC = $('.chip--ok', rowOf('c'));
+    const luxT = $('.ck-dec-t', rowOf('c')), luxP = $('#ck-lux-p'), LUX = [luxT.innerHTML, luxP.innerHTML];
     /* L'écran suit l'état : une décision s'affiche de la même façon, qu'elle vienne d'ici, des Ventes, du Planning ou des Comptes */
     function draw() {
       const n = toTake(), v = roleOf(), ok = ck().fourchette;
@@ -535,9 +537,13 @@
         put($('.ck-dec-done', row), !act ? '' : state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span>' +
           (act === 'sign' && v === 'garage' ? '' : '<button type="button" class="ck-link" data-undo>Annuler</button>'));
       });
-      /* Une alerte réglée redevient neutre : la pastille « 6 véhicules pour 4 créneaux » quitte le rouge */
+      /* Une alerte réglée redevient neutre : « 6 véhicules pour 4 créneaux » quitte le rouge, « Sans réponse depuis 3 jours » l'ambre.
+         Le contrat signé se lit dans le titre, la phrase et la pastille de sa ligne. */
       chipA.classList.toggle('chip--bad', !thuOf());
-      put(chipC, ico('doc-check') + t(ck().transmis && !ck().signe && v !== 'garage' ? 'Transmis par Sarah D.' : 'Contrat prêt'));
+      chipB.classList.toggle('chip--warn', !ck().ppf);
+      put(luxT, ck().signe ? t('LuxDrive Location, contrat signé') : LUX[0]);
+      put(luxP, ck().signe ? t("Le contrat est signé ; ses tarifs et ses accès au portail partent aujourd'hui.") : LUX[1]);
+      put(chipC, ico('doc-check') + t(ck().signe ? 'Contrat signé' : ck().transmis && v !== 'garage' ? 'Transmis par Sarah D.' : 'Contrat prêt'));
       /* Fourchette confirmée dans les Ventes : la ligne du devis le dit à son tour */
       put($('.ck-fi', lead), ico(ok ? 'check' : 'zap'));
       put($('b', lead), ok ? 'Fourchette confirmée' : 'Nouveau devis web');
@@ -891,8 +897,17 @@
         : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
     }
+    /* Ce que la voiture attend et le geste qui le débloque ; fait, la fiche le dit au même endroit, sans message par-dessus */
+    const she = (c) => /^Mme/.test(c[4]);
+    const waitOf = (c, sent) => {
+      const B = BLOCK[c[9]], l = B ? (sent ? ["C'est fait", B[4]] : [B[1], B[2]])
+        : sent ? [she(c) ? 'Cliente prévenue' : 'Client prévenu', 'SMS envoyé : le point du jour sur son véhicule.']
+        : ['Aucun accord en attente', (she(c) ? 'La cliente est informée' : 'Le client est informé') + " à chaque changement d'étape."];
+      return (B && !sent ? ico('lock') : ico('check-circle', 'ck-ic-ok')) + '<div><b>' + t(l[0]) + '</b>' + t(l[1]) + '</div>';
+    };
+    const actOf = (c, sent) => { const B = BLOCK[c[9]]; return sent ? ico('check') + (B ? 'Fait' : she(c) ? 'Cliente prévenue' : 'Client prévenu') : B ? t(B[3]) : ico('msg') + 'Prévenir ' + (she(c) ? 'la cliente' : 'le client'); };
     function sheet(c, from) {
-      const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
+      const st = flow.stages, k = c[0], B = BLOCK[c[9]], fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
       const due = DUE[c[8]] ? DUE[c[8]] + ', à partir de 17 h 30' : c[8] === 'hier' ? 'Lundi 14 décembre, à partir de 17 h 30' : "Aujourd'hui, " + c[8];
       const left = st.length - 1 - k;
       const note = c[13] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
@@ -916,13 +931,9 @@
             '<div class="ck-hours' + (fg[1] > fg[0] ? ' is-over' : '') + '"><i style="--v:' + (Math.min(fg[0], fg[1]) / Math.max(fg[0], fg[1]) * 100).toFixed(1) + '%"></i></div>' +
             (fg[1] > fg[0] ? '<div class="ck-dr-k"><span>Temps vendu dépassé</span>' + state('bad', dec(fg[1] - fg[0]) + ' h de plus') + '</div>' : '')) + '</div>' +
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues du dossier : vue direction.') + '</span></p>' +
-        '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
-          ? (sent ? ico('check-circle', 'ck-ic-ok') + '<div><b>C\'est fait</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
-          : ico('check-circle', 'ck-ic-ok') + '<div><b>Aucun accord en attente</b>' + (/^Mme/.test(c[4]) ? 'La cliente est informée' : 'Le client est informé') + " à chaque changement d'étape.</div>") + '</div>' +
-        '<div class="ck-dr-f">' + (B
-          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (sent ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir ' + (/^Mme/.test(c[4]) ? 'la cliente' : 'le client') + '</button>' +
-            '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
+        '<div class="ck-dr-wait" id="ck-dr-wait" aria-live="polite">' + waitOf(c, sent) + '</div>' +
+        '<div class="ck-dr-f"><button type="button" class="btn ck-btn' + (B ? ' btn--primary' : '') + '" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + actOf(c, sent) + '</button>' +
+        (B ? '' : '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-flow]');
@@ -948,21 +959,13 @@
         col.tabIndex = -1; col.focus({ preventScroll: true });   // la tabulation repart de cette étape
         return;
       }
-      if (e.target.closest('[data-unblock]') && open) {
-        /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
-        if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
-        const B = BLOCK[open[9]];
-        $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>C\'est fait</b>' + t(B[4]) + '</div>';
-        e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
+      const tell = e.target.closest('[data-tell]');
+      /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
+      if (tell && open && tell.getAttribute('aria-disabled') !== 'true') {
         mark('voiture|' + open[10]);
-        MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
-        return;
-      }
-      if (e.target.closest('[data-tell]') && open) {
-        if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
-        e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
-        mark('voiture|' + open[10]);
-        MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
+        $('#ck-dr-wait').innerHTML = waitOf(open, true);
+        tell.innerHTML = actOf(open, true);
+        tell.setAttribute('aria-disabled', 'true');
       }
     });
     totals();
@@ -1225,7 +1228,7 @@
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(devisArr()) + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
-        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
+        '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note aria-live="polite">' + leadNote() + '</span></div></div>' +
         '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok></button>' +
         '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>',
         () => $('[data-lead]', root));   // la fourchette confirmée redessine la liste : « Ouvrir » est à retrouver à la fermeture
@@ -1246,11 +1249,10 @@
       if (ok) {
         set({ fourchette: true });
         $('[data-unok]', root).focus();   // le bouton devient inactif : le focus reste dans le tiroir, sur « Annuler », ramené en vue au téléphone
-        MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. ' + caller().name + ' reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }
       if (e.target.closest('[data-unok]')) {
-        set({ fourchette: false }); unsay();
+        set({ fourchette: false });
         $('[data-ok]', root).focus({ preventScroll: true });
         return;
       }
@@ -1728,18 +1730,20 @@
       });
     }
     /* Gestes faits ligne par ligne, dans l'état partagé : compte|segment|nom, ou compte|segment|+nom pour la ligne d'invitation, qui ne
-       touche jamais un compte listé du même nom. Le contrat à signer, lui, est la décision n° 3 de l'écran 1 (transmis, signé). */
+       touche jamais un compte listé du même nom ; |transmis après la clé : passé à la direction. Le contrat à signer, lui, est la
+       décision n° 3 de l'écran 1 (transmis, signé). */
     const rowKey = (r, isGuest) => 'compte|' + keyOf() + '|' + (isGuest ? '+' : '') + r[0];
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
-    /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
+    /* Ce qui revient à la direction (un contrat, une grille de tarifs), la responsable du garage le transmet. */
     const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const lux = r[7] === 'Signer', blocked = r[4] !== 'n', sent = lux ? ck().signe : done(rowKey(r, fresh)), relayed = lux && ck().transmis && !sent;
+      const lux = r[7] === 'Signer', dir = lux || r[6] === 'Direction', key = rowKey(r, fresh);
+      const sent = lux ? ck().signe : done(key), relayed = dir && !sent && (lux ? ck().transmis : done(key + '|transmis')), blocked = r[4] !== 'n' && !sent;
       /* Signé, le contrat envoie les accès et les tarifs : il reste à rendre le compte actif, et plus aucune décision n'attend Mathieu */
       const step = lux && sent ? 'Actif' : r[2], who = lux && sent ? 'Direction' : r[6], next = !lux ? r[5] : sent ? 'Contrat signé, accès et tarifs envoyés' : relayed ? 'Signer le contrat, transmis par Sarah D.' : r[5];
       return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : relayed ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
-        (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (lux ? opBtn('Lire et signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
+        (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(blocked ? r[4] : 'n', (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
+        (dir ? opBtn(lux ? 'Lire et signer' : r[7], ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? (lux ? 'Signé' : 'Fait') : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
         '<div class="ck-op-a"><span class="chip">' + esc(TODO[step] || step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
     }
     function render() {
@@ -1817,7 +1821,7 @@
         delete faits['compte|' + key + '|+' + name];   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
         set({ invites: [{ key: key, row: row }].concat(ck().invites.filter((g) => g.key !== key || g.row[0] !== name)).slice(0, 4), faits: faits });   // quatre au plus : LuxDrive, quatrième de la liste, reste en vue
         ov.open('<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
-          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>', $('#ck-invite'));
+          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>', () => { showAccount(name); return $('[data-op-go]', lineOf(name)); });
         return;
       }
       const go = e.target.closest('[data-op-go]');
@@ -1826,15 +1830,15 @@
         /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
         if (go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
-        /* La responsable transmet le contrat : « Transmis » chez elle, à signer chez Mathieu. Il signe : « Fait » chez lui, « Signé » chez elle. */
+        /* La responsable transmet : « Transmis » chez elle, à faire chez Mathieu. Il signe le contrat : « Fait » chez lui, « Signé » chez elle. */
         if (!relay && d[7] === 'Signer') {   // la direction lit le contrat, puis le signe ; à la fermeture, le bouton de la ligne reprend le focus, même redessiné
           modal.setAttribute('aria-label', 'Contrat de ' + d[0]);
-          ov.open(contract(), () => $('.ck-op [data-op-go][data-only="direction"]', root));
+          ov.open(contract(), () => $('[data-op-go]', lineOf(d[0])));
           return;
         }
-        if (relay) set({ transmis: true });
-        else mark(rowKey(d, i < guests().length));
-        MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
+        const lux = d[7] === 'Signer', key = rowKey(d, i < guests().length);
+        if (relay && lux) set({ transmis: true }); else mark(relay ? key + '|transmis' : key);
+        MO.toast(ico('send') + '<span>' + t(!relay ? d[8] : lux ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[0] + ' : transmis à ' + BOSS + '.') + '</span>');
       }
     });
     /* Mode lecture : deux retouches du document que la feuille ne peut pas faire (cockpit.lecture-6.css), défaites aux tailles figées.
@@ -1854,11 +1858,12 @@
     render();
     watch(() => still(main, render));
     MO.onEnter('cockpit', 6, () => { ov.close(); redraw(); });
-    /* Arrivé de « Voir le compte » : la ligne du compte s'allume, au milieu de l'écran quand la page défile */
+    /* Arrivé de « Voir le compte », ou d'une invitation : la ligne du compte s'allume, au milieu de l'écran quand la page défile */
+    const lineOf = (name) => $$('.ck-op', root).find((n) => $('.ck-op-n b', n).textContent === name);
     showAccount = (name) => {
-      const l = $$('.ck-op', root).find((n) => $('.ck-op-n b', n).textContent === name), vp = document.getElementById('viewport');
+      const l = lineOf(name), vp = document.getElementById('viewport');
       if (!l) return;
-      l.classList.add('is-new');
+      l.classList.remove('is-new'); void l.offsetWidth; l.classList.add('is-new');
       if (!vp || vp.scrollHeight <= vp.clientHeight) return;
       const a = l.getBoundingClientRect(), b = vp.getBoundingClientRect();
       vp.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
@@ -1913,7 +1918,7 @@
       ['Flotte Altéa', 'Flotte', [['9 oct.', 67, 3400], ['27 oct.', 49, 3600]]],
     ];
     const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
-    const bills = (n) => n > 1 ? n + ' factures' : '1 facture';
+    const bills = (n) => n > 1 ? n + ' factures' : '1 facture', dueSt = $('#ck-pay-st');
     function payers() {
       const sent = (p) => done('facture|' + p[0]);
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
@@ -1923,6 +1928,9 @@
         '<ul class="ck-pay-f" aria-label="' + esc(fr(bills(p[2].length) + ' à plus de 45 jours')) + '">' +
         p[2].map((f) => '<li><span>' + t('Facture du ' + f[0]) + '</span><span>' + t(f[1] + ' jours') + '</span><b>' + t(fmt(f[2]) + ' €') + '</b></li>').join('') +
         '</ul></div>').join('');
+      const n = PAY.filter((p) => !sent(p)).length;
+      dueSt.className = 'ck-st ck-st--' + (n ? 'bad' : 'ok');
+      put(dueSt, ico(n ? 'alert' : 'check-circle') + t(n > 1 ? n + ' comptes pros à relancer' : n ? '1 compte pro à relancer' : PAY.length + ' relances envoyées'));
       names(root);
     }
     root.addEventListener('click', (e) => {

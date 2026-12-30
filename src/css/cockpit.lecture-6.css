@@ -220,7 +220,7 @@
 /* Le premier compte bloqué ressort, son geste aussi ; une fois le geste fait, le suivant prend sa place */
 .player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op){margin:0 -7px;padding-left:7px;padding-right:7px;border-top-color:transparent;border-radius:var(--r-m);background:color-mix(in srgb,var(--bad-fill) 14%,var(--surface)) padding-box;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad-fill) 70%,transparent)}
 .player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op)+.ck-op{border-top-color:transparent}
-.player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op)>.btn{background:var(--cta-fill);border-color:transparent;color:var(--on-cta)}
+.player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op)>.btn:not([aria-disabled]){background:var(--cta-fill);border-color:transparent;color:var(--on-cta)}
 
 /* ---------- Par semaine ---------- */
 /* le tracé garde 6 px à sa droite : la carte les reprend, il finit à l'aplomb des autres */

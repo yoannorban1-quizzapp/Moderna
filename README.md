@@ -33,7 +33,7 @@ Ce que le rendez-vous a changé :
 - **Deux durées** : la durée d'atelier reste interne ; le client voit une date de restitution prudente.
 - **Rotation des cabines** : aucune cabine n'a de peintre attitré. Sur la tablette du poste, chacun s'identifie par un code personnel (proposition à valider).
 - **Point du jour, par site** : demandes, clients venus, panier moyen, canal, prestations faites et encaissées. Le suivi mensuel reste celui que ses cabinets lui fournissent déjà ; une vue à cinq sites est une projection.
-- **Accès par rôle** : la direction voit tout ; le responsable du garage voit les arrivées, l'attente, les véhicules en cours et les tâches, sans les finances ; l'équipe voit l'atelier, l'agenda et les réservations.
+- **Accès par rôle** : la direction voit tout ; le responsable du garage voit les arrivées, l'attente, les véhicules en cours, les tâches et le prix des devis, qu'il annonce aux clients, mais ni les totaux, ni les encaissements, ni les marges ; l'équipe voit l'atelier, l'agenda et les réservations.
 - **Produit Atelier** : il se pose au-dessus de l'outil déjà en place, sans le remplacer. Les états et les fiches d'étapes montrés sont des exemples, à remplacer par ceux de Modena ; il ajoute l'arrivée par la plaque, l'attente mesurée, les produits confirmés d'un geste et la photo d'étape envoyée au client.
 
 Chaque écran dit où en est son hypothèse. La section de l'écran porte :
