@@ -212,11 +212,18 @@
 .player.is-read .screen[data-product="atelier"] #at-arrive{grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:7px;z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:7px;padding-inline:12px}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-flow{margin-right:calc(var(--cta-w) + 18px)}
 .player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"] #at-arrive{bottom:calc((var(--act) - var(--cta))/2);margin-bottom:calc((var(--act) - var(--cta))/2)}
-/* la barre remplace le fondu du bas (base.css, .is-cut-bot) : un masque plein, qui ne cache rien ; sans masque du tout,
-   Chrome laisse des pixels vides aux coins arrondis du téléphone */
-.player.is-read .viewport:has(.screen.is-active .at-arr){-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
+/* la barre remplace le fondu du bas (base.css, .is-cut-bot) et la marge de défilement qui va avec (sinon la page saute quand le bouton
+   prend le focus) : un masque plein, qui ne cache rien ; sans masque du tout, Chrome laisse des pixels vides aux coins arrondis du
+   téléphone */
+.player.is-read .viewport:has(.screen.is-active .at-arr){scroll-padding-bottom:0;-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
+/* quand le lecteur cale ses messages éphémères en bas de la zone (style en ligne), le nôtre se pose au-dessus de la barre : il dit ce
+   qu'elle vient de montrer, il ne la couvre pas */
+.player.is-read .artboard:has(.screen.is-active .at-arr){--pose:82px}
+.player.is-read[data-read="s"] .artboard:has(.screen.is-active .at-arr){--pose:132px}
+.player.is-read .artboard:has(.screen.is-active .at-arr)>.toast[style*="bottom"]{bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + var(--pose))!important}
 /* téléphone court : les trois états reprennent leur place dans la page, juste au-dessus du bouton */
 @media (max-height:619px){
+  .player.is-read[data-read="s"] .artboard:has(.screen.is-active .at-arr){--pose:76px}
   .player.is-read[data-read="s"] .at-main:has(>.at-arr){--act:66px}
   .player.is-read[data-read="s"] .at-flow{grid-area:etats;position:static;margin:calc(var(--gap) + 4px) 0 0}
 }
@@ -230,8 +237,9 @@
   .player.is-read .at-flow b{font-size:12.5px}
   .player.is-read .at-flow span{font-size:12px}
 }
-/* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture */
+/* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture, et le message en haut de la zone */
 @media (max-height:479px){
+  .player.is-read .artboard:has(.screen.is-active .at-arr)>.toast[style*="bottom"]{top:calc(var(--view-y,0px) + 12px);bottom:auto!important}
   .player.is-read[data-read] .at-main:has(>.at-arr){--gap:9px;--py:9px;--cta:48px;padding-block:8px 14px;grid-template-rows:none;
     grid-template-areas:"tete tete" "plaque veh" "barre barre" "resa photos" "mention edl" "note note" "pied pied"}
   .player.is-read .at-arr::after{display:none}
