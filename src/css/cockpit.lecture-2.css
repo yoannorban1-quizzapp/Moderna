@@ -5,19 +5,24 @@
    Les blocs, dans l'ordre
      tête          sur-titre et titre ; dessous le compte à rebours du garage (.ck-head-r) en chapô, l'alerte seule en pastille
      vos états     .ck-states : les six compteurs du site, un seul panneau
-     réglages      .ck-tabs (la prestation) et #ck-filter (les véhicules)
-     le mur        .ck-board : une étape par .ck-colm, un véhicule par .ck-car, la source (.ck-src-note) dessous
+     prestations   .ck-tabs ; au téléphone, le mur vu de loin (.ck-map) juste dessous
+     filtre        #ck-filter
+     le mur        .ck-board : une étape par .ck-colm, un véhicule par .ck-car, une place libre par .ck-slot ; la source dessous
      fiche         #ck-drawer-2 : ouverte en touchant un véhicule, d'abord ses deux durées
+   .ck-map et .ck-slot sont créés par cockpit.js, en mode lecture seulement.
 
    Les partis pris
-     - m, l : toutes les étapes de front, comme un mur de l'atelier. On voit d'un coup d'œil où sont les voitures, et la colonne
-       du goulot, rouge de haut en bas, dépasse des autres. Les deux sens du pliable montrent la même image.
-     - s : une bande par étape, deux véhicules de front (trois dès 500 px). Le filtre y retire au lieu d'estomper.
+     - m, l : toutes les étapes de front, comme un mur d'atelier. On voit d'un coup d'œil où sont les voitures et où il reste de la
+       place ; la colonne du goulot, rouge de haut en bas, dépasse des autres. Les deux sens du pliable montrent la même image.
+     - s : une bande par étape, deux véhicules de front. Le goulot y tomberait loin sous le pli : le même mur, en silhouette, le
+       montre et le nomme dès l'arrivée, et mène à l'étape qu'on touche. Le filtre retire au lieu d'estomper.
      - une vignette porte le modèle, le client, le temps restant et ce qui la bloque. À l'heure elle se tait ; à risque et en
-       retard, elle prend entière la couleur de son état. Ce que la colonne ne peut pas loger (les initiales au mur, le client
-       en m, la date dite au client sous 816 px) est écrit en toutes lettres dans la fiche.
-     - la fiche est une feuille posée en bas de la zone, comme celle de l'écran 4 : deux pages en m et l, une seule en s.
+       retard, elle prend entière la couleur de son état. Ce que huit colonnes ne peuvent pas loger (les initiales ; la date dite
+       au client sous 816 px ; le client en m) est écrit en toutes lettres dans la fiche. À cinq ou six étapes, tout tient.
+     - la fiche est une feuille posée en bas de la zone, comme celle de l'écran 4 : deux pages en m et l, une seule en s. Elle se
+       lit sans défiler ; quand la hauteur manque, les étapes passent en deux colonnes.
    Largeurs : s, m, l, et 816 px de fenêtre, où les états, les prestations et le filtre tiennent chacun sur une ligne.
+   Hauteur : sous 480 px (fenêtre couchée), ce qui précède le mur se serre et la fiche met l'identité dans son en-tête.
    ============================================================================= */
 
 /* ---------- Gabarit : en m et l, une grille ; les réglages partagent une rangée, le mur prend la hauteur qui reste ---------- */
@@ -42,9 +47,10 @@
 
 /* ---------- Vos états : le chiffre en tête, le libellé et le détail à côté, l'un sur l'autre ---------- */
 .player.is-read .ck-states{grid-template-columns:repeat(3,auto);row-gap:10px;padding:11px 5px 12px}
-.player.is-read .ck-state{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:0 8px;padding:0 9px}
+.player.is-read .ck-state{--n:18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:0 8px;padding:0 9px}
+.player.is-read .ck-state:nth-child(3n){--n:30px}   /* « 24 » donne la mesure de sa colonne : les libellés s'alignent */
 .player.is-read .ck-state-v{display:contents}
-.player.is-read .ck-state-v b{grid-area:1/1/3/2;min-width:14px;font-size:27px;line-height:31px}
+.player.is-read .ck-state-v b{grid-area:1/1/3/2;min-width:var(--n);font-size:27px;line-height:31px}
 .player.is-read .ck-state-l{grid-area:1/2;font-size:12px;line-height:1.3;color:var(--text);white-space:normal}
 .player.is-read .ck-state-l .i{display:none}
 .player.is-read .ck-state-v>span:not(.ck-sr){grid-area:2/2;font-size:12px;line-height:1.3;white-space:normal}
@@ -52,9 +58,13 @@
 .player.is-read .ck-state:nth-child(4){border-left:0}
 @media (max-width:519px){
   .player.is-read[data-read="s"] .ck-states{grid-template-columns:auto auto}
+  .player.is-read[data-read="s"] .ck-state{gap:0 6px;padding:0 7px}
+  .player.is-read[data-read="s"] .ck-state:nth-child(even){--n:18px}
+  .player.is-read[data-read="s"] .ck-state:nth-child(odd){--n:30px}
   .player.is-read[data-read="s"] .ck-state:nth-child(4){border-left:1px solid var(--line)}
   .player.is-read[data-read="s"] .ck-state:nth-child(odd){border-left:0}
 }
+@media (max-width:389px){.player.is-read[data-read="s"] .ck-state:nth-child(odd){--n:14px}}   /* faute de place, « 24 » pousse son libellé */
 
 /* ---------- Prestations et filtre ---------- */
 .player.is-read .ck-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:8px;min-width:0}
@@ -75,7 +85,7 @@
 .player.is-read .ck-car-m,.player.is-read .ck-board--wide .ck-car-m{grid-area:m;font-size:12.500px;letter-spacing:-.01em;white-space:normal;overflow:visible;text-wrap:balance}
 .player.is-read :is(.ck-car-c,.ck-car-e){display:contents}
 .player.is-read .ck-car-c>span:first-child{grid-area:c;font-size:12px;line-height:1.3;color:var(--text-2);white-space:normal;overflow:visible}
-.player.is-read .ck-av{grid-area:a}
+.player.is-read .ck-av{grid-area:a;justify-self:end}
 .player.is-read .ck-car .ck-eta{grid-area:e;justify-self:start;height:auto;min-height:20px;padding:0;background:none;font-size:12px;line-height:1.15}
 .player.is-read .ck-due{grid-area:d;justify-self:end;font-size:12px;letter-spacing:-.01em}
 /* ce qui se surveille se voit de loin : la vignette entière prend la couleur de l'état, que l'icône et les mots disent aussi */
@@ -128,7 +138,7 @@
 
 /* ---------- l, dès 816 px : une ligne pour les états, une pour les réglages, et la date dite au client dans la vignette ---------- */
 @media (min-width:816px){
-  .player.is-read[data-read="l"] .screen[data-step="2"] .ck-head .eyebrow{letter-spacing:.095em}
+  .player.is-read[data-read="l"] .screen[data-step="2"] .ck-head .eyebrow{letter-spacing:.08em}
   .player.is-read[data-read="l"] .ck-states{grid-template-columns:repeat(6,auto);padding:9px 5px 10px}
   .player.is-read[data-read="l"] .ck-state{display:flex;justify-content:space-between;gap:1px}
   .player.is-read[data-read="l"] .ck-state:nth-child(4){border-left:1px solid var(--line)}
@@ -312,10 +322,12 @@
   .player.is-read:not([data-read="s"]) #ck-drawer-2 :is(.ck-dr-box:has(.ck-dr-eta),.ck-steps,.ck-steps~.ck-dr-box,.ck-dr-lock){margin-top:6px}
 }
 @media (max-width:379px){
-  .player.is-read[data-read="s"] .ck-states{padding-left:3px;padding-right:3px}
-  .player.is-read[data-read="s"] .ck-state{gap:0 6px;padding:0 7px}
-  .player.is-read[data-read="s"] .ck-state-v b{min-width:13px;font-size:24px}
+  .player.is-read[data-read="s"] .ck-states{padding-left:2px;padding-right:2px}
+  .player.is-read[data-read="s"] .ck-state{gap:0 5px;padding:0 6px}
+  .player.is-read[data-read="s"] .ck-state:nth-child(even){--n:16px}
+  .player.is-read[data-read="s"] .ck-state-v b{font-size:24px}
   .player.is-read[data-read="s"] .ck-tab{padding:0 3px;font-size:12px;letter-spacing:-.01em}
+  .player.is-read[data-read="s"] .ck-car{column-gap:4px}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-h .eyebrow{letter-spacing:.06em}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-id{gap:6px 7px;font-size:12.500px}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-box{padding-left:11px;padding-right:11px}
@@ -333,6 +345,11 @@
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-k--note{padding:2px 0 6px}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-steps~.ck-dr-box{gap:4px;padding:0;border:0;border-radius:0;background:none}
   .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-wait{line-height:1.3}
+}
+@media (max-height:679px){
+  .player.is-read[data-read="s"] #ck-drawer-2{gap:5px}
+  .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-h{padding-top:8px;padding-bottom:4px}
+  .player.is-read[data-read="s"] #ck-drawer-2 .ck-dr-f{padding-top:6px;padding-bottom:7px}
 }
 @media (max-width:359px){
   .player.is-read[data-read="s"] .ck-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
