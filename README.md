@@ -10,7 +10,7 @@ Le logo, les polices et quatre photos reprennent la charte du site public de Mod
 |---|---------|----------|-----------------|
 | 01 | Devis Express | client, sur mobile | chaque prestation a son mode de vente (prix en ligne, sur rendez-vous pour le PPF, estimation sur photos) ; la plaque donne le modèle et la date de première mise en circulation, le code teinte est proposé ; puis les zones du dégât, les photos guidées, la fourchette, les options, le créneau de dépôt et le dossier transmis à l'atelier |
 | 02 | Cockpit | direction, sur ordinateur | le point du jour par site, l'atelier en direct, les goulots, les devis à relancer, la charge par poste, les ouvertures de comptes, une rentabilité approchée par prestation et l'encours à plus de 45 jours |
-| 03 | Atelier | équipe, sur tablette | l'atelier vu par l'équipe, sans aucun chiffre financier (détail ci-dessous) |
+| 03 | Atelier | équipe, sur tablette | l'atelier vu par l'équipe, sans coût ni marge (détail ci-dessous) |
 | 04 | Espace Client | client, sur mobile | suivi en direct avec photos d'étape, teinte validée à l'atelier, supplément, restitution, paiement en ligne ou sur place au choix, remise des clés, avis |
 
 L'Atelier, écran par écran :
@@ -19,7 +19,7 @@ L'Atelier, écran par écran :
 2. Une plaque, et la voiture est reconnue : l'arrivée est notée ; la réservation serait retrouvée si l'outil en place le permet.
 3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
 4. Les étapes de la fiche, une à une : un exemple de fiche d'étapes, cochée au fil du travail ; les vraies viendraient de l'outil en place.
-5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
+5. L'attente et la durée réelle, sans rien écrire : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir à l'atelier la plaquette ajustée à la voiture.
 8. Faire entrer une voiture sans en sortir cinq : quatre pôles et une cour pleine, collée aux portes. Un après-midi déroulé deux fois, les mêmes voitures garées au fil de leur arrivée, puis par ordre de sortie ; à chaque passage, les voitures à sortir pour rien et les personnes arrêtées : 27 sorties d'un côté, 9 de l'autre ; et le lendemain matin, dans la cour laissée à 18 h, 9 contre 3. La cour, les voitures et l'équipe sont un exemple, à remplacer par un relevé ; le compte, lui, est calculé (garées au hasard, les mêmes voitures en demandent 26 en moyenne).

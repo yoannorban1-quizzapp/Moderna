@@ -3,7 +3,7 @@
    Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie. L'écran 8, la cour, a ses propres fichiers (atelier.parc-*.js).
    Chaque écran repart de son état de départ à l'entrée (MO.onEnter). Minuteries :
    MO.later et MO.every seulement, annulées par le lecteur quand on change d'écran.
-   L'équipe ne voit aucun chiffre financier, sauf le prix public d'une réservation.
+   L'équipe ne voit ni coût ni marge ; le seul prix affiché est le prix public d'une réservation.
    ============================================================================= */
 (function () {
   'use strict';
@@ -267,9 +267,9 @@
      Chaque date promise garde une demi-journée d'avance au moins, même en ajoutant la pause de midi. */
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
-      w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
+      w: 'Poste lavage', i: ['clock', 'attendue à 9 h 00'], due: 'prête à 18 h', k: [0, 12],
       cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', 'attendue vers 8 h 45, pour un créneau de 9 h 00 réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
+      arr: [['Arrivée', 'attendue à 9 h 00, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
@@ -285,7 +285,7 @@
       now: 'À faire : décontamination avec Inès B., puis polissage et application demain avec Yanis T.', next: 'Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
-      cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
+      cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'devis ferme signé à l\'état des lieux, jeudi 17 déc.', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
       now: 'En cours : préparation avec Mehdi K., montage à blanc du pare-chocs puis masquage', next: 'Ensuite : peinture, en cabine 1 à 14 h, une fois la teinte vue par la cliente' },
     { id: 'db11', st: 'enc', fam: 'car', mk: 'Aston Martin', md: 'DB11', pl: 'FT-914-QA', pr: 'Carrosserie-peinture',
@@ -315,8 +315,8 @@
       now: 'Reste ouverte : étape 12, contrôle final', next: 'Étape 11 validée samedi à 11 h 27, par Yanis T.' },
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
-      cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', '8 h 02'], ['Partie chez le partenaire', '8 h 22, retour vers 15 h']],
+      cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, deux jours chez le partenaire', annonce: "aujourd'hui à 18 h",
+      arr: [['Arrivée', 'vendredi 18 déc. à 8 h 02'], ['Partie chez le partenaire', 'vendredi à 8 h 22, retour aujourd\'hui vers 15 h']],
       now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : contrôle, puis lavage avant restitution avec Yanis T.' },
     { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
@@ -353,7 +353,7 @@
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
     ['17 h 30', 'rr', "terminée · clés à l'accueil"],
     ['18 h', 'm4', 'de retour vers 15 h'],
-    ['18 h', 'mini', 'attendue vers 8 h 45'],
+    ['18 h', 'mini', 'attendue à 9 h 00'],
   ];
   const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
@@ -516,7 +516,7 @@
        Tout ce qui s'affiche ici est un exemple : rien de fictif n'est dit « repris de votre outil » */
     const foot = c.pr === 'Lavage essentiel' ? 'Exemple d\'état, d\'étapes et de durées.' : 'Exemple d\'état.';
     /* la seconde phrase ne se coupe pas : sur deux lignes, le pied passe à la ligne entre les deux phrases, sans laisser deux mots seuls */
-    const noEuro = ' Aucun\u00A0chiffre\u00A0financier\u00A0côté\u00A0équipe.';
+    const noEuro = ' Ni\u00A0coût\u00A0ni\u00A0marge\u00A0côté\u00A0équipe.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
@@ -975,7 +975,7 @@
   });
 
   /* =====================================================================
-     5 · L'attente et la durée réelle, sans rien saisir
+     5 · L'attente et la durée réelle, sans rien écrire
      ===================================================================== */
   let modal5 = null, motif5 = '';
   const MOTIFS = ['Étape faite, pas validée à temps', "Le client n'en veut pas", 'Étape sans objet sur ce véhicule', 'Autre motif, à préciser à Karim B.'];
