@@ -3,92 +3,219 @@
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
 
    Les blocs
-     tête        sur-titre, titre, « Scénario » et ses trois préréglages (#ck-presets)
-     temps       .ck-g-time : le délai moyen (7,2 j), sa phrase, la barre décomposée (#ck-seg) et sa légende
-     résultat    .ck-simc : délai simulé (#ck-sim-d), gain en toutes lettres, jauge, véhicules en plus, plafond des cabines
-     leviers     .ck-lev : six rangées (attente mesurée, valeur mesurée et simulée, interrupteur du levier, gain)
-     durées      .ck-g-dur : tableau de cinq prestations (référence, réel, écart, attente sur place), moyenne, source
+     tête        sur-titre et titre
+     mesure      .ck-g-time : 7,2 j et sa phrase, la barre des sept temps (#ck-seg), sa légende
+     résultat    .ck-simc : le délai simulé (.ck-sim-d), sa jauge (#ck-gauge), l'hypothèse en toutes lettres (#ck-sim-l), les
+                 trois réglages (#ck-presets, pris à la tête)
+     leviers     .ck-lev : six attentes, chacune avec sa barre, son levier et son gain ; m, l : la rangée de total (.ck-lev-tot)
+     capacité    .ck-gains : ce que cela donne en véhicules par mois, et le plafond des cabines
+     durées      .ck-g-dur : cinq prestations face à leur référence, l'attente sur place, la moyenne, la source
 
-   Ordre de lecture voulu : tête et scénario, le temps, le résultat, les leviers, les durées.
-     s   une colonne ; un levier tient sur deux lignes (l'attente et sa valeur, puis l'interrupteur et le gain) ;
-         les durées deviennent cinq fiches de quatre valeurs étiquetées.
-     m   une colonne ; le résultat sur deux colonnes (délai et jauge à gauche, véhicules et plafond à droite) ;
-         leviers et durées en tableaux.
-     l   le temps et le résultat côte à côte, puis les leviers, puis les durées.
+   Ordre de lecture voulu, le même partout : 7,2 jours et où ils partent ; 5,6 jours si… ; levier par levier ; ce que
+   l'atelier en ferait ; les durées mesurées.
+     s   une colonne. Les deux chiffres tiennent dans la première vue à 390 px. L'afficheur du délai simulé reste collé en haut
+         tant que les leviers défilent : on bascule un levier, le chiffre change sous les yeux. Un levier tient sur deux étages.
+     m   la mesure à gauche du pli, la simulation à droite, ligne à ligne : 7,2 j et 5,6 j sur la même ligne de pied, la barre à
+         hauteur de la jauge. Les leviers en tableau : les attentes à gauche du pli, les leviers à droite.
+     l   la même chose ; la mesure prend la place que la simulation laisse. Tout tient au-dessus du fondu à 829 × 560.
 
-   JavaScript (cockpit.js) : les libellés de la barre sont choisis d'après sa largeur réelle, et recalculés quand elle
-   change ; un levier basculé alors que le résultat est hors de la zone le rappelle dans un message.
-
-   Reste à finir (agent de l'écran 3) : hiérarchie de la carte du résultat sur téléphone, respiration de la barre à
-   320 px, alignement des colonnes des leviers en "m", hauteur du premier regard en "l" (le scénario prend une ligne),
-   le vide au-dessus du « 7,2 j » en "l" (la carte du temps prend la hauteur de celle du résultat).
+   Partis pris
+     Les deux moitiés du titre sont les deux moitiés de l'écran : « où part le temps », « ce qu'on y gagnerait ».
+     Une seule grammaire : blanc, l'attente mesurée ; vert, ce qu'un levier en retirerait ; dans la grande barre, dans la jauge et
+     dans la petite barre de chaque rangée, à la même échelle d'une rangée à l'autre.
+     Les réglages sont dans la carte qu'ils font bouger, sous la question qu'ils posent : elle remplace l'étiquette « Simuler »
+     (le groupe garde son nom, « Leviers à simuler », pour un lecteur d'écran).
+     Rien ne bouge sous le doigt : ce qui change de longueur avec les leviers a sa place réservée, ou vient après eux.
+     Un seul axe à droite en m et l : le résultat, les leviers, le total et le plafond des cabines partent du même trait.
    ============================================================================= */
 
-.player.is-read .ck-goul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"time" "sim" "lev" "dur"}
-.player.is-read[data-read="l"] .ck-goul{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"time sim" "lev lev" "dur dur"}
+/* ---------- La page : une seule grille, l'ordre de lecture ----------
+   La tête, la grille du dépôt (.ck-goul) et la carte du résultat s'effacent : leurs éléments se placent dans la grille de .d-main.
+   La carte du résultat est dessinée par .ck-simc::before, sous ses éléments. reading-flow : le clavier suit le même ordre que l'œil. */
+.player.is-read .screen[data-step="3"] .ck-main--goul{--ck-in:15px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0 var(--ck-g);reading-flow:grid-order}
+.player.is-read :is(.ck-main--goul>.ck-head,.ck-goul,.ck-simc,.ck-sim){display:contents}
+.player.is-read .ck-main--goul .ck-head>div:first-child{grid-area:2/1/3/-1;margin-bottom:var(--ck-g)}
+.player.is-read .ck-simc::before{content:"";border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read .ck-simc>.ck-card-h{align-self:start;margin:var(--ck-in) var(--ck-in) 12px}
+.player.is-read :is(.ck-sim-d,.ck-sim-l,.ck-gauge){margin-inline:var(--ck-in)}
+.player.is-read .ck-main--goul .ck-head-r{z-index:1;margin:0 var(--ck-in) var(--ck-in);padding:0} /* la tête précède la carte dans le document : sans z-index, le fond de la carte passe devant et prend les appuis */
+.player.is-read :is(.ck-lev,.ck-gains,.ck-g-dur){grid-column:1/-1;margin-top:var(--ck-g)}
+/* l'entrée de la carte effacée se joue sur ses éléments */
+.player.is-read .screen.is-active .ck-simc::before,.player.is-read .screen.is-active :is(.ck-simc>.ck-card-h,.ck-sim>*,.ck-gauge,.ck-gains,.ck-main--goul .ck-head-r){animation:rise .5s var(--ease) 60ms backwards}
 
-/* ---------- Où part le temps ---------- */
+/* s */
+.player.is-read[data-read="s"] .ck-main--goul>.ck-roles-c{grid-row:1;margin-bottom:var(--ck-g)}
+.player.is-read[data-read="s"] .ck-g-time{grid-area:3/1}
+.player.is-read[data-read="s"] .ck-simc::before{grid-area:4/1/9/2;margin-top:var(--ck-g)}
+.player.is-read[data-read="s"] .ck-simc>.ck-card-h{grid-area:4/1;margin-top:calc(var(--ck-g) + var(--ck-in))}
+.player.is-read[data-read="s"] .ck-simc::after{content:"";grid-area:5/1;height:66px}
+.player.is-read[data-read="s"] .ck-sim-d{grid-area:5/1/10/2}
+.player.is-read[data-read="s"] .ck-gauge{grid-area:6/1;margin-top:16px}
+.player.is-read[data-read="s"] .ck-sim-l{grid-area:7/1}
+.player.is-read[data-read="s"] .ck-main--goul .ck-head-r{grid-area:8/1}
+.player.is-read[data-read="s"] .ck-lev{grid-row:9}
+.player.is-read[data-read="s"] .ck-gains{grid-row:10}
+.player.is-read[data-read="s"] .ck-g-dur{grid-row:11}
+
+/* m, l : deux cartes jumelles, ligne à ligne (titres, chiffres, graphiques, question, réglages) */
+.player.is-read[data-read="m"] .screen[data-step="3"] .ck-main--goul{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player.is-read[data-read="l"] .screen[data-step="3"] .ck-main--goul{grid-template-columns:minmax(0,1fr) max(316px,40%)}
+.player.is-read:not([data-read="s"]) .ck-g-time{grid-area:3/1/8/2;display:grid;grid-template-rows:subgrid}
+.player.is-read:not([data-read="s"]) .ck-simc::before{grid-area:3/2/8/3}
+.player.is-read:not([data-read="s"]) .ck-simc>.ck-card-h{grid-area:3/2}
+.player.is-read:not([data-read="s"]) .ck-sim-d{grid-area:4/2}
+.player.is-read:not([data-read="s"]) .ck-gauge{grid-area:5/2}
+.player.is-read:not([data-read="s"]) .ck-sim-l{grid-area:6/2}
+.player.is-read:not([data-read="s"]) .ck-main--goul .ck-head-r{grid-area:7/2}
+.player.is-read:not([data-read="s"]) .ck-lev{grid-row:8}
+.player.is-read:not([data-read="s"]) .ck-gains{grid-row:9}
+.player.is-read:not([data-read="s"]) .ck-g-dur{grid-row:10}
+
+/* ---------- Tête ----------
+   Le titre fait 16,4 fois son corps : il tient sur une ligne dès 346 px, en deux moitiés en dessous. Le sur-titre, 52 signes, tient
+   sur une ligne dès 382 px : son interlettrage suit la largeur. m, l : à hauteur du choix de la vue. */
+.player.is-read[data-read="s"] .ck-main--goul .ck-head .d-title{font-size:min(23px,calc((var(--view-w) - 24px)/16.500))}
+.player.is-read:not([data-read="s"]) .ck-main--goul .ck-head .eyebrow{min-height:46px;margin-right:calc(var(--ck-roles) + 16px);align-content:center}
+@media (min-width:382px){
+  .player.is-read[data-read="s"] .ck-main--goul .ck-head .eyebrow{letter-spacing:clamp(.400px,calc((var(--view-w) - 26px)/52 - 6.600px),1.320px)}
+}
+@media (max-width:345px){
+  .player.is-read[data-read="s"] .ck-main--goul .ck-head .d-title{font-size:21px}
+}
+
+/* ---------- Les deux chiffres ----------
+   La phrase de la mesure se coupe entre ses deux moitiés (« De la demande à la restitution : » / « 64 % du temps à attendre. »)
+   tant qu'elle ne tient pas sur une ligne : 200 px. */
+.player.is-read .ck-g-time>.ck-card-h{margin-bottom:12px}
+.player.is-read .ck-g-time .ck-hs{text-wrap:balance}
+.player.is-read :is(.ck-time-top,.ck-sim-d){align-items:flex-start;gap:12px}
+.player.is-read .ck-main--goul .ck-hero{font-size:52px;line-height:44px}
+.player.is-read .ck-main--goul .ck-hero small{line-height:1}
 .player.is-read .ck-g-time .ck-time-top{margin:0 0 14px}
-.player.is-read[data-read="l"] .ck-g-time .ck-time-top{margin:auto 0}
-.player.is-read .ck-time-top{flex-wrap:wrap;gap:8px 16px}
-.player.is-read .ck-time-top p{flex:1 1 220px;font-size:13px}
-.player.is-read .ck-seg{height:30px}
-.player.is-read[data-read="l"] .ck-seg{margin-top:14px}
-.player.is-read .ck-legend{flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;white-space:normal}
+.player.is-read .ck-time-top p{max-width:200px;padding:3px 0 0;font-size:13px;line-height:1.4;text-wrap:balance}
+@media (min-width:466px){
+  .player.is-read[data-read="s"] .ck-time-top p{max-width:none}
+}
+@media (min-width:826px){
+  .player.is-read .ck-time-top p{max-width:none}
+}
+.player.is-read .ck-sim-was{gap:4px;padding:0;font-size:13px;line-height:1.3}
+.player.is-read:not([data-read="s"]) .screen[data-product="cockpit"] .ck-sim-was .chip{padding:0 8px;gap:4px;font-size:11.500px} /* « 2,6 jours de moins par véhicule » tient à droite du chiffre dès 686 px de fenêtre */
+/* s : l'afficheur. Il a sa place dans la carte (.ck-simc::after, 66 px), et reste en haut de la vue jusqu'au dernier levier */
+.player.is-read[data-read="s"] .ck-sim-d{position:sticky;top:8px;z-index:2;align-self:start;align-items:center;height:66px;margin-inline:7px;padding:0 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid)}
+.player.is-read[data-read="s"] :is(#ck-presets button,.ck-lever){scroll-margin-top:84px}
 
-/* ---------- Résultat simulé ---------- */
-.player.is-read .ck-sim-l{font-size:12.500px}
-.player.is-read .ck-sim-d{flex-wrap:wrap;gap:6px 16px}
-.player.is-read .ck-sim-was{font-size:13px}
-.player.is-read .ck-gauge{height:36px}
+/* ---------- La barre des sept temps ----------
+   Chaque temps y porte son nom ; trop étroit, il le porte debout (.is-up, posé par cockpit.js), avec sa durée quand la barre est
+   assez haute (m, l). La légende ne répète pas « Travail effectif », écrit dans la barre. */
+.player.is-read .ck-seg{height:62px;margin:0}
+.player.is-read .ck-seg>span{border-radius:4px;font-size:11.500px;line-height:1.3;text-align:center;white-space:normal}
+.player.is-read .ck-seg .w{padding:0 8px}
+.player.is-read .ck-seg .a b{width:min-content}
+.player.is-read .ck-seg .is-up b{width:auto;line-height:1;white-space:nowrap;writing-mode:vertical-rl;rotate:180deg}
+.player.is-read .ck-legend{flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;line-height:1.35}
+.player.is-read .ck-legend>span:first-child{display:none}
+.player.is-read:not([data-read="s"]) .ck-seg{grid-row:3/5;height:auto;min-height:84px}
+.player.is-read:not([data-read="s"]) .ck-legend{grid-row:5;align-self:center;margin:0}
+
+/* ---------- Jauge, question, réglages ---------- */
+.player.is-read .ck-gauge{height:34px;margin-block:0 12px}
 .player.is-read .ck-gauge-t{font-size:11.500px}
-.player.is-read .ck-gain{white-space:normal}
-.player.is-read .ck-gain b small{font-size:13px}
-.player.is-read .ck-gain>span{font-size:12px}
-.player.is-read .ck-sim-cap{font-size:12.500px}
-.player.is-read .ck-sim-cap .ck-link{font-size:12.500px}
-/* m : délai et jauge à gauche, véhicules en plus et plafond à droite */
-.player.is-read[data-read="m"] .ck-simc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
-.player.is-read[data-read="m"] .ck-simc>.ck-card-h{grid-column:1/-1}
-.player.is-read[data-read="m"] .ck-simc>.ck-gauge{grid-column:1;margin-bottom:4px}
-.player.is-read[data-read="m"] .ck-simc>.ck-gains{grid-column:2;grid-row:2/4;margin-top:0;padding-top:0;border-top:0}
+.player.is-read .ck-sim-l{min-height:2.800em;margin-bottom:8px;align-content:end;font-size:13px;line-height:1.4;color:var(--text);text-wrap:balance}
+.player.is-read .ck-main--goul .ck-head-r>.ck-hs{display:none}
+.player.is-read .screen[data-product="cockpit"] #ck-presets{display:flex;flex:1}
+.player.is-read .screen[data-product="cockpit"] #ck-presets button{flex:1 1 auto;padding:0;text-align:center}
+@media (min-width:378px){
+  .player.is-read[data-read="s"] .ck-sim-l{min-height:0}
+}
 
 /* ---------- Six attentes, six leviers ---------- */
-.player.is-read .ck-lev-head,.player.is-read .ck-lev-row{grid-template-columns:minmax(0,1fr) 88px 244px 54px}
-.player.is-read .ck-lev-row{padding:6px 0}
-.player.is-read .ck-lev-n b{font-size:13.500px;white-space:normal}
-.player.is-read .ck-lev-n span{font-size:12px;white-space:normal}
-.player.is-read .ck-ba-v{font-size:13px}
-.player.is-read .ck-lever{min-height:44px}
-.player.is-read .ck-lever-t b{font-size:13.500px;white-space:normal}
+.player.is-read :is(.ck-lev-head,.ck-lev-row,.ck-lev-tot){grid-template-columns:minmax(0,1fr) 108px max(201px,50% - 83px) 46px;column-gap:14px}
+.player.is-read[data-read="l"] :is(.ck-lev-head,.ck-lev-row,.ck-lev-tot){grid-template-columns:minmax(190px,1fr) minmax(0,.860fr) max(218px,40% - 86px) 50px;column-gap:18px}
+.player.is-read .ck-lev-head{font-size:11.500px}
+.player.is-read .ck-lev-row{padding:4px 0}
+.player.is-read .ck-lev-n b{font-size:14px;white-space:normal}
+.player.is-read .ck-lev-n span{display:block;font-size:12px;line-height:1.35;white-space:normal;text-wrap:balance}
+.player.is-read .ck-ba-v{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.3}
+.player.is-read .ck-ba-v span{font-size:12px;line-height:1.35;font-variant-numeric:normal}
+.player.is-read .ck-lever{min-height:44px;padding-right:0}
+.player.is-read .ck-lever-t{font-size:12px;line-height:1.3}
+.player.is-read .ck-lever-t b{font-size:14px;white-space:normal}
 .player.is-read .ck-lever-t span{font-size:12px;white-space:normal}
-.player.is-read .ck-lev-g{font-size:13.500px}
-.player.is-read .ck-lev-foot{padding-top:10px;font-size:12px}
-/* s : chaque levier sur deux lignes */
-.player.is-read[data-read="s"] .ck-lev-head{display:none}
-.player.is-read[data-read="s"] .ck-lev-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "lever g";row-gap:4px;padding:10px 0}
+.player.is-read .ck-lev-g{font-size:14px}
+.player.is-read .ck-lev-foot{padding-top:10px;font-size:12px;text-wrap:pretty}
+/* La barre d'une attente : --m, sa mesure, --g, ce que son levier retirerait, en jours (cockpit.js) ; 1,2 jour en fait toute la
+   longueur. Sous la valeur en m et l ; en s, entre le nom et la valeur. */
+.player.is-read .ck-lev-row .ck-ba-v{--x:0px;--u:calc(100%/1.2);position:relative;height:34px}
+.player.is-read .ck-lev-row .ck-ba-v::before,.player.is-read .ck-lev-row .ck-ba-v::after{content:"";position:absolute;left:var(--x);bottom:3px;width:calc(var(--u)*var(--m));height:7px;border-radius:2px;background:var(--ck-ink)}
+.player.is-read .ck-lev-row .ck-ba-v::after{left:calc(var(--x) + var(--u)*(var(--m) - var(--g)));width:0;background:var(--ok);transition:width .6s var(--ease)}
+.player.is-read .ck-lev-row.is-on .ck-ba-v::after{width:calc(var(--u)*var(--g))}
+/* m, l : le total, sous les mêmes colonnes ; il ferme le tableau, la note n'a plus besoin de filet */
+.player.is-read .ck-lev-tot{display:grid;align-items:center;min-height:50px;margin:4px -8px 0;padding:4px 8px;border-radius:var(--r-m);background:var(--surface-2)}
+.player.is-read .ck-tot-d{display:flex;align-items:center;gap:10px}
+.player.is-read .ck-tot-d>b{font-size:24px;font-weight:500;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.player.is-read .ck-tot-d>span{font-size:12px;line-height:1.3;color:var(--text-2);text-wrap:balance}
+.player.is-read .ck-lev-tot.is-on .ck-lev-g b{color:var(--ok)}
+.player.is-read:not([data-read="s"]) .ck-lev-foot{border-top:0}
+/* s : un levier sur deux étages, l'attente puis son remède ; l'afficheur tient lieu de total */
+.player.is-read[data-read="s"] :is(.ck-lev-head,.ck-lev-tot){display:none}
+.player.is-read[data-read="s"] .ck-lev-row{position:relative;grid-template:"n v v" auto "lever lever g" auto/minmax(0,1fr) 19px 46px;gap:3px 6px;padding:10px 0 4px}
 .player.is-read[data-read="s"] .ck-lev-n{grid-area:n}
-.player.is-read[data-read="s"] .ck-ba-v{grid-area:v;align-self:start;padding-top:1px;text-align:right}
+.player.is-read[data-read="s"] .ck-ba-v{--x:156px;--u:calc((100% - var(--x) - 42px)/1.2);grid-area:v;position:static;display:block;height:auto;align-self:start;text-align:right}
+.player.is-read[data-read="s"] .ck-ba-v>:is(b,span){display:block} /* mesure et valeur simulée ont la hauteur du nom et de sa raison : la rangée ne bouge pas quand on l'allume */
+.player.is-read[data-read="s"] .ck-ba-v::before,.player.is-read[data-read="s"] .ck-ba-v::after{top:16px;bottom:auto}
 .player.is-read[data-read="s"] .ck-lever{grid-area:lever}
 .player.is-read[data-read="s"] .ck-lev-g{grid-area:g}
 
+/* ---------- Ce que l'atelier en ferait ---------- */
+.player.is-read .ck-gains{padding:14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read .ck-gain{white-space:normal}
+.player.is-read .ck-gain b small{font-size:13px}
+.player.is-read .ck-gain>span{font-size:12.500px;color:var(--text-2)}
+.player.is-read .ck-sim-cap,.player.is-read .ck-sim-cap .ck-link{font-size:13px}
+.player.is-read:not([data-read="s"]) .ck-gains{display:grid;grid-template-columns:minmax(0,1fr) calc(50% - 23px);gap:0 18px;align-items:center}
+.player.is-read[data-read="l"] .ck-gains{grid-template-columns:minmax(0,1fr) max(286px,40% - 18px)}
+
 /* ---------- Durée réelle et attente, par prestation ---------- */
 .player.is-read .ck-dur{font-size:13px}
-.player.is-read .ck-dur th,.player.is-read .ck-dur td{padding-top:7px;padding-bottom:7px}
-.player.is-read .ck-dur thead th{padding-top:0;padding-bottom:6px;white-space:normal}
-.player.is-read .ck-dur tbody th{white-space:normal}
+.player.is-read .ck-dur :is(th,td){padding-top:7px;padding-bottom:7px}
+.player.is-read .ck-dur thead th{padding-top:0;padding-bottom:6px;font-size:11.500px}
 .player.is-read .ck-dur-src{margin-top:0;padding-top:10px;font-size:12px}
-/* s : une fiche par prestation, quatre valeurs étiquetées (les têtes de colonnes sont reprises en ::before) */
-.player.is-read[data-read="s"] .ck-dur,.player.is-read[data-read="s"] .ck-dur tbody,.player.is-read[data-read="s"] .ck-dur tfoot{display:block}
-.player.is-read[data-read="s"] .ck-dur thead{display:none}
-.player.is-read[data-read="s"] .ck-dur tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:4px 8px;align-items:end;padding:10px 0}
-.player.is-read[data-read="s"] .ck-dur tbody tr:first-child{border-top:0;padding-top:0}
-.player.is-read[data-read="s"] .ck-dur tbody th{grid-column:1/-1;padding:0;font-size:13.500px;font-weight:600}
-.player.is-read[data-read="s"] .ck-dur tbody td{padding:0;text-align:left;white-space:normal}
-.player.is-read[data-read="s"] .ck-dur tbody td::before{display:block;margin-bottom:1px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-3)}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(2)::before{content:"Référence"}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(3)::before{content:"Réel"}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(4)::before{content:"Écart"}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Attente sur place"}
-.player.is-read[data-read="s"] .ck-dur tfoot tr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.player.is-read[data-read="s"] .ck-dur tfoot th,.player.is-read[data-read="s"] .ck-dur tfoot td{padding:10px 0 0;white-space:normal}
+/* téléphone : la prestation et son écart, puis les trois autres durées ; la tête et la moyenne sont posées sur la même grille */
+@media (max-width:459px){
+  .player.is-read[data-read="s"] .ck-dur,.player.is-read[data-read="s"] .ck-dur :is(thead,tbody,tfoot){display:block}
+  .player.is-read[data-read="s"] .ck-dur tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.300fr);gap:2px 8px;align-items:baseline;padding:9px 0}
+  .player.is-read[data-read="s"] .ck-dur :is(th,td){padding:0;text-align:left}
+  .player.is-read[data-read="s"] .ck-dur thead tr{padding:0 0 8px}
+  .player.is-read[data-read="s"] .ck-dur :is(thead,tbody) :is(th,td):first-child{grid-area:1/1/2/3}
+  .player.is-read[data-read="s"] .ck-dur :is(th,td):nth-child(2){grid-area:2/1}
+  .player.is-read[data-read="s"] .ck-dur :is(thead,tbody) :is(th,td):nth-child(3){grid-area:2/2}
+  .player.is-read[data-read="s"] .ck-dur :is(th,td):nth-child(4){grid-area:1/3;text-align:right}
+  .player.is-read[data-read="s"] .ck-dur :is(th,td):nth-child(5){grid-area:2/3;text-align:right}
+  .player.is-read[data-read="s"] .ck-dur tbody th{font-size:14px;font-weight:600}
+  .player.is-read[data-read="s"] .ck-dur tfoot th{grid-area:1/1/2/3}
+  .player.is-read[data-read="s"] .ck-dur tfoot td{grid-area:1/3!important;text-align:right}
+}
+
+/* ---------- Téléphone couché : rien de collant ---------- */
+@media (max-height:479px){
+  .player.is-read[data-read="s"] .ck-sim-d{position:static}
+}
+
+/* ---------- Pliable étroit (m sous 686 px de fenêtre) ----------
+   Une carte fait moins de 310 px : la pastille du gain passe sous le chiffre, les réglages et les leviers perdent un point. */
+@media (max-width:685px){
+  .player.is-read[data-read="m"] .ck-sim-d{flex-wrap:wrap;gap:8px 12px}
+  .player.is-read[data-read="m"] .ck-sim-was{display:contents}
+  .player.is-read[data-read="m"] .ck-sim-was>span:first-child{align-self:center}
+  .player.is-read[data-read="m"] .screen[data-product="cockpit"] #ck-presets button{font-size:12px}
+  .player.is-read[data-read="m"] :is(.ck-lev-head,.ck-lev-row,.ck-lev-tot){grid-template-columns:minmax(0,1fr) 106px 203px 44px;column-gap:10px}
+  .player.is-read[data-read="m"] .ck-lever-t b{font-size:13px}
+}
+/* ---------- Très petit téléphone ---------- */
+@media (max-width:345px){
+  .player.is-read[data-read="s"] .ck-main--goul .ck-hero{font-size:46px}
+  .player.is-read[data-read="s"] :is(.ck-time-top,.ck-sim-d){gap:10px}
+  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-sim-was .chip{padding:0 6px;gap:3px;font-size:11.500px}
+  .player.is-read[data-read="s"] .ck-legend{min-height:36px}
+}
