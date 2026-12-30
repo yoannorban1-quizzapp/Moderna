@@ -4709,12 +4709,15 @@ svg{display:block}
 .player.is-read .at-pc-eq li span{font-size:12px;letter-spacing:-.015em}
 .player.is-read .at-pc-eq h2{font-size:14.5px}
 .player.is-read .at-pc-eq h2 span{font-size:13px}
-.player.is-read .screen[data-product="atelier"] .at-pc-go{min-height:46px;height:auto;font-size:15.5px}
+.player.is-read .screen[data-product="atelier"] .at-pc-go{min-height:46px;height:auto;padding-inline:10px;font-size:15.5px}
 .player.is-read .at-pc-temps{height:62px;padding:0 10px}
 .player.is-read .at-pc-tag i{padding:3px 6px;font-size:12px}
 .player.is-read .at-pc-nom{font-size:13px}
 .player.is-read .at-pc-nom span{font-size:12px}
 .player.is-read .at-pc-tx{font-size:12.5px}
+.player.is-read .at-pc-toit{fill:#A9A9B2;font-size:12px}
+.player.is-read .at-pc-sol .at-pc-ex{display:inline;fill:#A9A9B2;font-size:12px}
+.player.is-read .at-pc-cible b{font-size:12px;letter-spacing:-.04em}
 .player.is-read .at-pc-qui{left:-4.5px;top:-4.5px;width:9px;height:9px}
 @media (max-height:599px){
   .player.is-read .at-pc-tete .eyebrow{display:none}
@@ -4733,7 +4736,7 @@ svg{display:block}
 @media (min-height:900px){
   .player.is-read[data-read="l"] .at-pc{height:auto;min-height:calc(var(--view-h) - 20px);grid-template:auto min(calc((var(--view-w) - 32px)*.8),calc(var(--view-h) - 446px)) auto minmax(262px,1fr) / minmax(0,1fr);grid-template-areas:"tete" "plan" "temps" "cote";gap:14px}
   .player.is-read[data-read="l"] .at-pc-tete .eyebrow{display:block}
-  .player.is-read[data-read="l"] .at-pc-cote{display:grid;grid-template:auto auto 1fr / 1fr 1fr;grid-template-areas:"mode eq" "now eq" "go eq";gap:12px}
+  .player.is-read[data-read="l"] .at-pc-cote{display:grid;grid-template:auto 1fr auto / 1fr 1fr;grid-template-areas:"mode eq" "now eq" "go eq";gap:12px}
   .player.is-read[data-read="l"] .at-pc-mode{grid-area:mode}
   .player.is-read[data-read="l"] .at-pc-now{grid-area:now}
   .player.is-read[data-read="l"] .at-pc-eq{grid-area:eq}
@@ -4760,12 +4763,16 @@ svg{display:block}
   .player.is-read[data-read="s"] .at-pc-lect{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 calc(var(--at-g)*-1) -10px;padding:8px var(--at-g) 9px;border-top:1px solid var(--line);background:#141417}
   .player.is-read[data-read="s"] .at-pc-now{min-height:42px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
   .player.is-read[data-read="s"] .at-pc-now>span{display:none}
-  .player.is-read[data-read="s"] .at-pc-go{padding-inline:18px}
+  .player.is-read[data-read="s"] .screen[data-product="atelier"] .at-pc-go{padding-inline:18px}
   .player.is-read[data-read="s"] .at-pc-go i{display:none}
+  .player.is-read[data-read="s"] .at-pc-go .at-pc-court{display:inline}
 }
 @media (max-width:559px) and (max-height:719px){
   .player.is-read[data-read="s"] .at-pc-plan{height:calc((var(--view-w) - 33px)*.75 + 16px)}
   .player.is-read[data-read="s"] .at-pc-eq ul{gap:8px;margin-top:8px}
+}
+@media (max-width:374px){
+  .player.is-read[data-read="s"] .at-pc-go u{display:none}
 }
 @media (max-width:349px){
   .player.is-read[data-read="s"] .at-pc-mode button{column-gap:6px;padding-inline:7px 4px}
@@ -4812,10 +4819,14 @@ svg{display:block}
 .at-pc-sol .at-pc-rue{fill:#232429}
 .at-pc-bord{stroke:#fff;stroke-opacity:.34;stroke-width:3}
 .at-pc-sol .at-pc-trottoir{fill:#2E2F35}
+.at-pc-sol .at-pc-ex{display:none} 
 .at-pc-tirets{stroke:#fff;stroke-opacity:.2;stroke-width:1.6;stroke-dasharray:12 12}
 .at-pc-l{stroke:#fff;stroke-opacity:.26;stroke-width:1.5}
 .at-pc-l2{stroke:#fff;stroke-opacity:.1;stroke-width:1.2}
-.at-pc-tx{fill:#C6C6CE;font:500 14px var(--f-ui);paint-order:stroke;stroke:#232429;stroke-width:10px;transition:opacity .3s}
+.at-pc-tx{fill:#C6C6CE;font:500 14px var(--f-ui);transition:opacity .3s}
+text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
+.at-pc-toit rect{fill:#fff}
+.at-pc-toit .at-pc-h14{fill:#000;font-weight:600}
 .at-pc-pole{position:absolute;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.1));box-shadow:inset 0 0 26px rgba(255,255,255,.1),0 0 34px -6px rgba(255,255,255,.24);transition:background .4s,box-shadow .4s,border-color .3s}
 [data-o="v"] .at-pc-pole{background:linear-gradient(0deg,rgba(255,255,255,.24),rgba(255,255,255,.1))}
 .at-pc-pole::after{content:"";position:absolute;top:3px;left:11%;right:11%;height:2px;border-radius:2px;background:#fff;opacity:.85;box-shadow:0 0 12px 1px rgba(255,255,255,.6);transition:opacity .4s} 
@@ -4834,26 +4845,30 @@ svg{display:block}
 .at-pc-car svg{display:block;width:100%;height:100%;overflow:visible}
 .v-pli{fill:none;stroke:#000;stroke-opacity:.26;stroke-width:1.4}
 .v-phare{opacity:.82}
-.at-pc-car::before{content:"";position:absolute;left:-18%;right:-18%;bottom:94%;height:70%;background:radial-gradient(34% 100% at 27% 100%,rgba(255,250,232,.6),transparent 72%),radial-gradient(34% 100% at 73% 100%,rgba(255,250,232,.6),transparent 72%);opacity:0;transition:opacity .25s;pointer-events:none} 
+.at-pc-car::before{content:"";position:absolute;left:-18%;right:-18%;bottom:94%;height:70%;background:radial-gradient(34% 100% at 27% 100%,rgba(255,250,232,.6),transparent 72%),radial-gradient(34% 100% at 73% 100%,rgba(255,250,232,.6),transparent 72%);-webkit-mask-image:linear-gradient(0deg,transparent,#000 24%);mask-image:linear-gradient(0deg,transparent,#000 24%);z-index:-1;opacity:0;transition:opacity .25s;pointer-events:none} 
 .at-pc-car.is-roule{z-index:4}
 .at-pc-car.is-roule::before{opacity:1}
 .at-pc-car.is-plus{filter:saturate(.5) brightness(.62)} 
 .at-pc-car.is-vise::after{content:"";position:absolute;inset:-3% -7%;border-radius:22% / 11%;border:2px solid #fff;box-shadow:0 0 18px rgba(255,255,255,.5);animation:at-pc-souffle 1s ease-in-out infinite alternate}
 .at-pc-car.is-vise.is-roule::after{animation:none;opacity:.55}
 @keyframes at-pc-souffle{from{opacity:.45}}
-.at-pc-cible{position:absolute;left:0;top:0;z-index:1;width:calc(var(--cw)*1.1);height:calc(var(--cl)*1.02);margin:calc(var(--cl)*-.51) 0 0 calc(var(--cw)*-.55);border-radius:12px;border:2px dashed var(--ok);background:rgba(110,231,160,.16)}
+.at-pc-cible{position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;width:calc(var(--cw)*1.1);height:calc(var(--cl)*1.02);margin:calc(var(--cl)*-.51) 0 0 calc(var(--cw)*-.55);border-radius:12px;border:2px dashed var(--ok);background:rgba(110,231,160,.16)}
 .at-pc-cible[hidden]{display:none}
+[data-o="h"] .at-pc-cible{width:calc(var(--cl)*1.02);height:calc(var(--cw)*1.1);margin:calc(var(--cw)*-.55) 0 0 calc(var(--cl)*-.51)}
+.at-pc-cible b{font:600 13px/1.1 var(--f-ui);color:var(--ok);text-align:center} 
 .at-pc-tag{z-index:5;width:0;height:0;pointer-events:none;transition:opacity .25s}
-.at-pc-tag i{position:absolute;top:0;transform:translate(-50%,-50%);display:block;padding:4px 8px;border-radius:999px;font:600 13.5px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(14,14,17,.8);color:#D2D2D8;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.at-pc-tag i{position:absolute;top:0;transition:top .2s;transform:translate(-50%,-50%);display:block;padding:4px 8px;border-radius:999px;font:600 13.5px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(14,14,17,.8);color:#D2D2D8;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .at-pc-tag.is-jour i{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .at-pc-tag.is-conduit i{background:#fff;color:#000;box-shadow:0 0 0 3px rgba(255,255,255,.26)}
 .at-pc-tag.is-gene i{background:var(--warn);color:#1C1000;box-shadow:0 0 0 3px rgba(255,184,107,.28)}
 .at-pc-tag:is(.is-gene,.is-conduit){z-index:6} 
 .at-pc-tag.is-pole i{display:none}
+.player:not(.is-read) [data-petit] .at-pc-tag i{padding:3px 6px;font-size:12.5px}
+.player:not(.is-read) [data-petit] .at-pc-nom{letter-spacing:-.02em;font-size:13.5px}
 .at-pc-plan.is-glisse .at-pc-car{transition:transform .75s cubic-bezier(.4,.1,.2,1),filter .35s,opacity .3s}
 .at-pc-plan.is-glisse .at-pc-tag{transition:transform .75s cubic-bezier(.4,.1,.2,1),opacity .3s}
 .at-pc-qui{position:absolute;left:-5px;top:-5px;z-index:7;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(10,10,12,.85);transition:transform .5s cubic-bezier(.4,.1,.3,1),opacity .2s,background .2s;pointer-events:none}
-.at-pc-qui.is-court{background:var(--warn);z-index:8}
+.at-pc-qui.is-court{background:var(--warn);z-index:5;opacity:0;transition:transform .5s cubic-bezier(.4,.1,.3,1),opacity .12s .4s} 
 .at-pc-qui.is-guide{background:var(--warn);box-shadow:0 0 0 2px rgba(10,10,12,.85),0 0 0 6px rgba(255,184,107,.3)}
 .at-pc-qui.is-parti{opacity:0}
 .at-pc-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
@@ -4889,10 +4904,11 @@ svg{display:block}
 .at-pc-eq li.is-pris :is(b,span){color:var(--warn)}
 .at-pc-eq li.is-pris::before{background:var(--warn);box-shadow:0 0 0 3px rgba(255,184,107,.26)}
 .screen[data-product="atelier"] .at-pc-go{height:54px;font-size:16.5px;font-weight:600}
-.at-pc-go i{font-style:normal}
+.at-pc-go :is(i,u){font-style:normal;text-decoration:none}
+.at-pc-go .at-pc-court{display:none}
 .at-pc-go span{display:inline-block}
 .at-pc-go span::first-letter{text-transform:uppercase}
-.at-pc-temps{position:relative;height:68px;padding:0 14px;cursor:pointer;touch-action:pan-y;border-radius:12px}
+.at-pc-temps{position:relative;height:68px;padding:0 14px;cursor:pointer;touch-action:pan-y;border-radius:12px;-webkit-user-select:none;user-select:none}
 .at-pc-axe{position:relative;height:100%}
 .at-pc-axe::before{content:"";position:absolute;left:0;right:0;bottom:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.18)}
 #at-pc-av{position:absolute;left:0;bottom:18px;height:2px;border-radius:2px;background:#fff;width:0}
@@ -4905,7 +4921,7 @@ svg{display:block}
 #at-pc-cols .is-fait :is(u,s){opacity:.9}
 #at-pc-heures em{position:absolute;bottom:0;transform:translateX(-50%);font:500 13px/1 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--text-3)}
 #at-pc-heures em:last-of-type{transform:translateX(-72%)}
-.at-pc-cle{position:absolute;right:14px;top:0;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:14px;color:var(--text-3)}
+.at-pc-cle{position:absolute;right:14px;top:0;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:14px;color:var(--text-3);white-space:nowrap}
 .at-pc-cle i{width:14px;height:7px;border-radius:2.5px;background:var(--warn)}
 .player.is-compact:not(.is-read) .at-main:has(>.at-pc){container:cour / size}
 @container cour (max-height:595px){
@@ -6800,7 +6816,7 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="À mesurer ensemble&nbsp;: combien de voitures sorties par jour, combien de personnes arrêtées, combien de temps.">
+<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="Un exemple&nbsp;: 27 sorties si l'on gare comme elles arrivent, 8 au mieux. Votre cour est sans doute entre les deux. À mesurer&nbsp;: les sorties, les gens, le temps.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -6808,7 +6824,7 @@ svg{display:block}
         <div class="at-head at-pc-tete">
           <div class="at-head-t">
             <p class="eyebrow">Lundi 21 décembre<span>&nbsp;· la cour et ses pôles</span></p>
-            <h1 class="at-title">4&nbsp;pôles, 24&nbsp;voitures</h1>
+            <h1 class="at-title">4&nbsp;pôles, <span id="at-pc-nb">24</span>&nbsp;voitures</h1>
           </div>
           <div class="at-head-r">
             <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Exemple&nbsp;: votre cour reste à relever</span>
@@ -6823,8 +6839,8 @@ svg{display:block}
         </section>
         <div class="at-pc-cote">
         <div class="at-pc-mode" id="at-pc-mode" role="radiogroup" aria-label="Comment les voitures sont garées">
-          <button type="button" role="radio" aria-checked="true" data-m="fil"><strong>Au fil des arrivées</strong><span><b></b><i><small>voitures <br></small>à sortir</i></span><em></em></button>
-          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-m="sortie"><strong>Par ordre de sortie</strong><span><b></b><i><small>voitures <br></small>à sortir</i></span><em></em></button>
+          <button type="button" role="radio" aria-checked="true" data-m="fil"><strong>Au fil des arrivées</strong><span><b></b><i><small>sorties <br></small>pour rien</i></span><em></em></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-m="sortie"><strong>Par ordre de sortie</strong><span><b></b><i><small>sorties <br></small>pour rien</i></span><em></em></button>
         </div>
         <div class="at-pc-lect">
           <section class="at-panel at-pc-now" id="at-pc-now" aria-live="polite" aria-label="Le passage en cours"></section>
@@ -6833,7 +6849,7 @@ svg{display:block}
         <section class="at-panel at-pc-eq"><h2 class="at-h2">L'équipe<span id="at-pc-combien"></span></h2><ul id="at-pc-equipe"></ul></section>
         </div>
         <div class="at-pc-temps" id="at-pc-temps" role="slider" tabindex="0" aria-label="Les passages de l'après-midi" aria-valuemin="0" aria-valuenow="0">
-          <p class="at-pc-cle" aria-hidden="true"><i></i>une voiture à sortir</p>
+          <p class="at-pc-cle" aria-hidden="true"><i></i>une sortie pour rien</p>
           <div class="at-pc-axe" aria-hidden="true"><i id="at-pc-av"></i><div id="at-pc-cols"></div><div id="at-pc-heures"></div></div>
         </div>
       </div>
@@ -11295,10 +11311,10 @@ svg{display:block}
     urus: { n: 'Lamborghini Urus', s: 'Urus', k: 'suv', c: '#E9B213', au: [0, H(13, 45)], v: [[H(17, 30), null]] },
     tgts: { n: 'Porsche Taycan GTS', s: 'Taycan GTS', k: 'gt', c: '#7C1828', au: [1, H(15)], v: [[H(12, 0, 1), null]] },
     m3: { n: 'BMW M3', s: 'M3', k: 'berline', c: '#1D5B49', au: [2, H(14)], v: [[H(15, 15), 0, 45], [H(17, 30), null]] },
-    db11: { n: 'Aston Martin DB11', s: 'DB11', k: 'gt', c: '#8B9298', au: [3, H(14)], v: [[H(10, 0, 1), 3]] },
+    p911: { n: 'Porsche 911 Carrera S', s: '911', k: 'sport', c: '#C9C6BD', au: [3, H(18)], v: [[H(8, 0, 1), 2]] },
     f8: { n: 'Ferrari F8 Tributo', s: 'F8', k: 'sport', c: '#C4121F', v: [[H(13, 45), 0, 45], [H(17, 30), null]] },
     t4s: { n: 'Porsche Taycan 4S', s: 'Taycan 4S', k: 'gt', c: '#86AFC6', v: [[H(14), 2, 240]] },
-    p911: { n: 'Porsche 911 Carrera S', s: '911', k: 'sport', c: '#C9C6BD', v: [[H(14), 3, 240]] },
+    db11: { n: 'Aston Martin DB11', s: 'DB11', k: 'gt', c: '#8B9298', v: [[H(10, 0, 1), 3]] },
     rr: { n: 'Range Rover', s: 'Range Rover', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
     xc90: { n: 'Volvo XC90', s: 'XC90', k: 'suv', c: '#E6E8EA', v: [[H(15), 1, 180]] },
     mini: { n: 'Mini Cooper S', s: 'Mini', k: 'mini', c: '#22513F', v: [[H(18), null]] },
@@ -11320,7 +11336,7 @@ svg{display:block}
     m4: { n: 'BMW M4', s: 'M4', k: 'berline', c: '#2B62A8', arr: H(15, 5), dit: 'revient du partenaire', v: [[H(16), 0, 45], [H(18), null]] },
     etron: { n: 'Audi e-tron GT', s: 'e-tron GT', k: 'gt', c: '#BFC4C8', arr: H(15, 40), dit: 'arrive sans rendez-vous', v: [[H(11, 0, 2), 1]] },
   };
-  const ORDRE = ('cs pana clio vito macan cul t4s art cay f8 rr xc90 p911 a6 g golf r8 mini cgt evoque').split(' ');
+  const ORDRE = ('cs pana clio vito macan cul t4s art cay f8 rr xc90 cgt a6 g golf r8 mini db11 evoque').split(' ');
   const FAITS = [], REND = {};
   Object.keys(V).forEach((id) => {
     V[id].v.forEach((x) => { if (x[0] >= J) return; if (x[1] === null) (REND[x[0]] = REND[x[0]] || []).push(id); else FAITS.push({ t: x[0], type: 'pole', id, pole: x[1], fin: x[0] + x[2] }); });
@@ -11337,13 +11353,13 @@ svg{display:block}
     return Object.assign(choix.sort((a, b) => a.cout - b.cout || a.droit - b.droit)[0], { q, k });
   }
 
-  function derouler(regle, ordre, leger) {
+  function derouler(regle, ordre) {
     const files = Array.from({ length: FILES }, () => []), plan = typeof regle === 'object' ? regle : null, poles = [null, null, null, null], suite = [], vus = [];
     const libre = () => files.findIndex((f) => f.length < PROF), voulue = (f) => { for (let i = 0; i < FILES; i++) if (files[(f + i) % FILES].length < PROF) return (f + i) % FILES; return -1; };
-    let ne = -1, total = 0, max = 0, fois = 0, casse = 0;
+    let ne = -1, total = 0, max = 0, casse = 0;
     (ordre || ORDRE).forEach((id, i) => files[plan ? voulue(plan.debut[i]) : libre()].push(id));
     Object.keys(V).forEach((id) => { if (V[id].au) poles[V[id].au[0]] = id; });
-    const copie = () => (leger ? null : files.map((f) => f.slice())), debut = copie(), debutPoles = poles.slice();
+    const copie = () => files.map((f) => f.slice()), debut = copie(), debutPoles = poles.slice();
     const remettre = (l) => {
       const r = [];
       if (!plan) { l.forEach(([id, f]) => { const i = f >= 0 && files[f].length < PROF ? f : libre(); if (i < 0) { casse++; return; } files[i].push(id); r.push([id, i, files[i].length - 1]); }); return r; }
@@ -11357,19 +11373,19 @@ svg{display:block}
       if (e.type === 'rendues') {
         const garde = new Set(e.ids), bouge = []; files.forEach((f, i) => { const k = f.findIndex((id) => garde.has(id)); if (k >= 0) f.slice(k).forEach((id) => { if (!garde.has(id)) bouge.push([id, i]); }); });
         files.forEach((f, i) => { files[i] = f.filter((id) => !garde.has(id) && !bouge.some((b) => b[0] === id)); });
-        total += bouge.length; const gens = bouge.length; max = Math.max(max, gens); if (bouge.length > 1) fois++;
+        total += bouge.length; const gens = bouge.length; max = Math.max(max, gens);
         suite.push({ t: e.t, type: e.type, ids: e.ids, bouge, remis: remettre(bouge), gens, files: copie(), poles: poles.slice() }); continue;
       }
-      const Y = poles[e.pole], a = acces(files, e.id, e.pole, !!Y), gens = a.cout + 1 + (Y ? 1 : 0); total += a.cout; max = Math.max(max, gens); if (a.cout > 1) fois++;
+      const Y = poles[e.pole], a = acces(files, e.id, e.pole, !!Y), gens = a.cout + 1 + (Y ? 1 : 0); total += a.cout; max = Math.max(max, gens);
       const dehors = new Set(a.bouge.map((b) => b[0])); files.forEach((f, i) => { files[i] = f.filter((id) => id !== e.id && !dehors.has(id)); });
       poles[e.pole] = e.id;
       const s = { t: e.t, type: e.type, pole: e.pole, id: e.id, fin: e.fin, de: [a.q, a.k], droit: a.droit, par: a.par, bouge: a.bouge, sort: Y, gens };
       s.remis = remettre(a.bouge.concat(Y ? [[Y, -1]] : [])); s.files = copie(); s.poles = poles.slice(); suite.push(s);
     }
-    return { debut, debutPoles, suite, total, max, fois, casse, vus, files };
+    return { debut, debutPoles, suite, total, max, casse, vus, files };
   }
-  const PLAN = {"debut":[7,1,3,1,2,4,4,5,2,0,1,2,7,3,4,1,4,3,5,5],"suite":{"0:urus":[5,0],"1:cul":[1,0],"1:g":[1,3],"1:m3":[0,2],"2:cs":[7,0],"2:db11":[4,0],"3:grec":[3,4],"4:m3":[4,2],"4:f8":[3,1],"5:macan":[2,4],"5:cay":[2,2],"5:tgts":[2,5],"6:m4":[1,5],"7:rr":[1,3],"8:etron":[4,2],"9:rr":[6,1],"9:etron":[2,0],"9:m3":[3,2],"10:pana":[5,0],"10:m4":[5,5]}};
-  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,43],["rr",3,0,2,32],["xc90",3,0,3,32],["urus",3,0,9,47],["cs",3,1,1,53],["pana",3,1,2,53],["clio",3,1,3,53]],[["g",0,0,3,0],["cay",0,1,3,3],["a6",0,1,0,8],["art",0,1,2,19],["p911",0,0,-9,16],["t4s",0,0,-9,31],["art",3,1,2,45],["cay",3,1,3,45],["m3",1,0,-9,42],["t4s",2,1,9,66],["p911",3,1,9,77],["a6",3,1,0,90],["m3",3,0,-9,84],["g",3,0,3,102]],[["g",0,1,3,0],["a6",0,0,0,3],["p911",0,0,1,6],["db11",1,0,9,0],["p911",2,0,1,31],["a6",3,0,0,32],["g",3,1,3,37],["db11",3,0,-9,33]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,43],["xc90",3,0,2,32],["urus",3,0,3,32],["f8",3,0,9,47],["cs",3,1,1,53],["pana",3,1,2,53],["clio",3,1,3,53]],[["f8",0,1,0,0],["urus",0,0,3,3],["xc90",0,0,2,6],["tgts",1,0,0,8],["xc90",2,0,2,31],["urus",3,0,3,32],["f8",3,1,0,37],["tgts",3,0,0,45]],[["m4",5,0,0,0]],[["clio",0,1,1,0],["m3",0,0,-9,3],["pana",0,0,2,8],["cs",0,0,1,9],["rr",1,1,-9,10],["m3",2,0,-9,28],["cs",3,0,1,37],["pana",3,0,2,38],["rr",3,0,-9,47],["clio",3,1,1,53]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,0,2,3],["etron",0,0,9,6],["cs",0,1,1,9],["m4",0,0,9,12],["m3",1,1,-9,12],["m4",2,0,-9,42],["cs",3,1,1,46],["pana",3,0,2,49],["etron",3,0,9,43],["clio",3,1,3,47],["m3",3,1,9,47]],[["cul",0,0,3,0],["macan",0,0,2,3],["vito",0,0,1,6],["m4",1,1,1,10],["vito",2,0,1,32],["macan",3,0,2,33],["cul",3,0,3,34],["m4",3,1,1,47]],[["tgts",0,1,9,0],["rr",4,0,9,0],["f8",4,0,9,16],["m3",4,0,9,42],["urus",4,0,-9,30],["tgts",3,0,-9,33]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,0,1,0],["urus",1,0,-9,2],["f8",2,0,1,28],["urus",3,0,9,35]],[["g",0,1,3,0],["t4s",0,1,0,3],["cul",0,0,3,6],["m3",1,0,1,8],["t4s",2,1,0,31],["cul",3,0,3,42],["g",3,1,3,45],["m3",3,0,1,37]],[["p911",0,1,2,0],["cs",0,0,9,3],["db11",1,0,1,4],["p911",2,1,2,26],["db11",3,0,1,40],["cs",3,0,9,33]],[["grec",5,0,0,0]],[["rr",0,1,1,0],["m3",0,0,1,3],["f8",1,1,-9,4],["rr",2,1,1,22],["f8",3,0,9,39],["m3",3,0,1,31]],[["xc90",0,1,2,0],["cay",0,0,-9,3],["macan",0,0,2,6],["tgts",1,0,-9,8],["xc90",2,1,2,21],["cay",3,1,-9,33],["macan",3,0,2,48],["tgts",3,0,-9,47]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["rr",1,0,-9,2],["m3",2,0,1,28],["rr",3,0,-9,35]],[["etron",5,0,0,0]],[["m4",0,1,2,0],["etron",0,0,2,3],["rr",0,0,-9,6],["m3",1,0,-9,12],["m4",2,1,2,23],["etron",3,0,2,31],["rr",3,1,-9,36],["m3",3,0,-9,45]],[["vito",0,1,1,0],["pana",0,0,2,3],["m4",1,0,-9,4],["vito",2,1,1,23],["pana",3,0,2,34],["m4",3,0,-9,39]],[["urus",4,0,9,0],["m3",4,0,9,6],["f8",4,0,9,40],["rr",4,0,-9,20]],[["mini",4,0,9,0],["m4",4,0,9,6]]]};
+  const PLAN = {"debut":[2,1,6,1,6,2,6,4,4,0,1,2,5,2,1,6,7,3,4,5],"suite":{"0:urus":[7,2],"1:cgt":[3,3],"1:evoque":[1,3],"1:m3":[1,4],"2:grec":[2,1],"3:f8":[0,2],"4:cul":[2,3],"4:tgts":[2,5],"5:m4":[1,1],"6:f8":[0,1],"6:rr":[6,0],"7:etron":[1,4],"8:rr":[6,3],"8:f8":[3,4],"8:m3":[4,3],"9:pana":[3,3],"9:m4":[3,5]}};
+  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,2,2],["f8",2,1,1,33],["urus",3,0,2,41]],[["t4s",0,1,1,0],["evoque",0,0,0,3],["cgt",0,0,1,6],["m3",1,0,9,10],["t4s",2,1,1,26],["cgt",3,0,1,37],["evoque",3,0,0,40],["m3",3,0,9,51]],[["grec",5,0,0,0]],[["rr",0,1,1,0],["f8",1,0,1,0],["rr",2,1,1,21],["f8",3,0,1,35]],[["xc90",0,1,2,0],["cul",0,0,-9,3],["cs",0,0,2,6],["tgts",1,0,-9,10],["xc90",2,1,2,27],["cs",3,0,2,39],["cul",3,1,-9,36],["tgts",3,0,-9,51]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["f8",0,1,1,3],["rr",1,0,-9,4],["m3",2,0,1,25],["rr",3,1,-9,40],["f8",3,1,1,50]],[["etron",5,0,0,0]],[["m4",0,0,2,0],["f8",0,1,3,3],["rr",0,1,1,6],["m3",1,0,-9,8],["m4",2,0,2,23],["rr",3,1,1,39],["m3",3,1,-9,44],["f8",3,1,3,43]],[["vito",0,1,1,0],["pana",0,0,2,3],["m4",1,0,-9,6],["vito",2,1,1,26],["pana",3,0,2,36],["m4",3,0,-9,45]],[["f8",4,0,9,0],["urus",4,0,9,6],["m3",4,0,9,16],["rr",4,0,9,32]],[["mini",4,0,9,0],["m4",4,0,9,12]]]};
   const api = { J, H, FILES, PROF, POLES, V, ORDRE, FAITS, PLAN, BALLETS, derouler, prochain, acces };
   if (root.MO) root.MO.parc = api; else root.PARC = api;
 })(typeof window === 'undefined' ? globalThis : window);
@@ -11385,6 +11401,7 @@ svg{display:block}
   const file = (i) => (i + .5) * LARG, pole = (p) => (p + .5) * 2 * LARG, place = (k) => A0 - .055 - (k + .5) * SL, aPole = P0 + POLE / 2;
   const rang = (r) => RUE / 2 + (r ? -.66 : .66), long = (j) => (j === 9 ? T + LOIN : j === -9 ? -LOIN : T / 2 + (j - 1.5) * SL);
   const douceur = (x) => .22 * x + .78 * x * x * (3 - 2 * x);
+  const VIRAGE = .7;
   function etape(chemin, arriere, f) {
     const P = [chemin[0]]; let d = chemin[0];
     chemin.slice(1).forEach((s) => {
@@ -11393,7 +11410,8 @@ svg{display:block}
       d = [s[4], s[5]];
     });
     const E = P.filter((p, i) => !i || Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 1e-4), D = [0];
-    for (let i = 1; i < E.length; i++) D.push(D[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1]));
+    const cap = (i) => Math.atan2(E[i][1] - E[i - 1][1], E[i][0] - E[i - 1][0]), tour = (x) => Math.abs(Math.atan2(Math.sin(x), Math.cos(x)));
+    for (let i = 1; i < E.length; i++) D.push(D[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1]) + VIRAGE * ((i > 1 ? tour(cap(i) - cap(i - 1)) : 0) + (i < E.length - 1 ? tour(cap(i + 1) - cap(i)) : 0)) / 2);
     const L = D[D.length - 1]; if (E.length < 2 || L < .02) return [];
     const n = Math.max(6, Math.round((300 + L / KL * 190) * (f || 1) / DT)), out = [];
     const en = (x) => { let i = 1; while (i < D.length - 1 && D[i] < x) i++; const k = (x - D[i - 1]) / (D[i] - D[i - 1]); return [E[i - 1][0] + (E[i][0] - E[i - 1][0]) * k, E[i - 1][1] + (E[i][1] - E[i - 1][1]) * k]; };
@@ -11405,14 +11423,14 @@ svg{display:block}
     out.forEach((p, i) => { while (p[2] - av > 180) p[2] -= 360; while (p[2] - av < -180) p[2] += 360; av = p[2]; }); return out;
   }
   const versRue = (c, w) => { const a = rang(w.r), v = VIR * w.s; return [[F0 + KL * .3, c], [a + KL * .12, c, a, c + v * .25, a, c + v], [a, long(w.j)]]; };
-  const auPole = (p, c) => [[A0 - .4, c], [A0, c, A0 + .8, pole(p), aPole, pole(p)]];
+  const auPole = (p, c) => [[A0 - .4, c], [A0, c, A0 + .7, pole(p), aPole - .3, pole(p)], [aPole, pole(p)]];
   function rentree(w, c, fin) {
     const a = rang(w.r), v = VIR * w.s, y = long(w.j), y0 = c + v, derriere = (y - y0) * w.s < -.02, e = derriere ? [etape([[a, y], [a, y0]], true, .8)] : [];
     e.push(etape([[a, derriere ? y0 : y], [a, y0], [a, c + v * .25, a + KL * .12, c, F0 + KL * .3, c]].concat(fin), false)); return suite(e);
   }
   const ROUTES = {
     sortir: (i, k, w) => suite([etape([[place(k), file(i)]].concat(versRue(file(i), w)), true)]),
-    quitter: (p, par, w) => { const c = file(par); return suite([etape([[aPole, pole(p)], [A0 + .8, pole(p), A0, c, A0 - .4, c]].concat(versRue(c, w)), true, .9)]); },
+    quitter: (p, par, w) => { const c = file(par); return suite([etape([[aPole, pole(p)], [aPole - .3, pole(p)], [A0 + .7, pole(p), A0, c, A0 - .4, c]].concat(versRue(c, w)), true, .9)]); },
     entrer: (w, par, p) => rentree(w, file(par), auPole(p, file(par))),
     toutDroit: (i, k, p) => suite([etape([[place(k), file(i)]].concat(auPole(p, file(i))), false)]),
     ranger: (w, i, k) => rentree(w, file(i), [[place(k), file(i)]]),
@@ -11447,14 +11465,15 @@ svg{display:block}
   const PARC = MO.parc, { V, POLES, FILES, J, M, BALLETS, PLAN, derouler, prochain, trajets } = PARC, P = 'atelier', ECRAN = 8;
   const scr = MO.$('.screen[data-product="atelier"][data-step="' + ECRAN + '"]'); if (!scr) return;
   const $ = (s) => scr.querySelector(s), $$ = (s) => Array.from(scr.querySelectorAll(s));
-  const NB = '\u00A0', FI = '\u202F', JOURS = ['', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-  const heure = (t, e) => Math.floor(t / 60) + (e || NB) + 'h' + (t % 60 ? (e || NB) + String(t % 60).padStart(2, '0') : '');
+  const NB = '\u00A0', JOURS = ['', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const heure = (t) => Math.floor(t / 60) + NB + 'h' + (t % 60 ? NB + String(t % 60).padStart(2, '0') : '');
   const pendule = (t) => Math.floor(t / 60) + NB + 'h' + NB + String(t % 60).padStart(2, '0');
   const pl = (n, s) => n + NB + s + (n > 1 ? 's' : ''), nom = (id) => V[id].n.replace(/ /g, NB);
   const calme = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const D0 = 13 * 60 + 30, D1 = 18 * 60;
   const EQUIPE = [['Yanis', 'lavage', 0], ['Inès', 'films', 1], ['Thomas', 'remontage', 2], ['Lucas', 'tôlerie', 2], ['Mehdi', 'préparation', 3], ['Sofiane', 'peinture', 3], ['Julien', 'peinture', 3], ['Karim', 'contrôles', null], ['Sarah', 'accueil', null]];
-  const KARIM = 7, SARAH = 8, RELAIS = [6, 3, 4, 2, 1, 5, 0];
+  const KARIM = 7, SARAH = 8, RELAIS = [3, 4, 2, 1, 6, 5, 0];
+  const TIENT = { 5: [14 * 60, 18 * 60, 'en cabine'] }, retenu = (i, t) => !!TIENT[i] && t > TIENT[i][0] && t < TIENT[i][1];
 
   const R = { fil: derouler('fil'), sortie: derouler(PLAN) };
   Object.keys(R).forEach((mode) => {
@@ -11462,9 +11481,9 @@ svg{display:block}
     r.suite.forEach((s, n) => {
       s.avant = n ? r.suite[n - 1] : { t: D0, files: r.debut, poles: r.debutPoles }; s.partition = BALLETS[mode][n];
       const nb = s.bouge.length, chez = EQUIPE.map((e, i) => i).filter((i) => s.type === 'pole' && EQUIPE[i][2] === s.pole), foule = nb >= 3;
-      const ordre = chez.concat(foule ? [] : s.type === 'arrivee' ? [SARAH] : [KARIM, SARAH], RELAIS.filter((i) => !chez.includes(i)));
+      const ordre = chez.concat(foule ? [] : s.type === 'arrivee' ? [SARAH] : [KARIM, SARAH], RELAIS.filter((i) => !chez.includes(i)), foule ? [SARAH, KARIM] : []).filter((i) => !retenu(i, s.t));
       const cars = (s.type === 'rendues' ? [] : [s.id]).concat(s.sort || [], s.bouge.map((b) => b[0]));
-      s.volant = {}; cars.forEach((id, i) => { s.volant[id] = ordre[i]; }); s.guide = foule ? [KARIM, SARAH] : []; s.gens = Object.values(s.volant).concat(s.guide);
+      s.volant = {}; cars.forEach((id, i) => { s.volant[id] = ordre[i]; }); s.guide = foule ? [KARIM, SARAH].filter((i) => !Object.values(s.volant).includes(i)) : []; s.gens = Object.values(s.volant).concat(s.guide);
       s.stop = [0, 1, 2, 3].filter((p) => p !== s.pole && EQUIPE.every((e, i) => e[2] !== p || s.gens.includes(i)));
       if (s.gens.length === EQUIPE.length) r.arrets++;
       s.fait = r.suite.slice(0, n).filter((x) => x.type === 'pole');
@@ -11475,26 +11494,32 @@ svg{display:block}
     s.L = trajets(s.avant, s, s.partition); s.par2 = {}; s.L.forEach((m) => { (s.par2[m.id] = s.par2[m.id] || []).push(m); });
     const fin = Math.max.apply(null, s.L.map((m) => m.fin)) * M.DT, seul = s.type === 'arrivee' || (s.type === 'rendues' && !s.bouge.length);
     s.T = [s.bouge.length ? 800 : 500, seul ? 0 : 560, fin, 380]; s.duree = s.T[0] + s.T[1] + s.T[2] + s.T[3];
+
+    if (s.guide.length) {
+      const jeu = {}, P = s.L.flatMap((m) => m.P), bord = Array.from({ length: Math.floor(M.T / .2) }, (_, i) => .1 + i * .2), loin = (l) => l.reduce((b, c) => (jeu[c] > jeu[b] + .02 ? c : b));
+      bord.forEach((c) => { jeu[c] = Math.min.apply(null, P.map((p) => { const x = M.F0 - .1 - p[0], y = c - p[1], r = p[2] * Math.PI / 180, C = Math.cos(r), S = Math.sin(r); return Math.max(Math.abs(x * C + y * S) - M.KL / 2, Math.abs(y * C - x * S) - .5); })); });
+      const vers = (o, k) => bord.slice().sort((a, b) => k * (Math.abs(a - o) - Math.abs(b - o))), file = M.file(s.par), karim = loin(vers(file, 1).filter((c) => Math.abs(c - file) < 1.6)); s.bord = [karim, loin(vers(karim, -1))]; s.jeu = s.bord.map((c) => jeu[c]);
+    }
     let pic = 0, max = -1; for (let x = 0; x < fin / M.DT; x += 2) { const d = Object.values(s.par2).filter((l) => l[0].t < x && x < l[l.length - 1].fin).length; if (d >= max && x < fin / M.DT * .6) { max = d; pic = x; } } s.pic = pic;
     return s;
   }
   const plan = $('#at-pc-plan'), sol = $('#at-pc-sol'), frise = $('#at-pc-temps'), go = $('#at-pc-go');
   const ids = Object.keys(V), car = {}, tag = {}, mot = {};
-  $('#at-pc-cars').innerHTML = '<div class="at-pc-cible" hidden></div>' + ids.map((id) => '<div class="at-pc-car" style="--paint:' + V[id].c + '"><svg viewBox="0 0 100 214" aria-hidden="true"><use href="#v-' + V[id].k + '"/></svg></div>').join('') + ids.map(() => '<div class="at-pc-tag"><i></i></div>').join('');
+  $('#at-pc-cars').innerHTML = '<div class="at-pc-cible" hidden><b></b></div>'.repeat(6) + ids.map((id) => '<div class="at-pc-car" style="--paint:' + V[id].c + '"><svg viewBox="0 0 100 214" aria-hidden="true"><use href="#v-' + V[id].k + '"/></svg></div>').join('') + ids.map(() => '<div class="at-pc-tag"><i></i></div>').join('');
   $$('.at-pc-car').forEach((e, i) => { car[ids[i]] = e; }); $$('.at-pc-tag').forEach((e, i) => { tag[ids[i]] = e; mot[ids[i]] = e.firstChild; });
-  const cible = $('.at-pc-cible');
-  $('#at-pc-poles').innerHTML = POLES.map((p, i) => '<div class="at-pc-pole"></div><div class="at-pc-nom"><b><i>' + (i + 1) + FI + '·' + FI + '</i>' + p + '</b><span></span></div>').join('');
+  const cibles = $$('.at-pc-cible');
+  $('#at-pc-poles').innerHTML = POLES.map((p, i) => '<div class="at-pc-pole"></div><div class="at-pc-nom"><b><i>' + (i + 1) + '\u2009·\u2009</i>' + p + '</b><span></span></div>').join('');
   $('#at-pc-gens').innerHTML = EQUIPE.map(() => '<i class="at-pc-qui"></i>').join('');
   $('#at-pc-equipe').innerHTML = EQUIPE.map((e) => '<li><b>' + e[0] + '</b><span></span></li>').join('');
   const poles = $$('.at-pc-pole'), noms = $$('.at-pc-nom'), points = $$('.at-pc-qui'), lignes = $$('#at-pc-equipe li');
   const met = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; if (k === 'cls') e.className = v; else if (k === 'txt') e.textContent = v; else if (k === 'html') e.innerHTML = v; else e.style[k] = v; } };
-  let G = null, rue = null;
+  let G = null, rue = [];
   function mesure() {
     const W = plan.clientWidth, H = plan.clientHeight; if (!W || !H) return false; if (G && G.W === W && G.H === H) return true;
     const m = 7, bande = 38, h = Math.min((W - m) / M.LONG, (H - 2 * m) / M.T), v = Math.min((H - bande) / M.LONG, (W - 2 * m) / M.T);
     const o = h >= v ? 'h' : 'v', u = Math.max(h, v), L = o === 'h' ? W - m : H - bande, T = o === 'h' ? H : W, jeu = Math.max(0, L - u * M.LONG), a0 = jeu * .5;
     G = { W, H, o, u, a0, c0: (T - u * M.T) / 2, T, fond: M.LONG + (jeu - a0) / u, bande };
-    plan.dataset.o = o; plan.toggleAttribute('data-serre', u < (o === 'v' ? 42 : 34)); plan.style.setProperty('--cw', u + 'px'); plan.style.setProperty('--cl', u * M.KL + 'px'); dessineSol(); return true;
+    plan.dataset.o = o; plan.toggleAttribute('data-serre', u < (o === 'v' ? 42 : 34)); plan.toggleAttribute('data-petit', o === 'h' && u < 40); plan.style.setProperty('--cw', u + 'px'); plan.style.setProperty('--cl', u * M.KL + 'px'); dessineSol(); return true;
   }
   const xy = (a, c) => (G.o === 'h' ? [G.a0 + a * G.u, G.c0 + c * G.u] : [G.c0 + c * G.u, G.H - G.a0 - a * G.u]);
   const tourne = (cap) => cap + (G.o === 'h' ? 90 : 0), en = (p) => 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)';
@@ -11505,8 +11530,10 @@ svg{display:block}
     if (G.a0 > 8) { l.push('<path class="at-pc-trottoir" d="M' + [xy(g, bord[0]), xy(-.1, bord[0]), xy(-.1, bord[1]), xy(g, bord[1])].join('L') + 'Z"/>'); seg(-.1, bord[0], -.1, bord[1], 'at-pc-bord'); }
     seg(M.RUE, bord[0], M.RUE, bord[1], 'at-pc-bord'); seg(M.RUE / 2, bord[0], M.RUE / 2, bord[1], 'at-pc-tirets');
     for (let i = 0; i <= FILES; i++) seg(M.F0 + .05, i * M.LARG, M.A0 - .05, i * M.LARG, i % 2 ? 'at-pc-l2' : 'at-pc-l');
-    const p = xy(M.RUE / 2, M.T / 2); l.push('<text class="at-pc-tx" transform="translate(' + p + ')' + (G.o === 'h' ? ' rotate(-90)' : '') + '" text-anchor="middle" dominant-baseline="central">Rue Pierre Curie</text>');
-    sol.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H); sol.innerHTML = l.join(''); rue = sol.querySelector('.at-pc-tx');
+    const la = (a) => 'transform="translate(' + xy(a, M.T / 2).map(Math.round) + ')' + (G.o === 'h' ? ' rotate(-90)' : '') + '"', dit = (a, k, x) => l.push('<text class="at-pc-tx ' + k + '" ' + la(a) + ' text-anchor="middle" dominant-baseline="central">' + x + '</text>');
+    dit(M.RUE / 2, '', 'Rue Pierre Curie'); dit(M.RUE * .2, 'at-pc-ex', 'Exemple' + NB + ': votre cour reste à relever');
+    l.push('<g class="at-pc-tx at-pc-toit" ' + la(M.RUE * .8) + '><rect x="-66" y="-9" width="36" height="18" rx="9"/><text class="at-pc-h14" x="-48" text-anchor="middle" dominant-baseline="central">14' + NB + 'h</text><text x="-23" dominant-baseline="central">heure de sortie</text></g>');
+    sol.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H); sol.innerHTML = l.join(''); rue = Array.from(sol.querySelectorAll('.at-pc-tx'));
     const h = G.o === 'h', e = 3, tp = 2 * M.LARG * G.u, prof = (G.fond - M.P0) * G.u;
     poles.forEach((b, i) => {
       const z = xy(h ? M.P0 : G.fond, 2 * i * M.LARG), w = h ? prof : tp - 2 * e, y = h ? tp - 2 * e : prof, x0 = z[0] + (h ? 0 : e), y0 = z[1] + (h ? e : 0);
@@ -11528,55 +11555,60 @@ svg{display:block}
     const p = EQUIPE[i][2]; if (p === null) return xy(G.fond + .4, M.T / 2); const tous = EQUIPE.map((e, k) => k).filter((k) => EQUIPE[k][2] === p), r = tous.indexOf(i), z = xy(G.fond, M.pole(p));
     return G.o === 'h' ? [z[0] - 9, z[1] + (r - (tous.length - 1) / 2) * 13] : [z[0] + (r - (tous.length - 1) / 2) * 13, z[1] + 9];
   };
-  let cle = '';
+  let cle = '', buts = []; const ou = {};
+  const nomsDesPlaces = () => buts.forEach((q, i) => met(cibles[i].firstChild, 'opacity', ids.some((id) => ou[id] && Math.abs(ou[id][0] - M.place(q[2])) < M.KL * .8 && Math.abs(ou[id][1] - M.file(q[1])) < .8) ? '0' : '1'));
+  const larg = {}, demi = (id) => { const e = mot[id], k = G.o + G.u + e.textContent; if (!larg[k]) larg[k] = e.offsetWidth / 2 + 3; return larg[k] || 0; };
   function image() {
     if (!mesure()) return;
     const S = suite(), s = S[n] && prepare(S[n]), e = s ? s.avant : S[S.length - 1], [f, x] = s ? phase(s) : [0, -1], hh = !s ? D1 : f || joue || tau ? Math.round(e.t + (s.t - e.t) * (f ? 1 : Math.min(1, tau / 420))) : e.t;
     const h5 = s && !f && hh < s.t ? Math.round(hh / 5) * 5 : hh, gene = s ? s.bouge.map((b) => b[0]) : [], attendues = s ? s.ids || [s.id] : []; let dehors = false;
     ids.forEach((id) => {
-      const p = place(id, e, s, x), l = s && s.par2[id], enPole = !!p && p[0] > M.A0 + .5, roule = !!l && l.some((m) => x >= m.t && x < m.fin), tr = p && en(xy(p[0], p[1])), prise = s && f && s.volant[id] !== undefined;
-      const mienne = prise && (f === 1 || (f === 2 && x < l[l.length - 1].fin)), t = prochain(id, (f === 3 || (l && x >= l[l.length - 1].fin) ? s.t : e.t) - (l && f === 0 ? 1 : f < 2 ? 1 : 0)), g = gene.includes(id);
+      const p = ou[id] = place(id, e, s, x), l = s && s.par2[id], enPole = !!p && p[0] > M.A0 + .5, roule = !!l && l.some((m) => x >= m.t && x < m.fin), tr = p && en(xy(p[0], p[1])), prise = s && f && s.volant[id] !== undefined;
+      const mienne = prise && (f === 1 || (f === 2 && x < l[l.length - 1].fin)), t = prochain(id, f === 3 || (l && x >= l[l.length - 1].fin) ? s.t - (attendues.includes(id) ? 0 : 1) : e.t - (f < 2 ? 1 : 0)), g = gene.includes(id);
       if (p && p[0] < M.RUE && p[1] > -1 && p[1] < M.T + 1) dehors = true;
       met(car[id], 'opacity', p ? '1' : '0'); met(tag[id], 'opacity', p ? '1' : '0');
-      if (p) { met(car[id], 'transform', tr + ' rotate(' + tourne(p[2]).toFixed(1) + 'deg)'); met(tag[id], 'transform', tr); }
+      if (p) met(car[id], 'transform', tr + ' rotate(' + tourne(p[2]).toFixed(1) + 'deg)');
       met(car[id], 'cls', 'at-pc-car' + (roule ? ' is-roule' : '') + (!enPole && t >= J && !g && !mienne ? ' is-plus' : '') + (attendues.includes(id) && s.type !== 'arrivee' && f < 3 ? ' is-vise' : ''));
-      met(mot[id], 'top', G.o === 'v' && G.u < 42 && p && !p[2] && !roule && !enPole ? (Math.round(p[1] / M.LARG - .5) % 2 ? 11 : -11) + 'px' : '0px');
-      met(mot[id], 'txt', mienne ? EQUIPE[s.volant[id]][0] : t >= J ? (t < Infinity ? JOURS[Math.floor(t / J)] : '') : heure(t, FI));
+      const pair = G.u < 42 && p && !roule && !enPole && (G.o === 'v' ? !p[2] && Math.round(p[1] / M.LARG - .5) % 2 + 1 : p[0] < M.RUE && (p[0] < M.RUE / 2 ? 1 : 2)); met(mot[id], 'top', pair ? (pair === 2 ? 11 : -11) + 'px' : '0px');
+      met(mot[id], 'txt', mienne ? EQUIPE[s.volant[id]][0] : t >= J ? (t < Infinity ? JOURS[Math.floor(t / J)] : '') : heure(t));
       met(tag[id], 'cls', 'at-pc-tag' + (mienne ? ' is-conduit' : t < J ? ' is-jour' : '') + (g && f < 3 && !(l && x >= l[l.length - 1].fin) ? ' is-gene' : '') + ((enPole && !mienne) || (!mienne && t === Infinity) ? ' is-pole' : ''));
+      if (p) { const z = xy(p[0], p[1]), w = demi(id); met(tag[id], 'transform', en([Math.max(w, Math.min(G.W - w, z[0])), z[1]])); }
     });
-    met(rue, 'opacity', dehors ? '0' : '1');
+    rue.forEach((r) => met(r, 'opacity', dehors ? '0' : '1'));
+    if (buts.length) nomsDesPlaces();
     const libres = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][s.par2[id].length - 1].fin).length : 0, entree = s && s.type === 'pole' && (f === 3 || (f === 2 && x >= s.par2[s.id][s.par2[s.id].length - 1].fin));
     const partie = s && s.sort && f === 2 && x >= s.par2[s.sort][0].t, partants = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][0].t).length : 0, k = [mode, n, f, joue, h5, libres, partants, entree, partie, G.W, G.H].join();
     if (k === cle) return; const neuf = k.split(',').slice(0, 4).join() !== cle.split(',').slice(0, 4).join(); cle = k;
     $$('[data-at-clock]').forEach((c) => met(c, 'txt', pendule(h5)));
+    const la = s && f ? S[n] : e; met($('#at-pc-nb'), 'txt', String(la.files.reduce((a, l) => a + l.length, 0) + la.poles.filter(Boolean).length));
     const enCours = s && (f === 1 || f === 2), gens = enCours ? s.gens : [];
     POLES.forEach((nn, i) => {
       const ici = s && s.type === 'pole' && s.pole === i, dedans = ici && entree ? s.id : ici && partie ? null : e.poles[i], d = s ? s.fait.filter((q) => q.pole === i).pop() : S.filter((q) => q.type === 'pole' && q.pole === i).pop();
-      const fin = ici && entree ? s.fin : d ? d.fin : V[R[mode].debutPoles[i]].au[1], stop = enCours && s.stop.includes(i), t = dedans && prochain(dedans, hh);
-      met(noms[i].lastChild, 'html', stop ? 'à l’arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu’à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : V[dedans].v.length > 1 && t >= J ? 'pour demain' : 'prête');
+      const fin = ici && entree ? s.fin : d ? d.fin : V[R[mode].debutPoles[i]].au[1], stop = enCours && s.stop.includes(i), q = dedans && V[dedans].v.find((r) => r[0] > hh);
+      met(noms[i].lastChild, 'html', stop ? 'à l\'arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu\'à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : q && q[1] === null ? 'prête' : hh >= D1 || (q && q[1] === i) ? 'pour demain' : 'fini ici');
       met(noms[i], 'cls', 'at-pc-nom' + (stop ? ' is-stop' : '')); met(poles[i], 'cls', 'at-pc-pole' + (stop ? ' is-stop' : '') + (ici && f < 3 ? ' is-vise' : ''));
     });
     EQUIPE.forEach((q, i) => {
       const id = enCours && Object.keys(s.volant).find((c) => s.volant[c] === i), l = id && s.par2[id], pris = gens.includes(i), g = pris && s.guide.indexOf(i); let c = q[2] === null ? ' is-parti' : '', p = posteDe(i);
       if (id && s.type !== 'arrivee' && !(f === 2 && x >= l[l.length - 1].fin)) { const z = place(id, e, s, f === 2 ? x : -1) || [M.RUE / 2, -1]; p = xy(z[0], z[1]); c = f === 2 && x >= l[0].t ? ' is-parti' : ' is-court'; }
-      else if (pris && g >= 0) { p = xy(M.F0 + (g ? -.1 : .3), g ? .1 : (s.par === undefined ? M.T / 2 : M.file(s.par) + M.LARG / 2)); c = ' is-guide'; }
+      else if (pris && g >= 0) { p = xy(M.F0 - .1, s.bord[g]); c = ' is-guide'; }
       met(points[i], 'transform', en(p)); met(points[i], 'cls', 'at-pc-qui' + c);
-      met(lignes[i], 'cls', pris ? 'is-pris' : ''); met(lignes[i].lastChild, 'txt', !pris ? q[1] : g >= 0 && !id ? (i === KARIM ? 'guide' : 'tient la rue') : V[id].s);
+      met(lignes[i], 'cls', pris ? 'is-pris' : ''); met(lignes[i].lastChild, 'txt', !pris ? (retenu(i, hh) ? TIENT[i][2] : q[1]) : g >= 0 && !id ? (i === KARIM ? 'guide' : 'tient la rue') : V[id].s);
     });
     const co = $('#at-pc-combien'); met(co, 'txt', gens.length ? gens.length + NB + 'sur' + NB + '9 ' + (gens.length > 1 ? 'arrêtés' : 'arrêté') : s ? 'au travail' : ''); met(co, 'cls', gens.length === 9 ? 'is-tous' : gens.length ? 'is-qq' : '');
-    const but = s && mode === 'sortie' && enCours ? s.type === 'arrivee' ? s.remis[0] : s.sort ? s.remis.find((q) => q[0] === s.sort) : null : null; cible.hidden = !but;
-    if (but) cible.style.transform = en(xy(M.place(but[2]), M.file(but[1]))) + ' rotate(' + tourne(0) + 'deg)';
+    buts = s && mode === 'sortie' && enCours ? s.remis.filter((q) => f === 1 || x < s.par2[q[0]][s.par2[q[0]].length - 1].fin) : [];
+    cibles.forEach((c, i) => { const q = buts[i]; c.hidden = !q; if (!q) return; c.style.transform = en(xy(M.place(q[2]), M.file(q[1]))); met(c.firstChild, 'txt', EQUIPE[s.volant[q[0]]][0]); }); nomsDesPlaces();
     if (neuf) { dire(s, f); barres(); }
   }
   function dire(s, f) {
-    const e = $('#at-pc-now'), nb = s ? s.bouge.length : 0, r = R[mode]; let a, b, c, d, cl = '';
-    if (!s) { a = heure(D1); b = 'La journée est finie'; c = pl(r.total, 'voiture') + ' sorties dans la rue'; d = r.arrets ? 'Toute l’équipe arrêtée ' + r.arrets + NB + 'fois' : 'Jamais plus de ' + r.max + NB + 'personnes'; cl = r.arrets ? '' : 'is-bien'; } else {
+    const e = $('#at-pc-now'), nb = s ? s.bouge.length : 0, r = R[mode]; let a, b, c, d, cl = ''; e.setAttribute('aria-live', joue ? 'off' : 'polite');
+    if (!s) { a = heure(D1); b = 'La journée est finie'; c = pl(r.total, 'sortie') + ' pour rien'; d = r.arrets ? 'Toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'Jamais plus de ' + r.max + NB + 'personnes'; cl = r.arrets ? '' : 'is-bien'; } else {
       a = heure(s.t); b = s.type === 'rendues' ? pl(s.ids.length, 'client') + ' au comptoir' : nom(s.id);
       c = s.type === 'arrivee' ? V[s.id].dit : s.type === 'rendues' ? 'repartent avec leur voiture' : 'entre au pôle' + NB + (s.pole + 1) + ', ' + POLES[s.pole];
-      if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d’autre à bouger'; cl = 'is-bien'; } else d = f === 1 || f === 2 ? (s.stop.length ? nb + '<i>' + NB + 'voitures</i>' : pl(nb, 'voiture')) + NB + 'dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l’arrêt' : '') : pl(nb, 'voiture') + ' à sortir d’abord';
+      if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d\'autre à bouger'; cl = 'is-bien'; } else if (f === 3) d = pl(nb, 'autre') + (nb > 1 ? ' sorties et remises' : ' sortie et remise'); else d = f === 1 || f === 2 ? pl(nb, 'autre') + ' dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l\'arrêt' : '') : pl(nb, 'voiture') + ' à sortir d\'abord';
     }
     const h = '<time>' + a + '</time><b>' + b + '</b><span>' + c + '</span><em class="' + cl + '">' + d + '</em>'; if (e._h !== h) { e._h = h; e.innerHTML = h; }
-    go.innerHTML = joue ? '<span>Pause</span>' : !s ? '<span>' + (mode === 'fil' ? '<i>Même après-midi, </i>bien garées' : 'Recommencer') + '</span>' : '<span>' + (n || tau ? 'Continuer' : 'Dérouler<i> l’après-midi</i>') + '</span>';
+    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer<u>, </u></i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
     frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (s ? a + ', ' + b + ' ' + c + ', ' + d : a + ', ' + b).replace(/<[^>]*>/g, ''));
   }
   const pc = (t) => (t - D0) / (D1 - D0) * 100; let cols = [];
@@ -11604,15 +11636,17 @@ svg{display:block}
     if (avant !== m || !cols.length) fabrique();
     $$('#at-pc-mode button').forEach((b) => { const on = b.dataset.m === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); arret();
   }
-  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l’équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode || n || tau) aller(b.dataset.m, 0, true); }); });
+  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode || n || tau) aller(b.dataset.m, 0, true); }); });
   go.addEventListener('click', () => {
     if (performance.now() - clic < 350) return; clic = performance.now();
-    if (joue) { arret(); return; } if (fini()) { aller(mode === 'fil' ? 'sortie' : 'fil', 0, true); glisse = setTimeout(() => { plan.classList.remove('is-glisse'); lire(); }, 1100); return; } lire();
+    if (joue) { arret(); return; } if (fini()) aller(mode === 'fil' ? 'sortie' : 'fil', 0, true); else { clearTimeout(glisse); plan.classList.remove('is-glisse'); }
+    lire();
   });
-  let tient = false; const suivre = (e) => { const k = sous(e); if (k !== n || tau) aller(mode, k, true); };
-  frise.addEventListener('pointerdown', (e) => { tient = true; try { frise.setPointerCapture(e.pointerId); } catch (_) {  } suivre(e); });
-  frise.addEventListener('pointermove', (e) => { if (tient) suivre(e); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((k) => frise.addEventListener(k, () => { tient = false; }));
+  let tient = null; const suivre = (e) => { const k = sous(e); if (k !== n || tau) aller(mode, k, true); };
+  frise.addEventListener('pointerdown', (e) => { if (e.button) return; tient = { x: e.clientX, on: e.pointerType === 'mouse' }; if (tient.on) { try { frise.setPointerCapture(e.pointerId); } catch (_) {  } suivre(e); } });
+  frise.addEventListener('pointermove', (e) => { if (!tient || (!tient.on && Math.abs(e.clientX - tient.x) < 6)) return; tient.on = true; suivre(e); });
+  frise.addEventListener('pointerup', (e) => { if (tient) suivre(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'click'].forEach((k) => frise.addEventListener(k, () => { tient = null; frise.blur(); }));
   frise.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 3, PageDown: -3 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? suite().length : d ? n + d : null; if (k === null) return; e.preventDefault(); aller(mode, k, true); });
   $('#at-pc-heures').innerHTML = [14, 15, 16, 17, 18].map((h) => '<em style="left:' + pc(h * 60) + '%">' + h + NB + 'h</em>').join('');
   const piles = () => { const q = ($('#at-pc-cols').clientWidth || 0) * 15 / (D1 - D0), w = Math.max(7, Math.min(16, Math.floor((q - 3.5) / 1.5))); if (q) { frise.style.setProperty('--pile', w + 'px'); frise.style.setProperty('--pas', w + 3 + 'px'); } };
