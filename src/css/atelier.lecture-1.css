@@ -13,11 +13,12 @@
               l   trois colonnes, celle de l'atelier plus large : trois lignes par carte, les échéances rangées à droite.
                   Dès 1006 px de zone, quatre colonnes : les départs | ce qui est fini.
    La carte   toujours les mêmes places : quelle voiture (le nom, la plaque), où elle en est (l'étape, l'attente, le retour),
-              chez qui, quelle prestation, pour quand. Les icônes de famille, le drapeau et la clé du bureau s'effacent :
-              la couleur du groupe et les mots le disent déjà.
+              chez qui, quelle prestation, pour quand. Deux icônes de l'ordinateur s'effacent, celle du coin de la carte (la famille
+              ou l'état) et le drapeau de l'échéance : la couleur du groupe et les mots le disent déjà.
    Départs    un tableau d'horaires, pas des cartes : l'heure annoncée une fois, ses voitures, une pastille à la couleur de leur état.
    Filtre     un groupe vidé garde sa place et s'éteint ; sur téléphone il disparaît, le sommaire dit son zéro.
-   Tiroir     une feuille posée au bas de la zone ; dès 600 px, deux pages côte à côte, sans défiler (le téléphone couché défile).
+   Tiroir     une feuille posée au bas de la zone ; dès 600 px, deux pages côte à côte. Au pliable et sur tablette elle tient sans
+              défiler ; sur téléphone et dans une fenêtre basse elle peut défiler, la croix reste en haut.
    Seuils     largeur utile (at) : 476 px deux colonnes sur grand téléphone ; 768 px (zone de 800) les titres tiennent sur une ligne,
               l'heure passe à gauche de ses voitures, terminées et rendues tiennent sur deux lignes ; 824 px la plaque de la rendue
               monte à côté de son nom ; 974 px la quatrième colonne.
