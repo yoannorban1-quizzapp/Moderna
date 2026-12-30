@@ -5165,7 +5165,7 @@ svg{display:block}
   .player.is-read[data-read="s"] .at-pc-eq ul{gap:12px 8px;margin-top:10px}
   .player.is-read[data-read="s"] .at-pc-lect{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 calc(var(--at-g)*-1) -10px;padding:8px var(--at-g) 9px;border-top:1px solid var(--line);background:#141417}
   .player.is-read[data-read="s"] .at-pc-now{min-height:42px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-  .player.is-read[data-read="s"] .at-pc-now>span{display:none}
+  .player.is-read[data-read="s"] .at-pc-now :is(span,u){display:none}
   .player.is-read[data-read="s"] .screen[data-product="atelier"] .at-pc-go{padding-inline:18px}
   .player.is-read[data-read="s"] .at-pc-go i{display:none}
   .player.is-read[data-read="s"] .at-pc-go .at-pc-court{display:inline}
@@ -5175,7 +5175,7 @@ svg{display:block}
   .player.is-read[data-read="s"] .at-pc-eq ul{gap:8px;margin-top:8px}
 }
 @media (max-width:374px){
-  .player.is-read[data-read="s"] .at-pc-go u{display:none}
+  .player.is-read[data-read="s"] .at-pc-go .at-pc-court{display:none}
 }
 @media (max-width:349px){
   .player.is-read[data-read="s"] .at-pc-mode button{column-gap:6px;padding-inline:7px 4px}
@@ -5185,6 +5185,7 @@ svg{display:block}
 .player.is-read [data-serre] .at-pc-nom{font-size:12px;letter-spacing:-.02em}
 .player.is-read [data-serre] .at-pc-nom i:not(.at-pc-fin){display:none}
 .player.is-read [data-serre] .at-pc-nom .at-pc-fin{display:inline}
+.player.is-read [data-serre][data-o="h"] .at-pc-nom u{display:none}
 .player.is-read [data-serre][data-o="h"] .at-pc-tag i{padding:2.5px 4px;letter-spacing:-.02em}
 @media (max-height:511px) and (min-width:560px){
   .player.is-read[data-read] .at-pc{display:grid;height:auto;min-height:0;grid-template:auto auto 1fr / minmax(0,min(calc((var(--view-h) - 34px)*1.36),calc(var(--view-w) - 288px))) minmax(0,1fr);grid-template-areas:"plan tete" "plan cote" "temps cote";gap:6px 14px}
@@ -5291,7 +5292,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 .at-pc-now b{font-size:18px;font-weight:600;line-height:24px}
 .at-pc-now span{grid-column:1/-1;font-size:14px;line-height:1.35;color:var(--text-2)}
 .at-pc-now em{grid-column:1/-1;font-style:normal;font-size:14px;line-height:1.35;font-weight:600;color:var(--warn)}
-.at-pc-now i{font-style:normal}
+.at-pc-now :is(i,u){font-style:normal;text-decoration:none}
 .at-pc-now em.is-rien{color:var(--text-2);font-weight:500}
 .at-pc-now em.is-bien{color:var(--ok)}
 .at-pc-eq{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
@@ -5307,7 +5308,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 .at-pc-eq li.is-pris :is(b,span){color:var(--warn)}
 .at-pc-eq li.is-pris::before{background:var(--warn);box-shadow:0 0 0 3px rgba(255,184,107,.26)}
 .screen[data-product="atelier"] .at-pc-go{height:54px;font-size:16.5px;font-weight:600}
-.at-pc-go :is(i,u){font-style:normal;text-decoration:none}
+.at-pc-go :is(i,u),.at-pc-nom u{font-style:normal;text-decoration:none}
 .at-pc-go .at-pc-court{display:none}
 .at-pc-go span{display:inline-block}
 .at-pc-go span::first-letter{text-transform:uppercase}
@@ -7219,7 +7220,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="Un exemple&nbsp;: 27 sorties si l'on gare comme elles arrivent, 8 au mieux. Votre cour est sans doute entre les deux. À mesurer&nbsp;: les sorties, les gens, le temps.">
+<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="Un exemple&nbsp;: 27 sorties si on les gare comme elles arrivent, 9 si on les range. Votre cour est sans doute entre les deux. À mesurer&nbsp;: sorties, gens, temps.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -11802,12 +11803,12 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     f8: { n: 'Ferrari F8 Tributo', s: 'F8', k: 'sport', c: '#C4121F', v: [[H(13, 45), 0, 45], [H(17, 30), null]] },
     t4s: { n: 'Porsche Taycan 4S', s: 'Taycan 4S', k: 'gt', c: '#86AFC6', v: [[H(14), 2, 240]] },
     db11: { n: 'Aston Martin DB11', s: 'DB11', k: 'gt', c: '#8B9298', v: [[H(10, 0, 1), 3]] },
-    rr: { n: 'Range Rover', s: 'Range Rover', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
+    rr: { n: 'Range Rover', s: 'Range', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
     xc90: { n: 'Volvo XC90', s: 'XC90', k: 'suv', c: '#E6E8EA', v: [[H(15), 1, 180]] },
     mini: { n: 'Mini Cooper S', s: 'Mini', k: 'mini', c: '#22513F', v: [[H(18), null]] },
     g: { n: 'Mercedes Classe G', s: 'Classe G', k: 'g', c: '#2A2C2B', v: [[H(15, 0, 1), 1]] },
     vito: { n: 'Mercedes Classe V', s: 'Classe V', k: 'van', c: '#17181A', v: [[H(16, 45), 0, 0], [H(8, 0, 1), 0]] },
-    pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(8, 0, 1), 2]] },
+    pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(11, 0, 1), 2]] },
     macan: { n: 'Porsche Macan', s: 'Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] },
     evoque: { n: 'Range Rover Evoque', s: 'Evoque', k: 'suv', c: '#6E7A76', v: [[H(8, 0, 2), 1]] },
     cs: { n: 'Mercedes Classe S', s: 'Classe S', k: 'berline', c: '#3A3D44', v: [[H(9, 0, 2), 3]] },
@@ -11869,10 +11870,28 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       const s = { t: e.t, type: e.type, pole: e.pole, id: e.id, fin: e.fin, de: [a.q, a.k], droit: a.droit, par: a.par, bouge: a.bouge, sort: Y, gens };
       s.remis = remettre(a.bouge.concat(Y ? [[Y, -1]] : [])); s.files = copie(); s.poles = poles.slice(); suite.push(s);
     }
-    return { debut, debutPoles, suite, total, max, casse, vus, files };
+    return { debut, debutPoles, suite, total, max, casse, vus, files, matin: matin(files, poles) };
   }
-  const PLAN = {"debut":[2,1,6,1,6,2,6,4,4,0,1,2,5,2,1,6,7,3,4,5],"suite":{"0:urus":[7,2],"1:cgt":[3,3],"1:evoque":[1,3],"1:m3":[1,4],"2:grec":[2,1],"3:f8":[0,2],"4:cul":[2,3],"4:tgts":[2,5],"5:m4":[1,1],"6:f8":[0,1],"6:rr":[6,0],"7:etron":[1,4],"8:rr":[6,3],"8:f8":[3,4],"8:m3":[4,3],"9:pana":[3,3],"9:m4":[3,5]}};
-  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,2,2],["f8",2,1,1,33],["urus",3,0,2,41]],[["t4s",0,1,1,0],["evoque",0,0,0,3],["cgt",0,0,1,6],["m3",1,0,9,10],["t4s",2,1,1,26],["cgt",3,0,1,37],["evoque",3,0,0,40],["m3",3,0,9,51]],[["grec",5,0,0,0]],[["rr",0,1,1,0],["f8",1,0,1,0],["rr",2,1,1,21],["f8",3,0,1,35]],[["xc90",0,1,2,0],["cul",0,0,-9,3],["cs",0,0,2,6],["tgts",1,0,-9,10],["xc90",2,1,2,27],["cs",3,0,2,39],["cul",3,1,-9,36],["tgts",3,0,-9,51]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["f8",0,1,1,3],["rr",1,0,-9,4],["m3",2,0,1,25],["rr",3,1,-9,40],["f8",3,1,1,50]],[["etron",5,0,0,0]],[["m4",0,0,2,0],["f8",0,1,3,3],["rr",0,1,1,6],["m3",1,0,-9,8],["m4",2,0,2,23],["rr",3,1,1,39],["m3",3,1,-9,44],["f8",3,1,3,43]],[["vito",0,1,1,0],["pana",0,0,2,3],["m4",1,0,-9,6],["vito",2,1,1,26],["pana",3,0,2,36],["m4",3,0,-9,45]],[["f8",4,0,9,0],["urus",4,0,9,6],["m3",4,0,9,16],["rr",4,0,9,32]],[["mini",4,0,9,0],["m4",4,0,9,12]]]};
+
+  const MATIN = [];
+  Object.keys(V).forEach((id) => V[id].v.forEach((x) => { if (x[0] >= J && x[0] <= H(12, 0, 1)) MATIN.push({ t: x[0], id, pole: x[1] }); }));
+  MATIN.sort((a, b) => a.t - b.t || (a.pole === null ? 9 : a.pole) - (b.pole === null ? 9 : b.pole));
+  function matin(files18, poles18) {
+    const files = files18.map((f) => f.slice()), poles = poles18.slice(), suite = []; let total = 0;
+    MATIN.forEach((e) => {
+      const de = poles.indexOf(e.id), q = files.findIndex((f) => f.includes(e.id)), Y = e.pole === null ? null : poles[e.pole]; let n;
+      if (Y === e.id) return;
+      if (e.pole === null) n = files[q].length - 1 - files[q].indexOf(e.id);
+      else if (de >= 0) { n = [e.pole, de].reduce((s, p) => s + Math.min(files[2 * p].length, files[2 * p + 1].length), 0); poles[de] = null; }
+      else n = acces(files, e.id, e.pole, !!Y).cout;
+      if (q >= 0) files[q] = files[q].filter((id) => id !== e.id);
+      if (e.pole !== null) { poles[e.pole] = e.id; if (Y) files.find((f) => f.length < PROF).push(Y); }
+      total += n; suite.push({ t: e.t, id: e.id, pole: e.pole, n });
+    });
+    return { total, suite };
+  }
+  const PLAN = {"debut":[3,4,7,4,2,3,4,4,7,0,7,3,1,4,2,1,3,6,2,1],"suite":{"0:urus":[6,4],"1:pana":[2,4],"1:vito":[5,1],"1:m3":[5,4],"2:grec":[4,5],"3:m3":[6,5],"3:f8":[3,1],"4:cs":[2,0],"4:cul":[3,2],"4:tgts":[1,5],"5:m4":[5,3],"6:m4":[0,4],"6:rr":[0,3],"7:etron":[3,2],"8:rr":[5,1],"8:m3":[1,1],"9:rr":[4,4],"9:m3":[6,5],"9:m4":[7,4]}};
+  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,1,2],["f8",2,1,1,33],["urus",3,0,1,37]],[["t4s",0,1,3,0],["vito",0,0,3,3],["pana",0,1,0,6],["m3",1,0,1,8],["t4s",2,1,3,27],["vito",3,0,3,28],["m3",3,0,1,40],["pana",3,1,0,42]],[["grec",5,0,0,0]],[["rr",0,0,1,0],["m3",0,1,2,3],["f8",1,0,-9,4],["rr",2,0,1,26],["m3",3,1,2,41],["f8",3,1,-9,40]],[["xc90",0,0,0,0],["cul",0,0,3,3],["cs",0,1,2,6],["tgts",1,1,0,10],["xc90",2,0,0,30],["cs",3,1,2,37],["cul",3,0,3,43],["tgts",3,1,0,49]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["m4",0,1,2,3],["rr",1,0,-9,4],["m3",2,0,1,26],["rr",3,1,-9,40],["m4",3,1,2,45]],[["etron",5,0,0,0]],[["m4",0,0,1,0],["rr",0,0,-9,3],["m3",1,1,1,6],["m4",2,0,1,26],["rr",3,0,-9,36],["m3",3,1,1,43]],[["vito",0,1,0,0],["m3",0,0,-9,3],["rr",0,0,2,6],["rr",3,0,2,42],["m4",1,0,1,8],["vito",2,1,0,31],["m4",3,0,1,49],["m3",3,1,-9,51]],[["rr",4,0,9,0],["f8",4,0,9,18],["urus",4,0,9,38],["m3",4,0,-9,20]],[["mini",4,0,9,0],["m4",4,0,9,6]]]};
   const api = { J, H, FILES, PROF, POLES, V, ORDRE, FAITS, PLAN, BALLETS, derouler, prochain, acces };
   if (root.MO) root.MO.parc = api; else root.PARC = api;
 })(typeof window === 'undefined' ? globalThis : window);
@@ -12059,20 +12078,21 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       const pair = G.u < 42 && p && !roule && !enPole && (G.o === 'v' ? !p[2] && Math.round(p[1] / M.LARG - .5) % 2 + 1 : p[0] < M.RUE && (p[0] < M.RUE / 2 ? 1 : 2)); met(mot[id], 'top', pair ? (pair === 2 ? 11 : -11) + 'px' : '0px');
       met(mot[id], 'txt', mienne ? EQUIPE[s.volant[id]][0] : t >= J ? (t < Infinity ? JOURS[Math.floor(t / J)] : '') : heure(t));
       met(tag[id], 'cls', 'at-pc-tag' + (mienne ? ' is-conduit' : t < J ? ' is-jour' : '') + (g && f < 3 && !(l && x >= l[l.length - 1].fin) ? ' is-gene' : '') + ((enPole && !mienne) || (!mienne && t === Infinity) ? ' is-pole' : ''));
-      if (p) { const z = xy(p[0], p[1]), w = demi(id); met(tag[id], 'transform', en([Math.max(w, Math.min(G.W - w, z[0])), z[1]])); }
+      if (p) { const z = xy(p[0], p[1]), w = demi(id), g = Math.max(w, Math.min(G.W - w, z[0])) - z[0], l = G.o === 'v' && p[0] < M.RUE ? Math.max(0, G.u * M.KL / 2 - w) : G.W; met(tag[id], 'transform', en([z[0] + Math.max(-l, Math.min(l, g)), z[1]])); }
     });
     rue.forEach((r) => met(r, 'opacity', dehors ? '0' : '1'));
     if (buts.length) nomsDesPlaces();
     const libres = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][s.par2[id].length - 1].fin).length : 0, entree = s && s.type === 'pole' && (f === 3 || (f === 2 && x >= s.par2[s.id][s.par2[s.id].length - 1].fin));
-    const partie = s && s.sort && f === 2 && x >= s.par2[s.sort][0].t, partants = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][0].t).length : 0, k = [mode, n, f, joue, h5, libres, partants, entree, partie, G.W, G.H].join();
+    const la = e.files.reduce((a, l) => a + l.length, 0) + e.poles.filter(Boolean).length + (!s || !f ? 0 : s.type === 'arrivee' ? +(f === 3 || x >= 0) : s.type === 'rendues' ? -s.ids.filter((id) => f === 3 || (f === 2 && x >= s.par2[id][s.par2[id].length - 1].fin)).length : 0);
+    const partie = s && s.sort && f === 2 && x >= s.par2[s.sort][0].t, partants = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][0].t).length : 0, k = [mode, n, f, joue, h5, libres, partants, entree, partie, la, G.W, G.H].join();
     if (k === cle) return; const neuf = k.split(',').slice(0, 4).join() !== cle.split(',').slice(0, 4).join(); cle = k;
     $$('[data-at-clock]').forEach((c) => met(c, 'txt', pendule(h5)));
-    const la = s && f ? S[n] : e; met($('#at-pc-nb'), 'txt', String(la.files.reduce((a, l) => a + l.length, 0) + la.poles.filter(Boolean).length));
+    met($('#at-pc-nb'), 'txt', String(la));
     const enCours = s && (f === 1 || f === 2), gens = enCours ? s.gens : [];
     POLES.forEach((nn, i) => {
       const ici = s && s.type === 'pole' && s.pole === i, dedans = ici && entree ? s.id : ici && partie ? null : e.poles[i], d = s ? s.fait.filter((q) => q.pole === i).pop() : S.filter((q) => q.type === 'pole' && q.pole === i).pop();
       const fin = ici && entree ? s.fin : d ? d.fin : V[R[mode].debutPoles[i]].au[1], stop = enCours && s.stop.includes(i), q = dedans && V[dedans].v.find((r) => r[0] > hh);
-      met(noms[i].lastChild, 'html', stop ? 'à l\'arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu\'à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : q && q[1] === null ? 'prête' : hh >= D1 || (q && q[1] === i) ? 'pour demain' : 'fini ici');
+      met(noms[i].lastChild, 'html', stop ? 'à l\'arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu\'à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : q && q[1] === null ? 'prête' : hh >= D1 || (q && q[1] === i) ? '<u>pour </u>demain' : 'fini ici');
       met(noms[i], 'cls', 'at-pc-nom' + (stop ? ' is-stop' : '')); met(poles[i], 'cls', 'at-pc-pole' + (stop ? ' is-stop' : '') + (ici && f < 3 ? ' is-vise' : ''));
     });
     EQUIPE.forEach((q, i) => {
@@ -12082,21 +12102,21 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       met(points[i], 'transform', en(p)); met(points[i], 'cls', 'at-pc-qui' + c);
       met(lignes[i], 'cls', pris ? 'is-pris' : ''); met(lignes[i].lastChild, 'txt', !pris ? (retenu(i, hh) ? TIENT[i][2] : q[1]) : g >= 0 && !id ? (i === KARIM ? 'guide' : 'tient la rue') : V[id].s);
     });
-    const co = $('#at-pc-combien'); met(co, 'txt', gens.length ? gens.length + NB + 'sur' + NB + '9 ' + (gens.length > 1 ? 'arrêtés' : 'arrêté') : s ? 'au travail' : ''); met(co, 'cls', gens.length === 9 ? 'is-tous' : gens.length ? 'is-qq' : '');
+    const co = $('#at-pc-combien'); met(co, 'txt', gens.length ? gens.length + NB + 'sur' + NB + '9 ' + (gens.length > 1 ? 'arrêtés' : 'arrêté') : s ? 'au travail' : R[mode].arrets ? 'arrêtée ' + R[mode].arrets + NB + 'fois au complet' : 'jamais plus de ' + R[mode].max + NB + 'arrêtés'); met(co, 'cls', gens.length === 9 || (!s && R[mode].arrets) ? 'is-tous' : gens.length ? 'is-qq' : '');
     buts = s && mode === 'sortie' && enCours ? s.remis.filter((q) => f === 1 || x < s.par2[q[0]][s.par2[q[0]].length - 1].fin) : [];
     cibles.forEach((c, i) => { const q = buts[i]; c.hidden = !q; if (!q) return; c.style.transform = en(xy(M.place(q[2]), M.file(q[1]))); met(c.firstChild, 'txt', EQUIPE[s.volant[q[0]]][0]); }); nomsDesPlaces();
     if (neuf) { dire(s, f); barres(); }
   }
   function dire(s, f) {
     const e = $('#at-pc-now'), nb = s ? s.bouge.length : 0, r = R[mode]; let a, b, c, d, cl = ''; e.setAttribute('aria-live', joue ? 'off' : 'polite');
-    if (!s) { a = heure(D1); b = 'La journée est finie'; c = pl(r.total, 'sortie') + ' pour rien'; d = r.arrets ? 'Toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'Jamais plus de ' + r.max + NB + 'personnes'; cl = r.arrets ? '' : 'is-bien'; } else {
+    if (!s) { a = heure(D1); b = 'La journée est finie'; c = mode === 'fil' ? 'chacune là où il restait une place' : 'la cour est rangée pour mardi'; d = 'demain matin' + NB + ': ' + pl(r.matin.total, 'sortie') + '<u> pour rien</u>'; cl = mode === 'fil' ? '' : 'is-bien'; } else {
       a = heure(s.t); b = s.type === 'rendues' ? pl(s.ids.length, 'client') + ' au comptoir' : nom(s.id);
       c = s.type === 'arrivee' ? V[s.id].dit : s.type === 'rendues' ? 'repartent avec leur voiture' : 'entre au pôle' + NB + (s.pole + 1) + ', ' + POLES[s.pole];
       if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d\'autre à bouger'; cl = 'is-bien'; } else if (f === 3) d = pl(nb, 'autre') + (nb > 1 ? ' sorties et remises' : ' sortie et remise'); else d = f === 1 || f === 2 ? pl(nb, 'autre') + ' dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l\'arrêt' : '') : pl(nb, 'voiture') + ' à sortir d\'abord';
     }
     const h = '<time>' + a + '</time><b>' + b + '</b><span>' + c + '</span><em class="' + cl + '">' + d + '</em>'; if (e._h !== h) { e._h = h; e.innerHTML = h; }
-    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer<u>, </u></i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
-    frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (s ? a + ', ' + b + ' ' + c + ', ' + d : a + ', ' + b).replace(/<[^>]*>/g, ''));
+    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer, </i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
+    frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (a + ', ' + b + (s ? ' ' : ', ') + c + ', ' + d).replace(/<[^>]*>/g, ''));
   }
   const pc = (t) => (t - D0) / (D1 - D0) * 100; let cols = [];
   function fabrique() {
@@ -12112,7 +12132,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   function tic(ts) {
     if (!joue) { image0 = 0; return; } const s = suite()[n]; if (!s) { arret(); return; }
     prepare(s); tau += Math.min(50, ts - prev) * (n < 3 ? 1 : 1.5) * (calme() ? .8 : 1); prev = ts;
-    if (tau >= s.duree) { n++; tau = 0; if (fini()) { joue = false; image(); image0 = 0; return; } }
+    if (tau >= s.duree) { n++; tau = 0; if (fini()) { joue = false; clic = ts + 250; image(); image0 = 0; return; } }
     image(); image0 = requestAnimationFrame(tic);
   }
   function arret() { joue = false; if (image0) cancelAnimationFrame(image0); image0 = 0; image(); }
@@ -12123,9 +12143,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     if (avant !== m || !cols.length) fabrique();
     $$('#at-pc-mode button').forEach((b) => { const on = b.dataset.m === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); arret();
   }
-  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode || n || tau) aller(b.dataset.m, 0, true); }); });
-  go.addEventListener('click', () => {
-    if (performance.now() - clic < 350) return; clic = performance.now();
+  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode) aller(b.dataset.m, n, true); }); });
+  go.addEventListener('click', (ev) => {
+    if (ev.timeStamp - clic < 350) return; clic = ev.timeStamp;
     if (joue) { arret(); return; } if (fini()) aller(mode === 'fil' ? 'sortie' : 'fil', 0, true); else { clearTimeout(glisse); plan.classList.remove('is-glisse'); }
     lire();
   });
