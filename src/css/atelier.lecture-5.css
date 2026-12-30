@@ -9,17 +9,20 @@
               Une voiture (.at-tc) est une grille à son tour : le nom, la plaque et l'état ; le poste et la prestation ; ses mesures.
    Une mesure toujours la même forme, de la page à la fiche : l'intitulé, le nombre seul, en grand, ce qui l'explique dessous ou à droite,
               puis sa barre. Bleu, le travail ; orange, l'attente et le dépassement ; un trait blanc, la durée prévue. Une seule
-              attente est en orange, celle qui dure encore. Les deux grandes barres ont la même échelle, 2 h 14 (scale5() dans atelier.js).
+              attente est en orange, celle qui dure encore. Les barres d'attente et celle des 2 h 14 ont la même échelle : --w, posé
+              par scale5() dans atelier.js, est une part de 2 h 14, et les deux colonnes gardent toujours la même largeur utile.
    Ordre      les mesures et les voitures n'ont aucune commande : seul « Terminer quand même » prend le focus, le déplacement des blocs
               ne change donc rien à l'ordre de tabulation. Trois compositions, selon la largeur utile (conteneur at) :
               dès 540 px    (m, l) l'explication à droite du nombre ; chaque voiture sur trois colonnes, les mêmes pour toutes ; le bouton
                             de la Giulia à droite de son alerte. La mention de la tête passe à droite du titre en l.
               moins         (téléphone, s) les deux mesures restent côte à côte, l'explication sous le nombre ; une voiture sur deux
                             colonnes ; le bouton sur toute la largeur, juste sous l'alerte, les détails de la Giulia après lui.
-              couché        (moins de 480 px de haut) les deux mesures se resserrent pour tenir au-dessus du fondu.
+              bas           (fenêtre de moins de 560 px de haut : le pliable sous la barre d'un navigateur, le téléphone couché) les deux
+                            mesures se resserrent ; couché, la mention passe à droite du titre dès 640 px de fenêtre.
    Close      la Giulia terminée passe au vert, sans message éphémère : la carte dit déjà l'heure et le motif (son étiquette aussi).
    Tient      de 320 à 1047 px de large. « Terminer quand même » est dans le premier regard dès 829 × 560, 690 × 700 et 390 × 760 ; il
-              faut défiler pour l'atteindre à 360 × 640 et téléphone couché, où les deux mesures, elles, se voient en entier.
+              faut défiler pour l'atteindre à 360 × 640 et téléphone couché, où les deux mesures, elles, se voient en entier (dès
+              640 × 360).
    ============================================================================= */
 /* ---------- Le gabarit ---------- */
 .player.is-read .at-track{flex:none;gap:0;grid-template:"att dur" auto ". ." var(--at-gap) "giulia giulia" auto ". ." var(--at-gap) "xc90 xc90" auto "mini mini" auto "gts gts" auto ". ." 12px "pied pied" auto / minmax(0,1fr) minmax(0,1fr)}
@@ -114,9 +117,10 @@
 /* ---------- Moins de 540 px de largeur utile : le téléphone debout ---------- */
 @container at (max-width:539px){
   .player.is-read .at-head:has(+.at-track) .at-title{max-width:12.2em;text-wrap:wrap}
-  /* les deux mesures : l'explication sous le nombre, sur deux lignes des deux côtés, et les deux barres à la même hauteur */
+  /* les deux mesures : l'explication sous le nombre, sur deux lignes des deux côtés, et les deux barres à la même hauteur.
+     Les marges changent de côté mais leur somme est la même à gauche et à droite : même largeur utile, donc même échelle */
   .player.is-read .at-ref{padding:12px 8px 13px var(--at-pad)}
-  .player.is-read .at-ref:nth-child(1){padding-inline:12px var(--at-pad)}
+  .player.is-read .at-ref:nth-child(1){padding-inline:10px 12px}
   .player.is-read .at-ref .eyebrow{--coupe:block;max-width:150px;min-height:32px;text-wrap:balance}
   .player.is-read .at-ref-v{display:block}
   .player.is-read :is(.at-ref-v,.at-ref-list){margin-top:4px}
@@ -153,6 +157,13 @@
   .player.is-read #at-giulia .at-tc-r dd{--coupe:inline;padding:0;font-weight:500;color:var(--text)}
   .player.is-read #at-giulia .at-tc-r dd b{display:inline;font-size:inherit;line-height:inherit}
 }
+/* fenêtre de 360 à 389 px : un rien plus serrées, les lignes sous les barres tiennent sans se couper */
+@container at (min-width:336px) and (max-width:365px){
+  .player.is-read .at-ref{padding-right:5px}
+  .player.is-read .at-ref:nth-child(1){padding-inline:9px 10px}
+  .player.is-read .at-ref-list li:not(.is-warn),.player.is-read .at-ref-s{gap:4px;font-size:12.5px;letter-spacing:-.02em}
+  .player.is-read .at-ref-list li:not(.is-warn) b{min-width:35px}
+}
 /* moins de 360 px de fenêtre : les intitulés sur deux lignes finissent à la même hauteur, juste au-dessus de leurs nombres */
 @container at (max-width:335px){
   .player.is-read .at-ref .eyebrow{letter-spacing:.02em}
@@ -161,21 +172,30 @@
 }
 @container at (max-width:311px){
   .player.is-read .at-head:has(+.at-track) .eyebrow{--coupe:block}
-  .player.is-read .at-ref:nth-child(2){padding-right:6px}
+  .player.is-read .at-ref{padding-right:6px}
+  .player.is-read .at-ref:nth-child(1){padding-inline:8px 12px}
   .player.is-read .at-ref-list li.is-warn small{font-size:12.5px}
   .player.is-read :is(#at-giulia,.at-track-l>:nth-child(3)) .at-tc-p .at-sep:last-of-type{--coupe:block}
 }
 
-/* ---------- Téléphone couché : les deux mesures tiennent au-dessus du fondu ---------- */
-@media (max-height:479px){
+/* ---------- Fenêtre basse : le pliable sous la barre d'un navigateur, le téléphone couché. Les deux mesures se resserrent ---------- */
+@media (max-height:559px){
   @container at (min-width:540px){
     .player.is-read .at-ref{padding-block:10px 11px}
     .player.is-read :is(.at-ref-v,.at-ref-list){margin-top:2px}
     .player.is-read :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:36px}
     .player.is-read :is(.at-ref-bar,.at-ref-s),.player.is-read .at-ref-list li.is-warn::before{margin-top:7px}
     .player.is-read .at-ref-list li.is-warn{margin-bottom:5px}
+    .player.is-read .at-ref-list li.is-warn span{line-height:17px}
     .player.is-read .at-ref-list li:not(.is-warn){padding-left:37px}
     .player.is-read :is(.at-ref-s,.at-ref-list){gap:2px}
     .player.is-read :is(.at-ref-s,.at-ref-list li){line-height:18px}
+  }
+}
+/* couché, le titre est plus petit (lecture-0) : la mention tient à sa droite dès 640 px de fenêtre */
+@media (max-height:479px){
+  @container at (min-width:588px){
+    .player.is-read .at-head:has(+.at-track){flex-wrap:nowrap;column-gap:10px}
+    .player.is-read .at-head:has(+.at-track) .at-tag{max-width:168px}
   }
 }
