@@ -13,7 +13,7 @@
                     la mention de la tête en dernière ligne (elle dit la même chose que la phrase : jamais les deux ensemble).
               m, l  deux colonnes dès 584 px utiles, à toutes les hauteurs de pliable ; l'écran entier tient dans la zone à
                     690 × 700 et à 829 × 560, dans les deux états. Dès 768 px utiles l'heure des tâches a sa colonne.
-              haut  tablette debout (930 px de haut et plus) : une colonne, le pavé au centre ; puis le bonjour en grand.
+              haut  tablette debout (940 px de haut et plus) : une colonne, le pavé au centre ; puis le bonjour en grand.
               bas   téléphone couché (moins de 480 px de haut) : le pavé à droite, de haut en bas de la zone, sans carte ; le
                     message « Tablette verrouillée » du lecteur reste dans la colonne de gauche.
    Variables  posées sur .at-login : --key, la hauteur minimale d'une touche ; --air, l'air que laisse la hauteur, réparti dans la
@@ -102,9 +102,9 @@
 .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:out;align-self:end;margin:0;font-size:14.5px}
 
 /* ---------- Pliable : deux cartes côte à côte, la personne | ce que la tablette répond ---------- */
-@media (max-height:929px){
+@media (max-height:939px){
 @container at (min-width:584px){
-  .player.is-read .at-login{--key:46px;--air:clamp(0px,calc((var(--view-h) - 540px)/12),14px);grid-template:minmax(max-content,1fr) / minmax(0,.9fr) minmax(0,1fr)}
+  .player.is-read .at-login{--key:46px;--air:clamp(0px,calc((var(--view-h) - 540px)/12),22px);grid-template:minmax(max-content,1fr) / minmax(0,.9fr) minmax(0,1fr)}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" minmax(max-content,1fr) "n" auto / minmax(0,1fr);gap:12px}
   .player.is-read .at-lock-h{justify-content:center}
   .player.is-read .at-dots{justify-self:center;gap:16px}
@@ -117,7 +117,7 @@
   .player.is-read .at-login:has(>.is-ok){grid-template:"hi h3" auto "hi ta" auto "rot ta" minmax(max-content,1fr) "rot no" auto / minmax(0,.9fr) minmax(0,1fr);gap:0 12px}
   .player.is-read .at-login:has(>.is-ok)::before{grid-area:1 / 2 / 5 / 3}
   .player.is-read .at-lock.is-ok{grid-area:1 / 1 / 5 / 2}
-  .player.is-read .at-rot{gap:calc(8px + var(--air)/2) 8px;margin:calc(16px + var(--air)*2) var(--at-pad) calc(60px + var(--at-pad))}
+  .player.is-read .at-rot{align-self:center;gap:calc(8px + var(--air)/2) 8px;margin:14px var(--at-pad) calc(60px + var(--at-pad))}
   .player.is-read .at-rot-i{padding-block:calc(6px + var(--air)/2)}
   .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:rot;margin:0 var(--at-pad) var(--at-pad)}
 }
@@ -134,11 +134,12 @@
   .player.is-read .at-tasks li{padding-block:5px}
 }
 @container at (min-width:768px){
-  .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 458px)/12),14px)}
+  .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 458px)/12),22px)}
   .player.is-read .at-login,.player.is-read .at-login:has(>.is-ok){grid-template-columns:minmax(0,1fr) minmax(432px,1.32fr)}
   .player.is-read .at-lock{grid-template:"t d" auto "p p" minmax(max-content,1fr) "n n" auto / minmax(0,1fr) auto;gap:10px 8px;padding-block:14px}
   .player.is-read .at-lock-h{justify-content:flex-start;gap:9px}
   .player.is-read .at-lock-ic{width:34px;height:34px}
+  .player.is-read .at-pad{max-height:calc(4*100px + 3*8px)}
   .player.is-read .at-dots{gap:7px}
   .player.is-read .at-dots i{width:14px;height:14px}
   .player.is-read .at-hello-p{font-size:14px;line-height:20px}
@@ -156,9 +157,9 @@
 }
 
 /* ---------- Tablette debout : une colonne, comme au téléphone, à l'échelle de la tablette ---------- */
-@media (min-height:930px){
+@media (min-height:940px){
 @container at (min-width:584px){
-  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 550px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 850px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
+  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 550px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 860px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" auto "n" auto / minmax(0,1fr);align-content:center;justify-items:center;gap:18px}
   .player.is-read .at-lock-h{justify-self:center;justify-content:center;gap:14px}
   .player.is-read .at-lock-ic{width:48px;height:48px}
