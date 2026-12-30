@@ -30,6 +30,64 @@
   const t = (s) => esc(fr(s));
   const dec = (n) => fmt(n, 1);
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[cockpit] ' + name, e); } };
+
+  /* =====================================================================
+     L'état du Cockpit : tout ce qu'on y décide, à un seul endroit (MO.state.cockpit).
+     Chaque écran se dessine d'après lui et s'abonne par watch() : une décision prise ou annulée sur un écran se lit aussitôt
+     sur les sept, à la même heure d'écran. Naviguer entre les écrans ou les produits n'efface rien. Entrer dans le Cockpit
+     depuis l'accueil, ou lancer la démonstration (Devis Express, premier écran), le remet à neuf, comme Devis Express le fait
+     pour lui-même (src/js/devis.js).
+     ===================================================================== */
+  const fresh = () => ({
+    role: 'direction',    // qui regarde : 'direction' ou 'garage'
+    jeudi: '',            // cabines saturées : '' à prendre, 'soir' passage du soir proposé aux peintres, 'report' restitutions reportées
+    ppf: '',              // devis de M. Delacroix : '' à prendre, 'invite' invitation envoyée, 'call' appel confié à Sarah D.
+    transmis: false,      // contrat LuxDrive : transmis à la direction par Sarah D., …
+    signe: false,         // … puis signé par la direction
+    fourchette: false,    // dossier de la 911 : fourchette confirmée
+    arrive: false,        // le nouveau devis web est déjà entré dans le fil « En direct »
+    leviers: null,        // Goulots : interrupteurs allumés ; null, ceux des quatre accès client
+    faits: {},            // gestes ligne par ligne (devis relancé, client prévenu, marche d'un compte, facture) : 'écran|ligne' → 1
+    invite: null,         // compte invité pendant la démonstration : { key, row }
+    site: 'one', flux: 'car', filtre: 'all', comptes: 'pros',   // ce qu'on regardait : site du point du jour, onglet et filtre de l'Atelier, segment de Comptes
+  });
+  MO.state.cockpit = Object.assign(fresh(), MO.state.cockpit);
+  const ck = () => MO.state.cockpit;
+  const watchers = [];
+  const watch = (fn) => watchers.push(fn);
+  function set(patch) { Object.assign(ck(), patch); watchers.forEach((fn) => safe('état', fn)); }
+  const done = (k) => !!ck().faits[k];
+  const mark = (k) => set({ faits: Object.assign({}, ck().faits, { [k]: 1 }) });
+  let fromHome = true;   // au chargement, la maquette s'ouvre sur l'accueil
+  const app = $('#app');
+  if (app && window.MutationObserver) new MutationObserver(() => { fromHome = app.dataset.view === 'home'; }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  const renew = () => { if (fromHome) set(fresh()); };
+  MO.onEnter('cockpit', '*', renew);   // le premier crochet enregistré : l'écran qui s'ouvre se dessine sur un état neuf
+  MO.onEnter('devis', 1, renew);
+
+  /* Redessiner sans rejouer l'entrée des lignes ni perdre le focus, qui revient au bouton de même rang */
+  function still(host, draw) {
+    const i = $$('button', host).indexOf(document.activeElement);
+    host.classList.add('ck-still');
+    draw();
+    const b = i < 0 ? null : $$('button', host)[i];
+    if (b) b.focus({ preventScroll: true });
+  }
+  /* Écrire un contenu seulement s'il change : une région annoncée ne se répète pas, et le focus qui s'y trouve reste */
+  const put = (el, html) => { if (el.ckHtml !== html) { el.ckHtml = html; el.innerHTML = html; } };
+  /* Double appui : le bouton vient de changer de sens sous le doigt (« Annuler » a pris la place de « Proposer ») ; un second
+     appui dans la demi-seconde ne compte pas. Même garde que Devis Express ; le clavier (detail à 0) n'est pas concerné. */
+  function once(root, sel, group) {
+    let at = 0, last = null;
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest(sel);
+      if (!b || !e.detail) return;
+      const g = group ? b.closest(group) : b;
+      if (g === last && Date.now() - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
+      at = Date.now(); last = g;
+    }, true);
+  }
+
   /* Compteur animé, calqué sur MO.count (même courbe, même durée) mais avec le format ci-dessus.
      o.each(v) : appelé à chaque image avec la valeur affichée (arrondie), pour qu'un libellé suive le nombre. */
   function count(el, to, o) {
@@ -53,6 +111,14 @@
     $$('[data-ck-count]', el).forEach((n) => count(n, parseFloat(n.dataset.ckCount), { decimals: +(n.dataset.decimals || 0) }));
     names(el);
   });
+
+  /* L'heure de la scène : mardi 15 décembre, 8 h 12. Les délais se comptent d'elle, jamais de l'horloge de la démonstration :
+     ils ne bougent pas tant que la scène ne bouge pas. « 16 h 30 » donne « dans 8 h 18 ». */
+  const SCENE = 8 * 60 + 12;
+  const inTime = (at) => {
+    const p = /(\d{1,2})\D+(\d{2})/.exec(at), left = +p[1] * 60 + +p[2] - SCENE, h = Math.floor(left / 60);
+    return 'dans ' + (h ? h + ' h ' + String(left % 60).padStart(2, '0') : left + ' min');
+  };
 
   /* ---------- États : toujours une icône et un libellé ---------- */
   const ETA = { ok: ['check-circle', "À l'heure"], warn: ['clock', 'À risque'], bad: ['alert', 'En retard'], n: ['clock', ''] };
@@ -219,8 +285,11 @@
         : '<path class="ck-colr" d="M' + f(x) + ' ' + f(T + ih - 1.5) + 'H' + f(x + bw) + 'V' + f(T + ih) + 'H' + f(x) + 'Z"/>';
       if (o.xs[i]) s += '<text x="' + f(L + slot * i + slot / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(o.xs[i]) + '</text>';
     });
+    /* Le libellé de l'objectif est calé à droite, avant les colonnes qui dépassent la ligne : il ne passe jamais sous l'une d'elles */
+    let e = n;
+    while (e > 6 && o.vals[e - 1] > o.goal[0]) e--;
     s += '<line class="ck-ref" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(Y(o.goal[0])) + '" y2="' + f(Y(o.goal[0])) + '"/>' +
-      '<text class="ck-ref-t" x="' + (W - R) + '" y="' + f(Y(o.goal[0]) - 6) + '" text-anchor="end">' + esc(o.goal[1]) + '</text></svg>' +
+      '<text class="ck-ref-t" x="' + (e === n ? W - R : f(L + slot * e)) + '" y="' + f(Y(o.goal[0]) - 6) + '" text-anchor="end">' + esc(o.goal[1]) + '</text></svg>' +
       '<table class="ck-sr"><caption>' + esc(o.label) + '</caption><tbody>' +
       o.vals.map((v, i) => '<tr><th scope="row">' + esc(o.tip(i)[1]) + '</th><td>' + v + '</td></tr>').join('') + '</tbody></table>';
     host.innerHTML = s;
@@ -228,15 +297,13 @@
 
   /* =====================================================================
      Qui regarde : la direction voit tout ; la responsable du garage voit les arrivées, les attentes,
-     les véhicules en cours et les tâches, sans les finances. Le choix vit dans MO.state.cockpit.role.
+     les véhicules en cours et les tâches, sans les finances. Le choix vit dans l'état partagé (role).
      ===================================================================== */
   const ROLES = {
     direction: { who: BOSS, what: 'Direction', av: BOSS.charAt(0), seg: 'Direction' },
     garage: { who: 'Sarah D.', what: 'Responsable du garage', av: 'S', seg: 'Responsable du garage' },
   };
-  MO.state.cockpit = MO.state.cockpit || { role: 'direction' };
-  const roleOf = () => (MO.state.cockpit && MO.state.cockpit.role === 'garage' ? 'garage' : 'direction');
-  const roleHooks = [];
+  const roleOf = () => (ck().role === 'garage' ? 'garage' : 'direction');
   /* Notification « Nouveau devis web » de l'écran 1, posée par le bloc « Aujourd'hui » :
      un seul message en haut de l'écran, le message qui arrive la remplace. */
   let dropNotif = () => {};
@@ -247,13 +314,11 @@
       const on = b.dataset.ckRolePick === r;
       b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on);
     });
-    roleHooks.forEach((fn) => safe('rôle', () => fn(r)));
   }
+  watch(applyRole);
   function setRole(r) {
     if (r === roleOf()) return;
-    MO.state.cockpit = MO.state.cockpit || {};
-    MO.state.cockpit.role = r;
-    applyRole();
+    set({ role: r });
     dropNotif();
     MO.toast(ico(r === 'garage' ? 'lock' : 'eye') + '<span>' + t(r === 'garage'
       ? 'Vue de Sarah D., responsable du garage : arrivées, attentes, véhicules et tâches. Les finances restent à la direction.'
@@ -267,18 +332,22 @@
   const fin = (html, label) => '<span class="ck-fin-v" data-only="direction">' + html + '</span><span class="ck-fin-m" data-only="garage">' + ico('lock') + t(label || 'Vue direction') + '</span>';
 
   /* =====================================================================
-     Jeudi, cabines saturées : une seule décision, lue par « Aujourd'hui », « Goulots » et « Planning ».
-     Elle vit dans MO.state.cockpit.jeudi : '' (à prendre), 'soir' (un passage du soir proposé aux peintres pour la G63,
-     accord à recueillir ; la MC20, qui attend l'accord de son client, est reportée) ou 'report' (G63 et MC20 reportées,
-     clients prévenus). Prise ou annulée sur un écran, elle se lit sur les autres : chacun s'abonne par thuHooks.
+     Les trois décisions du jour.
+     1. Jeudi, cabines saturées : '' (à prendre), 'soir' (un passage du soir proposé aux peintres pour la G63, accord à
+        recueillir ; la MC20, qui attend l'accord de M. Darmon, est reportée) ou 'report' (G63 et MC20 reportées, clients prévenus).
+     2. Le PPF de M. Delacroix : l'inviter à venir voir les films, ou l'appeler.
+     3. Le contrat LuxDrive : la signature revient à la direction. Transmis par Sarah D., il est fait pour elle et reste à
+        signer pour Mathieu.
      ===================================================================== */
-  const thuOf = () => { const v = (MO.state.cockpit || {}).jeudi; return v === 'soir' || v === 'report' ? v : ''; };
-  const thuHooks = [];
-  function setThu(v) {
-    MO.state.cockpit = MO.state.cockpit || {};
-    MO.state.cockpit.jeudi = v === 'soir' || v === 'report' ? v : '';
-    thuHooks.forEach((fn) => safe('jeudi', () => fn(thuOf())));
-  }
+  const thuOf = () => { const v = ck().jeudi; return v === 'soir' || v === 'report' ? v : ''; };
+  /* Ce qui a été décidé sur chaque ligne de l'écran 1, pour celui qui regarde ('' : à prendre) */
+  const TAKEN = {
+    a: () => ({ soir: 'slot', report: 'shift' }[thuOf()] || ''),
+    b: () => ck().ppf,
+    c: () => ck().signe ? 'sign' : ck().transmis && roleOf() === 'garage' ? 'relay' : '',
+  };
+  /* Les décisions encore à prendre : le compteur de l'écran 1 et la pastille « Aujourd'hui » des sept barres latérales */
+  const toTake = () => Object.keys(TAKEN).filter((k) => !TAKEN[k]()).length;
   /* Ce qui s'affiche une fois le créneau du soir proposé : une proposition, jamais un ordre donné aux peintres */
   const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
   const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
@@ -323,6 +392,9 @@
     });
     $$('[data-ck-boss]').forEach((n) => { n.textContent = BOSS; });
     applyRole();
+    const hot = () => { const n = toTake(); $$('.ck-nav-n--hot').forEach((b) => { b.textContent = n; b.style.visibility = n ? '' : 'hidden'; }); };
+    watch(hot);
+    hot();
   });
   MO.onEnter('cockpit', '*', applyRole);
 
@@ -344,13 +416,12 @@
       ['Site 4', 16, 6, 10, 1510, 12, 10, 'Téléphone'],
       ['Site 5', 6, 1, 4, 860, 5, 4, 'Recommandation'],
     ];
-    let site = 'one';
     function renderPdj() {
-      const all = site === 'all';
+      const all = ck().site === 'all';
       pdjChip.hidden = !all;
       pdjSub.textContent = fr(all ? 'Hier, lundi 14 décembre · Tous les chiffres sont fictifs, Courbevoie compris' : 'Hier, lundi 14 décembre, et ce matin à 8 h 12');
       $$('#ck-sites [role="radio"]', root).forEach((b) => {
-        const on = b.dataset.site === site;
+        const on = b.dataset.site === ck().site;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
@@ -383,53 +454,52 @@
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-site]');
-      if (s && s.dataset.site !== site) { site = s.dataset.site; renderPdj(); }
+      if (s && s.dataset.site !== ck().site) { ck().site = s.dataset.site; renderPdj(); }
     });
 
     /* Décision : [état, détail, message, puis pour une décision encore en attente de réponse : 'n' (état neutre) et l'icône du message] */
     const DONE = {
-      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20.', THU_SENT, 'n', 'send'],
-      shift: ['Clients prévenus', 'G63 et MC20 rendues la semaine suivante. M. Ruiz et M. Darmon reçoivent leur nouvelle date.', 'G63 et MC20 reportées à la semaine suivante. M. Ruiz et M. Darmon sont prévenus par SMS.'],
+      slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.', THU_SENT, 'n', 'send'],
+      shift: ['Clients prévenus', 'G63 rendue mardi 22, MC20 mercredi 23. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mardi 22, MC20 à mercredi 23. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
       call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
       relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
-    const rowA = $('[data-dec="a"]', root), chipA = $('#ck-thu-chip');
-    /* Le compteur « à prendre », et la pastille « Aujourd'hui » de chaque barre latérale : sur cet écran, les décisions
-       encore ouvertes ; sur les autres, trois moins celle du jeudi si elle est prise (les deux autres se reprennent ici). */
-    function refresh() {
-      const left = $$('.ck-dec-row:not(.is-done)', root).length, rest = 3 - (thuOf() ? 1 : 0);
-      decCount.className = 'chip ' + (left ? 'chip--solid' : 'chip--ok');
-      decCount.innerHTML = left ? left + ' à prendre' : ico('check-circle') + 'Journée cadrée';
-      $$('.screen[data-product="cockpit"]').forEach((sc) => {
-        const n = sc === root ? left : rest;
-        $$('.ck-nav-n--hot', sc).forEach((b) => { b.textContent = n; b.style.visibility = n ? '' : 'hidden'; });
+    /* Ce que chaque bouton écrit dans l'état partagé, et ce que « Annuler » y remet */
+    const WRITE = { slot: { jeudi: 'soir' }, shift: { jeudi: 'report' }, invite: { ppf: 'invite' }, call: { ppf: 'call' }, sign: { signe: true }, relay: { transmis: true } };
+    const ERASE = { slot: { jeudi: '' }, shift: { jeudi: '' }, invite: { ppf: '' }, call: { ppf: '' }, sign: { signe: false }, relay: { transmis: false } };
+    const rowOf = (k) => $('[data-dec="' + k + '"]', root), chipA = $('#ck-thu-chip'), chipC = $('.chip--ok', rowOf('c'));
+    /* L'écran suit l'état : une décision s'affiche de la même façon, qu'elle vienne d'ici, des Ventes, du Planning ou des Comptes */
+    function draw() {
+      const n = toTake(), v = roleOf(), ok = ck().fourchette;
+      decCount.className = 'chip ' + (n ? 'chip--solid' : 'chip--ok');
+      put(decCount, n ? n + ' à prendre' : ico('check-circle') + 'Journée cadrée');
+      Object.keys(TAKEN).forEach((k) => {
+        const act = TAKEN[k](), d = DONE[act], row = rowOf(k);
+        row.classList.toggle('is-done', !!act);
+        /* La responsable du garage lit la signature de la direction, elle ne l'annule pas */
+        put($('.ck-dec-done', row), !act ? '' : state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span>' +
+          (act === 'sign' && v === 'garage' ? '' : '<button type="button" class="ck-link" data-undo>Annuler</button>'));
       });
+      /* Une alerte réglée redevient neutre : la pastille « 6 véhicules pour 4 créneaux » quitte le rouge */
+      chipA.classList.toggle('chip--bad', !thuOf());
+      put(chipC, ico('doc-check') + t(ck().transmis && !ck().signe && v !== 'garage' ? 'Transmis par Sarah D.' : 'Contrat prêt'));
+      /* Fourchette confirmée dans les Ventes : la ligne du devis le dit à son tour */
+      put($('.ck-fi', lead), ico(ok ? 'check' : 'zap'));
+      put($('b', lead), ok ? 'Fourchette confirmée' : 'Nouveau devis web');
+      put($('time', lead), t(ok ? "à l'instant" : 'il y a 2 min'));
     }
-    const fill = (row, act) => {
-      const d = DONE[act];
-      $('.ck-dec-done', row).innerHTML = state(d[3] || 'ok', d[0]) + '<span>' + t(d[1]) + '</span><button type="button" class="ck-link" data-undo>Annuler</button>';
-      row.classList.add('is-done');
-    };
-    /* La décision n° 1 suit le drapeau partagé : prise ici ou au Planning, elle s'affiche de la même façon.
-       Une alerte réglée redevient neutre : la pastille « 6 véhicules pour 4 créneaux » quitte le rouge. */
-    function syncThu() {
-      const v = thuOf();
-      if (v) fill(rowA, v === 'soir' ? 'slot' : 'shift'); else rowA.classList.remove('is-done');
-      chipA.classList.toggle('chip--bad', !v);
-      refresh();
-    }
-    thuHooks.push(syncThu);
+    watch(draw);
+    once(root, '[data-act],[data-undo]', '.ck-dec-row');
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
         dropNotif();   // un seul message en haut de l'écran : le retour de la décision remplace la notification
-        if (act === 'account') { MO.state.ckAccounts = 'pros'; MO.go('cockpit-6'); return; }
+        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); return; }
         const d = DONE[act], had = document.activeElement === b;
-        if (row === rowA) setThu(act === 'slot' ? 'soir' : 'report');
-        else { fill(row, act); refresh(); }
+        set(WRITE[act]);
         MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
         const u = $('[data-undo]', row);
         if (u && had) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
@@ -438,24 +508,14 @@
       const u = e.target.closest('[data-undo]');
       if (u) {
         const row = u.closest('.ck-dec-row');
-        if (row === rowA) setThu('');
-        else { row.classList.remove('is-done'); refresh(); }
+        set(ERASE[TAKEN[row.dataset.dec]()]);
         /* premier bouton visible : dans la vue garage, « Signer » (data-only="direction") est caché et « Transmettre » le remplace */
         const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
         if (first) first.focus({ preventScroll: true });
       }
     });
 
-    function countdowns() {
-      const t0 = Date.now(), nodes = $$('[data-ck-cd]', root);
-      const render = () => nodes.forEach((n) => {
-        const left = Math.max(0, +n.dataset.ckCd - Math.floor((Date.now() - t0) / 1000));
-        const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
-        n.textContent = 'dans ' + (h ? h + N + 'h' + N + String(m).padStart(2, '0') : m + N + 'min');
-      });
-      render();
-      MO.every(render, 1000);
-    }
+    $$('[data-ck-cd]', root).forEach((n) => { n.textContent = fr(inTime(n.dataset.ckCd)); });
 
     /* La notification se pose dans une région role="status", présente et vide dès l'entrée : elle est annoncée.
        Retirée alors qu'elle a le focus, elle le rend à la même ligne du fil « En direct ». */
@@ -484,23 +544,21 @@
       MO.later(dropNotif, 5600);
     }
     MO.onEnter('cockpit', 1, () => {
-      /* Les décisions 2 et 3 repartent à neuf ; la première garde ce qui a été décidé, ici ou au Planning */
-      $$('.ck-dec-row', root).forEach((r) => { if (r !== rowA) r.classList.remove('is-done'); });
-      syncThu();
       dropNotif();
-      site = 'one';
       renderPdj();
-      lead.classList.add('is-wait'); lead.classList.remove('is-in'); oldest.classList.remove('is-out');
-      MO.later(() => {
-        /* Le nouveau devis entre en haut du fil, le plus ancien en sort : le fil garde trois lignes et ne déborde jamais de sa carte */
+      /* Le nouveau devis entre en haut du fil, le plus ancien en sort : le fil garde trois lignes et ne déborde jamais de sa carte.
+         Il n'arrive qu'une fois : en revenant sur l'écran, on le trouve à sa place, sans nouvelle notification. */
+      const soon = !ck().arrive && !ck().fourchette;
+      lead.classList.toggle('is-wait', soon); lead.classList.remove('is-in'); oldest.classList.toggle('is-out', !soon);
+      if (soon) MO.later(() => {
+        ck().arrive = true;
         lead.classList.remove('is-wait'); lead.classList.add('is-in'); oldest.classList.add('is-out');
         arrive();
       }, 2000);
-      countdowns();
     });
     MO.onLeave('cockpit', 1, dropNotif);
     renderPdj();
-    syncThu();
+    draw();
   });
 
   /* =====================================================================
@@ -575,33 +633,59 @@
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
   const OPEN = ['mar. 15', 'mer. 16', 'jeu. 17', 'ven. 18', 'sam. 19', 'lun. 21', 'mar. 22', 'mer. 23'];
   const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
+  /* Ce que la décision du jeudi change à la G63 et à la MC20, partout où on les lit : cartes, fiches et compteurs de l'Atelier,
+     restitutions du Planning. [temps avant restitution, état, échéance, commentaire] */
+  const MOVED = {
+    1235: {
+      soir: ['J-3', 'warn', 'ven. 18', "À risque tant qu'aucun peintre n'a répondu : passage du soir proposé jeudi, de 18 h à 21 h 30."],
+      report: ['J-7', 'ok', 'mar. 22', 'Reportée à mardi 22, M. Ruiz a sa nouvelle date : cabine lundi matin, remontage lundi après-midi.'],
+    },
+    1238: {
+      soir: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      report: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+    },
+  };
+  const live = (c) => {
+    const m = (MOVED[c[10]] || {})[thuOf()];
+    if (!m) return c;
+    const d = c.slice();
+    d[6] = m[0]; d[7] = m[1]; d[8] = m[2]; d[13] = m[3];
+    return d;
+  };
+  const carsOf = (f) => f.cars.map(live);
   const START = ['35 min', '1 h 10', '50 min', '2 h 20', '25 min', '1 h 45', '40 min', '3 h 05', '1 h 20'];
 
   safe('atelier', () => {
     const root = screen(2), board = $('#ck-board'), tabs = $('#ck-flows'), filterEl = $('#ck-filter'), legend = $('#ck-legend'), band = $('#ck-states');
     const ov = overlay(2, $('#ck-veil-2'), $('#ck-drawer-2'));
-    let flow = FLOWS[0], filter = 'all', open = null;
-    const sent2 = new Set();   // dossiers prévenus ou relancés pendant cette visite : le tiroir rouvert garde l'action faite
+    const flowOf = () => FLOWS.find((f) => f.id === ck().flux) || FLOWS[0];
+    let flow = flowOf(), cars = carsOf(flow), open = null;   // l'onglet affiché, ses voitures, celle dont la fiche est ouverte
     /* La légende de l'en-tête et la bande des états comptent tout le garage ; le filtre compte l'onglet affiché. */
-    const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
-    FLOWS.forEach((f) => f.cars.forEach((c) => {
-      all[c[7]]++;
-      const S = SITU[c[10]];
-      st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
-    }));
-    band.innerHTML = [
-      ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, PPF face avant, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
-      ['clock', 'Sur place, pas commencés', st.wait, 'attente 1 h 50', 'attente moyenne avant démarrage : 1 h 50'],
-      ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
-      ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
-      ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
-      ['key', 'Rendus', 0, '4 prévus', 'aucun pour l\'instant, 4 restitutions prévues aujourd\'hui'],
-    ].map((s, i) => '<div class="ck-state ck-in" style="--i:' + i + '" title="' + esc(fr(s[4])) + '"><span class="ck-state-l">' + ico(s[0]) + t(s[1]) + '</span>' +
-      '<span class="ck-state-v"><b>' + s[2] + '</b><span aria-hidden="true">' + t(s[3]) + '</span><span class="ck-sr">' + t(', ' + s[4]) + '</span></span></div>').join('');
+    function totals() {
+      const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
+      FLOWS.forEach((f) => carsOf(f).forEach((c) => {
+        all[c[7]]++;
+        const S = SITU[c[10]];
+        st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
+      }));
+      legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
+        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
+        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
+        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
+      band.innerHTML = [
+        ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, PPF face avant, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
+        ['clock', 'Sur place, pas commencés', st.wait, 'attente 1 h 50', 'attente moyenne avant démarrage : 1 h 50'],
+        ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
+        ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
+        ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
+        ['key', 'Rendus', 0, '4 prévus', 'aucun pour l\'instant, 4 restitutions prévues aujourd\'hui'],
+      ].map((s, i) => '<div class="ck-state ck-in" style="--i:' + i + '" title="' + esc(fr(s[4])) + '"><span class="ck-state-l">' + ico(s[0]) + t(s[1]) + '</span>' +
+        '<span class="ck-state-v"><b>' + s[2] + '</b><span aria-hidden="true">' + t(s[3]) + '</span><span class="ck-sr">' + t(', ' + s[4]) + '</span></span></div>').join('');
+    }
 
     function card(c, k) {
       const S = SITU[c[10]];
-      return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + flow.cars.indexOf(c) + '" aria-label="' +
+      return '<button type="button" class="ck-car ck-in' + (c[7] !== 'ok' ? ' ck-car--' + c[7] : '') + '" style="--i:' + k + '" data-car="' + cars.indexOf(c) + '" aria-label="' +
         esc(fullName(c) + ', ' + c[4] + ', ' + c[6] + ', ' + ETA[c[7]][1] + (S ? ', ' + S[1].toLowerCase() : '')) + '">' +
         '<span class="ck-car-m">' + esc(c[2]) + '</span>' +
         /* Client et personne qui a le véhicule en main ; la plaque est dans la fiche. */
@@ -612,40 +696,38 @@
           : S ? '<span class="ck-lock ck-lock--' + S[0] + '">' + ico(S[0] === 'out' ? 'truck' : 'clock') + S[1] + '</span>' : '') + '</button>';
     }
     function render() {
-      const n = { ok: 0, warn: 0, bad: 0 };
-      flow.cars.forEach((c) => { n[c[7]]++; });
-      const blocked = flow.cars.filter((c) => c[9]).length;
+      flow = flowOf(); cars = carsOf(flow);
+      const n = { ok: 0, warn: 0, bad: 0 }, filter = ck().filtre;
+      cars.forEach((c) => { n[c[7]]++; });
+      const blocked = cars.filter((c) => c[9]).length;
       tabs.innerHTML = FLOWS.map((f) => '<button type="button" role="tab" class="ck-tab' + (f === flow ? ' on' : '') + '" aria-selected="' + (f === flow) + '" tabindex="' + (f === flow ? 0 : -1) + '" data-flow="' + f.id + '" aria-label="' + esc(f.tab) + ', ' + f.cars.length + ' véhicule' + (f.cars.length > 1 ? 's' : '') + '">' + esc(f.tab) + '<b>' + f.cars.length + '</b></button>').join('');
-      legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
-        '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
-        '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
-        '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
-      filterEl.innerHTML = [['all', 'Tous', flow.cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
+      filterEl.innerHTML = [['all', 'Tous', cars.length], ['watch', 'À surveiller', n.warn + n.bad], ['block', 'Bloqués', blocked]].map((f) =>
         '<button type="button" data-f="' + f[0] + '" class="' + (filter === f[0] ? 'on' : '') + '" aria-pressed="' + (filter === f[0]) + '" aria-label="' + f[1] + ', ' + f[2] + '">' + f[1] + '<b>' + f[2] + '</b></button>').join('');
       board.classList.toggle('ck-board--wide', flow.stages.length < 8);
       board.innerHTML = flow.stages.map((s, k) => {
-        const cars = flow.cars.filter((c) => c[0] === k), jam = cars.length > s[1];
+        const mine = cars.filter((c) => c[0] === k), jam = mine.length > s[1];
         let h = '<section class="ck-colm' + (jam ? ' ck-colm--jam' : '') + '" aria-label="' + esc(s[0]) + '"><div class="ck-colm-h"><div class="ck-colm-t"><span>' + esc(s[0]) + '</span>' +
-          (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + cars.length + '/' + s[1] + '</span>' +
-          '<div class="meter"><i style="--v:' + Math.min(100, cars.length / s[1] * 100) + '%"></i></div></div></div>';
-        cars.forEach((c, j) => {
-          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (cars.length - s[1]) + '</div>';
+          (jam ? '<span class="ck-jam">' + ico('alert') + 'Goulot</span>' : '') + '</div><div class="ck-colm-c"><span>' + mine.length + '/' + s[1] + '</span>' +
+          '<div class="meter"><i style="--v:' + Math.min(100, mine.length / s[1] * 100) + '%"></i></div></div></div>';
+        mine.forEach((c, j) => {
+          if (jam && j === s[1]) h += '<div class="ck-queue">' + "File d'attente" + N + '· ' + (mine.length - s[1]) + '</div>';
           h += card(c, k);
         });
-        if (!cars.length) h += '<div class="ck-none">Aucun véhicule</div>';
+        if (!mine.length) h += '<div class="ck-none">Aucun véhicule</div>';
         return h + '</section>';
       }).join('');
       dim();
     }
     function dim() {
+      const filter = ck().filtre;
       $$('.ck-car', board).forEach((b) => {
-        const c = flow.cars[+b.dataset.car];
+        const c = cars[+b.dataset.car];
         b.classList.toggle('is-dim', filter === 'watch' ? c[7] === 'ok' : filter === 'block' ? !c[9] : false);
       });
       $$('button', filterEl).forEach((b) => { b.classList.toggle('on', b.dataset.f === filter); b.setAttribute('aria-pressed', b.dataset.f === filter); });
     }
     function figures(c) {
-      const i = flow.cars.indexOf(c), n = flow.stages.length;
+      const i = cars.indexOf(c), n = flow.stages.length;
       const hv = c[11] != null ? c[11] : 12 + (i * 7) % 17 + (i % 2 ? 0.5 : 0);
       const ratio = [0.04, 0.16, 0.38, 0.55, 0.72, 0.86, 0.95, 1][Math.round(c[0] * 7 / (n - 1))];
       /* Pas encore commencé : aucune heure passée. */
@@ -675,7 +757,7 @@
       const note = c[13] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
       const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
       open = c;
-      const done = sent2.has(c[10]);
+      const sent = done('voiture|' + c[10]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + esc(c[1]) + N + '· dossier <span class="nocaps">MP-26-' + c[10] + '</span></p><h2 class="ck-dr-t">' + esc(c[2]) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer la fiche">' + ico('x') + '</button></div>' +
@@ -694,11 +776,11 @@
             (fg[1] > fg[0] ? '<div class="ck-dr-k"><span>Temps vendu dépassé</span>' + state('bad', dec(fg[1] - fg[0]) + ' h de plus') + '</div>' : '')) + '</div>' +
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
-          ? (done ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
+          ? (sent ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
           : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
         '<div class="ck-dr-f">' + (B
-          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (done ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell' + (done ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
+          ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (sent ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
+          : '<button type="button" class="btn ck-btn" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
             '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
@@ -706,32 +788,35 @@
       if (tab) {
         const next = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0];
         /* onglet déjà choisi : rien ne change (filtre, cartes, focus) */
-        if (next !== flow) { flow = next; filter = 'all'; render(); }
+        if (next !== flow) { ck().flux = next.id; ck().filtre = 'all'; render(); }
         return;
       }
       const f = e.target.closest('[data-f]');
-      if (f) { filter = f.dataset.f; dim(); return; }
+      if (f) { ck().filtre = f.dataset.f; dim(); return; }
       const car = e.target.closest('[data-car]');
-      if (car) { sheet(flow.cars[+car.dataset.car], car); return; }
+      if (car) { sheet(cars[+car.dataset.car], car); return; }
       if (e.target.closest('[data-unblock]') && open) {
         /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
         if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
         const B = BLOCK[open[9]];
         $('#ck-dr-wait').innerHTML = ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>';
         e.target.closest('[data-unblock]').setAttribute('aria-disabled', 'true');
-        sent2.add(open[10]);
+        mark('voiture|' + open[10]);
         MO.toast(ico('send') + '<span>' + t(B[4]) + '</span>');
         return;
       }
       if (e.target.closest('[data-tell]') && open) {
         if (e.target.closest('[data-tell]').getAttribute('aria-disabled') === 'true') return;
         e.target.closest('[data-tell]').setAttribute('aria-disabled', 'true');
-        sent2.add(open[10]);
+        mark('voiture|' + open[10]);
         MO.toast(ico('msg') + '<span>' + t('SMS envoyé à ' + open[4] + ' : le point du jour sur son véhicule.') + '</span>');
       }
     });
+    totals();
     render();
-    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; sent2.clear(); flow = FLOWS[0]; filter = 'all'; render(); });
+    /* À l'écran, rien d'autre que la fiche ouverte ne change (elle s'écrit sur place) ; masqué, il se redessine d'après l'état */
+    watch(() => { if (!here(2)) { totals(); render(); } });
+    MO.onEnter('cockpit', 2, () => { ov.close(); open = null; totals(); render(); });
   });
 
   /* =====================================================================
@@ -780,7 +865,8 @@
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
     const jours = (v) => dec(v) + N + (v < 2 ? 'jour' : 'jours');   // « 1,6 jour », « 2,6 jours »
-    let on = WAITS.map((w) => !!w.client), last = { d: DELAI, v: 0 };
+    const start = () => WAITS.map((w) => !!w.client);   // à l'ouverture : les quatre accès client
+    let on = ck().leviers || start(), last = { d: DELAI, v: 0 };
 
     rowsEl.innerHTML = WAITS.map((w, i) =>
       '<div class="ck-lev-row" data-row="' + i + '"><div class="ck-lev-n"><b>' + t(w.name) + '</b><span>' + t(w.why) + '</span></div>' +
@@ -863,27 +949,24 @@
     };
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
-      if (l) { on[+l.dataset.lever] = !on[+l.dataset.lever]; sim(true); recall(); return; }
+      if (l) { ck().leviers = on = on.map((v, i) => i === +l.dataset.lever ? !v : v); sim(true); recall(); return; }
       const p = e.target.closest('[data-preset]');
-      if (p) { on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
+      if (p) { ck().leviers = on = WAITS.map((w) => !!PRESET[p.dataset.preset](w)); sim(true); recall(); }
     });
     onWidth(3, () => { if (segNow() !== segW) sim(false); });
     /* Le plafond suit la décision du jeudi : cabines à 109 % tant qu'elle reste à prendre, à 100 % ensuite (créneau du soir
        proposé, ou restitutions reportées). Pleines dans les deux cas : le gain se prend d'abord en délai. Réglée, l'alerte redevient neutre. */
-    const capThu = (v) => {
+    const capThu = () => {
+      const v = thuOf();
       $('#ck-sim-capt').textContent = fr('Cabines à ' + (v ? '100' : '109') + ' % cette semaine :');
       $('#ck-sim-cap').classList.toggle('is-full', !!v);
       $('#ck-sim-cap use').setAttribute('href', v ? '#i-info' : '#i-alert');
     };
-    thuHooks.push(capThu);
-    capThu(thuOf());
+    watch(capThu);
+    capThu();
     sim(false);
-    MO.onEnter('cockpit', 3, () => {
-      on = WAITS.map((w) => !!w.client);
-      last = { d: DELAI, v: 0 };
-      capThu(thuOf());
-      sim(true);
-    });
+    /* Les leviers restent comme on les a laissés ; le résultat se recompte depuis la mesure à chaque entrée */
+    MO.onEnter('cockpit', 3, () => { on = ck().leviers || start(); last = { d: DELAI, v: 0 }; sim(true); });
   });
 
   /* =====================================================================
@@ -905,22 +988,25 @@
       ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
-    let validated = false;   // devis du fil rouge validé pendant cette visite de l'écran
-    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par la cliente. Sarah D. l\'accueille à l\'atelier et fait l\'état des lieux. ' + (validated ? 'Devis validé, confirmation et lien de suivi envoyés.' : 'Il reste à valider le devis.'));
+    const leadNote = () => t("4 photos guidées, immatriculation lue, créneau de dépôt choisi par la cliente. Sarah D. l'accueille à l'atelier : état des lieux, puis devis ferme, voiture devant nous. ") +
+      (ck().fourchette ? t('Fourchette confirmée, confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
+    /* Chaque ligne se dessine d'après l'état partagé : le PPF de M. Delacroix est la décision n° 2 de l'écran 1 (invité, ou appelé
+       par Sarah D.), la fourchette de la 911 se confirme dans son dossier, les autres gestes sont dans « faits ». */
     function render() {
       list.innerHTML = QUOTES.map((q, i) => {
-        const rdv = q[9] === 'rdv';
-        return '<div class="ck-q ck-in' + (q[8] === 'lead' ? ' is-lead' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
-          '<div class="ck-q-v"><b>' + esc(q[0]) + (q[8] === 'lead' ? '<span class="chip chip--solid">Nouveau</span>' : q[8] === 'hot' ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
+        const rdv = q[9] === 'rdv', lead = q[8] === 'lead', hot = q[8] === 'hot';
+        const sent = hot ? ck().ppf === 'invite' : done('devis|' + q[0]), call = hot && ck().ppf === 'call';
+        const btn = (attr, icon, label, after) => '<button type="button" class="btn ck-btn" ' + attr + (sent ? ' aria-disabled="true">' + ico('check') + after : '>' + ico(icon) + label) + '</button>';
+        return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
+          '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
+            : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
           '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
-            ? '<div class="ck-seq ck-seq--rdv" title="Sur rendez-vous : pas de relance automatique">' + ico('calendar') + '<span>sur rendez-vous</span></div>'
-            : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6]) + '<span>' + t(q[7]) + '</span></div>') + '</div>' +
-          (q[8] === 'lead'
-            ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
-            : rdv ? '<button type="button" class="btn ck-btn" data-invite>' + ico('calendar') + 'Inviter</button>'
-            : '<button type="button" class="btn ck-btn" data-nudge>' + ico('send') + 'Relancer</button>') + '</div>';
+            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 9 h 30') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 9 h 30' : 'sur rendez-vous') + '</span></div>'
+            : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6] + (sent ? 1 : 0)) + '<span>' + t(sent ? "à l'instant" : q[7]) + '</span></div>') + '</div>' +
+          (lead ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
+            : rdv ? btn('data-invite', 'calendar', 'Inviter', 'Invité') : btn('data-nudge', 'send', 'Relancer', 'Envoyée')) + '</div>';
       }).join('');
     }
     function lead(from) {
@@ -939,34 +1025,38 @@
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
         '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
-        '<div class="ck-dr-f">' + (validated
-          ? '<button type="button" class="btn ck-btn btn--primary" disabled>' + ico('check') + 'Devis validé</button>'
-          : '<button type="button" class="btn ck-btn btn--primary" data-ok>' + ico('check') + 'Valider le devis</button>') +
+        '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok></button>' +
         '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
+      okState();
+    }
+    /* Le dossier ouvert suit la fourchette : son bouton, et la phrase qui dit ce qu'il reste à faire (avec « Annuler ») */
+    function okState() {
+      const ok = $('[data-ok]', root), yes = ck().fourchette;
+      if (!ok) return;
+      ok.disabled = yes;
+      ok.innerHTML = ico('check') + (yes ? 'Fourchette confirmée' : 'Confirmer la fourchette');
+      put($('[data-lead-note]', root), leadNote());
     }
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lead]');
       if (l) { lead(l); return; }
       const ok = e.target.closest('[data-ok]');
       if (ok) {
-        validated = true;
-        ok.setAttribute('disabled', '');
-        ok.innerHTML = ico('check') + 'Devis validé';
-        ok.nextElementSibling.focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir
-        const note = $('[data-lead-note]', root), c = $('.ck-q.is-lead .chip', list);
-        if (note) note.innerHTML = leadNote();
-        if (c) { c.className = 'chip chip--ok'; c.textContent = 'Validé'; }
-        MO.toast(ico('check-circle') + '<span>' + t('Devis validé. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
+        set({ fourchette: true });
+        $('[data-unok]', root).focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir, sur « Annuler »
+        MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
+        return;
+      }
+      if (e.target.closest('[data-unok]')) {
+        set({ fourchette: false });
+        $('[data-ok]', root).focus({ preventScroll: true });
         return;
       }
       const inv = e.target.closest('[data-invite]');
       if (inv) {
         const row = inv.closest('.ck-q'), q = QUOTES[+row.dataset.q];
         if (row.classList.contains('is-sent')) return;
-        row.classList.add('is-sent');
-        inv.setAttribute('aria-disabled', 'true');
-        inv.innerHTML = ico('check') + 'Invité';
-        $('.ck-seq span', row).textContent = fr('invitation envoyée');
+        if (q[8] === 'hot') set({ ppf: 'invite' }); else mark('devis|' + q[0]);
         MO.toast(ico('calendar') + '<span>' + t('Invitation envoyée à ' + q[1] + ' : trois créneaux pour venir voir les films.') + '</span>');
         return;
       }
@@ -974,15 +1064,12 @@
       if (!b) return;
       const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], last = q[6] >= 3;
       if (row.classList.contains('is-sent')) return;
-      row.classList.add('is-sent');
-      b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = ico('check') + 'Envoyée';
-      const next = $('.ck-seq i:not(.on)', row); if (next) next.classList.add('on');
-      $('.ck-seq span', row).textContent = fr("à l'instant");
-      MO.toast(ico('send') + '<span>' + t(last ? 'Relance manuelle envoyée à ' + q[1] + '. La séquence automatique était terminée.' : 'Relance envoyée à ' + q[1] + '. La séquence continue seule.') + '</span>');
+      mark('devis|' + q[0]);
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + q[1] + (last ? ', en plus des trois déjà faites.' : '. La suivante partira seule, à sa date.')) + '</span>');
     });
     render();
-    MO.onEnter('cockpit', 4, () => { ov.close(); validated = false; render(); });
+    watch(() => { still(list, render); okState(); });
+    MO.onEnter('cockpit', 4, () => { ov.close(); list.classList.remove('ck-still'); render(); });
   });
 
   /* =====================================================================
@@ -1016,7 +1103,7 @@
       ['Julien P.', 'Peintre, cabine du jour', '100 %', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
       ['Karim B.', "Chef d'atelier", ['91 %', '100 %', '91 %'], ['AMG GT|contrôle/2 contrôles', 'DB11, AMG GT/F-Type R|contrôle', '=Roma|remontage, contrôle', 'Macan GTS|remontage/4 contrôles', '-Libre/5 contrôles', '3 contrôles/-Repos'], 'rem'],
       ['Yanis T.', 'Préparateur esthétique', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
-      ['Sarah D.', 'Responsable du garage', '98 %', ['2 dépôts/3 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution']],
+      ['Sarah D.', 'Responsable du garage', '98 %', ['2 dépôts/2 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
@@ -1062,29 +1149,39 @@
       return a === b ? '=' + a : a + '/' + b;
     });
 
-    /* Restitutions : [titre, [état, texte]…], comptées comme dans « Vos états » ; le vendredi suit la décision du jeudi.
-       Une restitution reportée reste comptée le jour où elle était promise, comme l'AMG GT du lundi. */
-    const LANES = [
-      ['3 restitutions', [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
-      ['4 restitutions', [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
-      ['6 restitutions', [['warn', 'Roma · à risque'], ['ok', "5 à l'heure"]]],
-      ['6 restitutions', [['warn', 'Vantage · à risque'], ['ok', "5 à l'heure"]]],
-      null,
-      ['1 restitution', [['ok', 'Range Rover Sport']]],
+    /* Restitutions : [nombre, [état, texte]…]. Hier et aujourd'hui sont écrits ; la suite se compte sur les voitures de l'Atelier
+       (carsOf), et suit donc la décision du jeudi. Une restitution reportée sort du compte du jour où elle était promise et y
+       reste écrite, « reportée », comme l'AMG GT du lundi. */
+    const MON_TUE = [
+      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
+      [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
-    const friday = (v) => ['8 restitutions', [
-      v === 'soir' ? ['wait', 'G63 · soir proposé'] : v ? ['gone', 'G63 · reportée'] : ['warn', 'G63 · à risque'],
-      v ? ['gone', 'MC20 · reportée'] : ['warn', 'MC20 · à risque'],
-      ['ok', "6 autres à l'heure"]]];
+    const short = (c) => c[2].replace(/^(AMG|BMW) (?=[A-Z]\d)/, '');   // « G63 », « M5 »
+    function lanes(i) {
+      if (MON_TUE[i]) return MON_TUE[i];
+      const day = DAYS[i][0], all = [].concat.apply([], FLOWS.map((f) => f.cars)), out = [];
+      let n = 0, ok = 0, one = '';
+      all.forEach((c) => {
+        const now = live(c);
+        if (c[8] !== day) return;
+        if (now[8] !== day) { out.push(['gone', short(c) + ' · reportée']); return; }
+        n++;
+        if (now[7] === 'ok') { ok++; one = c[2]; }
+        else out.push(now[10] === 1235 && thuOf() ? ['wait', 'G63 · soir proposé'] : ['warn', short(c) + ' · à risque']);
+      });
+      if (ok) out.push(['ok', n === 1 ? one : ok + (out.length > 1 ? ' autres' : '') + " à l'heure"]);
+      return [n, out];
+    }
+    const many = (n) => n + ' restitution' + (n > 1 ? 's' : '');
     /* wait : en attente d'une réponse ; gone : reportée, client prévenu. Ni l'un ni l'autre n'est une alerte : encre neutre. */
     const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
     let F = fil();
-    const lane = (i, v) => {
-      const l = i === 4 ? friday(v) : LANES[i];
+    const lane = (i) => {
+      const l = lanes(i);
       const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
       /* Le dépôt de la 911, le jour choisi dans Devis Express */
       if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S de Camille Laurent, déposée à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
-      return '<b>' + t(l[0]) + '</b><ul>' + items.join('') + '</ul>';
+      return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
 
     function block(str, full) {
@@ -1160,7 +1257,7 @@
       /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler sur l'organisation du garage */
       h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
         '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
-        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i, '') + '</div>').join('');
+        DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i) + '</div>').join('');
       plan.innerHTML = h;
 
       eves = $$('[data-eve]', plan).map((cell) => {
@@ -1195,6 +1292,7 @@
     };
     function apply(v, animate) {
       const T = THU5[v], li = v === 'soir' ? 1 : v ? 2 : 0;
+      shown = v;
       plan.classList.toggle('is-eve', v === 'soir');
       const k = TIPS[5] ? TIPS[5].scale() : 1;
       eves.forEach((e) => {
@@ -1237,28 +1335,36 @@
           b.className = 'ck-b ' + (v === 'soir' ? 'ck-b--if' : 'ck-b--off');
           b.innerHTML = v === 'soir' ? '<span>G63</span><small>remontage</small>' : '<span>Libre</span>';
         }
+        /* L'accueil rend, vendredi après-midi, ce qui n'a pas été reporté */
+        if (r[4] === 'rend') $$('.ck-b', $$('.ck-cell', plan)[i * 6 + 4])[1].firstElementChild.textContent = many(lanes(4)[0]);
       });
       $('[data-thu]', plan).innerHTML = state(T[0], T[1], T[2]);
       chip.className = 'chip' + (v ? '' : ' chip--bad');
       chip.innerHTML = ico(T[2]) + '<span>' + fr(T[3]) + '</span>';
-      $('#ck-fri').innerHTML = lane(4, v);
+      $('#ck-fri').innerHTML = lane(4);
       sug.classList.toggle('is-done', !!v);
       $('use', sug).setAttribute('href', '#i-' + T[4]);
       $('#ck-sug-t').innerHTML = v === 'soir'
-        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20.")
-        : v ? '<b>' + t('G63 et MC20 reportées à la semaine suivante.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
-        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("Elle a l'accord de son client et sortirait vendredi, comme promis. La MC20 attend encore l'accord du sien : elle passe à la semaine suivante.");
+        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
+        : v ? '<b>' + t('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
       btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
     }
-    /* Le bouton écrit le drapeau partagé ; l'écran se redessine par son abonnement, comme quand la décision vient d'« Aujourd'hui » */
+    /* Le bouton écrit l'état partagé ; l'écran se redessine par son abonnement, comme quand la décision vient d'« Aujourd'hui » */
+    once(root, '#ck-sug-go');
     $('#ck-sug-go').addEventListener('click', () => {
-      setThu(thuOf() ? '' : 'soir');
+      set({ jeudi: thuOf() ? '' : 'soir' });
       if (thuOf()) MO.toast(ico('send') + '<span>' + t(THU_SENT) + '</span>');
     });
     /* (mode lecture : le jeudi revient d'abord dans la fenêtre, pour que la G63 se déplace sous les yeux) */
-    thuHooks.push((v) => { if (here(5)) { win(4); apply(v, true); } });
+    let shown = '';
+    watch(() => {
+      if (shown === thuOf()) return;
+      if (here(5)) win(4);
+      apply(thuOf(), here(5));
+    });
     root.addEventListener('click', (e) => {
       const j = e.target.closest('[data-jour]');
       if (j) win(+j.dataset.jour);
@@ -1283,11 +1389,12 @@
     const SETS = {
       garages: {
         eye: 'Comptes' + N + '· garages partenaires : exemple, à brancher sur votre outil',
-        kpis: [['Garages partenaires actifs', '9', 'ok', '+4 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '24', 'bad', "dont 9 arrêtées avant l'agenda", 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
+        /* le sous-titre du premier indicateur et tout le deuxième se calculent de l'entonnoir (render) ; stop : la marche où l'on s'arrête */
+        kpis: [['Garages partenaires actifs', '9', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'bad', '', 'refresh'], ["Délai d'ouverture médian", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, jamT: 'La marche qui bloque :', jamS: '9 comptes ouverts, sans agenda en ligne.',
-        chartT: 'Comptes ouverts par semaine', chartS: '1,4 par semaine en moyenne', unit: ['compte ouvert', 'comptes ouverts'],
+        jam: 3, stop: "l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
+        chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
@@ -1307,11 +1414,11 @@
       pros: {
         eye: 'Comptes' + N + '· clients pros : concessions, loueurs, flottes',
         /* [libellé, valeur, état, sous-titre, icône, icône d'état, finances : masquées en vue responsable] */
-        kpis: [['Comptes pros actifs', '14', 'ok', '+3 ce trimestre', 'building', 'arrow-up'], ['Ouvertures en cours', '16', 'warn', 'dont 2 arrêtées avant le portail', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
+        kpis: [['Comptes pros actifs', '14', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'warn', '', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, jamT: 'La marche qui bloque :', jamS: 'tarifs et accès saisis à la main.',
-        chartT: 'Contrats signés par semaine', chartS: '0,4 par semaine en moyenne', unit: ['contrat signé', 'contrats signés'],
+        jam: 4, stop: 'le portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
+        chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
         rows: [
@@ -1330,8 +1437,16 @@
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
-    /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider */
-    let key = 'pros', extra = null;
+    /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider.
+       Ce qui a été fait pendant la démonstration s'y ajoute : un compte invité est une demande de plus, en tête de liste ; le
+       contrat LuxDrive signé (ici ou sur « Aujourd'hui ») passe deux marches, le contrat et le portail qui le suit, et compte
+       dans la dernière semaine. */
+    const keyOf = () => (ck().comptes === 'garages' ? 'garages' : 'pros');
+    const guest = () => { const g = ck().invite; return g && g.key === keyOf() ? g : null; };
+    const signed = () => keyOf() === 'pros' && ck().signe;
+    const stepsOf = () => SETS[keyOf()].steps.map((s, i) => [s[0], s[1] + (!i && guest() ? 1 : 0) + (signed() && (i === 3 || i === 4) ? 1 : 0), s[2]]);
+    const weeksOf = () => SETS[keyOf()].weeks.map((v, i, a) => v + (signed() && i === a.length - 1 ? 1 : 0));
+    const rowsOf = () => (guest() ? [guest().row] : []).concat(SETS[keyOf()].rows).slice(0, 8);
     /* Mode lecture : l'histogramme est tracé à la largeur réelle de sa carte (un pixel du tracé pour un pixel d'écran,
        les libellés gardent leur taille) et à la hauteur que donne --ck-chart-h sur #ck-acc-cols (cockpit.lecture-6.css ;
        132 sans elle) ; aux tailles figées, 412 × 132. */
@@ -1344,55 +1459,61 @@
     let chartW = CHART_W, chartH = CHART_H;
     const chartMoved = () => { const n = chartNow(); return n[0] !== chartW || n[1] !== chartH; };
     function chart() {
-      const d = SETS[key], n = chartNow();
+      const d = SETS[keyOf()], w = weeksOf(), n = chartNow();
       chartW = n[0]; chartH = n[1];
       colChart($('#ck-acc-cols'), {
-        w: chartW, h: chartH, vals: d.weeks, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
-        xs: WEEKS.map((w, i) => WX[i] || ''), tip: (i) => [d.weeks[i] + ' ' + d.unit[d.weeks[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
+        w: chartW, h: chartH, vals: w, max: 3, ticks: [0, 1, 2, 3], goal: d.goal, label: d.chartT + ', seize dernières semaines',
+        xs: WEEKS.map((x, i) => WX[i] || ''), tip: (i) => [w[i] + ' ' + d.unit[w[i] > 1 ? 1 : 0], 'Semaine du ' + WEEKS[i]],
       });
     }
-    /* gestes faits pendant la visite, par ligne (segment|nom ; segment|+nom pour la ligne d'invitation, qui ne touche jamais un compte listé du même nom) :
-       'relayed' (contrat transmis à la direction) ou 'sent' (fait, ou signé).
-       Un nouveau rendu (segment, invitation) les garde ; une sortie de l'écran remet les lignes à neuf. */
-    const done6 = new Map();
+    /* Gestes faits ligne par ligne, dans l'état partagé : compte|segment|nom, ou compte|segment|+nom pour la ligne d'invitation, qui ne
+       touche jamais un compte listé du même nom. Le contrat à signer, lui, est la décision n° 3 de l'écran 1 (transmis, signé). */
+    const rowKey = (r, isGuest) => 'compte|' + keyOf() + '|' + (isGuest ? '+' : '') + r[0];
     const initials = (who) => who.split(' ').map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
     /* La signature d'un contrat revient à la direction : la responsable du garage le transmet. */
     const opBtn = (lbl, more, done) => '<button type="button" class="btn ck-btn" data-op-go' + (more || '') + (done ? ' aria-disabled="true">' + ico('check') + esc(done) : '>' + esc(lbl)) + '</button>';
     function row(r, i, fresh) {
-      const blocked = r[4] !== 'n', g = done6.get(key + '|' + (fresh ? '+' : '') + r[0]), sent = g === 'sent';
-      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : g === 'relayed' ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+      const lux = r[7] === 'Signer', blocked = r[4] !== 'n', sent = lux ? ck().signe : done(rowKey(r, fresh)), relayed = lux && ck().transmis && !sent;
+      /* Signé, le contrat envoie les accès et les tarifs : il reste à rendre le compte actif, et plus aucune décision n'attend Mathieu */
+      const step = lux && sent ? 'Actif' : r[2], who = lux && sent ? 'Direction' : r[6], next = !lux ? r[5] : sent ? 'Contrat signé, accès et tarifs envoyés' : relayed ? 'Signer le contrat, transmis par Sarah D.' : r[5];
+      return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : relayed ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (r[7] === 'Signer' ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : g === 'relayed' && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
-        '<div class="ck-op-a"><span class="chip">' + esc(r[2]) + '</span><b>' + t(r[5]) + '</b><span class="ck-av">' + initials(r[6]) + '</span><span>' + t(r[6]) + '</span></div></div>';
+        (lux ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
+        '<div class="ck-op-a"><span class="chip">' + esc(step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
     }
     function render() {
-      const d = SETS[key], max = d.steps[0][1], tmax = Math.max.apply(null, d.steps.map((s) => s[2]));
-      const bump = extra && extra.key === key;   // invitation envoyée : une ouverture de plus
+      const key = keyOf(), d = SETS[key], steps = stepsOf(), weeks = weeksOf(), max = steps[0][1], tmax = Math.max.apply(null, steps.map((s) => s[2]));
+      /* Les deux onglets, la même règle : une ouverture est en cours dès la deuxième marche et jusqu'au compte actif ; celles qui
+         sont arrêtées sont arrivées à la marche d'avant celle qui bloque, sans la franchir. Tout se lit dans l'entonnoir voisin. */
+      const active = steps[5][1], opening = steps[1][1] - active, stuck = steps[d.jam - 1][1] - steps[d.jam][1];
+      const kpis = d.kpis.map((k, i) => i === 0 ? [k[0], k[1], k[2], '+' + active + ' depuis septembre', k[4], k[5]]
+        : i === 1 ? [k[0], String(opening), k[2], (stuck > 1 ? 'dont ' + stuck + ' arrêtées avant ' : 'dont ' + stuck + ' arrêtée avant ') + d.stop, k[4]] : k);
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
-      $('#ck-acc-kpis').innerHTML = d.kpis.map((k, i) =>
-        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(i === 1 && bump ? String(parseInt(k[1], 10) + 1) : k[1])) + '</b>' +
+      $('#ck-acc-kpis').innerHTML = kpis.map((k, i) =>
+        '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(k[1])) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
         '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps médian</span></div><div class="ck-stp-list">' +
-        d.steps.map((s, i) => {
-          const pass = i ? Math.round(s[1] / d.steps[i - 1][1] * 100) : 0, jam = i === d.jam;
+        steps.map((s, i) => {
+          const pass = i ? Math.round(s[1] / steps[i - 1][1] * 100) : 0, jam = i === d.jam;
           return '<div class="ck-stp' + (jam ? ' is-jam' : '') + '"><b>' + t(s[0]) + '</b>' +
             '<div class="ck-hbar' + (jam ? ' is-on' : '') + '" tabindex="0" data-tv="' + s[1] + ' comptes" data-tl="' + esc(fr(s[0] + (i ? ' · ' + pass + ' % de la marche précédente, ' + s[2] + ' j pour la franchir' : ' · point de départ'))) + '">' +
             '<i style="--k:' + (s[1] / max).toFixed(3) + ';--i:' + i + '"></i><b>' + s[1] + '</b></div>' +
             '<span class="ck-stp-p">' + (i ? pass + N + '%' : '') + '</span>' +
             '<span class="ck-stp-t">' + (i ? '<i style="--k:' + (s[2] / tmax).toFixed(3) + '"></i>' + s[2] + N + 'j' : '') + '</span></div>';
-        }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS) + '</span></p>';
-      $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(d.chartS) + '</span></div><div id="ck-acc-cols"></div>';
+        }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
+      $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      const rows = (extra && extra.key === key ? [extra.row] : []).concat(d.rows).slice(0, 8);
       $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
-        rows.map((r, i) => row(r, i, extra && extra.key === key && i === 0)).join('') + '</div>';
+        rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
+    /* Un geste de l'écran (segment, invitation) rejoue l'entrée des lignes ; une décision les redessine sur place */
+    const main = $('.d-main', root), redraw = () => { main.classList.remove('ck-still'); render(); };
     function invite(from) {
-      const v = SETS[key].inv;
+      const v = SETS[keyOf()].inv;
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
@@ -1405,14 +1526,15 @@
     }
     root.addEventListener('click', (e) => {
       const s = e.target.closest('[data-set]');
-      if (s) { if (s.dataset.set !== key) { key = s.dataset.set; render(); } return; }   // segment déjà choisi : rien à refaire
+      if (s) { if (s.dataset.set !== keyOf()) { ck().comptes = s.dataset.set; redraw(); } return; }   // segment déjà choisi : rien à refaire
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
       if (e.target.closest('[data-send]')) {
-        const v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
-        extra = { key: key, row: [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'] };
-        done6.delete(key + '|+' + name);   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
-        render();
+        const key = keyOf(), v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
+        const row = [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'];
+        const faits = Object.assign({}, ck().faits);
+        delete faits['compte|' + key + '|+' + name];   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
+        set({ invite: { key: key, row: row }, faits: faits });
         $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
           '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
         const x = $('[data-close]', $('#ck-modal-6'));
@@ -1421,36 +1543,21 @@
       }
       const go = e.target.closest('[data-op-go]');
       if (go) {
-        const r = go.closest('.ck-op'), list = (extra && extra.key === key ? [extra.row] : []).concat(SETS[key].rows), d = list[+r.dataset.op];
-        const k6 = key + '|' + (extra && extra.key === key && +r.dataset.op === 0 ? '+' : '') + d[0];   // ligne d'invitation : sa propre clé
+        const i = +go.closest('.ck-op').dataset.op, d = rowsOf()[i];
         /* déjà fait : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
-        if (r.classList.contains('is-sent') || go.getAttribute('aria-disabled') === 'true') return;
+        if (go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
-        if (relay) {
-          /* la responsable transmet : seul son bouton passe à « Transmis », la signature reste à faire dans la vue direction */
-          done6.set(k6, 'relayed');
-          r.classList.add('is-relayed');
-          go.innerHTML = ico('check') + 'Transmis';
-          go.setAttribute('aria-disabled', 'true');
-        } else {
-          /* fait, ou signé par la direction : « Fait » chez Mathieu, « Signé » chez la responsable */
-          done6.set(k6, 'sent');
-          r.classList.add('is-sent');
-          $$('[data-op-go]', r).forEach((b) => { b.innerHTML = ico('check') + (b.hasAttribute('data-relay') ? 'Signé' : 'Fait'); b.setAttribute('aria-disabled', 'true'); });
-        }
+        /* La responsable transmet le contrat : « Transmis » chez elle, à signer chez Mathieu. Il signe : « Fait » chez lui, « Signé » chez elle. */
+        if (relay) set({ transmis: true });
+        else if (d[7] === 'Signer') set({ signe: true });
+        else mark(rowKey(d, !!guest() && i === 0));
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
     onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
-    MO.onEnter('cockpit', 6, () => {
-      ov.close();
-      extra = null;
-      done6.clear();
-      key = MO.state.ckAccounts === 'garages' ? 'garages' : 'pros';
-      MO.state.ckAccounts = null;
-      render();
-    });
+    watch(() => still(main, render));
+    MO.onEnter('cockpit', 6, () => { ov.close(); redraw(); });
   });
 
   /* =====================================================================
@@ -1499,10 +1606,11 @@
     const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
     const bills = (n) => n > 1 ? n + ' factures' : '1 facture';
     function payers() {
+      const sent = (p) => done('facture|' + p[0]);
       $('#ck-pay').innerHTML = PAY.map((p, i) =>
-        '<div class="ck-pay-r" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
+        '<div class="ck-pay-r' + (sent(p) ? ' is-sent' : '') + '" data-pay="' + i + '"><div class="ck-pay-n"><b>' + esc(p[0]) + '</b><span>' + t(p[1] + ' · ' + bills(p[2].length)) + '</span></div>' +
         '<b class="ck-pay-v">' + t(fmt(due(p)) + ' €') + '</b>' +
-        '<button type="button" class="btn ck-btn" data-dun>' + ico('send') + 'Relancer</button>' +
+        '<button type="button" class="btn ck-btn" data-dun' + (sent(p) ? ' aria-disabled="true">' + ico('check') + 'Envoyée' : '>' + ico('send') + 'Relancer') + '</button>' +
         '<ul class="ck-pay-f" aria-label="' + esc(fr(bills(p[2].length) + ' à plus de 45 jours')) + '">' +
         p[2].map((f) => '<li><span>' + t('Facture du ' + f[0]) + '</span><span>' + t(f[1] + ' jours') + '</span><b>' + t(fmt(f[2]) + ' €') + '</b></li>').join('') +
         '</ul></div>').join('');
@@ -1522,12 +1630,11 @@
       const r = b.closest('.ck-pay-r'), p = PAY[+r.dataset.pay];
       /* déjà relancé : le bouton garde le focus (aria-disabled), un second appui au clavier ne renvoie rien */
       if (r.classList.contains('is-sent')) return;
-      r.classList.add('is-sent');
-      b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = ico('check') + 'Envoyée';
+      mark('facture|' + p[0]);
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
     payers();
+    watch(() => still($('#ck-pay'), payers));
     MO.onEnter('cockpit', 7, payers);
   });
 })();
