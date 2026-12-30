@@ -228,10 +228,23 @@
   }, true);
   MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; backLeave(); });
 
+  /* Un fil de messages se lit par le bas : quand l'appareil tourne, il y reste, et sa dernière réponse se lit en entier, sauf si
+     le doigt l'a remonté. Le navigateur retouche le défilement pendant la rotation : seul compte ce qui se passe à la taille
+     connue de l'écran (dim), une fois celle-ci posée (calm). Rend la fonction qui pose le fil en bas. */
+  function thread(body, live) {
+    var m = $('.m', body.closest('.screen')), low = true, dim = '', calm = 0;
+    function size() { return m.offsetWidth + '/' + m.offsetHeight; }
+    function down() { low = true; body.scrollTop = body.scrollHeight; }
+    on(body, 'scroll', function () { if (size() === dim && Date.now() > calm) low = body.scrollHeight - body.clientHeight - body.scrollTop < 4; });
+    if (window.ResizeObserver) new ResizeObserver(function () { dim = size(); calm = Date.now() + 400; if (low && live()) down(); }).observe(m);
+    return down;
+  }
+
   /* =========================================================================
      1 · Accueil : questions rapides à Sarah D., responsable du garage
      ========================================================================= */
   var chat = $('#ec-chat'), quick = $('#ec-chat-quick');
+  var chatDown = thread(chat, function () { return chat.classList.contains('is-open'); });
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
     visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de 9 h à 19 h.',
@@ -243,7 +256,7 @@
     p.className = cls;
     p.innerHTML = html;
     chat.appendChild(p);
-    chat.scrollTop = chat.scrollHeight;
+    chatDown();
     return p;
   }
   on(quick, 'click', function (e) {
@@ -483,6 +496,7 @@
   var supDone = $('#ec-sup-done'), supChip = $('#ec-sup-chip'), supBody = $('#ec-sup-body'), supSigned = $('#ec-sup-signed');
   var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML, SEEIT0 = seeit.textContent;
   var accepted = false, drag = null;
+  var supDown = thread(supBody, function () { return accepted; });
 
   /* la course : toute la largeur moins le bouton et ses deux marges (le bouton rétrécit sur les écrans bas) */
   var slideKnob = $('.ec-slide-knob', slide);
@@ -603,7 +617,7 @@
       accepted = true;
       settle();
       reply(THANKS);
-      supBody.scrollTop = supBody.scrollHeight;
+      supDown();
     }
   });
 
