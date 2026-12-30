@@ -459,12 +459,12 @@
         const on = b.dataset.site === ck().site;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
-      if (all) {
-        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead><tr>' +
-          '<th scope="col">Site</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
-          '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
-          SITES.map((g, i) => '<tr class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
-            '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
+      if (all) { // rôles écrits en toutes lettres : au téléphone le tableau devient des fiches (display:grid), et les perdrait
+        pdj.innerHTML = '<table class="ck-proj" role="table"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">Site</th><th role="columnheader" scope="col">Demandes</th><th role="columnheader" scope="col">dont curieux</th><th role="columnheader" scope="col">Clients venus</th>' +
+          '<th role="columnheader" scope="col" data-only="direction">Panier moyen</th><th role="columnheader" scope="col">Prestations faites</th><th role="columnheader" scope="col">encaissées</th><th role="columnheader" scope="col">Canal principal</th></tr></thead><tbody role="rowgroup">' +
+          SITES.map((g, i) => '<tr role="row" class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th role="rowheader" scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
+            '<td role="cell">' + g[1] + '</td><td role="cell">' + g[2] + '</td><td role="cell">' + g[3] + '</td><td role="cell" data-only="direction">' + fmt(g[4]) + N + '€</td><td role="cell">' + g[5] + '</td><td role="cell">' + g[6] + '</td><td role="cell">' + esc(g[7]) + '</td></tr>').join('') +
           '</tbody></table>';
         return;
       }
