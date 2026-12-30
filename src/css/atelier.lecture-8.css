@@ -97,7 +97,7 @@
   .player.is-read[data-read="s"] .at-pc-eq ul{gap:12px 8px;margin-top:10px}
   .player.is-read[data-read="s"] .at-pc-lect{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 calc(var(--at-g)*-1) -10px;padding:8px var(--at-g) 9px;border-top:1px solid var(--line);background:#141417}
   .player.is-read[data-read="s"] .at-pc-now{min-height:42px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-  .player.is-read[data-read="s"] .at-pc-now>span{display:none}
+  .player.is-read[data-read="s"] .at-pc-now :is(span,u){display:none}
   .player.is-read[data-read="s"] .screen[data-product="atelier"] .at-pc-go{padding-inline:18px}
   .player.is-read[data-read="s"] .at-pc-go i{display:none}
   .player.is-read[data-read="s"] .at-pc-go .at-pc-court{display:inline}
@@ -108,7 +108,7 @@
   .player.is-read[data-read="s"] .at-pc-eq ul{gap:8px;margin-top:8px}
 }
 @media (max-width:374px){
-  .player.is-read[data-read="s"] .at-pc-go u{display:none}
+  .player.is-read[data-read="s"] .at-pc-go .at-pc-court{display:none}
 }
 @media (max-width:349px){
   .player.is-read[data-read="s"] .at-pc-mode button{column-gap:6px;padding-inline:7px 4px}
@@ -116,10 +116,11 @@
   .player.is-read[data-read="s"] .at-pc-mode strong{letter-spacing:-.03em}
 }
 
-/* des files étroites : le nom du pôle sans son numéro, « fin » au lieu de « jusqu'à », des étiquettes ajustées */
+/* des files étroites : le nom du pôle sans son numéro, « fin » au lieu de « jusqu'à », « demain » au lieu de « pour demain », des étiquettes ajustées */
 .player.is-read [data-serre] .at-pc-nom{font-size:12px;letter-spacing:-.02em}
 .player.is-read [data-serre] .at-pc-nom i:not(.at-pc-fin){display:none}
 .player.is-read [data-serre] .at-pc-nom .at-pc-fin{display:inline}
+.player.is-read [data-serre][data-o="h"] .at-pc-nom u{display:none}
 .player.is-read [data-serre][data-o="h"] .at-pc-tag i{padding:2.5px 4px;letter-spacing:-.02em}
 
 /* ---------- Téléphone couché : le plan à gauche, sur toute la hauteur ; le choix, le passage et le bouton à côté ; la suite en défilant ---------- */

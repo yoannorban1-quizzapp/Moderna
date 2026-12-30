@@ -4,7 +4,8 @@
    Pour entrer dans un pôle ou en sortir, il faut une de ses deux files vide jusqu'à la rue. Place 0 : contre le pôle ; place 2 :
    côté rue. Une voiture dégagée attend dans la rue, avec quelqu'un au volant : la rue est la seule place où la mettre.
    Tout est réglable ici : FILES, PROF, POLES, les voitures (V) et l'ordre dans lequel elles ont été garées (ORDRE).
-   Le placement « par ordre de sortie » (PLAN) est cherché par tools/parc.cjs, sur ce même fichier : à relancer si une donnée change.
+   Le placement « par ordre de sortie » (PLAN) est cherché par tools/parc.cjs, sur ce même fichier, pour l'après-midi et le lendemain matin : à
+   relancer si une donnée change.
    Les voitures du jour sont celles de l'écran 1 ; les autres attendent un autre jour. Minutes depuis lundi 0 h ; mardi = +1440.
    ============================================================================= */
 (function (root) {
@@ -23,13 +24,13 @@
     f8: { n: 'Ferrari F8 Tributo', s: 'F8', k: 'sport', c: '#C4121F', v: [[H(13, 45), 0, 45], [H(17, 30), null]] },
     t4s: { n: 'Porsche Taycan 4S', s: 'Taycan 4S', k: 'gt', c: '#86AFC6', v: [[H(14), 2, 240]] },
     db11: { n: 'Aston Martin DB11', s: 'DB11', k: 'gt', c: '#8B9298', v: [[H(10, 0, 1), 3]] },
-    rr: { n: 'Range Rover', s: 'Range Rover', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
+    rr: { n: 'Range Rover', s: 'Range', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
     xc90: { n: 'Volvo XC90', s: 'XC90', k: 'suv', c: '#E6E8EA', v: [[H(15), 1, 180]] },
     mini: { n: 'Mini Cooper S', s: 'Mini', k: 'mini', c: '#22513F', v: [[H(18), null]] },
     g: { n: 'Mercedes Classe G', s: 'Classe G', k: 'g', c: '#2A2C2B', v: [[H(15, 0, 1), 1]] },
 
     vito: { n: 'Mercedes Classe V', s: 'Classe V', k: 'van', c: '#17181A', v: [[H(16, 45), 0, 0], [H(8, 0, 1), 0]] },
-    pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(8, 0, 1), 2]] },
+    pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(11, 0, 1), 2]] },
     macan: { n: 'Porsche Macan', s: 'Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] },
     evoque: { n: 'Range Rover Evoque', s: 'Evoque', k: 'suv', c: '#6E7A76', v: [[H(8, 0, 2), 1]] },
     cs: { n: 'Mercedes Classe S', s: 'Classe S', k: 'berline', c: '#3A3D44', v: [[H(9, 0, 2), 3]] },
@@ -103,12 +104,32 @@
       const s = { t: e.t, type: e.type, pole: e.pole, id: e.id, fin: e.fin, de: [a.q, a.k], droit: a.droit, par: a.par, bouge: a.bouge, sort: Y, gens };
       s.remis = remettre(a.bouge.concat(Y ? [[Y, -1]] : [])); s.files = copie(); s.poles = poles.slice(); suite.push(s);
     }
-    return { debut, debutPoles, suite, total, max, casse, vus, files };
+    return { debut, debutPoles, suite, total, max, casse, vus, files, matin: matin(files, poles) };
+  }
+
+  /* Le lendemain, de 8 h à midi, depuis la cour laissée à 18 h : combien de sorties pour rien. La même règle pour les deux façons de se garer :
+     une voiture dégagée revient où elle était, une voiture qui quitte son pôle prend la première place libre. */
+  const MATIN = [];
+  Object.keys(V).forEach((id) => V[id].v.forEach((x) => { if (x[0] >= J && x[0] <= H(12, 0, 1)) MATIN.push({ t: x[0], id, pole: x[1] }); }));
+  MATIN.sort((a, b) => a.t - b.t || (a.pole === null ? 9 : a.pole) - (b.pole === null ? 9 : b.pole));
+  function matin(files18, poles18) {
+    const files = files18.map((f) => f.slice()), poles = poles18.slice(), suite = []; let total = 0;
+    MATIN.forEach((e) => {
+      const de = poles.indexOf(e.id), q = files.findIndex((f) => f.includes(e.id)), Y = e.pole === null ? null : poles[e.pole]; let n;
+      if (Y === e.id) return; // elle a passé la nuit dans son pôle
+      if (e.pole === null) n = files[q].length - 1 - files[q].indexOf(e.id); // son client vient la chercher : celles qui sont derrière elle
+      else if (de >= 0) { n = [e.pole, de].reduce((s, p) => s + Math.min(files[2 * p].length, files[2 * p + 1].length), 0); poles[de] = null; } // d'un pôle à l'autre : une file à vider devant chacun
+      else n = acces(files, e.id, e.pole, !!Y).cout;
+      if (q >= 0) files[q] = files[q].filter((id) => id !== e.id);
+      if (e.pole !== null) { poles[e.pole] = e.id; if (Y) files.find((f) => f.length < PROF).push(Y); }
+      total += n; suite.push({ t: e.t, id: e.id, pole: e.pole, n });
+    });
+    return { total, suite };
   }
   /* le placement « par ordre de sortie », trouvé par tools/parc.cjs */
-  const PLAN = {"debut":[2,1,6,1,6,2,6,4,4,0,1,2,5,2,1,6,7,3,4,5],"suite":{"0:urus":[7,2],"1:cgt":[3,3],"1:evoque":[1,3],"1:m3":[1,4],"2:grec":[2,1],"3:f8":[0,2],"4:cul":[2,3],"4:tgts":[2,5],"5:m4":[1,1],"6:f8":[0,1],"6:rr":[6,0],"7:etron":[1,4],"8:rr":[6,3],"8:f8":[3,4],"8:m3":[4,3],"9:pana":[3,3],"9:m4":[3,5]}};
+  const PLAN = {"debut":[3,4,7,4,2,3,4,4,7,0,7,3,1,4,2,1,3,6,2,1],"suite":{"0:urus":[6,4],"1:pana":[2,4],"1:vito":[5,1],"1:m3":[5,4],"2:grec":[4,5],"3:m3":[6,5],"3:f8":[3,1],"4:cs":[2,0],"4:cul":[3,2],"4:tgts":[1,5],"5:m4":[5,3],"6:m4":[0,4],"6:rr":[0,3],"7:etron":[3,2],"8:rr":[5,1],"8:m3":[1,1],"9:rr":[4,4],"9:m3":[6,5],"9:m4":[7,4]}};
   /* les trajets de chaque passage, sans contact, dans les deux façons de se garer (voir atelier.parc-2-ballet.js) */
-  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,2,2],["f8",2,1,1,33],["urus",3,0,2,41]],[["t4s",0,1,1,0],["evoque",0,0,0,3],["cgt",0,0,1,6],["m3",1,0,9,10],["t4s",2,1,1,26],["cgt",3,0,1,37],["evoque",3,0,0,40],["m3",3,0,9,51]],[["grec",5,0,0,0]],[["rr",0,1,1,0],["f8",1,0,1,0],["rr",2,1,1,21],["f8",3,0,1,35]],[["xc90",0,1,2,0],["cul",0,0,-9,3],["cs",0,0,2,6],["tgts",1,0,-9,10],["xc90",2,1,2,27],["cs",3,0,2,39],["cul",3,1,-9,36],["tgts",3,0,-9,51]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["f8",0,1,1,3],["rr",1,0,-9,4],["m3",2,0,1,25],["rr",3,1,-9,40],["f8",3,1,1,50]],[["etron",5,0,0,0]],[["m4",0,0,2,0],["f8",0,1,3,3],["rr",0,1,1,6],["m3",1,0,-9,8],["m4",2,0,2,23],["rr",3,1,1,39],["m3",3,1,-9,44],["f8",3,1,3,43]],[["vito",0,1,1,0],["pana",0,0,2,3],["m4",1,0,-9,6],["vito",2,1,1,26],["pana",3,0,2,36],["m4",3,0,-9,45]],[["f8",4,0,9,0],["urus",4,0,9,6],["m3",4,0,9,16],["rr",4,0,9,32]],[["mini",4,0,9,0],["m4",4,0,9,12]]]};
+  const BALLETS = {"fil":[[["clio",0,1,3,0],["xc90",0,0,3,3],["pana",0,1,2,6],["rr",0,0,2,9],["cs",0,1,1,12],["f8",0,0,0,15],["urus",1,0,-9,14],["f8",2,0,0,45],["rr",3,0,2,34],["xc90",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["urus",3,0,-9,74],["clio",3,1,3,71]],[["cay",0,0,3,0],["g",0,0,0,17],["a6",0,1,0,20],["art",0,0,2,27],["cgt",0,1,9,22],["t4s",0,1,2,31],["art",3,0,2,53],["cay",3,0,3,56],["m3",1,0,3,50],["t4s",2,1,2,64],["m3",3,0,3,84],["cgt",3,0,9,79],["a6",3,1,0,89],["g",3,0,0,104]],[["grec",5,0,0,0]],[["clio",0,1,3,0],["urus",0,0,3,3],["pana",0,1,2,6],["xc90",0,0,2,9],["cs",0,1,1,12],["rr",0,0,0,15],["f8",1,0,-9,14],["rr",2,0,0,45],["xc90",3,0,2,34],["urus",3,0,3,38],["cs",3,1,1,57],["pana",3,1,2,61],["f8",3,0,-9,74],["clio",3,1,3,71]],[["f8",0,0,3,0],["urus",0,1,3,3],["xc90",0,0,2,6],["tgts",1,1,0,12],["xc90",2,0,2,36],["urus",3,1,3,36],["f8",3,0,3,47],["tgts",3,1,0,53]],[["m4",5,0,0,0]],[["clio",0,1,2,0],["m3",0,0,2,3],["pana",0,1,1,6],["cs",0,0,-9,9],["rr",1,1,-9,12],["m3",2,0,2,26],["cs",3,0,-9,42],["rr",3,0,-9,51],["pana",3,1,1,58],["clio",3,1,2,62]],[["etron",5,0,0,0]],[["clio",0,1,3,0],["pana",0,1,2,3],["etron",0,1,9,6],["cs",0,1,1,9],["m4",0,0,0,12],["etron",3,0,9,36],["m3",1,1,-9,12],["m4",2,0,0,53],["m3",3,0,-9,67],["cs",3,1,1,74],["pana",3,1,2,78],["clio",3,1,3,81]],[["cul",0,0,2,0],["macan",0,1,1,3],["vito",0,0,1,6],["m4",1,0,-9,10],["vito",2,0,1,34],["macan",3,1,1,39],["cul",3,0,2,45],["m4",3,0,-9,51]],[["tgts",0,1,0,0],["rr",4,0,9,0],["f8",4,0,9,18],["m3",4,0,9,48],["urus",4,0,-9,34],["tgts",3,1,0,61]],[["mini",4,0,9,0],["m4",4,0,9,6]]],"sortie":[[["f8",0,1,1,0],["urus",1,0,1,2],["f8",2,1,1,33],["urus",3,0,1,37]],[["t4s",0,1,3,0],["vito",0,0,3,3],["pana",0,1,0,6],["m3",1,0,1,8],["t4s",2,1,3,27],["vito",3,0,3,28],["m3",3,0,1,40],["pana",3,1,0,42]],[["grec",5,0,0,0]],[["rr",0,0,1,0],["m3",0,1,2,3],["f8",1,0,-9,4],["rr",2,0,1,26],["m3",3,1,2,41],["f8",3,1,-9,40]],[["xc90",0,0,0,0],["cul",0,0,3,3],["cs",0,1,2,6],["tgts",1,1,0,10],["xc90",2,0,0,30],["cs",3,1,2,37],["cul",3,0,3,43],["tgts",3,1,0,49]],[["m4",5,0,0,0]],[["m3",0,0,1,0],["m4",0,1,2,3],["rr",1,0,-9,4],["m3",2,0,1,26],["rr",3,1,-9,40],["m4",3,1,2,45]],[["etron",5,0,0,0]],[["m4",0,0,1,0],["rr",0,0,-9,3],["m3",1,1,1,6],["m4",2,0,1,26],["rr",3,0,-9,36],["m3",3,1,1,43]],[["vito",0,1,0,0],["m3",0,0,-9,3],["rr",0,0,2,6],["rr",3,0,2,42],["m4",1,0,1,8],["vito",2,1,0,31],["m4",3,0,1,49],["m3",3,1,-9,51]],[["rr",4,0,9,0],["f8",4,0,9,18],["urus",4,0,9,38],["m3",4,0,-9,20]],[["mini",4,0,9,0],["m4",4,0,9,6]]]};
 
   const api = { J, H, FILES, PROF, POLES, V, ORDRE, FAITS, PLAN, BALLETS, derouler, prochain, acces };
   if (root.MO) root.MO.parc = api; else root.PARC = api;

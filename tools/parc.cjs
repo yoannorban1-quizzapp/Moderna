@@ -113,15 +113,16 @@ const D0 = 13 * 60 + 30, jour = (id, t) => { const x = prochain(id, t); return x
 const inversions = (files, t) => { let n = 0; files.forEach((f) => { for (let i = 0; i < f.length; i++) for (let k = i + 1; k < f.length; k++) if (jour(f[k], t) > jour(f[i], t)) n++; }); return n; };
 function cherchePlacement(pas, graine, depart) {
   let g = graine; const al = () => (g = (g * 16807) % 2147483647) / 2147483647, R = (n) => Math.floor(al() * n);
-  /* le moins de voitures à sortir, jamais beaucoup de monde à la fois, le moins de passages dérangés, et à aucun moment une voiture devant une autre qui ressort plus tôt : cela se verrait sur les toits */
+  /* le moins de voitures à sortir, l'après-midi et le lendemain matin, jamais beaucoup de monde à la fois, le moins de passages dérangés, et à aucun moment une voiture devant une autre qui ressort plus tôt : cela se verrait sur les toits */
   const cout = (p) => {
     const r = derouler(p, ORDRE); let inv = inversions(r.debut, D0 - 1) * 2; r.suite.forEach((s) => { inv += inversions(s.files, s.t); });
-    p.vus = r.vus; return r.total + r.casse * 40 + Math.max(0, r.max - 3) * 1.2 + r.suite.filter((s) => s.bouge.length).length * .4 + inv * 1.5 + r.suite[0].bouge.length * 2;
+    p.vus = r.vus; return r.total + r.matin.total * .95 + r.casse * 40 + Math.max(0, r.max - 3) * 1.2 + r.suite.filter((s) => s.bouge.length).length * .4 + inv * 1.5 + r.suite[0].bouge.length * 2;
   };
   const chaud = depart ? .6 : 2.5; let p = depart ? { debut: depart.debut, suite: depart.suite } : { debut: ORDRE.map(() => R(FILES)), suite: {} }, c = cout(p), T = chaud, best = c, bx = p; const f = Math.pow(.04 / chaud, 1 / pas), n = ORDRE.length;
   for (let s = 0; s < pas; s++) {
     T *= f; const q = { debut: p.debut.slice(), suite: Object.assign({}, p.suite) }, u = al();
-    if (u < .25) { const i = R(n), j = R(n); [q.debut[i], q.debut[j]] = [q.debut[j], q.debut[i]]; } else if (u < .4) q.debut[R(n)] = R(FILES); else if (p.vus.length) q.suite[p.vus[R(p.vus.length)]] = [R(FILES), R(6)];
+    if (al() < .07) { const a = R(FILES), b = R(FILES), z = (f) => (f === a ? b : f === b ? a : f); q.debut = q.debut.map(z); Object.keys(q.suite).forEach((k) => { q.suite[k] = [z(q.suite[k][0]), q.suite[k][1]]; }); } // deux files échangées
+    else if (u < .25) { const i = R(n), j = R(n); [q.debut[i], q.debut[j]] = [q.debut[j], q.debut[i]]; } else if (u < .4) q.debut[R(n)] = R(FILES); else if (p.vus.length) q.suite[p.vus[R(p.vus.length)]] = [R(FILES), R(6)];
     const d = cout(q); if (d <= c || al() < Math.exp((c - d) / T)) { p = q; c = d; if (c < best) { best = c; bx = { debut: p.debut.slice(), suite: Object.assign({}, p.suite), vus: p.vus }; } }
   }
   const S = {}; bx.vus.forEach((k) => { if (bx.suite[k]) S[k] = bx.suite[k]; }); return { plan: { debut: bx.debut, suite: S }, cout: best };
@@ -137,7 +138,7 @@ if (!isMainThread) {
   const a = process.argv.slice(2), ecrit = a.includes('--ecrire'), [quoi, x, y] = a.filter((b) => !b.startsWith('--')), R = { fil: derouler('fil'), sortie: derouler(PLAN) };
   if (quoi === 'placement') {
     const N = +y || 9, NB = 3; let mieux = null, restent = NB; // départ 0 : le placement inscrit
-    const bilan = (r) => { const S = derouler(r.plan); return S.total + ' voitures sorties au lieu de ' + R.fil.total + ', jusqu’à ' + S.max + ' au volant (coût ' + r.cout.toFixed(2) + ')'; };
+    const bilan = (r) => { const S = derouler(r.plan); return S.total + ' voitures sorties au lieu de ' + R.fil.total + ', jusqu’à ' + S.max + ' au volant, ' + S.matin.total + ' le lendemain matin au lieu de ' + R.fil.matin.total + ' (coût ' + r.cout.toFixed(2) + ')'; };
     for (let i = 0; i < NB; i++) new Worker(__filename, { workerData: { pas: +x || 40000, graines: Array.from({ length: N }, (_, k) => k * 7).filter((g, k) => k % NB === i) } }).on('message', ({ g, r }) => { console.log('départ ' + g / 7 + ' : ' + bilan(r)); if (!mieux || r.cout < mieux.cout - 1e-9 || (g === 0 && r.cout <= mieux.cout + 1e-9)) mieux = r; }).on('exit', () => {
       if (--restent) return; console.log('gardé : ' + bilan(mieux) + '\n' + JSON.stringify(mieux.plan)); if (ecrit) ecrire('PLAN', mieux.plan);
     });
@@ -149,7 +150,7 @@ if (!isMainThread) {
     });
   } else {
     let mal = 0; Object.keys(R).forEach((mode) => {
-      const r = R[mode]; let tot = 0; console.log((mode === 'fil' ? 'au fil des arrivées' : 'par ordre de sortie') + ' : ' + r.total + ' voitures sorties, jusqu’à ' + r.max + ' au volant' + (r.casse ? ', ' + r.casse + ' SANS PLACE' : '')); mal += r.casse;
+      const r = R[mode]; let tot = 0; console.log((mode === 'fil' ? 'au fil des arrivées' : 'par ordre de sortie') + ' : ' + r.total + ' voitures sorties, jusqu’à ' + r.max + ' au volant, ' + r.matin.total + ' le lendemain matin' + (r.casse ? ', ' + r.casse + ' SANS PLACE' : '')); mal += r.casse;
       passages(r).forEach(({ s, avant }, n) => { const c = relire(avant, s, BALLETS[mode][n]); tot += c.fin; if (c.pire) mal++; console.log('  ' + h(s.t) + '  ' + nom(s) + ' : ' + s.bouge.length + ' à sortir, ' + (c.fin * M.DT / 1000).toFixed(1) + ' s' + (c.pire ? ', CONTACT ' + c.pire.toFixed(2) + ' ' + c.qui : '')); }); console.log('  en tout ' + (tot * M.DT / 1000).toFixed(0) + ' s de mouvement');
     });
     console.log(mal ? mal + ' défaut(s)' : 'aucun contact'); process.exitCode = mal ? 1 : 0;

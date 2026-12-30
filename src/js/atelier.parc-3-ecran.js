@@ -138,7 +138,8 @@
       const pair = G.u < 42 && p && !roule && !enPole && (G.o === 'v' ? !p[2] && Math.round(p[1] / M.LARG - .5) % 2 + 1 : p[0] < M.RUE && (p[0] < M.RUE / 2 ? 1 : 2)); met(mot[id], 'top', pair ? (pair === 2 ? 11 : -11) + 'px' : '0px');
       met(mot[id], 'txt', mienne ? EQUIPE[s.volant[id]][0] : t >= J ? (t < Infinity ? JOURS[Math.floor(t / J)] : '') : heure(t));
       met(tag[id], 'cls', 'at-pc-tag' + (mienne ? ' is-conduit' : t < J ? ' is-jour' : '') + (g && f < 3 && !(l && x >= l[l.length - 1].fin) ? ' is-gene' : '') + ((enPole && !mienne) || (!mienne && t === Infinity) ? ' is-pole' : ''));
-      if (p) { const z = xy(p[0], p[1]), w = demi(id); met(tag[id], 'transform', en([Math.max(w, Math.min(G.W - w, z[0])), z[1]])); } // l'étiquette reste dans le plan
+      /* l'étiquette reste dans le plan tant que sa voiture y est ; dans la rue, elle ne glisse pas plus loin que le bout du toit et sort avec elle */
+      if (p) { const z = xy(p[0], p[1]), w = demi(id), g = Math.max(w, Math.min(G.W - w, z[0])) - z[0], l = G.o === 'v' && p[0] < M.RUE ? Math.max(0, G.u * M.KL / 2 - w) : G.W; met(tag[id], 'transform', en([z[0] + Math.max(-l, Math.min(l, g)), z[1]])); }
     });
 
     rue.forEach((r) => met(r, 'opacity', dehors ? '0' : '1')); // le nom de la rue s'efface devant les voitures
@@ -147,15 +148,17 @@
 
     /* ce qui ne change qu'aux temps du passage */
     const libres = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][s.par2[id].length - 1].fin).length : 0, entree = s && s.type === 'pole' && (f === 3 || (f === 2 && x >= s.par2[s.id][s.par2[s.id].length - 1].fin));
-    const partie = s && s.sort && f === 2 && x >= s.par2[s.sort][0].t, partants = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][0].t).length : 0, k = [mode, n, f, joue, h5, libres, partants, entree, partie, G.W, G.H].join();
+    /* le titre compte les voitures présentes à cet instant : une arrivée quand elle entre dans l'image, un départ quand elle en sort */
+    const la = e.files.reduce((a, l) => a + l.length, 0) + e.poles.filter(Boolean).length + (!s || !f ? 0 : s.type === 'arrivee' ? +(f === 3 || x >= 0) : s.type === 'rendues' ? -s.ids.filter((id) => f === 3 || (f === 2 && x >= s.par2[id][s.par2[id].length - 1].fin)).length : 0);
+    const partie = s && s.sort && f === 2 && x >= s.par2[s.sort][0].t, partants = s && f === 2 ? Object.keys(s.volant).filter((id) => x >= s.par2[id][0].t).length : 0, k = [mode, n, f, joue, h5, libres, partants, entree, partie, la, G.W, G.H].join();
     if (k === cle) return; const neuf = k.split(',').slice(0, 4).join() !== cle.split(',').slice(0, 4).join(); cle = k;
     $$('[data-at-clock]').forEach((c) => met(c, 'txt', pendule(h5)));
-    const la = s && f ? S[n] : e; met($('#at-pc-nb'), 'txt', String(la.files.reduce((a, l) => a + l.length, 0) + la.poles.filter(Boolean).length)); // le titre compte les voitures présentes à cet instant
+    met($('#at-pc-nb'), 'txt', String(la));
     const enCours = s && (f === 1 || f === 2), gens = enCours ? s.gens : [];
     POLES.forEach((nn, i) => {
       const ici = s && s.type === 'pole' && s.pole === i, dedans = ici && entree ? s.id : ici && partie ? null : e.poles[i], d = s ? s.fait.filter((q) => q.pole === i).pop() : S.filter((q) => q.type === 'pole' && q.pole === i).pop();
       const fin = ici && entree ? s.fin : d ? d.fin : V[R[mode].debutPoles[i]].au[1], stop = enCours && s.stop.includes(i), q = dedans && V[dedans].v.find((r) => r[0] > hh); // q : son prochain rendez-vous, un pôle ou son client
-      met(noms[i].lastChild, 'html', stop ? 'à l\'arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu\'à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : q && q[1] === null ? 'prête' : hh >= D1 || (q && q[1] === i) ? 'pour demain' : 'fini ici');
+      met(noms[i].lastChild, 'html', stop ? 'à l\'arrêt' : !dedans ? 'libre' : fin > hh ? '<i>jusqu\'à</i><i class="at-pc-fin">fin</i> ' + heure(fin) : q && q[1] === null ? 'prête' : hh >= D1 || (q && q[1] === i) ? '<u>pour </u>demain' : 'fini ici');
       met(noms[i], 'cls', 'at-pc-nom' + (stop ? ' is-stop' : '')); met(poles[i], 'cls', 'at-pc-pole' + (stop ? ' is-stop' : '') + (ici && f < 3 ? ' is-vise' : ''));
     });
     EQUIPE.forEach((q, i) => { // chacun : à son poste, il court, il conduit, il guide, il revient
@@ -165,7 +168,7 @@
       met(points[i], 'transform', en(p)); met(points[i], 'cls', 'at-pc-qui' + c);
       met(lignes[i], 'cls', pris ? 'is-pris' : ''); met(lignes[i].lastChild, 'txt', !pris ? (retenu(i, hh) ? TIENT[i][2] : q[1]) : g >= 0 && !id ? (i === KARIM ? 'guide' : 'tient la rue') : V[id].s);
     });
-    const co = $('#at-pc-combien'); met(co, 'txt', gens.length ? gens.length + NB + 'sur' + NB + '9 ' + (gens.length > 1 ? 'arrêtés' : 'arrêté') : s ? 'au travail' : ''); met(co, 'cls', gens.length === 9 ? 'is-tous' : gens.length ? 'is-qq' : '');
+    const co = $('#at-pc-combien'); met(co, 'txt', gens.length ? gens.length + NB + 'sur' + NB + '9 ' + (gens.length > 1 ? 'arrêtés' : 'arrêté') : s ? 'au travail' : R[mode].arrets ? 'arrêtée ' + R[mode].arrets + NB + 'fois au complet' : 'jamais plus de ' + R[mode].max + NB + 'arrêtés'); met(co, 'cls', gens.length === 9 || (!s && R[mode].arrets) ? 'is-tous' : gens.length ? 'is-qq' : ''); // le soir : le bilan de l'équipe
     /* par ordre de sortie, la place de chaque voiture à garer est montrée, au prénom de qui l'y remet, jusqu'à ce qu'elle y soit */
     buts = s && mode === 'sortie' && enCours ? s.remis.filter((q) => f === 1 || x < s.par2[q[0]][s.par2[q[0]].length - 1].fin) : [];
     cibles.forEach((c, i) => { const q = buts[i]; c.hidden = !q; if (!q) return; c.style.transform = en(xy(M.place(q[2]), M.file(q[1]))); met(c.firstChild, 'txt', EQUIPE[s.volant[q[0]]][0]); }); nomsDesPlaces();
@@ -175,14 +178,14 @@
   /* ---------- les mots ---------- */
   function dire(s, f) {
     const e = $('#at-pc-now'), nb = s ? s.bouge.length : 0, r = R[mode]; let a, b, c, d, cl = ''; e.setAttribute('aria-live', joue ? 'off' : 'polite');
-    if (!s) { a = heure(D1); b = 'La journée est finie'; c = pl(r.total, 'sortie') + ' pour rien'; d = r.arrets ? 'Toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'Jamais plus de ' + r.max + NB + 'personnes'; cl = r.arrets ? '' : 'is-bien'; } else {
+    if (!s) { a = heure(D1); b = 'La journée est finie'; c = mode === 'fil' ? 'chacune là où il restait une place' : 'la cour est rangée pour mardi'; d = 'demain matin' + NB + ': ' + pl(r.matin.total, 'sortie') + '<u> pour rien</u>'; cl = mode === 'fil' ? '' : 'is-bien'; } else {
       a = heure(s.t); b = s.type === 'rendues' ? pl(s.ids.length, 'client') + ' au comptoir' : nom(s.id);
       c = s.type === 'arrivee' ? V[s.id].dit : s.type === 'rendues' ? 'repartent avec leur voiture' : 'entre au pôle' + NB + (s.pole + 1) + ', ' + POLES[s.pole];
       if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d\'autre à bouger'; cl = 'is-bien'; } else if (f === 3) d = pl(nb, 'autre') + (nb > 1 ? ' sorties et remises' : ' sortie et remise'); else d = f === 1 || f === 2 ? pl(nb, 'autre') + ' dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l\'arrêt' : '') : pl(nb, 'voiture') + ' à sortir d\'abord';
     }
     const h = '<time>' + a + '</time><b>' + b + '</b><span>' + c + '</span><em class="' + cl + '">' + d + '</em>'; if (e._h !== h) { e._h = h; e.innerHTML = h; }
-    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer<u>, </u></i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
-    frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (s ? a + ', ' + b + ' ' + c + ', ' + d : a + ', ' + b).replace(/<[^>]*>/g, ''));
+    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer, </i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
+    frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (a + ', ' + b + (s ? ' ' : ', ') + c + ', ' + d).replace(/<[^>]*>/g, ''));
   }
 
   /* ---------- la frise : à chaque passage, un carré par sortie pour rien ---------- */
@@ -203,7 +206,7 @@
     if (!joue) { image0 = 0; return; } const s = suite()[n]; if (!s) { arret(); return; }
     /* les trois premiers passages au pas ; la suite un peu plus vite, on a compris le mouvement */
     prepare(s); tau += Math.min(50, ts - prev) * (n < 3 ? 1 : 1.5) * (calme() ? .8 : 1); prev = ts;
-    if (tau >= s.duree) { n++; tau = 0; if (fini()) { joue = false; image(); image0 = 0; return; } }
+    if (tau >= s.duree) { n++; tau = 0; if (fini()) { joue = false; clic = ts + 250; image(); image0 = 0; return; } } // l'appui destiné à « Pause », arrivé trop tard, ne relance rien
     image(); image0 = requestAnimationFrame(tic);
   }
   function arret() { joue = false; if (image0) cancelAnimationFrame(image0); image0 = 0; image(); }
@@ -216,9 +219,9 @@
     $$('#at-pc-mode button').forEach((b) => { const on = b.dataset.m === m; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); arret();
   }
 
-  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode || n || tau) aller(b.dataset.m, 0, true); }); });
-  go.addEventListener('click', () => {
-    if (performance.now() - clic < 350) return; clic = performance.now(); // un double appui ne lance pas pour arrêter aussitôt
+  $$('#at-pc-mode button').forEach((b) => { const r = R[b.dataset.m]; b.querySelector('b').textContent = r.total; b.querySelector('em').textContent = r.arrets ? 'toute l\'équipe arrêtée ' + r.arrets + NB + 'fois' : 'jamais plus de ' + r.max + NB + 'personnes'; b.addEventListener('click', () => { if (b.dataset.m !== mode) aller(b.dataset.m, n, true); }); }); // les deux après-midi ont les mêmes passages : on compare au même instant
+  go.addEventListener('click', (ev) => {
+    if (ev.timeStamp - clic < 350) return; clic = ev.timeStamp; // un double appui ne lance pas pour arrêter aussitôt ; l'heure de l'appui, pas celle où il est traité
     if (joue) { arret(); return; } if (fini()) aller(mode === 'fil' ? 'sortie' : 'fil', 0, true); else { clearTimeout(glisse); plan.classList.remove('is-glisse'); } // une glissade finit avant la première voiture (0,75 s)
     lire();
   });
