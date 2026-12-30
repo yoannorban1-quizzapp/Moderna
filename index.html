@@ -1980,7 +1980,6 @@ svg{display:block}
 .player.is-read[data-read="s"] #ck-sites{order:1;flex:1 1 calc(100% - 120px);min-width:208px}
 .player.is-read[data-read="s"] #ck-pdj-chip{order:2}
 .player.is-read[data-read="s"] #ck-pdj-s{order:3;flex:1 1 100%}
-.player.is-read #ck-sites .on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
 .player.is-read .ck-pdj-b{height:auto}
 .player.is-read .ck-pdj-g{height:auto;grid-template-rows:none;gap:0 14px}
 .player.is-read .ck-pdj-g>:first-child,.player.is-read .ck-pdj-g>.ck-pdj-k:not(.ck-pdj-k--t){display:none}
@@ -6990,7 +6989,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
               <span class="at-rot-i is-on"><small>Aujourd'hui</small><b>Poste lavage</b></span>
               <svg class="i at-rot-a" aria-hidden="true"><use href="#i-arrow-r"/></svg>
               <span class="at-rot-i"><small>Demain</small><b>Poste films</b></span>
-              <span class="at-rot-n">Demain, la céramique de la Volvo XC90&nbsp;: vos étapes vous suivent d'un poste à l'autre.</span>
+              <span class="at-rot-n">Demain, la céramique de la Volvo XC90, à&nbsp;la&nbsp;suite d'Inès&nbsp;B.&nbsp;: vos étapes vous suivent.</span>
             </div>
             <h3 class="at-h3">Vos tâches du jour</h3>
             <ol class="at-tasks">
@@ -7069,7 +7068,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <h1 class="at-title">L'attente et la durée réelle, sans rien saisir</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>L'heure se note à chaque démarrage et fin d'étape</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>L'heure se note à chaque début et fin d'étape</span>
         </div>
       </div>
       <div class="at-track">
@@ -10624,17 +10623,26 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       else if (!read && done.length) { done.forEach((x) => x.replaceWith(x.textContent)); p.normalize(); }
     });
   }
+  const tap = (e) => ({ at: e.timeStamp, x: e.clientX, y: e.clientY });
 
-  const twice = (e, since) => e.detail !== 0 && e.timeStamp - since < 350;
+  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
+
+  const dev = $('.device[data-product="' + P + '"]');
+  if (dev) {
+    let cmd = null;
+    const isCmd = (n) => n.closest('button,.at-veil') || getComputedStyle(n).cursor === 'pointer';
+    dev.addEventListener('click', (e) => { if (e.detail) cmd = twice(e, cmd) || isCmd(e.target) ? tap(e) : null; }, true);
+    dev.addEventListener('mousedown', (e) => { if (twice(e, cmd)) e.preventDefault(); }, true);
+  }
   const overlays = [];
   function overlay(step, veil, panel, first) {
-    let opener = null, back = null, moved = false, openedAt = -Infinity;
+    let opener = null, back = null, moved = false, last = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
       open: (html, from, e) => {
-        opener = from || null; moved = false; openedAt = e.timeStamp;
+        opener = from || null; moved = false; last = tap(e);
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
 
@@ -10643,8 +10651,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
-      close: () => {
+      close: (e) => {
         if (panel.hidden) return;
+        last = e ? tap(e) : null;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
 
@@ -10658,9 +10667,10 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
 
+    panel.closest('.screen').addEventListener('click', (e) => { if (twice(e, last)) e.stopPropagation(); }, true);
     veil.addEventListener('mousedown', (e) => e.preventDefault());
-    veil.addEventListener('click', (e) => { if (!twice(e, openedAt)) o.close(); });
-    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]') && !twice(e, openedAt)) o.close(); });
+    veil.addEventListener('click', (e) => o.close(e));
+    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(e); });
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
       const f = focusables();
@@ -10675,7 +10685,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       const notes = document.getElementById('sheet');
       if (notes && !notes.hidden) return;
       const a = document.activeElement, scr = panel.closest('.screen');
-      if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
+      if (!a || panel.contains(a) || !(a.contains(scr) || scr.contains(a))) return;
       const f = focusables();
       if (!f.length) return;
       e.preventDefault();
@@ -10724,7 +10734,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       w: 'Poste films · occupé', since: 485, due: 'prête mer. 23, 12 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '10 h, sur deux jours', annonce: 'mercredi 23 déc. à 12 h, la céramique sèche une nuit',
       arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
+      now: 'À faire : décontamination avec Inès B., puis polissage et application demain avec Yanis T.', next: 'Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
@@ -11118,9 +11128,10 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   safe('code', () => {
     const el = scr(3);
     const pad3 = $('#at-pad', el);
+    let out3 = null;
     pad3.addEventListener('click', (e) => {
       const k = e.target.closest('.at-key');
-      if (k && !k.disabled) press3(el, k.dataset.k, false);
+      if (k && !k.disabled && !twice(e, out3)) press3(el, k.dataset.k, false);
     });
 
     pad3.addEventListener('focusin', () => { if (!done3 && auto3.length) { stop3(); code3 = ''; dots3(el); } });
@@ -11136,7 +11147,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       e.preventDefault(); e.stopPropagation();
       press3(el, k, false);
     }, true);
-    $('#at-logout', el).addEventListener('click', () => {
+    $('#at-logout', el).addEventListener('click', (e) => {
+      out3 = tap(e);
       lock3(el);
       MO.hush();
       if (readVp()) readVp().scrollTop = 0;
@@ -11262,14 +11274,15 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   }
   safe('fiche', () => {
     const el = scr(4);
-    let goAt = -Infinity;
+    let mark = null;
     $('#at-go', el).addEventListener('click', (e) => {
-      if (twice(e, goAt)) return;
-      if (s4.cur >= SHEET.length) { start4(el); return; }
+
+      if (twice(e, mark)) return;
+      if (s4.cur >= SHEET.length) { mark = tap(e); start4(el); return; }
       if (!s4.run) {
         s4.run = true; s4.t0 = Date.now();
         if (!s4.start) {
-          s4.start = true; goAt = e.timeStamp;
+          s4.start = true; mark = tap(e);
           wait4(el);
           MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
@@ -11278,7 +11291,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         s4.run = false;
         s4.cur++;
         if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
-        else if (s4.cur >= SHEET.length) { goAt = e.timeStamp; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
+        else if (s4.cur >= SHEET.length) { mark = tap(e); MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -11446,7 +11459,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       if (e.target.closest('#at-m5-ok') && motif5) {
         const at = now();
         const motif = motif5;
-        modal5.close();
+        modal5.close(e);
         const card = $('#at-giulia', el);
         card.innerHTML = giulia5({ at: at, motif: motif });
         cut5(el);
@@ -11658,7 +11671,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   }
   safe('photo', () => {
     const el = scr(7);
-    let seeAt = 0;
+    let sent7 = null;
     $('#at-shoot', el).addEventListener('click', () => {
       if (s7.shot) return;
       s7.shot = true;
@@ -11675,9 +11688,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 
       if (!readVp() && send.matches(':focus-visible')) reveal(send, 8);
     });
-    $('#at-send', el).addEventListener('click', () => {
+    $('#at-send', el).addEventListener('click', (e) => {
       if (!s7.shot || s7.sent) return;
-      s7.sent = true;
+      s7.sent = true; sent7 = tap(e);
       const send = $('#at-send', el);
       send.classList.add('is-sent');
       send.disabled = true;
@@ -11685,12 +11698,11 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' : 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
-      seeAt = Date.now();
       see.focus({ preventScroll: true });
 
       if (!readVp()) MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
-    $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
+    $('#at-see', el).addEventListener('click', (e) => { if (!twice(e, sent7)) MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
   safe('photo, mode lecture', () => {
