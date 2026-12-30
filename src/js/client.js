@@ -4,6 +4,8 @@
    lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
    Ce qui passe d'un écran à l'autre est dans MO.state.client :
    - rdv : l'heure de venue confirmée sur l'écran 3, que l'écran 4 reprend (« Le voir à 13 h 00 ») ;
+   - supplement : l'accord donné sur l'écran 4, que l'accueil et l'écran 4 reprennent (carte, notifications, documents,
+     réponse de Sarah). L'écran 5, le lendemain, tient l'accord pour donné et le dit (« accepté lundi 21 ») ;
    - retour : le créneau de restitution choisi sur l'écran 5, que les écrans 6 et 7 reprennent (jour, heure des clés). */
 (function () {
   'use strict';
@@ -45,6 +47,9 @@
     rs.forEach(function (r) { if (!on1 && r.getAttribute('aria-checked') === 'true') on1 = r; });
     rs.forEach(function (r) { r.tabIndex = r === (on1 || rs[0]) ? 0 : -1; });
   }
+
+  /* ce qui passe d'un écran à l'autre (voir l'en-tête) */
+  var book = MO.state.client = MO.state.client || {};
 
   /* ---------- Geste « retour » du téléphone ----------
      Une feuille ou une photo ouverte pose une entrée d'historique (même adresse : le lecteur ne change pas d'écran) :
@@ -230,6 +235,7 @@
        sinon à « Appeler l'atelier ». Il reste dans la feuille au lieu de tomber sur la page. */
     var qs = $$('button[data-q]', quick).filter(function (n) { return !n.disabled; }), k = qs.indexOf(b);
     var nx = qs[k + 1] || qs.filter(function (n) { return n !== b; })[0] || $('.ec-call', quick.parentNode);
+    if (book.supplement) a = a.replace('si vous l\'acceptez', 'que vous avez accepté');
     /* rien ne bouge sous le doigt : la question posée garde sa place, éteinte, et le fil prend sa hauteur une fois pour toutes */
     b.disabled = true;
     chat.classList.add('is-open');
@@ -246,7 +252,23 @@
       chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, chat.scrollTop + d - 4);
     }, 900);
   });
+  /* le supplément, une fois accepté sur l'écran 4 : la carte, sa notification et sa ligne du dossier le disent. Sinon, le texte de la page */
+  var supCard = $('.ec-alert', scr(1)), supNews = $('#ec-sheet-notifs [data-go="client-4"]'), supDoc = $('#ec-sheet-docs [data-go="client-4"] .chip');
+  var bell = $('.ec-bell', scr(1)), BELL0 = bell.getAttribute('aria-label');
+  var ASK0 = $('.row-title', supCard).textContent, NEWS0 = $('.row-main', supNews).innerHTML, DOC0 = supDoc.textContent;
+  function paintSup() {
+    var yes = !!book.supplement;
+    supCard.classList.toggle('is-ok', yes);
+    $('use', supCard).setAttribute('href', yes ? '#i-check' : '#i-pen');
+    $('.row-title', supCard).textContent = yes ? 'Supplément accepté' : ASK0;
+    supNews.classList.toggle('is-new', !yes);
+    $('.row-main', supNews).innerHTML = yes ? '<p class="row-title">Supplément accepté</p><p class="row-sub">Karim' + NB + 'B., chef d\'atelier · pièce commandée à 9' + NB + 'h' + NB + '42</p>' : NEWS0;
+    bell.setAttribute('aria-label', yes ? 'Notifications, 1 nouvelle' : BELL0);
+    supDoc.className = yes ? 'chip chip--ok' : 'chip chip--warn';
+    supDoc.textContent = yes ? 'Accepté' : DOC0;
+  }
   MO.onEnter(P, 1, function () {
+    paintSup();
     chat.innerHTML = CHAT0;
     chat.classList.remove('is-open');
     $$('button', quick).forEach(function (b) { b.disabled = false; });
@@ -334,8 +356,6 @@
      pour toutes, sans donner l'horaire d'une étape de l'atelier). */
   var HOUR = { '1230': hm(12, 30), '1300': hm(13, '00'), '1330': hm(13, 30) };
   var st3 = { h: '1230', done: false };
-  /* l'heure confirmée suit le dossier : l'écran 4 la reprend */
-  var book = MO.state.client = MO.state.client || {};
 
   function apply3() {
     $$('.ec-hour', hours).forEach(function (b) {
@@ -429,9 +449,29 @@
     slide.style.setProperty('--k', m ? (x / m).toFixed(3) : '0');
     slide.setAttribute('aria-valuenow', String(m ? Math.round(100 * x / m) : 0));
   }
+  /* l'accord donné : la facture le porte, le pied passe à la suite */
+  function settle() {
+    slide.hidden = true;
+    supAlt.hidden = true;
+    supDone.hidden = false;
+    supSigned.hidden = false;
+    supChip.className = 'chip chip--ok';
+    supChip.innerHTML = icon('i-check') + 'Accepté';
+  }
+  var THANKS = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
+    '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
+  /* la réponse de Karim, au bas du fil */
+  function reply(html) {
+    var r = document.createElement('div');
+    r.className = 'ec-msg ec-msg-reply';
+    r.innerHTML = '<span class="avatar">KB</span><div class="ec-bubble">' + html + '</div>';
+    supBody.appendChild(r);
+    return $('.ec-bubble', r);
+  }
   function accept() {
     if (accepted) return;
     accepted = true;
+    book.supplement = true;
     drag = null;
     slide.classList.remove('is-drag');
     slide.classList.add('is-done');
@@ -439,22 +479,13 @@
     slideL.textContent = 'Supplément accepté';
     MO.later(function () {
       var had = document.activeElement === slide;
-      slide.hidden = true;
-      supAlt.hidden = true;
-      supDone.hidden = false;
-      supSigned.hidden = false;
+      settle();
       /* accord donné au clavier : le curseur disparaît, le focus passe au message d'accord au lieu de tomber sur la page */
       if (had) { var msg = $('.ec-done-msg', supDone); msg.tabIndex = -1; msg.focus({ preventScroll: true }); }
-      supChip.className = 'chip chip--ok';
-      supChip.innerHTML = icon('i-check') + 'Accepté';
-      var r = document.createElement('div');
-      r.className = 'ec-msg ec-msg-reply';
-      r.innerHTML = '<span class="avatar">KB</span><div class="ec-bubble"><p class="ec-typing"><i></i><i></i><i></i></p></div>';
-      supBody.appendChild(r);
+      var said = reply('<p class="ec-typing"><i></i><i></i><i></i></p>');
       scrollTo(supBody, supBody.scrollHeight);
       MO.later(function () {
-        $('.ec-bubble', r).innerHTML = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-          '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, à partir de 17' + NB + 'h' + NB + '30.</p>';
+        said.innerHTML = THANKS;
         scrollTo(supBody, supBody.scrollHeight);
       }, 1000);
     }, 700);
@@ -523,6 +554,13 @@
     supChip.className = 'chip chip--warn';
     supChip.innerHTML = CHIP0;
     $$('.ec-msg-reply', supBody).forEach(function (n) { n.remove(); });
+    /* accord déjà donné : on retrouve l'écran tel qu'on l'a laissé, la réponse de Karim en bas du fil */
+    if (book.supplement) {
+      accepted = true;
+      settle();
+      reply(THANKS);
+      supBody.scrollTop = supBody.scrollHeight;
+    }
   });
 
   /* =========================================================================

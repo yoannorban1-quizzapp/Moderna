@@ -117,6 +117,9 @@
 .ec-alert{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-l);border:1px solid var(--edge);background:linear-gradient(var(--warn-soft),var(--warn-soft)),var(--surface);color:var(--text);box-shadow:var(--rim),var(--shadow-s);transition:transform .3s var(--spring)}
 .ec-alert:active{transform:scale(.985)}
 .ec-alert .ico{background:var(--raised);color:var(--warn)}
+/* supplément accepté : la carte reste, elle ne demande plus rien */
+.ec-alert.is-ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)),var(--surface)}
+.ec-alert.is-ok .ico{color:var(--ok)}
 .ec-alert .row-title,.ec-alert .row-sub{display:block}
 .ec-sarah{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);color:var(--text);text-align:left;box-shadow:var(--rim),var(--shadow-s);transition:transform .3s var(--spring)}
 .ec-sarah:active{transform:scale(.985)}
@@ -306,7 +309,7 @@
 .ec-imprint .i{flex:none;margin-top:1px}
 .ec-pay-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .ec-pay-total{margin-top:3px;font:600 30px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
-.ec-pay-detail{font-size:12px;line-height:1.45;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
+.ec-pay-detail{font-size:12px;line-height:1.38;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
 /* le paiement est proposé, pas demandé : la phrase le dit avant les moyens, « Sur place » en fait partie */
 .ec-pay-lead{font-size:13.500px;line-height:1.4;text-wrap:pretty}
 .ec-methods{display:flex}
@@ -486,6 +489,7 @@
   .ec-resti .ec-sec{gap:6px}
   .ec-pay{gap:7px;padding:10px 14px 12px}
   .ec-pay-total{margin-top:0}
+  .ec-pay-detail{line-height:1.3}
   .ec-methods button{height:44px}
   .ec-imprint{margin-top:-3px}
   /* 6 : le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
@@ -668,7 +672,7 @@
   .ec-pay{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;padding:9px 13px 11px}
   .ec-pay-head{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
   .ec-pay-total{font-size:27px}
-  .ec-pay-detail{text-align:left;line-height:1.35}
+  .ec-pay-detail{text-align:left}
   .ec-pay-lead{grid-area:1/1/2/3;font-size:12.500px;line-height:1.35}
   .ec-methods{display:grid;grid-template-columns:1fr 1fr;border-radius:25px}
   .ec-pay>.row-sub,.ec-imprint{grid-column:1/-1}
