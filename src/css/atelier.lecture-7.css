@@ -1,31 +1,137 @@
 /* =============================================================================
    ATELIER · MODE LECTURE · 7 · La photo d'étape part au client
-   Blocs      la tête ; .at-subs : les six sous-étapes de la peinture (#at-sub) et la plaquette d'essai (.at-plaq) ;
-              .at-send : l'emplacement de la photo (#at-photo) et « Photo d'étape », la note sur la teinte, le message
-              à la cliente (#at-msg), « Envoyer » puis « Voir ce que reçoit la cliente ».
-   Ordre      s     la photo et le message d'abord (order:-1 : c'est là que l'on agit), puis les sous-étapes.
-              m, l  deux colonnes : les sous-étapes | la photo et le message.
-              Sous 880 px de zone, l'état d'une sous-étape passe sous son texte.
-   Tient      l'emplacement de la photo prend la hauteur de son contenu (vide, puis photo prise), sans rien rogner ;
-              les deux boutons passent l'un sous l'autre et leur libellé sur deux lignes quand la place manque.
-   Reste      l'emplacement grandit d'une quarantaine de pixels quand la photo est prise (lui donner la même hauteur
-              dans ses deux états) ; à 829×560, « Envoyer » est sous la ligne de flottaison ; le passage à l'Espace
-              Client (« Voir ce que reçoit la cliente ») quitte le mode lecture : à vérifier au doigt ; le surtitre,
-              long, prend trois lignes à 360 px.
+   L'idée     une carte, un geste, une frise. La carte est ce que la cliente va recevoir : la photo et le mot, d'un seul tenant. Le geste
+              est un seul bouton, toujours au même endroit : « Photo d'étape », puis « Envoyer », puis « Voir ce que reçoit la cliente ».
+              La frise dit où en est la peinture : deux gestes faits, un qui attend la cliente, trois à venir.
+   Blocs      une seule grille, celle de .at-main. Les emballages (.at-cab, .at-subs, .at-send, .at-send-f, .at-photo, #at-photo-empty)
+              sont en display:contents, chaque bloc se pose dans une zone nommée : tete, mention, vue et legende (la photo), mot, note
+              (la règle : pas de photo de la teinte), etapes, plaq (la plaquette d'essai), barre.
+              Trois fonds sont dessinés : la carte (.at-send::before), le cadre de la photo (.at-photo::before), la barre (.at-cab::after).
+              La vignette du message est retirée : la photo est juste à côté, en grand.
+   Ordre      s     la photo, le mot, la règle ; dessous, la frise debout, la teinte et sa plaquette. Le bouton au bas.
+              m, l  la photo | le mot ; la frise couchée ; la plaquette. Au bas, la règle à gauche du bouton.
+   Hauteurs   la photo prend ce que la hauteur laisse (--ph) : au pliable, dans les deux sens, la carte, la frise entière et le bouton
+              tiennent dans le premier regard. Une fenêtre plus haute montre aussi la plaquette ; une tablette debout relève la frise, une
+              étape par ligne ; un téléphone couché ne garde rien de collé, le bouton est en tête, à droite du titre.
+   Envoyé     le bouton devient un cachet vert à côté du nom de la cliente, l'étape dit l'invitation, le bouton suivant prend sa place.
    ============================================================================= */
-.player.is-read .at-cab{flex:none}
-.player.is-read[data-read="s"] .at-cab{grid-template-columns:minmax(0,1fr)}
-.player.is-read[data-read="s"] .at-send{order:-1}
-.player.is-read:is([data-read="m"],[data-read="l"]) .at-cab{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
-.player.is-read .at-subs,.player.is-read .at-send{padding:var(--at-pad)}
-@container at (width < 848px){
-  .player.is-read .at-sub li{grid-template-columns:30px minmax(0,1fr);row-gap:4px;padding-top:8px;padding-bottom:8px}
-  .player.is-read .at-sub li>.at-st{grid-column:2;justify-self:start}
+
+/* ---------- Le gabarit ----------
+   --ph la photo ; --act la barre ; --cta, --cta-w le bouton ; --gap entre deux blocs */
+.player.is-read .at-main>.at-head:has(+.at-cab),.player.is-read :is(.at-cab,.at-subs,.at-send,.at-send-f,.at-photo),.player.is-read #at-photo-empty:not([hidden]){display:contents}
+.player.is-read .at-main:has(>.at-cab){
+  --act:68px;--cta:52px;--cta-w:100%;--gap:16px;--ph:clamp(108px,calc(var(--view-h) - 539px),220px);
+  display:grid;gap:0;padding-top:10px;padding-bottom:0;
+  grid-template:"tete" auto "bord" 10px "vue" calc(var(--ph)/2) "legende" calc(var(--ph)/2) "mot" auto "note" auto "etapes" auto "mention" auto "plaq" auto "pied" 14px "barre" var(--act) / minmax(0,1fr)}
+/* pliable, tablette : la photo | le mot. Ce que la hauteur laisse va à la photo */
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){
+  --act:64px;--cta-w:290px;--gap:12px;--ph:clamp(188px,calc(var(--view-h) - 417px),260px);
+  grid-template:"tete mention" auto "bord bord" 10px "vue mot" minmax(calc(var(--ph)/2),1fr) "legende mot" minmax(calc(var(--ph)/2),1fr) "bas bas" 10px "etapes etapes" auto "plaq plaq" auto "pied pied" 10px "barre barre" var(--act) / minmax(0,1fr) minmax(0,1fr)}
+/* la barre d'application sur une ligne (fenêtre de 798 px et plus) : 61 px de mieux pour l'écran, et le mot plus large que la photo */
+@media (min-width:798px){
+  .player.is-read[data-read="l"] .at-main:has(>.at-cab){--act:60px;--cta:48px;--cta-w:280px;--ph:clamp(128px,calc(var(--view-h) - 336px),240px);padding-top:8px;grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
 }
-/* l'emplacement de la photo : la hauteur de son contenu, 200 px au moins ; la photo prise n'est plus posée par-dessus */
-.player.is-read .at-photo{display:grid;height:auto;min-height:200px}
-.player.is-read .at-photo-empty{height:auto;padding:16px 12px}
-.player.is-read .at-photo-done{position:relative;inset:auto;padding:46px 12px 14px}
-.player.is-read .at-msg-h{flex-wrap:wrap}
-.player.is-read .at-send-f{flex-wrap:wrap}
-.player.is-read .at-send-f .btn{flex:1 1 220px;min-width:0}
+/* la plaquette tient aussi dans la zone : la photo part de sa hauteur de base et se partage le reste */
+@media (max-width:797px) and (min-height:781px){
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--ph:188px}
+}
+@media (min-width:798px) and (min-height:649px){
+  .player.is-read[data-read="l"] .at-main:has(>.at-cab){--ph:140px}
+}
+
+/* ---------- La tête ---------- */
+.player.is-read .at-head:has(+.at-cab)>.at-head-t{grid-area:tete;gap:4px;margin-bottom:10px}
+.player.is-read .at-head:has(+.at-cab) .at-title{line-height:1.15}
+.player.is-read .at-head:has(+.at-cab)>.at-head-r{grid-area:mention;margin-top:4px}
+.player.is-read .at-head:has(+.at-cab) .at-tag{min-height:0;padding:0;border:0;background:none}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-cab)>.at-head-t{grid-column:1 / -1}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-cab)>.at-head-r{place-self:end;margin:0 0 16px}
+
+/* ---------- La carte : la photo et le mot ---------- */
+.player.is-read .at-send::before{content:"";grid-row:bord-start / note-end;grid-column:1 / -1;border:1px solid var(--edge);border-radius:var(--r-l);background:linear-gradient(var(--surface),var(--surface)),var(--at-glass);box-shadow:var(--rim),var(--shadow-s)}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-send::before{grid-row:bord-start / bas-end}
+/* le cadre de la photo : le même avant et après la prise */
+.player.is-read .at-photo::before{content:"";grid-row:vue-start / legende-end;grid-column:vue-start / vue-end;margin:0 10px;border:1px dashed var(--line-2);border-radius:14px;background:rgba(0,0,0,.16);transition:border-color .3s,background-color .3s}
+.player.is-read .at-photo.is-on::before{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 9%,rgba(0,0,0,.16))}
+.player.is-read #at-photo-empty>.at-photo-ic{grid-area:vue;place-self:end center;width:44px;height:44px;margin-bottom:-6px}
+.player.is-read #at-photo-empty>p{grid-area:legende;place-self:start center;margin:15px 20px 0;font-size:14.5px;line-height:1.3;text-wrap:balance}
+.player.is-read .at-photo-done{position:relative;inset:auto;grid-row:vue-start / legende-end;grid-column:vue-start / vue-end;height:auto;gap:0;margin:0 10px;padding:2px 12px}
+.player.is-read .at-photo-done .at-st{position:static;min-height:26px;margin-bottom:6px;padding-block:3px}
+.player.is-read .at-photo-done .at-photo-ic{display:none}
+.player.is-read .at-photo-done p{font-size:14.5px;line-height:1.3;text-wrap:balance}
+.player.is-read .at-photo-done small{font-size:13px;line-height:1.3;text-wrap:balance}
+.player.is-read .at-photo-done .at-photo-meta{margin-top:3px;font-size:12px;line-height:1.25}
+/* le mot : à qui, ce qu'il dit, qui le signe */
+.player.is-read .at-msg{grid-area:mot;gap:5px;margin:11px 14px 0;padding:0;border:0;border-radius:0;background:none}
+.player.is-read .at-msg-th{display:none}
+.player.is-read .at-msg-h{flex-direction:column;align-items:flex-start;gap:0;line-height:1.3}
+.player.is-read .at-msg-b p{font-size:15px;line-height:1.42;text-wrap:pretty}
+.player.is-read .at-msg-sig{line-height:1.3}
+.player.is-read .at-photo-n{grid-area:note;margin:10px 14px 0;padding:10px 0 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;text-wrap:balance}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-photo::before,.player.is-read:is([data-read="m"],[data-read="l"]) .at-photo-done{margin-right:0}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-photo-empty>.at-photo-ic{margin-left:10px}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-photo-empty>p{margin-inline:20px 10px}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-msg{margin:1px 16px}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-msg-sig{margin-top:auto}
+@media (min-width:798px){
+  .player.is-read[data-read="l"] .at-msg-h{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px}
+  .player.is-read[data-read="l"] .at-msg-b p{font-size:16px;line-height:1.4}
+}
+
+/* ---------- La frise : où en est la peinture ----------
+   L'état se lit à côté de sa pastille, sans capsule ; l'étape qui attend la cliente est la seule en blanc.
+   Debout : une étape par ligne */
+.player.is-read .at-sub{grid-area:etapes;gap:0;margin-top:var(--gap)}
+.player.is-read .at-sub li{position:relative;grid-template-columns:26px minmax(0,1fr) auto;align-items:start;gap:0 12px;min-height:0;padding:0 0 14px;border-radius:0}
+.player.is-read .at-sub li>div{gap:1px;padding-top:3px}
+.player.is-read .at-sub b{font-size:14.5px;line-height:19px}
+.player.is-read .at-sub div>span{font-size:13px;line-height:17px;text-wrap:pretty}
+.player.is-read .at-sub li>.at-st{grid-column:auto;min-height:0;margin-top:3px;padding:0;background:none;line-height:19px}
+.player.is-read .at-sub li.is-wait{background:none;box-shadow:none}
+.player.is-read .at-sub li.is-done b{color:var(--text-2);font-weight:500}
+.player.is-read .at-sub li:not(:last-child)::after{content:"";position:absolute;left:12px;top:30px;bottom:4px;width:2px;border-radius:1px;background:var(--line-2)}
+.player.is-read .at-sub li.is-done::after{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+/* couchée : six colonnes, aussi larges que leur texte le demande (deux lignes pour le nom, trois pour la précision) */
+@media (max-width:797px) and (max-height:951.9px),(min-width:798px) and (max-height:799.9px){
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub{display:grid;grid-template-columns:1.02fr .9fr 1.02fr .92fr .74fr .74fr;gap:0 8px}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li{grid-template:"m s l" 26px "t t t" auto / 26px auto minmax(0,1fr);gap:6px 0;padding:0}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub-m{grid-area:m}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li>div{grid-area:t;gap:2px;padding:0}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li>.at-st{grid-area:s;align-self:center;margin:0 0 0 7px;font-size:12.5px}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li:not(:last-child)::after{position:static;grid-area:l;align-self:center;width:auto;height:2px;margin:0 -2px 0 7px}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub b{font-size:13.5px;line-height:17px;text-wrap:balance}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub div>span{font-size:12.5px;line-height:16px}
+  @container at (min-width:616px){
+    .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub{grid-template-columns:minmax(126px,1.26fr) minmax(115px,1.15fr) minmax(106px,1.14fr) minmax(103px,1.06fr) minmax(62px,.76fr) minmax(62px,.76fr)}
+  }
+  @container at (min-width:755px){
+    .player.is-read[data-read="l"] .at-sub{grid-template-columns:minmax(160px,1.6fr) minmax(131px,1.4fr) minmax(147px,1.5fr) minmax(119px,1.2fr) minmax(74px,.8fr) minmax(76px,.8fr);column-gap:10px}
+  }
+}
+
+/* ---------- La plaquette d'essai ---------- */
+.player.is-read .at-plaq{grid-area:plaq;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin-top:10px;padding:12px 14px}
+.player.is-read .at-plaq :is(ul,li){display:contents}
+.player.is-read .at-plaq .eyebrow{grid-area:1 / 1 / 2 / 3;margin-bottom:5px;text-wrap:balance}
+.player.is-read .at-plaq li b{grid-area:2 / 1 / 4 / 2;align-self:center;width:46px;height:46px;padding:0;border-radius:11px}
+.player.is-read .at-plaq li span{grid-area:2 / 2;font-size:13px;line-height:1.3;color:var(--text)}
+.player.is-read .at-plaq-n{grid-area:3 / 2;font-size:13px;line-height:1.3}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq{margin-top:var(--gap)}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq .eyebrow{grid-area:1 / 2;margin-bottom:0}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq li b{grid-area:1 / 1 / 4 / 2}
+
+/* ---------- La barre : un seul bouton, toujours au même endroit ---------- */
+.player.is-read .at-cab::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(rgba(20,20,22,.94),#141416 60%);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+.player.is-read .screen[data-product="atelier"] :is(#at-shoot,#at-send:not(.is-sent),#at-see){--b:calc((var(--act) - var(--cta))/2);grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:var(--b);z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:var(--b);font-size:16.5px;font-weight:600}
+/* tant que la photo n'est pas prise, « Envoyer » n'attend pas en gris : « Photo d'étape » est à sa place */
+.player.is-read .screen[data-product="atelier"] #at-send:disabled:not(.is-sent){display:none}
+/* envoyé : un cachet, à côté du nom */
+.player.is-read .screen[data-product="atelier"] #at-send.is-sent{grid-area:mot;place-self:start end;min-height:26px;margin:11px 14px 0;padding:2px 11px 2px 8px;gap:6px;color:var(--ok);font-size:13px;font-weight:600;animation:pop .35s var(--spring) both}
+.player.is-read .screen[data-product="atelier"] #at-send.is-sent .i{width:16px;height:16px}
+.player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"] #at-send.is-sent{margin:0 14px}
+/* la règle, à gauche du bouton */
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-photo-n{--b:calc((var(--act) - 40px)/2);grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:var(--b);z-index:3;align-items:center;min-height:40px;margin:0 calc(var(--cta-w) + 16px) var(--b) 0;padding:0;border:0}
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-photo-n .i{margin-top:0}
+/* la barre remplace le fondu du bas (base.css, .is-cut-bot) et la marge de défilement qui va avec : un masque plein, qui ne cache rien (sans
+   masque du tout, Chrome laisse des pixels vides aux coins arrondis du téléphone) */
+.player.is-read .viewport:has(.screen.is-active .at-cab){scroll-padding-bottom:0;-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
