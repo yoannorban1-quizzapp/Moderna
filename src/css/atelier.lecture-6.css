@@ -6,15 +6,18 @@
    Blocs      une seule grille, celle de .at-main : les emballages (.at-prod, .at-prod-l, .at-pnow, .at-prod-r) sont en
               display:contents, chaque bloc se place par zone nommée (tete, geste, stock, mention, encours, titre, suite, dictee).
               Le fond des deux cartes est un ::before de .at-prod (le geste et le stock) et de .at-prod-l (l'étape 2 et la suite).
-              Dans une carte, une même colonne de 44 px (--col) porte les pictogrammes et les numéros : tous les textes partent
-              du même trait. #at-pl1 a sa propre grille : pic, nom, etape, fiche, etat, qte, ok.
+              #at-pl1 a sa propre grille : pic, nom, etape, fiche, etat, qte, ok.
+   Axes       deux verticales tiennent toute la page : la colonne des pictogrammes et des numéros (--col), d'où partent tous les
+              textes ; en m et l, la seconde colonne (--split), commune au stock, à la suite de la fiche et à la dictée.
    Ordre      celui du HTML pour les commandes. Le stock, sans commande, remonte à côté du geste.
-              s       une colonne ; la quantité et « Conforme » sur une rangée dès 356 px de zone, l'une sous l'autre en dessous.
+              s       une colonne ; la quantité et « Conforme » sur une rangée dès 356 px de zone, l'une sous l'autre en dessous ;
+                      dès 532 px, la suite sur deux colonnes.
               m       le geste | le stock, puis la mention « Aucun euro… » au pied du stock ; la suite sur deux colonnes.
               l       le geste | le stock, la mention à droite du titre ; la suite sur deux colonnes.
-              couché  téléphone tenu couché (moins de 480 px de haut) : le geste sur une rangée, le stock dessous, en bande.
-   Variables  posées sur .at-main : --air (ce que laisse la hauteur, 0 à 30 px : les tablettes debout remplissent leur zone, textes
-              compris), --gap entre deux cartes, --px et --py dans une carte, --col, --key une touche − ou +, --ok-w « Conforme ».
+              couché  fenêtre d'au moins 560 px de large et de moins de 480 px de haut : le geste sur une rangée, le stock dessous.
+   Variables  posées sur .at-main : --air (ce que laisse la hauteur, de -3 à 30 px : les tablettes debout remplissent leur zone, textes
+              compris), --gap entre deux cartes, --px et --py dans une carte, --col et --split les deux axes, --key une touche − ou +,
+              --ok-w « Conforme ». Sur #at-dict : --ex, la place de l'exemple, que le journal reprend.
    Tient      de 320 à 1047 px : « Conforme » est dans le premier regard, le nombre du stock aussi dès 360 px ; rien ne bouge quand
               on règle, quand on confirme ni quand le stock n'a plus rien à annoncer (0 ml) ; aucun texte sous 12 px, aucune troncature.
    ============================================================================= */
@@ -25,15 +28,15 @@
   display:grid;gap:0;align-content:start;padding-top:12px;
   grid-template:"tete" auto "geste" auto "stock" auto "mention" auto "." var(--gap) "encours" auto "titre" auto "suite" auto "." var(--gap) "dictee" auto / minmax(0,1fr)}
 .player.is-read[data-read="m"] .at-main:has(>.at-prod){
-  --gap:calc(12px + var(--air)*.4);--px:16px;--py:calc(14px + var(--air)*.7);
+  --gap:calc(12px + var(--air)*.4);--px:16px;--py:calc(14px + var(--air)*.7);--col:40px;--split:max(52cqi,306px);
   grid-template:"tete tete" auto "geste stock" auto "geste mention" 1fr ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,max(52%,306px)) minmax(0,1fr)}
 .player.is-read[data-read="l"] .at-main:has(>.at-prod){
-  --gap:calc(12px + var(--air)*.4);--px:18px;--py:calc(14px + var(--air)*.7);--ok-w:clamp(138px,calc(20cqi - 2px),180px);
+  --gap:calc(12px + var(--air)*.4);--px:18px;--py:calc(14px + var(--air)*.7);--ok-w:clamp(138px,calc(20cqi - 2px),180px);--split:56.5cqi;
   grid-template:"tete tete" auto "geste stock" auto ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,56.5%) minmax(0,1fr)}
 /* tablette debout : la hauteur qui reste se partage entre les blocs, à parts fixes (13 parts) ; la page s'arrête au bas de la zone */
 @media (min-height:1000px){
-  .player.is-read[data-read="m"] .at-main:has(>.at-prod){--air:clamp(0px,calc((var(--view-h) - 1052px)/13),30px)}
-  .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(-2px,calc((var(--view-h) - 968px)/13),30px)}
+  .player.is-read[data-read="m"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 1051px)/13),30px)}
+  .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 973px)/13),30px)}
 }
 @media (min-height:1000px) and (min-width:798px){
   .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(0px,calc((var(--view-h) - 915px)/13),30px)}
@@ -54,13 +57,16 @@
 .player.is-read .at-prod::before{grid-area:geste-start / 1 / mention-end / -1;border-color:color-mix(in srgb,var(--at-sur) 42%,transparent);transition:border-color .4s,background-color .4s}
 .player.is-read[data-read="l"] .at-prod::before{grid-row-end:stock-end}
 .player.is-read .at-prod-l::before{grid-area:encours-start / 1 / suite-end / -1}
+/* le filet entre le geste et le stock : debout entre les deux colonnes, sinon couché sous le geste (bordure du stock) */
+.player.is-read:is([data-read="m"],[data-read="l"]) .at-prod::after{content:"";grid-area:geste-start / 2 / mention-end / 3;justify-self:start;width:1px;margin-block:1px;background:var(--line);pointer-events:none}
+.player.is-read[data-read="l"] .at-prod::after{grid-row-end:stock-end}
 .player.is-read .at-prod:has(#at-pl1.is-ok)::before{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background-color:color-mix(in srgb,var(--ok) 7%,rgba(24,24,28,.66))}
 
 /* ---------- Le geste ---------- */
-.player.is-read #at-pl1{display:grid;grid-template:"pic nom nom" auto "pic etape etape" auto "fiche fiche etat" 1fr "qte qte qte" calc(var(--key) + 8px) "ok ok ok" calc(var(--key) + 10px) / var(--col) minmax(0,1fr) auto;gap:0 10px;padding:calc(var(--py) - 3px) var(--px) var(--py);border:0;border-radius:0;background:none}
+.player.is-read #at-pl1{display:grid;grid-template:"pic nom nom" auto "pic etape etape" auto "fiche fiche etat" 1fr "qte qte qte" calc(var(--key) + 8px) "ok ok ok" calc(var(--key) + 10px) / var(--col) minmax(0,1fr) auto;gap:0 10px;padding:calc(var(--py) - 1px) var(--px) var(--py);border:0;border-radius:0;background:none}
 .player.is-read #at-pl1 :is(.at-pl-h,.at-pl-line,.at-pl-name){display:contents}
 .player.is-read #at-pl1 .at-picto{grid-area:pic;align-self:center;width:var(--col);height:var(--col)}
-.player.is-read #at-pl1 .at-pl-name b{grid-area:nom;padding-left:2px;font:400 min(24px,calc((100cqi - 86px)/10.3))/1.2 var(--f-display)}
+.player.is-read #at-pl1 .at-pl-name b{grid-area:nom;padding-left:2px;font:400 min(22px,calc((100cqi - 86px)/10.3))/1.25 var(--f-display)}
 .player.is-read #at-pl1 .at-pl-h>div{grid-area:etape;padding-left:2px}
 .player.is-read #at-pl1 .at-pl-h b{font-size:calc(14.5px + var(--air)*.07);line-height:1.35}
 .player.is-read #at-pl1 .at-pl-h div>span{display:block;font-size:calc(13px + var(--air)*.06);line-height:1.35}
@@ -74,11 +80,11 @@
 .player.is-read #at-pl1 .at-qty button:not([aria-disabled="true"]):active{background:rgba(255,255,255,.26)}
 .player.is-read #at-pl1 .at-qty output{min-width:0;font-size:calc(28px + var(--air)*.17);white-space:nowrap}
 .player.is-read .screen[data-product="atelier"] #at-conf{grid-area:ok;align-self:end;min-height:var(--key);padding-inline:8px;font-size:calc(16.5px + var(--air)*.07);font-weight:600}
-.player.is-read[data-read="m"] #at-pl1 .at-pl-name b{font-size:min(24px,calc((max(52cqi,306px) - 90px)/10.3))}
+.player.is-read[data-read="m"] #at-pl1 .at-pl-name b{font-size:min(22px,calc((var(--split) - 86px)/10.3))}
 .player.is-read[data-read="m"] #at-pl1 .at-pl-h b{font-size:14px}
 .player.is-read[data-read="l"] #at-pl1{--key:calc(52px + var(--air)*.25);grid-template:"pic nom nom" auto "pic etape etape" auto "fiche fiche etat" 1fr "qte qte ok" calc(var(--key) + 6px) / var(--col) minmax(0,1fr) var(--ok-w)}
 .player.is-read[data-read="l"] #at-pl1 .at-qty{padding:2px}
-.player.is-read[data-read="l"] #at-pl1 .at-pl-name b{font-size:calc(24px + var(--air)*.2)}
+.player.is-read[data-read="l"] #at-pl1 .at-pl-name b{font-size:calc(22px + var(--air)*.2)}
 .player.is-read[data-read="l"] .screen[data-product="atelier"] #at-conf{align-self:stretch}
 /* téléphone : la quantité et le bouton sur une rangée dès 356 px de zone ; dessous, l'un sous l'autre, un peu plus serrés */
 @container at (max-width:331px){
@@ -104,13 +110,14 @@
 /* confirmé : le nombre reste franc, les deux touches s'effacent, le bouton porte l'état à lui seul (sa pastille dirait le même mot) */
 .player.is-read #at-pl1.is-ok .at-qty{justify-content:center;opacity:1;border-color:transparent;background:rgba(0,0,0,.16)}
 .player.is-read #at-pl1.is-ok .at-qty button,.player.is-read #at-pl1.is-ok .at-st{visibility:hidden}
+.player.is-read #at-pl1.is-ok .at-pl-name>span{grid-column-end:-1}
+.player.is-read #at-pl1:focus-visible{outline-offset:-5px;border-radius:calc(var(--r-l) - 1px)}
 .player.is-read .screen[data-product="atelier"] #at-conf[disabled]{opacity:1;border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 
 /* ---------- Son effet : le stock ----------
    Le nom du produit est le titre de la carte : ici il ne reste que pour les lecteurs d'écran */
 .player.is-read #at-stock{position:relative;gap:0;padding:var(--py) var(--px);border:0;border-radius:0;background:none;box-shadow:none}
-.player.is-read[data-read="s"] #at-stock{margin:0 1px;border-top:1px solid var(--line)}
-.player.is-read:is([data-read="m"],[data-read="l"]) #at-stock{margin:1px 0;border-left:1px solid var(--line)}
+.player.is-read[data-read="s"] #at-stock{margin:0 1px;padding-inline:calc(var(--px) - 1px);border-top:1px solid var(--line)}
 .player.is-read #at-stock .at-stock-n{position:absolute;opacity:0;pointer-events:none}
 .player.is-read #at-stock .at-stock-s{display:contents}
 .player.is-read #at-stock .at-stock-v{order:1;margin-top:calc(7px + var(--air)*.3)}
@@ -127,23 +134,25 @@
 .player.is-read .at-head:has(+.at-prod)>.at-head-r{position:relative;z-index:1;align-items:flex-start;margin-top:calc(8px - var(--py));padding:0 var(--px) var(--py)}
 .player.is-read .at-head:has(+.at-prod) .at-tag{align-items:flex-start;gap:7px;min-height:0;padding:0;border:0;background:none;line-height:1.35;text-wrap:balance}
 .player.is-read .at-head:has(+.at-prod) .at-tag .i{margin-top:1px}
-.player.is-read[data-read="m"] .at-head:has(+.at-prod)>.at-head-r{border-left:1px solid var(--line)}
-.player.is-read[data-read="l"] .at-head:has(+.at-prod)>.at-head-r{grid-area:tete;place-self:end;width:184px;margin:0 0 calc(13px + var(--air)*.5);padding:0}
+.player.is-read[data-read="l"] .at-head:has(+.at-prod)>.at-head-r{grid-area:tete;place-self:end;width:176px;margin:0 0 calc(13px + var(--air)*.5);padding:0}
 
 /* ---------- La suite de la fiche ---------- */
-.player.is-read .at-pl.is-wip{margin:1px 1px 0;padding:calc(9px + var(--air)*.4) var(--px);border:0;border-bottom:1px solid var(--line);border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;background:color-mix(in srgb,var(--at-enc) 9%,transparent)}
+.player.is-read .at-pl.is-wip{margin:1px 1px 0;padding:calc(9px + var(--air)*.4) calc(var(--px) - 1px);border:0;border-bottom:1px solid var(--line);border-radius:calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;background:color-mix(in srgb,var(--at-enc) 9%,transparent)}
 .player.is-read .at-pl.is-wip .at-pl-h{display:grid;grid-template-columns:var(--col) minmax(0,1fr) auto;gap:0 12px}
 .player.is-read .at-pl.is-wip .at-picto{justify-self:center;width:36px;height:36px;background:color-mix(in srgb,var(--at-enc) 22%,transparent);color:var(--at-enc)}
 .player.is-read .at-pl.is-wip b{font-size:calc(14.5px + var(--air)*.07);line-height:1.3;text-wrap:balance}
 .player.is-read .at-pl.is-wip .at-pl-h div>span{display:block;font-size:calc(13px + var(--air)*.06);line-height:1.35}
 .player.is-read .at-pl.is-wip .at-pl-wip{font-size:calc(13px + var(--air)*.06);line-height:1.35;white-space:normal}
-.player.is-read[data-read="s"] .at-pl.is-wip .at-pl-h div>span{max-width:256px}
 .player.is-read[data-read="s"] .at-pl.is-wip .at-pl-wip{grid-column:2 / 4;margin-top:3px}
 .player.is-read[data-read="s"] .at-pl.is-wip .at-picto{align-self:start}
-.player.is-read .at-plist-h{display:block;padding:calc(13px + var(--air)*.4) calc(var(--px) + 1px) calc(6px + var(--air)*.1)}
+/* le produit de l'étape 2 passe à la ligne après « jantes, », jamais au milieu de son nom */
+@container at (max-width:593px){
+  .player.is-read .at-pl.is-wip .at-pl-h div>span{max-width:256px}
+}
+.player.is-read .at-plist-h{display:block;padding:calc(13px + var(--air)*.4) var(--px) calc(6px + var(--air)*.1)}
 .player.is-read .at-plist-h span:not(:first-child){display:none}
-.player.is-read #at-plist{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;padding:0 calc(var(--px) + 1px) calc(6px + var(--air)*.2)}
-.player.is-read:is([data-read="m"],[data-read="l"]) #at-plist{grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr));grid-auto-flow:column}
+.player.is-read #at-plist{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;padding:0 var(--px) calc(6px + var(--air)*.2)}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-plist{grid-template:repeat(5,auto) / calc(var(--split) - 28px) minmax(0,1fr);grid-auto-flow:column}
 .player.is-read .at-pr{grid-template-columns:var(--col) minmax(0,1fr) auto;gap:0 12px;min-height:calc(46px + var(--air)*.9);padding:5px 0;border-radius:0;background:none;border-top:1px solid var(--line)}
 .player.is-read .at-pr-s{display:contents}
 .player.is-read .at-pr-s small{grid-area:1 / 1 / 3 / 2;place-self:center;min-width:0;font-size:13px}
@@ -153,46 +162,59 @@
 .player.is-read .at-pr:has(.is-none) .at-pr-s>span{grid-row:1 / 3;align-self:center}
 .player.is-read .at-pr-p.is-none{grid-area:1 / 3 / 3 / 4;align-self:center}
 .player.is-read .at-pr-q:empty{display:none}
+/* grand téléphone, fenêtre étroite : la suite passe sur deux colonnes dès qu'elles tiennent, l'étape 2 sur une rangée */
+@container at (min-width:508px){
+  .player.is-read[data-read="s"] :is(.at-pl.is-wip,#at-plist){--col:36px}
+  .player.is-read[data-read="s"] .at-pl.is-wip .at-pl-h{column-gap:8px}
+  .player.is-read[data-read="s"] .at-pl.is-wip .at-pl-wip{grid-column:auto;margin:0}
+  .player.is-read[data-read="s"] .at-pl.is-wip .at-picto{align-self:center}
+  .player.is-read[data-read="s"] #at-plist{grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:16px}
+  .player.is-read[data-read="s"] .at-pr{column-gap:8px}
+}
 
 /* ---------- La dictée, réservée à la direction ----------
    Le bouton passe avant l'exemple : pendant la dictée les phrases s'ajoutent dessous, il ne bouge pas sous le doigt */
-.player.is-read #at-dict{--ex:126px;display:grid;grid-template:"h" auto "p" auto "go" auto "ex" auto / minmax(0,1fr);gap:0 24px;padding:var(--py) var(--px) calc(var(--px) + var(--air)*.3);background:none;box-shadow:none;border-color:var(--line)}
+.player.is-read #at-dict{--ex:126px;display:grid;grid-template:"h" auto "p" auto "go" auto "ex" auto / minmax(0,1fr);gap:0 24px;padding:var(--py) calc(var(--px) - 1px) calc(var(--px) + var(--air)*.3);background:none;box-shadow:none;border-color:var(--line)}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict{--ex:80px;grid-template:"h go" auto "p go" auto "ex ex" auto / minmax(0,1fr) auto}
 .player.is-read #at-dict .at-panel-h{grid-area:h;justify-content:flex-start;gap:6px 8px}
 .player.is-read #at-dict .at-h2{font-size:calc(15px + var(--air)*.07)}
 .player.is-read .at-lockchip{padding:0 8px;white-space:normal}
-.player.is-read #at-dict .at-dict-p{grid-area:p;margin-top:calc(6px + var(--air)*.2);font-size:calc(13.5px + var(--air)*.05);text-wrap:pretty}
+.player.is-read #at-dict .at-dict-p{grid-area:p;margin-top:calc(6px + var(--air)*.2);font-size:calc(13.5px + var(--air)*.05);text-wrap:balance}
 .player.is-read .screen[data-product="atelier"] #at-dict-go{grid-area:go;place-self:center start;padding-inline:18px}
 .player.is-read[data-read="s"] .screen[data-product="atelier"] #at-dict-go{margin-top:12px}
 .player.is-read #at-dict :is(.at-dict-ex,.at-dict-log){grid-area:ex;margin-top:calc(12px + var(--air)*.4)}
 .player.is-read #at-dict .at-dict-ex span{font-size:calc(13.5px + var(--air)*.05);text-wrap:pretty}
-.player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-ex{grid-template-columns:1.1fr 1fr;gap:0 20px;padding-block:calc(11px + var(--air)*.2)}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-ex{grid-template-columns:calc(var(--split) - 34px) minmax(0,1fr);gap:0 20px;padding-block:calc(11px + var(--air)*.2)}
 /* le journal prend la place de l'exemple, à sa hauteur (--ex) : la page ne raccourcit pas en attendant la première phrase. Puis il grandit ;
    3 px de reste à son pied, parce que le script compare des hauteurs arrondies au pixel et retirait une phrase pour un demi-pixel */
 .player.is-read #at-dict .at-dict-log{min-height:calc(var(--ex) + 3px);overflow:visible;padding-bottom:3px;margin-bottom:-3px}
 .player.is-read #at-dict .at-dict-ex:not([hidden])+.at-dict-log{display:none}
-.player.is-read #at-dict .at-dict-log li{padding-inline:13px;text-wrap:pretty}
+.player.is-read #at-dict .at-dict-log li{padding-inline:14px;text-wrap:pretty}
+.player.is-read #at-dict .at-dict-log .is-sum{text-wrap:balance}
 .player.is-read #at-dict .at-dict-log li small{font-size:13px;line-height:1.35;text-wrap:balance}
-.player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-log li:not(.is-sum){display:grid;grid-template-columns:1.1fr 1fr;gap:0 20px;align-items:center}
+.player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-log li:not(.is-sum){display:grid;grid-template-columns:calc(var(--split) - 34px) minmax(0,1fr);gap:0 20px;align-items:center}
 .player.is-read:is([data-read="m"],[data-read="l"]) #at-dict .at-dict-log li small{margin:0}
 
 /* ---------- Téléphone couché : le geste sur une rangée, son effet dessous ---------- */
 @media (max-height:479px) and (min-width:560px){
   .player.is-read[data-read] .at-main:has(>.at-prod){
-    --py:10px;--ok-w:128px;padding-top:8px;
+    --py:10px;--ok-w:128px;--split:50cqi;padding-top:8px;
     grid-template:"tete" auto "geste" auto "stock" auto "mention" auto "." var(--gap) "encours" auto "titre" auto "suite" auto "." var(--gap) "dictee" auto / minmax(0,1fr)}
+  .player.is-read[data-read="l"] .at-main:has(>.at-prod){--split:48cqi}
   .player.is-read[data-read="l"] .at-prod::before{grid-row-end:mention-end}
   .player.is-read .at-head:has(+.at-prod)>.at-head-t{gap:3px;margin-bottom:7px}
   .player.is-read[data-read] #at-pl1{--key:46px;grid-template:"nom fiche etat" auto "nom qte ok" 54px / minmax(0,1fr) auto var(--ok-w);gap:5px 10px;padding:9px var(--px) 10px}
   .player.is-read #at-pl1 .at-picto{display:none}
-  .player.is-read[data-read] #at-pl1 .at-pl-name b{align-self:start;margin-top:8px;padding:0;font-size:min(23px,calc((100cqi - 374px)/10.3))}
+  .player.is-read[data-read] #at-pl1 .at-pl-name b{align-self:start;margin-top:8px;padding:0;font-size:min(22px,calc((100cqi - 374px)/10.3))}
   .player.is-read #at-pl1 .at-pl-h>div{grid-area:nom;align-self:end;margin-bottom:7px;padding:0}
   .player.is-read #at-pl1 .at-st{min-height:26px;margin:0}
   .player.is-read[data-read] #at-pl1 .at-qty{padding:3px}
   .player.is-read[data-read] #at-pl1 .at-qty output{min-width:84px}
-  .player.is-read[data-read="l"] #at-pl1 .at-qty output{font-size:24px}
+  .player.is-read[data-read="l"] #at-pl1{grid-template-columns:calc(var(--split) - 10px) minmax(190px,1.3fr) minmax(0,1fr)}
+  .player.is-read[data-read="l"] #at-pl1 .at-qty output{min-width:0;font-size:24px}
   .player.is-read[data-read] .screen[data-product="atelier"] #at-conf{align-self:stretch;font-size:16px}
-  .player.is-read[data-read] #at-stock{display:grid;grid-template:"h g" auto "v s" auto "r a" auto / minmax(0,1fr) minmax(0,1fr);gap:0 28px;margin:0 1px;border:0;border-top:1px solid var(--line)}
+  .player.is-read[data-read] #at-stock{display:grid;grid-template:"h g" auto "v s" auto "r a" auto / calc(var(--split) - 28px) minmax(0,1fr);gap:0 28px;margin:0 1px;padding-inline:calc(var(--px) - 1px);border-top:1px solid var(--line)}
+  .player.is-read[data-read] .at-prod::after{content:none}
   .player.is-read #at-stock .at-panel-h{grid-area:h}
   .player.is-read #at-stock .at-stock-v{grid-area:v;margin-top:4px}
   .player.is-read #at-stock-left{grid-area:r;margin-top:2px}
@@ -200,8 +222,7 @@
   .player.is-read #at-stock .at-stock-s span:first-child{grid-area:s;align-self:start;margin-top:4px}
   .player.is-read #at-stock .at-stock-app{grid-area:a;margin:0;padding:0}
   .player.is-read:not([data-read="l"]) #at-pl1 .at-qty output{font-size:22px}
-  .player.is-read[data-read="m"] .at-head:has(+.at-prod)>.at-head-r{border-left:0}
-  .player.is-read[data-read] #at-plist{grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr));grid-auto-flow:column}
+  .player.is-read[data-read] #at-plist{grid-template:repeat(5,auto) / calc(var(--split) - 28px) minmax(0,1fr);grid-auto-flow:column;column-gap:28px}
   @container at (max-width:569px){
     .player.is-read[data-read] .screen[data-product="atelier"] #at-pl1{--key:44px;--ok-w:104px}
     .player.is-read[data-read] #at-pl1 .at-pl-name b{font-size:20px}
