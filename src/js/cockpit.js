@@ -1116,10 +1116,12 @@
       }
       const b = e.target.closest('[data-nudge]');
       if (!b) return;
-      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q], last = q[6] >= 3;
+      const row = b.closest('.ck-q'), q = QUOTES[+row.dataset.q];
       if (row.classList.contains('is-sent')) return;
       mark('devis|' + q[0]);
-      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + q[1] + (last ? ', en plus des trois déjà faites.' : '. La suivante partira seule, à sa date.')) + '</span>');
+      /* Ce qui suit : l'e-mail de J+3 part seul ; à J+6, c'est Sarah D. qui appelle */
+      const then = q[6] >= 3 ? ', en plus des trois déjà faites.' : q[6] === 2 ? '. Sarah D. appelle ' + q[7].split(' ')[1] + ', si le devis a été rouvert.' : '. La suivante partira seule, à sa date.';
+      MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + q[1] + then) + '</span>');
     });
     render();
     watch(() => { still(list, render); okState(); });
