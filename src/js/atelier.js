@@ -1011,9 +1011,9 @@
   }
   /* mode lecture (atelier.lecture-5.css) : le nombre mesuré se lit seul, en grand, et ce qui l'explique passe dessous. Le séparateur qui les
      tenait sur une ligne reçoit sa balise, que la feuille remplace par le passage à la ligne ; « vers 15 h » devient un nombre comme les autres.
-     Ailleurs le texte reste d'un seul tenant (voir cut6) */
+     Hors du mode lecture le texte redevient d'un seul tenant : une balise au milieu d'une phrase en décale les lettres d'une fraction de pixel */
   function cut5(el) {
-    if (!readVp()) return;
+    if (!readVp()) { $$('.at-sep,.at-nb', el).forEach((n) => { const p = n.parentNode; n.replaceWith(...n.childNodes); p.normalize(); }); return; }
     const sep = '<span class="at-sep">$1</span>';
     $$('.at-tc-r dd,.at-tc-p,.eyebrow,.at-modal-s', el).forEach((n) => {
       if ($('.at-sep', n)) return; // déjà fait
