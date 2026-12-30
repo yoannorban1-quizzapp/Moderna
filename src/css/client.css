@@ -96,8 +96,9 @@
 .ec-hero-head .chip{min-width:0}
 /* sur le verre fumé, le vert d'état passe sous 4,5:1 : fond assombri, vert éclairci */
 .ec-hero-head .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)),rgba(12,14,16,.25);color:#7CE8B4}
-.ec-hero-car{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
-.ec-hero-car .car{width:auto;max-width:100%;height:76px}
+/* la voiture prend la hauteur que les autres cartes laissent (54 px au moins) */
+.ec-hero-car{flex:1 0 54px;display:flex;align-items:center;justify-content:center;container-type:size}
+.ec-hero-car .car{flex:none;width:auto;height:clamp(54px,100cqh - 6px,29cqw)}
 .ec-prog-row{display:flex;align-items:center;gap:10px}
 .ec-prog{flex:1;display:flex;gap:4px}
 .ec-prog li{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
@@ -456,9 +457,8 @@
 
 /* =============================================================================
    PETITES HAUTEURS · le pliable et le téléphone
-   Sur ces fenêtres, l'écran du téléphone est à taille réelle, presque toujours moins haut que dans son cadre d'ordinateur. Le cadre,
-   lui, fait 390 × 716, même réduit par le lecteur (la requête se lit dans l'unité de l'écran du téléphone) : cette section ne le
-   touche jamais, et la composition ci-dessus est la sienne.
+   Sur ces fenêtres, l'écran du téléphone est à taille réelle, souvent bas. Le cadre d'ordinateur, 390 × 716 mais 78 px de barre
+   d'état et de trait du bas en moins, suit les mêmes règles : tout y tient aussi, sauf la liste du Suivi.
      390 × 681   téléphone (fenêtre de 390 × 760)          390 × 620   pliable tenu debout (690 × 700)
      360 × 561   petit téléphone (360 × 640)               440 × 480   pliable tenu couché (829 × 560)
      375 × 474   petit iPhone (375 × 553)                  344 × 669   pliable fermé (344 × 748)
@@ -469,7 +469,7 @@
    étroit, où les textes prennent une ligne de plus. Un texte ou une marge qui change déplace ces hauteurs : les remesurer.
    ============================================================================= */
 
-@container ec (max-height:715px) or (min-height:717px) or (max-width:389px) or (min-width:391px){
+@container ec (min-height:1px){
 
   /* ---------- Commun ---------- */
   /* rien sous 12 px (11 px pour un surtitre), et une coupe nette au bas de l'écran */
@@ -479,7 +479,7 @@
   .tabbar button{flex:1 1 auto;gap:1px;padding:7px 0 5px;line-height:1.3}
   .ec-chat-quick{gap:10px 8px}
   .m .m-body.is-cut-bot,.m:has(>.m-cta) .m-body.is-cut-bot,.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:8px}
-  /* retours à la ligne : une date, une heure, un montant ne se coupent pas (.ec-nb ; dans le cadre, sa coupe d'origine reste) ; un texte court qui
+  /* retours à la ligne : une date, une heure, un montant ne se coupent pas (.ec-nb) ; un texte court qui
      prend deux lignes les partage, pas de mot seul sur la seconde */
   .ec-nb{white-space:nowrap}
   .ec-hero-sub,.ec-tl-sub,.ec-now .row-sub,.ec-now-note,.ec-indic,.ec-welcome .row-sub,.ec-pay-lead,.ec-pay>.row-sub,.ec-qc-incl,.ec-pv-txt,.ec-recall .row-sub{text-wrap:balance}
@@ -517,10 +517,6 @@
     .ec-home .m-top{gap:10px}
     .ec-alert,.ec-sarah{gap:9px;padding-left:12px;padding-right:12px}
     .ec-alert .row-sub{letter-spacing:-.1px}
-  }
-  @container ec (max-height:716px) or ((max-width:359px) and (max-height:744px)){
-    /* le dessin se tasse, les quatre cartes tiennent sans défiler */
-    .ec-hero-car .car{height:54px}
   }
   @container ec (max-height:677px) or ((max-width:374px) and (max-height:692px)) or ((max-width:359px) and (max-height:722px)){
     /* l'avatar passe à gauche du message */
@@ -710,7 +706,7 @@
   @container ec (max-width:359px){
     .ec-pay-total{font-size:27px}
   }
-  @container ec (max-height:776px){
+  @container ec (max-height:744px){
     /* qui accueille passe en rangée simple, comme l'adresse */
     .ec-resti .m-body{gap:9px;padding-bottom:8px}
     .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
@@ -819,7 +815,7 @@
   }
 
   /* ---------- 7 · Avis, garantie, parrainage ---------- */
-  @container ec (max-height:755px){
+  @container ec (max-height:718px) or ((max-width:383px) and (max-height:746px)){
     .ec-avis .m-body{gap:9px;padding-bottom:10px}
     .ec-rate{gap:7px}
     .ec-rate .m-title{line-height:1.25}
