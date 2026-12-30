@@ -117,7 +117,7 @@
   .player.is-read .at-login:has(>.is-ok){grid-template:"hi h3" auto "hi ta" auto "rot ta" minmax(max-content,1fr) "rot no" auto / minmax(0,.9fr) minmax(0,1fr);gap:0 12px}
   .player.is-read .at-login:has(>.is-ok)::before{grid-area:1 / 2 / 5 / 3}
   .player.is-read .at-lock.is-ok{grid-area:1 / 1 / 5 / 2}
-  .player.is-read .at-rot{align-self:center;gap:calc(8px + var(--air)/2) 8px;margin:14px var(--at-pad) calc(60px + var(--at-pad))}
+  .player.is-read .at-rot{gap:calc(8px + var(--air)/2) 8px;margin:calc(14px + var(--air)*5) var(--at-pad) calc(60px + var(--at-pad))}
   .player.is-read .at-rot-i{padding-block:calc(6px + var(--air)/2)}
   .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:rot;margin:0 var(--at-pad) var(--at-pad)}
 }
