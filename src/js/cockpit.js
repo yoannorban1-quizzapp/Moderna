@@ -1670,6 +1670,15 @@
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
     });
+    /* Mode lecture : l'histogramme se lit après les comptes (cockpit.lecture-6.css). Il les suit aussi dans le document, pour que le
+       clavier et le lecteur d'écran gardent l'ordre de l'œil ; aux tailles figées il retrouve sa colonne. */
+    const chartAt = () => {
+      const c = $('#ck-acc-chart'), list = $('#ck-acc-open'), col = $('.ck-acc>.ck-col', root);
+      if (reading() ? c.previousElementSibling === list : c.parentNode === col) return;
+      if (reading()) list.after(c); else col.appendChild(c);
+    };
+    onWidth(6, chartAt);
+    MO.onEnter('cockpit', 6, chartAt);
     onWidth(6, () => { if (chartMoved()) { chart(); names(root); } });
     render();
     watch(() => still(main, render));
