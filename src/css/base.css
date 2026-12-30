@@ -451,31 +451,54 @@ svg{display:block}
 .dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--line-2);transition:width .35s var(--spring),background .25s}
 .dots li.on button::before{width:20px;background:var(--text)}
 .dots li.on button{width:30px}
-.dock-l1{display:flex;align-items:baseline;gap:8px;font:500 10.500px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.dock-l1{display:flex;align-items:center;gap:8px;min-width:0;font:500 10.500px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--text-3)}
 .dock-l1 b{font-weight:500;color:var(--accent)}
+/* le statut de l'hypothèse, à l'œil : la pastille des notes, plus basse. Quand le libellé est étroit, le seul mot qui dit le statut
+   (« Confirmée », « Revue », « À valider ») ; la suite reste aux lecteurs d'écran */
+.dock-l1 .verdict{gap:5px;height:16px;padding:0 7px 0 6px;font-size:10.500px;letter-spacing:.01em;text-transform:none}
+.dock-l1 .verdict::before{width:5px;height:5px}
+.verdict-more,.lec-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* le libellé ouvre la fiche des notes : un chevron tourné vers le haut l'annonce, et pivote quand elle est ouverte */
-.dock-more{width:12px;height:12px;align-self:center;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
+.dock-label{container-type:inline-size;border-radius:14px;transition:background .2s}
+.dock-label[aria-expanded="true"]{background:var(--surface-2)}
+.dock-more{width:12px;height:12px;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
 .dock-label[aria-expanded="true"] .dock-more{transform:none}
 .dock-l2{font-size:13.500px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* fiche des notes (téléphone, fenêtre basse) : verre fumé presque opaque, lisible sur un écran clair comme sur un sombre ;
-   son contenu défile s'il dépasse, les onglets restent en bas */
-.sheet{position:absolute;left:10px;right:10px;bottom:74px;z-index:40;display:flex;flex-direction:column;gap:14px;max-height:calc(100% - 84px);padding:18px 18px 16px;border-radius:var(--r-xl);border:1px solid var(--edge);background:rgba(24,24,28,.9);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);animation:rise .35s var(--ease) backwards}
-.sheet-body{--ft:0px;--fb:0px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+/* fiche des notes (téléphone ; Cockpit et Atelier sur pliable et fenêtre basse) : verre fumé presque opaque, lisible sur un écran clair
+   comme sur un sombre. core.js lui donne sa place (au-dessus du dock, ou de l'action principale) et sa hauteur, la moitié de la zone
+   au plus ; son texte défile s'il dépasse, sa poignée et ses onglets restent */
+.sheet{position:absolute;left:10px;right:10px;bottom:85px;z-index:40;display:flex;flex-direction:column;max-height:50%;padding:0 18px 10px;border-radius:24px;border:1px solid var(--edge);background:rgba(24,24,28,.94);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);touch-action:none;animation:rise .35s var(--ease) backwards}
+/* tout le haut de la fiche est sa poignée : le jour et la mention de part et d'autre du trait, une seule ligne */
+.sheet-head{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;height:32px;font-size:11.500px;line-height:1.2;color:var(--text-2)}
+.sheet-grip{position:absolute;inset:-6px -18px 0;border-radius:24px 24px 0 0;cursor:grab;touch-action:none}
+.sheet-grip::before{content:"";position:absolute;left:50%;top:20px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line-2);transition:background .2s}
+.sheet-grip:hover::before,.sheet-grip:focus-visible::before{background:var(--text)}
+.sheet-grip:focus-visible{outline-offset:-10px}
+.sheet-body{--ft:0px;--fb:0px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
+.sheet-body.is-cut-top,.sheet-body.is-cut-bot{touch-action:pan-y}
 .sheet-body::-webkit-scrollbar{display:none}
+/* fiche ouverte : un appui à côté la referme et rien d'autre (core.js) ; ce qui est dessous ne s'enfonce pas sous le doigt */
+.player:has(>.sheet:not([hidden])) .screen :is(button,a,input,textarea,[role="button"],[role="slider"],[role="img"],canvas){pointer-events:none}
 /* texte de la fiche atteint au clavier : son masque de fondu coupe le contour, la fiche le porte,
    tracé à l'intérieur de son bord sombre pour rester net sur un écran clair comme sur un sombre */
 .sheet-body:focus-visible{outline:none}
 .sheet:has(> .sheet-body:focus-visible){outline:2px solid var(--accent);outline-offset:-4px}
 .sheet-body.is-cut-top{--ft:16px}
 .sheet-body.is-cut-bot{--fb:26px}
-.sheet .note-title{font-size:20px}
-.sheet .eyebrow,.sheet .note-k{color:var(--text-2)}
-#sheet-effet{color:var(--text)}
-.sheet-tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.sheet-tabs .btn{min-width:0;padding:0 4px;font-size:12.500px}
+/* libellé resserré : la pastille de statut tient sur sa ligne */
+.sheet .note-k{letter-spacing:.06em;color:var(--text-2)}
+.sheet .note-kline{gap:4px 8px}
+.sheet .verdict{height:18px;font-size:11px}
+.sheet .note-block{gap:5px}
+.sheet .note-v{font-size:13.500px;line-height:1.4}
+.sheet .verdict-note{margin-top:1px;font-size:12.500px;line-height:1.36}
+.sheet #sheet-b{padding-top:10px;border-top:1px solid var(--line)}
+.sheet #sheet-effet{font-size:14.500px;line-height:1.38;color:var(--text)}
+@media (max-width:379px){.sheet .note-k .i{display:none}.sheet .note-v{font-size:13px}.sheet .verdict-note{font-size:12px}.sheet #sheet-effet{font-size:14px}}
+.sheet-tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.sheet-tabs .btn{min-width:0;height:40px;padding:0 4px}
 .sheet-tabs .btn.on{background:var(--raised);border-color:transparent;color:var(--text)}
-@media (max-width:359px){.sheet-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rotate-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);font-size:12px;color:var(--text);white-space:nowrap}
 
 /* ---------- Accueil sur écran étroit ---------- */
@@ -593,30 +616,40 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="desk"] .note-title{padding-top:2px;font-size:16px}
 #app[data-size="m"] .player[data-kind="desk"] .note-v{font-size:12.500px;line-height:1.4}
 #app[data-size="m"] .player[data-kind="desk"] .note-b .note-v{font-size:14px}
-#app[data-size="m"] .dock{justify-self:stretch;justify-content:flex-start;gap:8px;min-height:50px;margin:4px 8px 8px;padding:5px}
+/* le dock a la même place et la même hauteur pour les quatre produits */
+#app[data-size="m"] .dock{justify-self:stretch;justify-content:flex-start;gap:8px;min-height:56px;margin:0 8px 8px;padding:5px}
 #app[data-size="m"] .dock-home{display:grid}
 #app[data-size="m"] .dock-tabs{display:flex;margin-right:auto}
 #app[data-size="m"] .dock-tabs .tab{height:32px;padding:0 11px;gap:6px}
-#app[data-size="m"] .dots button{width:16px}
-#app[data-size="m"] .dots li.on button{width:28px}
-#app[data-size="m"] .sheet{left:auto;right:14px;width:min(440px,calc(100% - 28px))}
-/* quatre onglets dans le dock : sous 760 px, ils perdent leur numéro ; sous 700 px, le dock prend la forme de celui du téléphone */
-@media (max-width:759px){#app[data-size="m"] .dock-tabs .tab-n{display:none}}
+/* « Suivant », « Cockpit » ou « Terminer » : même largeur, « précédent » ne bouge pas */
+#app[data-size="m"] .dock-btn--next{justify-content:center;min-width:118px}
+/* le libellé (en mode lecture et dans les fenêtres basses, plus bas) : le produit se lit déjà sur l'onglet actif, la place va au statut.
+   Sa largeur ne dépend pas du titre : « précédent », juste avant lui, garde la sienne (deux appuis de suite reculent de deux écrans).
+   Deux lignes de titre y tiennent toujours : d'un écran à l'autre le dock, donc la zone au-dessus, ne bouge pas */
+#app[data-size="m"] .dock-label{flex:0 1 380px;flex-direction:column;justify-content:center;gap:1px;min-width:0;height:50px;margin:-3px 0;padding:0 6px;text-align:left}
+#app[data-size="m"] .dock-l1 b{display:none}
+#app[data-size="m"] .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+@container (min-width:218px){#app[data-size="m"] .verdict-more{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:pre}}
+/* la fiche : une bande au-dessus du dock, l'hypothèse à gauche, ce que ça change à droite ; les onglets sont dans le dock */
+#app[data-size="m"] .sheet{left:auto;right:14px;bottom:76px;width:min(860px,calc(100% - 28px))}
+#app[data-size="m"] .sheet-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:0 24px}
+#app[data-size="m"] .sheet #sheet-b{align-self:stretch;padding:0 0 0 24px;border-top:0;border-left:1px solid var(--line)}
+#app[data-size="m"] .sheet-tabs{display:none}
+/* quatre onglets dans le dock : sans leur numéro, sauf dans une large fenêtre basse ; sous 700 px, le dock prend la forme de celui du téléphone */
+@media (max-width:1039px){#app[data-size="m"] .dock-tabs .tab-n{display:none}}
 @media (max-width:699px){
   #app[data-size="m"] .dock{gap:6px}
   #app[data-size="m"] .dock-tabs .tab{padding:0 10px}
   #app[data-size="m"] .dock-btn--next span{display:none}
-  #app[data-size="m"] .dock-btn--next{width:40px;padding:0;justify-content:center}
-  #app[data-size="m"] .dots button{width:20px}
+  #app[data-size="m"] .dock-btn--next{width:40px;min-width:0;padding:0}
 }
 @media (max-height:619px){
   /* trop bas pour garder les notes sous le Cockpit et l'Atelier : elles passent dans la fiche, ouverte depuis la barre du bas */
   #app[data-size="m"] .player[data-kind="desk"] .notes{display:none}
-  /* onglets sans numéro pour les quatre produits, d'un produit à l'autre le dock ne bouge pas ;
-     le libellé prend la place des points : le titre de l'écran tient sur deux lignes au plus, sans être coupé */
+  /* onglets sans numéro pour les quatre produits, d'un produit à l'autre le dock ne bouge pas ; le libellé prend la place des points */
   #app[data-size="m"] .dock-tabs .tab-n{display:none}
-  #app[data-size="m"] .player[data-kind="desk"] .dock-label{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;max-width:340px;min-height:44px;padding:2px 6px;text-align:left}
-  #app[data-size="m"] .player[data-kind="desk"] .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+  #app[data-size="m"] .player[data-kind="desk"] .dock{margin-top:4px}
+  #app[data-size="m"] .player[data-kind="desk"] .dock-label{display:flex}
   #app[data-size="m"] .player[data-kind="desk"] .dots{display:none}
 }
 @media (max-height:479px){
@@ -645,9 +678,11 @@ svg{display:block}
 #app[data-size="n"] .dock-home{display:grid}
 /* le titre de l'écran tient sur deux lignes au plus, sans être coupé en plein mot ; la place des deux lignes
    reste réservée : d'un écran à l'autre, le dock et l'écran au-dessus ne bougent pas */
-#app[data-size="n"] .dock-label{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:1px;min-height:53px;padding:4px 6px}
+#app[data-size="n"] .dock-label{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:1px;min-height:53px;padding:3px 6px}
 #app[data-size="n"] .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
-#app[data-size="n"] .sheet{bottom:85px;max-height:calc(100% - 95px)} /* la fiche s'ouvre au-dessus de ce dock plus haut */
+/* trop étroit pour le nom et le statut : le nom se lit sur l'onglet allumé de la fiche, le statut reste */
+@container (max-width:173px){#app[data-size="n"] .dock-l1 b{display:none}}
+@container (min-width:276px){#app[data-size="n"] .verdict-more{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:pre}}
 #app[data-size="n"] .dock-btn--next span{display:none}
 #app[data-size="n"] .dock-btn--next{width:40px;padding:0;justify-content:center}
 @media (max-width:359px){
@@ -655,7 +690,7 @@ svg{display:block}
      le titre, un peu plus petit, sur deux : le dock garde sa hauteur et la fiche s'ouvre toujours au-dessus */
   #app[data-size="n"] .dock{gap:6px;margin-left:6px;margin-right:6px}
   #app[data-size="n"] .dock-label{padding:4px}
-  #app[data-size="n"] .dock-l1{white-space:nowrap;letter-spacing:0;gap:6px}
+  #app[data-size="n"] .dock-l1{letter-spacing:0;gap:6px}
   #app[data-size="n"] .dock-l2{font-size:11.500px}
 }
 /* 280 à 294 px (écran externe d'un téléphone pliant) : « ESPACE CLIENT 4/7 » et son chevron tiennent avant le bouton suivant */
@@ -696,18 +731,16 @@ svg{display:block}
 #app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
 #app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
 /* taille m : les notes passent dans la fiche du dock à toutes les hauteurs (en bandeau elles prenaient jusqu'au tiers de la
-   hauteur d'un pliable tenu debout) ; le libellé du dock, qui ouvre la fiche, s'affiche donc à toutes les hauteurs. Deux lignes
-   de titre tiennent dans sa hauteur : d'un écran à l'autre le dock, donc la zone, ne bouge pas. Il prend toute la place qui reste :
-   « précédent », juste avant lui, garde la sienne quel que soit le titre (deux appuis de suite reculent de deux écrans) */
+   hauteur d'un pliable tenu debout) ; le libellé du dock, qui ouvre la fiche, s'affiche donc à toutes les hauteurs */
 #app[data-size="m"] .player.is-read .stage{row-gap:0}
 #app[data-size="m"] .player.is-read .notes{display:none}
-#app[data-size="m"] .player.is-read .dock-label{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:0;min-width:0;max-width:none;height:44px;padding:0 6px;text-align:left}
-#app[data-size="m"] .player.is-read .dock-l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12.500px;line-height:1.2;white-space:normal;text-wrap:balance}
+#app[data-size="m"] .player.is-read .dock{margin-top:4px}
+#app[data-size="m"] .player.is-read .dock-label{display:flex}
 #app[data-size="m"] .player.is-read .dots{display:none}
-/* les sept points lui laissent la place, et reviennent à côté de lui dès que le dock loge les deux sans couper un seul des
-   quatorze titres (deux lignes au plus) : mesuré, à partir de 815 px de fenêtre quand les onglets sont sans numéro (fenêtre de
-   moins de 620 px de haut), de 890 px quand ils les portent */
-@media (min-width:820px) and (max-height:619px),(min-width:896px){
+/* les sept points laissent la place au libellé, et reviennent à côté de lui quand le dock loge les deux : la pastille de statut en toutes
+   lettres et les titres sur deux lignes au plus */
+@media (min-width:970px){
+  #app[data-size="m"] .player[data-kind="desk"] .dots,
   #app[data-size="m"] .player.is-read .dots{display:flex}
 }
 

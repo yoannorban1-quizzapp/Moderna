@@ -46,11 +46,12 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
+  /* short : le nom dans le libellé du dock, où la pastille de statut prend sa place à côté de lui */
   const PRODUCTS = {
-    devis: { name: 'Devis Express', side: 'côté client', kind: 'phone' },
-    cockpit: { name: 'Cockpit', side: 'côté direction', kind: 'desk' },
-    atelier: { name: 'Atelier', side: 'côté équipe', kind: 'desk' }, // tablette : même mise en page que le Cockpit, cadre .device--tablet
-    client: { name: 'Espace Client', side: 'côté client', kind: 'phone' },
+    devis: { name: 'Devis Express', short: 'Devis', side: 'côté client', kind: 'phone' },
+    cockpit: { name: 'Cockpit', short: 'Cockpit', side: 'côté direction', kind: 'desk' },
+    atelier: { name: 'Atelier', short: 'Atelier', side: 'côté équipe', kind: 'desk' }, // tablette : même mise en page que le Cockpit, cadre .device--tablet
+    client: { name: 'Espace Client', short: 'Client', side: 'côté client', kind: 'phone' },
   };
   const ORDER = Object.keys(PRODUCTS);
 
@@ -232,23 +233,39 @@
   }
 
   /* ---------- habillage du lecteur ---------- */
-  /* statut de l'hypothèse après le rendez-vous : data-verdict sur la section de l'écran, data-verdict-note pour ce qui a été vu ou entendu */
-  const VERDICTS = { confirmee: 'Confirmée en rendez-vous', revue: 'Revue après le rendez-vous', 'a-valider': 'À valider avec vous' };
+  /* statut de l'hypothèse après le rendez-vous : data-verdict sur la section de l'écran, data-verdict-note pour ce qui a été vu ou entendu.
+     En deux morceaux : le mot qui dit le statut, et la suite, que la pastille du dock laisse aux lecteurs d'écran quand la place manque */
+  const VERDICTS = { confirmee: ['Confirmée', ' en rendez-vous'], revue: ['Revue', ' après le rendez-vous'], 'a-valider': ['À valider', ' avec vous'] };
+  const status = (d) => (Object.prototype.hasOwnProperty.call(VERDICTS, d.verdict) ? d.verdict : '');
+  function pill(sel, v, html) {
+    const n = $(sel);
+    n.hidden = !v;
+    n.dataset.v = v;
+    n.innerHTML = v ? html || VERDICTS[v].join('') : '';
+  }
   function verdict(d, where) {
-    const v = Object.prototype.hasOwnProperty.call(VERDICTS, d.verdict) ? d.verdict : '';
-    const pill = $('#' + where + '-verdict'), note = $('#' + where + '-verdict-note');
-    pill.hidden = !v;
-    pill.dataset.v = v;
-    pill.textContent = v ? VERDICTS[v] : '';
+    const v = status(d), note = $('#' + where + '-verdict-note');
+    pill('#' + where + '-verdict', v);
     note.hidden = !(v && d.verdictNote);
     note.dataset.v = v;
     note.textContent = v ? (d.verdictNote || '') : '';
     $('#' + where + '-goulot-row').hidden = !(d.goulot || v);
   }
 
+  /* jour de la scène : une étiquette dans les notes et dans la fiche. Devis Express et le Cockpit se jouent le mardi 15, l'Atelier et
+     l'Espace Client le lundi 21, la restitution le lendemain (client-5 à client-7) ; data-day, sur la section d'un écran, passe avant */
+  function dayOf(product, step) {
+    const s = screens(product)[step - 1];
+    if (!s) return '';
+    return s.dataset.day || (product === 'devis' || product === 'cockpit' ? 'Mardi 15 décembre' : product === 'client' && step > 4 ? 'Mardi 22 décembre' : 'Lundi 21 décembre');
+  }
+
   function paint(el) {
     const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
     const d = el.dataset;
+    // le jour ressort quand il n'est plus celui de l'écran d'avant, dans l'ordre de la démonstration : le saut se lit
+    const day = dayOf(cur.product, cur.step), eve = cur.step > 1 ? dayOf(cur.product, cur.step - 1) : idx ? dayOf(ORDER[idx - 1], screens(ORDER[idx - 1]).length) : '';
+    $$('.note-day').forEach((e) => { e.textContent = day; e.classList.toggle('is-new', day !== eve); });
     const label = '0' + (idx + 1) + ' · ' + P.name + ' · ' + P.side;
     text('#note-n', pad(cur.step));
     text('#note-of', '/ ' + pad(n));
@@ -257,15 +274,14 @@
     text('#note-goulot', d.goulot || '');
     text('#note-effet', d.effet || '');
     $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
-    text('#sheet-product', label);
-    text('#sheet-title', d.title || '');
+    text('#sheet-title', pad(cur.step) + '/' + pad(n) + ' · ' + label + ' : ' + (d.title || ''));
     text('#sheet-goulot', d.goulot || '');
     text('#sheet-effet', d.effet || '');
     verdict(d, 'note');
     verdict(d, 'sheet');
     $('#notes').scrollTop = 0;
     // onglets du produit affiché, dans la barre, le dock et la fiche
-    $$('.tab, .sheet-tabs .btn').forEach((t) => {
+    $$('.tab, .sheet-tabs [data-go]').forEach((t) => {
       const on = t.dataset.go.indexOf(cur.product + '-') === 0;
       t.classList.toggle('on', on);
       if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
@@ -280,8 +296,10 @@
       dl.dataset.p = cur.product;
     }
     $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
-    text('#dock-product', P.name);
+    text('#dock-product', P.short);
     text('#dock-count', cur.step + '/' + n);
+    const v = status(d); // le statut se voit sans ouvrir la fiche
+    pill('#dock-verdict', v, v && '<span>' + VERDICTS[v][0] + '<span class="verdict-more">' + VERDICTS[v][1] + '</span></span>');
     text('#rotate-txt', "Tournez l'écran pour voir " + (cur.product === 'atelier' ? "l'Atelier" : 'le ' + P.name) + ' en grand');
     text('#dock-title', d.title || '');
     const last = cur.step === n;
@@ -321,6 +339,7 @@
     // entrée ou sortie du mode lecture : la page n'a plus la même hauteur, la zone repart du haut
     // (le navigateur lui rendrait sinon le défilement d'avant, qui ne désigne plus rien)
     if (was !== player.classList.contains('is-read')) viewport.scrollTop = 0;
+    seatSheet(); // fiche ouverte : elle suit la nouvelle zone
   }
   function place() {
     const size = sizeOf();
@@ -418,13 +437,107 @@
   const CUT = ['home', 'notes', 'sheet-body'];
   document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
-  /* ---------- fiche de l'écran (petits écrans) ---------- */
-  function closeSheet() { if (sheet) { sheet.hidden = true; const b = $('#dock-label'); if (b) b.setAttribute('aria-expanded', 'false'); } }
-  function toggleSheet() {
-    sheet.hidden = !sheet.hidden;
-    $('#dock-label').setAttribute('aria-expanded', String(!sheet.hidden));
-    if (!sheet.hidden) { $('#sheet-body').scrollTop = 0; cut($('#sheet-body')); }
+  /* ---------- fiche de l'écran : les notes, quand elles n'ont pas leur place à côté de lui ----------
+     Elle se pose en bas de la zone d'affichage, juste au-dessus du dock, et en prend la moitié au plus (un peu plus sur un petit
+     téléphone) : ce qui dépasse défile dedans. L'action principale de l'écran reste visible : si la fiche devait la couvrir, elle
+     rend de la hauteur ou se pose au-dessus d'elle. */
+  const GAP = 8;
+  const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+  const long = (n) => n.scrollHeight - n.clientHeight > 2;
+  /* ce qui doit rester visible sous un élément posé sur l'écran : la barre du bas du téléphone (boutons, onglets de l'Espace Client),
+     et le premier bouton plein que l'on voit quand cette barre n'en porte pas */
+  function actions(z) {
+    const s = $('.screen.is-active'), full = ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])', out = [];
+    if (!s) return out;
+    const bar = $$('.m-cta,.tabbar', s).find(seen);
+    if (bar) out.push({ top: ((bar.matches('.m-cta') && $$('*', bar).find(seen)) || bar).getBoundingClientRect().top, bottom: bar.getBoundingClientRect().bottom });
+    if (!bar || !$(full, bar)) {
+      const r = $$(full, s).filter(seen).map((n) => n.getBoundingClientRect()).find((b) => Math.min(b.bottom, z.bottom) - Math.max(b.top, z.top) > b.height * 0.6);
+      if (r) out.push({ top: r.top, bottom: r.bottom });
+    }
+    return out;
   }
+  function seatSheet() {
+    if (sheet.hidden) return;
+    const z = viewport.getBoundingClientRect(), body = $('#sheet-body'), hi = z.top + GAP, lo = Math.min(z.bottom - 6, $('.dock').getBoundingClientRect().top - GAP);
+    const cap = Math.round(Math.max((lo - hi) / 2, Math.min(300, (lo - hi) * 0.56)));
+    let max = cap, foot = lo;
+    sheet.style.maxHeight = max + 'px';
+    let h = sheet.offsetHeight;
+    const least = Math.min(h, h - body.clientHeight + 96); // la poignée, les onglets, et cinq lignes de texte
+    actions(z).forEach((a) => {
+      if (a.top >= foot || a.bottom <= foot - h - GAP) return;
+      const under = foot - a.bottom - GAP, over = a.top - GAP - hi;
+      if (under >= least) max = Math.min(max, under);
+      else if (over >= least) { foot = a.top - GAP; max = Math.min(cap, over); }
+      h = Math.min(h, max);
+    });
+    sheet.style.maxHeight = Math.floor(max) + 'px';
+    sheet.style.bottom = Math.round(player.getBoundingClientRect().bottom - foot) + 'px';
+    cut(body);
+  }
+  let leaving = null; // la fiche tirée vers le bas finit sa course
+  function closeSheet() {
+    if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+    sheet.hidden = true;
+    sheet.style.transform = '';
+    $('#dock-label').setAttribute('aria-expanded', 'false');
+  }
+  function openSheet() {
+    sheet.hidden = false;
+    $('#dock-label').setAttribute('aria-expanded', 'true');
+    $('#sheet-body').scrollTop = 0;
+    seatSheet();
+  }
+  /* fermée depuis elle-même (poignée, Échap) : le focus revient au libellé qui l'a ouverte, s'il était dedans */
+  function dismissSheet() {
+    const back = sheet.contains(document.activeElement);
+    closeSheet();
+    if (back) $('#dock-label').focus({ preventScroll: true });
+  }
+
+  /* la poignée se tire vers le bas pour fermer. Elle prend tout le haut de la fiche ; quand le texte ne défile pas, on peut aussi
+     tirer la fiche par lui, au doigt. La fiche suit le doigt : lâchée au quart de sa hauteur, ou d'un geste vif, elle part ; sinon elle revient */
+  let pull = null, pulled = false;
+  sheet.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('.sheet-grip');
+    pulled = false;
+    if (e.button || (!grip && (e.pointerType === 'mouse' || e.target.closest('button') || (e.target.closest('#sheet-body') && long($('#sheet-body')))))) return;
+    pull = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, d: 0, v: 0 };
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (!pull || e.pointerId !== pull.id) return;
+    const d = e.clientY - pull.y0;
+    if (!pulled) {
+      if (Math.abs(d) < 6) return;
+      pulled = true;
+      try { sheet.setPointerCapture(e.pointerId); } catch (err) { /* doigt déjà levé */ }
+    }
+    if (e.timeStamp > pull.t) pull.v = (e.clientY - pull.y) / (e.timeStamp - pull.t);
+    pull.y = e.clientY;
+    pull.t = e.timeStamp;
+    pull.d = Math.max(0, d); // vers le haut, elle ne bouge pas
+    sheet.style.transform = 'translateY(' + pull.d + 'px)';
+  });
+  function release(e) {
+    if (!pull || e.pointerId !== pull.id) return;
+    const p = pull, was = pulled, from = 'translateY(' + p.d + 'px)', still = reduced() || !sheet.animate;
+    const quick = p.v > 0.3 && e.timeStamp - p.t < 120; // un doigt qui s'arrête avant de se lever n'a plus d'élan
+    pull = null;
+    setTimeout(() => { pulled = false; }, 60); // le clic qui suit un glissé à la souris n'est pas un appui sur la poignée
+    if (!was) return;
+    sheet.style.transform = '';
+    if (e.type === 'pointerup' && (p.d > Math.min(90, sheet.offsetHeight / 4) || (quick && p.d > 20))) {
+      if (still) { dismissSheet(); return; }
+      leaving = sheet.animate([{ transform: from, opacity: 1 }, { transform: 'translateY(' + (p.d + 70) + 'px)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+      leaving.onfinish = dismissSheet;
+    } else if (!still) {
+      sheet.animate([{ transform: from }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+  }
+  sheet.addEventListener('pointerup', release);
+  sheet.addEventListener('pointercancel', release);
+  $('#sheet-grip').addEventListener('click', () => { if (!pulled) dismissSheet(); });
 
   /* ---------- message éphémère ---------- */
   function toast(html, ms) {
@@ -447,9 +560,8 @@
 
   /* ---------- événements ---------- */
   document.addEventListener('click', (e) => {
-    const label = e.target.closest('#dock-label');
-    if (label) { toggleSheet(); return; }
-    if (!sheet.hidden && !e.target.closest('#sheet')) closeSheet(); // un appui à côté referme la fiche
+    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(); return; }
+    if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(); // le dock navigue, et referme la fiche
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
     e.preventDefault();
@@ -460,14 +572,26 @@
   /* dernier geste (viaPointer est déclaré avec refocus) */
   document.addEventListener('pointerdown', () => { viaPointer = true; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') viaPointer = false; }, true);
+  /* fiche ouverte : un appui hors d'elle la referme, et rien d'autre. L'écran qu'elle commente ne reçoit ni le clic ni le contact
+     du doigt (les curseurs et la signature répondent dès qu'il se pose) ; un glissé, lui, fait toujours défiler cet écran.
+     Le dock reste actif : on passe à l'écran suivant sans refermer d'abord */
+  const beside = (e) => !sheet.hidden && !!e.target.closest && !e.target.closest('#sheet,.dock');
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((type) => {
+    document.addEventListener(type, (e) => { if (beside(e)) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  });
+  document.addEventListener('click', (e) => {
+    if (!beside(e)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeSheet();
+  }, true);
   /* fiche ouverte : elle passe au-dessus de l'appareil et garde Tab et Maj+Tab, qui bouclent sur la fiche puis le dock,
      d'où que parte le focus. Il ne passe ni sous la fiche ni derrière le voile d'un écran, et les pièges des panneaux
      (tiroirs, fenêtres) ne le tirent pas dessous. Le texte de la fiche en fait partie quand il défile, pour se lire au clavier */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || sheet.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
-    const sel = 'button:not([disabled]),a[href],[tabindex="0"]', body = $('#sheet-body');
-    const ring = $$(sel, sheet).concat($$(sel, $('.dock'))).filter((n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden');
-    if (body.scrollHeight - body.clientHeight > 2) ring.unshift(body);
+    const sel = 'button:not([disabled]),a[href],[tabindex="0"]';
+    const ring = $$(sel + (long($('#sheet-body')) ? ',#sheet-body' : ''), sheet).concat($$(sel, $('.dock'))).filter(seen);
     if (!ring.length) return;
     e.preventDefault();
     e.stopPropagation();
@@ -509,8 +633,7 @@
       case 'ArrowRight': case 'PageDown': e.preventDefault(); go('next'); break;
       case 'ArrowLeft': case 'PageUp': e.preventDefault(); go('prev'); break;
       case 'Escape':
-        // la fiche ouverte se ferme d'abord, et rend le focus à son bouton s'il était dedans
-        if (!sheet.hidden) { const back = sheet.contains(document.activeElement); closeSheet(); if (back) $('#dock-label').focus(); break; }
+        if (!sheet.hidden) { dismissSheet(); break; } // la fiche ouverte se ferme d'abord
         go('home'); break;
       case 'Home': go('home'); break;
       default:

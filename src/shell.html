@@ -108,10 +108,16 @@
       </div>
     </div>
 
-    <div class="sheet" id="sheet" hidden>
+    <!-- fiche des notes : ouverte par le libellé du dock quand les notes n'ont pas leur place à côté de l'écran (core.js la pose
+         au-dessus de l'action principale). Le titre et le numéro restent dans le libellé, juste dessous : ici, pour les lecteurs d'écran -->
+    <section class="sheet" id="sheet" aria-labelledby="sheet-title" hidden>
+      <div class="sheet-head">
+        <span class="note-day" id="sheet-day"></span>
+        <span class="flag-s">Données fictives</span>
+        <button class="sheet-grip" id="sheet-grip" aria-label="Fermer les notes"></button>
+      </div>
       <div class="sheet-body" id="sheet-body">
-        <p class="eyebrow" id="sheet-product"></p>
-        <h2 class="note-title" id="sheet-title"></h2>
+        <h2 class="lec-sr" id="sheet-title"></h2>
         <div class="note-block note-hyp" id="sheet-goulot-row">
           <div class="note-kline">
             <p class="note-k"><svg class="i i--s"><use href="#i-funnel"/></svg>Hypothèse de goulot</p>
@@ -120,15 +126,15 @@
           <p class="note-v" id="sheet-goulot"></p>
           <p class="verdict-note" id="sheet-verdict-note" hidden></p>
         </div>
-        <div class="note-block"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
+        <div class="note-block" id="sheet-b"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
       </div>
       <div class="sheet-tabs">
-        <button class="btn btn--sm" data-go="devis-1">01 Devis</button>
-        <button class="btn btn--sm" data-go="cockpit-1">02 Cockpit</button>
-        <button class="btn btn--sm" data-go="atelier-1">03 Atelier</button>
-        <button class="btn btn--sm" data-go="client-1">04 Client</button>
+        <button class="btn btn--sm" data-go="devis-1">Devis</button>
+        <button class="btn btn--sm" data-go="cockpit-1">Cockpit</button>
+        <button class="btn btn--sm" data-go="atelier-1">Atelier</button>
+        <button class="btn btn--sm" data-go="client-1">Client</button>
       </div>
-    </div>
+    </section>
 
     <footer class="dock">
       <button class="dock-btn dock-home" data-go="home" aria-label="Accueil"><svg class="i"><use href="#i-home"/></svg></button>
@@ -141,7 +147,7 @@
       <button class="dock-btn" data-go="prev" aria-label="Écran précédent"><svg class="i"><use href="#i-arrow-l"/></svg></button>
       <ol class="dots" id="dots"></ol>
       <button class="dock-label" id="dock-label" aria-expanded="false" aria-controls="sheet">
-        <span class="dock-l1"><b id="dock-product"></b><span id="dock-count"></span><svg class="i dock-more" aria-hidden="true"><use href="#i-chev-d"/></svg></span>
+        <span class="dock-l1"><b id="dock-product"></b><span id="dock-count"></span><span class="verdict" id="dock-verdict" hidden></span><svg class="i dock-more" aria-hidden="true"><use href="#i-chev-d"/></svg></span>
         <span class="dock-l2" id="dock-title"></span>
       </button>
       <button class="dock-btn dock-btn--next" data-go="next" aria-label="Écran suivant"><span id="dock-next">Suivant</span><svg class="i"><use href="#i-arrow-r"/></svg></button>
