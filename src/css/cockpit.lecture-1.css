@@ -2,112 +2,211 @@
    COCKPIT · MODE LECTURE · 1 · Aujourd'hui : le point du jour, puis trois décisions.
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
 
-   Les blocs
-     tête            date, « Bonjour … », pastille « Atelier en direct », bouton « Voir l'atelier »
-     point du jour   .ck-pdj : sélecteur de site ; quatre grandeurs d'hier, leur valeur du jour, le canal des demandes
-                     (#ck-pdj, rendu par cockpit.js : chaque case porte data-k, l1…l4 libellés, v1…v4 valeurs d'hier,
-                     t1…t4 valeurs du jour, lc et la liste .ck-canal pour le canal) ; ou la projection sur cinq sites
-     décisions       .ck-dec : trois rangées (numéro, texte, pastilles, un ou deux boutons ; une fois prise : état et « Annuler »)
-     restitutions    .ck-deliv : quatre rangées, compte à rebours vivant
-     en direct       .ck-feed : quatre rangées, la première ouvre « Ventes »
-     notification    #ck-notif-host : fixée en haut de la zone (cockpit.lecture-0.css)
+   Ce que l'écran doit dire en deux secondes : comment s'est passé hier, et quelle décision brûle ce matin.
+   L'ordre est le même partout : la tête, le point du jour, les trois décisions, l'atelier du jour (restitutions et
+   fil en direct), puis la porte vers l'atelier. Une seule chose est teintée : la décision du jeudi, tant qu'elle
+   n'est pas prise. Le choix du site ne bouge pas quand on passe de Courbevoie à la projection.
 
-   Ordre de lecture voulu : tête, point du jour, décisions, restitutions, en direct.
-     s   quatre tuiles deux par deux (libellé, hier, aujourd'hui), le canal dessous ; décisions en pleine largeur,
-         boutons sous le texte ; restitutions puis en direct. La projection devient cinq fiches étiquetées.
-     m   les quatre grandeurs sur une rangée, le canal dessous sur deux colonnes ; boutons d'une décision côte à côte
-         sous le texte ; restitutions et en direct côte à côte.
-     l   comme m, le canal sur trois colonnes ; les boutons d'une décision en colonne à droite du texte.
-
-   Reste à finir (agent de l'écran 1) : densité des tuiles sur téléphone (le canal est loin sous le pli à 360 × 640, et
-   « Aujourd'hui : 3 depuis minuit » y passe sur deux lignes), rythme vertical de la carte des décisions, équilibre des
-   deux cartes du bas en "m", projection en "m" (têtes sur deux lignes).
+     Tête          m, l : le sur-titre à hauteur du choix de la vue, l'annonce dessous sur une seule ligne. s : la
+                   salutation, puis l'annonce. Les horaires et « Voir l'atelier » ferment la page (.ck-atl,
+                   cockpit.js les y range en mode lecture) : en tête, ils prenaient une rangée de plus que les chiffres.
+     Chiffres      hier en grand, aujourd'hui dessous derrière un filet qui porte son nom. La colonne « Hier /
+                   Aujourd'hui » du bureau disparaît : la légende de la carte dit déjà « Hier ».
+       l           quatre grandeurs sur une rangée, le canal à droite derrière un filet vertical : la carte tient en
+                   205 px, le bouton de la première décision est au-dessus du fondu à 829 x 560.
+       m           quatre grandeurs sur une rangée, le canal dessous sur trois colonnes.
+       s           deux par deux, puis aujourd'hui, puis le canal sur deux colonnes dont les barres ont la même échelle.
+     Projection    m, l : le tableau. s : une rangée par site (nom et canal, puis les chiffres) sous une seule rangée
+                   de têtes posée sur la même grille : cinq sites se comparent sans relire cinq fois les libellés.
+     Décisions     m, l : le texte à gauche, ses deux boutons à droite, à hauteur du titre. s, et m sous 684 px de
+                   fenêtre : le numéro à côté du titre, le reste sur toute la largeur, les boutons côte à côte quand
+                   ils tiennent. La pastille passe avant l'explication : elle se lit la première.
+     Atelier       m, l : restitutions et fil côte à côte. s, et m sous 684 px : l'un sous l'autre. Le fil garde ici ses
+                   quatre lignes : la dernière, « Paiement reçu », est l'encaissement compté plus haut dans aujourd'hui.
    ============================================================================= */
+
+/* ---------- Tête ---------- */
+.player.is-read .ck-main--today .ck-head>div:first-child{grid-column:1/-1}
+/* Le sur-titre tient sur une ligne, ou sur deux moitiés dont la seconde est la date : jamais plus, et jamais sous « Vue ».
+   s : ses 50 signes tiennent sur une ligne dès 382 px, l'interlettrage suit la largeur. */
+.player.is-read .ck-main--today .ck-head .eyebrow{max-width:408px;text-wrap:balance}
+.player.is-read:not([data-read="s"]) .ck-main--today .ck-head .eyebrow{min-height:46px;margin-right:calc(var(--ck-roles) + 16px);align-content:center}
+.player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{margin-bottom:8px}
+@media (min-width:382px){
+  .player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{letter-spacing:clamp(.500px,calc((var(--view-w) - 26px)/50 - 6.620px),1.320px)}
+}
+/* s : l'annonce fait 14,7 fois le corps, elle tient sur une ligne dès 320 px */
+.player.is-read[data-read="s"] .ck-main--today .ck-head .d-title{font-size:min(23px,calc((var(--view-w) - 24px)/15.250))}
+.player.is-read[data-read="s"] .ck-main--today .ck-head .d-title>span[data-only]{display:block}
+/* la rangée de commandes est vide ; si une pastille y revient, elle se range sous le titre */
+.player.is-read .ck-main--today .ck-head-r{grid-column:1/-1;justify-content:flex-start;padding-top:0}
+.player.is-read .ck-main--today .ck-head-r:not(:has(>*)){display:none}
+/* La notification d'arrivée prend la place exacte du choix de la vue le temps qu'elle vit : même haut, même hauteur, même
+   bord droit, et toute la rangée sur téléphone. Rien n'en dépasse, et l'annonce reste entière et blanche dessous. */
+.player.is-read .ck-notif-host{top:calc(var(--view-y) + var(--ck-g))}
+.player.is-read .ck-notif{min-height:46px;padding:4px 16px 4px 8px;box-shadow:var(--shadow-s)}
+.player.is-read[data-read="s"] .ck-notif{width:100%;justify-content:center;padding-right:12px;font-size:min(13.500px,calc((var(--view-w) - 92px)/18.200))}
 
 /* ---------- Le point du jour ---------- */
 .player.is-read .ck-pdj{padding:14px}
-.player.is-read .ck-pdj .ck-card-h{margin-bottom:10px}
-.player.is-read .ck-pdj-h{flex-wrap:wrap;gap:2px 12px}
-.player.is-read .ck-pdj-r{flex-wrap:wrap}
-.player.is-read[data-read="s"] .ck-pdj-r,.player.is-read[data-read="s"] .ck-pdj-r .seg{flex:1 1 100%}
+.player.is-read :is(.ck-pdj,.ck-dec) .ck-card-h{margin-bottom:8px}
+.player.is-read :is(.ck-pdj-h,.ck-pdj-r){display:contents}
+.player.is-read #ck-pdj-s{line-height:1.3;text-wrap:pretty}
+/* m, l : titre et légende à gauche, choix du site à droite sur toute la hauteur : il ne bouge pas quand la pastille arrive */
+.player.is-read:not([data-read="s"]) .ck-pdj .ck-card-h{display:grid;grid-template:"t c s" minmax(24px,auto) "u u s" auto/auto minmax(0,1fr) auto;gap:2px 10px}
+.player.is-read:not([data-read="s"]) #ck-pdj-t{grid-area:t;align-self:end}
+.player.is-read:not([data-read="s"]) #ck-pdj-chip{grid-area:c;justify-self:start}
+.player.is-read:not([data-read="s"]) #ck-pdj-s{grid-area:u;align-self:start}
+.player.is-read:not([data-read="s"]) #ck-sites{grid-area:s;align-self:start}
+/* s : titre et choix du site, puis la légende juste au-dessus des chiffres */
+.player.is-read[data-read="s"] .ck-pdj .ck-card-h{gap:6px 8px}
+.player.is-read[data-read="s"] #ck-pdj-t{flex:none}
+.player.is-read[data-read="s"] #ck-sites{order:1;flex:1 1 calc(100% - 120px);min-width:208px}
+.player.is-read[data-read="s"] #ck-pdj-chip{order:2}
+.player.is-read[data-read="s"] #ck-pdj-s{order:3;flex:1 1 100%}
+/* sur le verre de la carte le segment choisi s'éclaircit : un cran de moins lui rend la teinte de « Vue », et 4,5:1 */
+.player.is-read #ck-sites .on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
+
 .player.is-read .ck-pdj-b{height:auto}
-.player.is-read .ck-pdj-g{height:auto;grid-template-rows:none}
+.player.is-read .ck-pdj-g{height:auto;grid-template-rows:none;gap:0 14px}
+.player.is-read .ck-pdj-g>:first-child,.player.is-read .ck-pdj-g>.ck-pdj-k:not(.ck-pdj-k--t){display:none}
+.player.is-read .ck-pdj-l{line-height:1.3}
+.player.is-read .ck-pdj-v>b{font-size:28px;line-height:30px}
 .player.is-read .ck-pdj-v>span{font-size:12px;line-height:1.3;white-space:normal}
 .player.is-read .ck-pdj-v>span+span{margin-top:0;line-height:1.3}
-.player.is-read .ck-pdj-t{font-size:12.500px;line-height:1.3;white-space:normal}
-.player.is-read .ck-canal li{grid-template-columns:106px minmax(0,1fr) 16px;font-size:12px}
-/* m, l : les quatre grandeurs sur une rangée (hier, puis aujourd'hui), le canal dessous sur toute la largeur */
-.player.is-read:not([data-read="s"]) .ck-pdj-g{grid-template-columns:auto repeat(4,minmax(0,1fr));row-gap:6px}
-.player.is-read:not([data-read="s"]) .ck-pdj-g>[data-k="lc"]{order:1;grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
-.player.is-read:not([data-read="s"]) .ck-canal{order:2;grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 28px;padding-left:0;border-left:0}
-.player.is-read[data-read="l"] .ck-canal{grid-template-columns:repeat(3,minmax(0,1fr))}
-.player.is-read:not([data-read="s"]) .ck-pdj-k--t,.player.is-read:not([data-read="s"]) .ck-pdj-t{min-height:28px;padding-top:6px}
-/* s : quatre tuiles sur deux colonnes (libellé, valeur d'hier, valeur du jour), le canal dessous */
-.player.is-read[data-read="s"] .ck-pdj-g{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:2px}
-.player.is-read[data-read="s"] .ck-pdj-g>:first-child,.player.is-read[data-read="s"] .ck-pdj-k{display:none}
+.player.is-read .ck-pdj-t{display:block;min-height:0;padding:0;border:0;font-size:13px;line-height:1.3;white-space:normal}
+/* vue garage : la pastille « Vue direction » tient dans la ligne qu'elle remplace, la carte garde sa hauteur */
+.player.is-read .ck-pdj-t .ck-fin-m{margin:-4px 0;vertical-align:top}
+/* le filet porte son nom : aujourd'hui, le canal */
+.player.is-read .ck-pdj-g>:is(.ck-pdj-k--t,[data-k="lc"]){display:flex;align-items:center;gap:10px;min-height:0;margin:7px 0 3px;padding:0;border:0;font:400 12px/1.3 var(--f-ui);letter-spacing:0;text-transform:none;color:var(--text-2)}
+.player.is-read .ck-pdj-g>:is(.ck-pdj-k--t,[data-k="lc"])::after{content:"";flex:1;height:1px;background:var(--line)}
+.player.is-read .ck-canal{padding-left:0;border-left:0}
+.player.is-read .ck-canal li{grid-template-columns:95px minmax(0,1fr) 8px;font-size:12px;line-height:1.3}
+/* m, l : quatre grandeurs sur une rangée */
+.player.is-read:not([data-read="s"]) .ck-pdj-g{grid-template-columns:repeat(4,auto)}
+.player.is-read:not([data-read="s"]) .ck-pdj-g>.ck-pdj-l:not([data-k="lc"]){grid-row:1}
+.player.is-read:not([data-read="s"]) .ck-pdj-v{grid-row:2}
+.player.is-read:not([data-read="s"]) .ck-pdj-g>.ck-pdj-k--t{grid-area:3/1/4/5}
+.player.is-read:not([data-read="s"]) .ck-pdj-t{grid-row:4}
+/* m : le canal dessous, sur trois colonnes ; la double précision des prestations sur une ligne */
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]{display:block;font-size:12px;line-height:1.3}
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]>b{display:block;margin-bottom:1px}
+.player.is-read[data-read="m"] .ck-pdj-v[data-k="v4"]>b+span::after{content:", "}
+.player.is-read[data-read="m"] .ck-pdj-g>[data-k="lc"]{grid-area:5/1/6/5;margin-top:12px}
+.player.is-read[data-read="m"] .ck-canal{grid-area:6/1/7/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px}
+/* l : le canal à droite, derrière un filet */
+.player.is-read[data-read="l"] .ck-pdj-g{grid-template-columns:repeat(4,auto) clamp(180px,calc(48% - 135px),280px)}
+.player.is-read[data-read="l"] .ck-pdj-g::before{content:"";grid-area:1/5/5/6;align-self:stretch;border-left:1px solid var(--line)}
+.player.is-read[data-read="l"] .ck-pdj-g>[data-k="lc"]{grid-area:1/5/2/6;margin:0;padding-left:16px}
+.player.is-read[data-read="l"] .ck-pdj-g>[data-k="lc"]::after{display:none}
+.player.is-read[data-read="l"] .ck-canal{grid-area:2/5/5/6;padding:5px 0 0 16px}
+/* s : deux par deux ; aujourd'hui ; le canal sur deux colonnes, à la même échelle. 148 px : « Demandes 3 depuis minuit »
+   d'un trait dès 340 px, l'écran extérieur d'un pliable */
+.player.is-read[data-read="s"] .ck-pdj-g{--ck-canal:clamp(44px,calc((var(--view-w) - 70px)/2 - 88px),120px);grid-template-columns:minmax(min(148px,52%),1.100fr) minmax(0,1fr)}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="l1"]{grid-area:1/1}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="l2"]{grid-area:1/2}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="v1"]{grid-area:2/1}
 .player.is-read[data-read="s"] .ck-pdj-g>[data-k="v2"]{grid-area:2/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t1"]{grid-area:3/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]{grid-area:3/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l3"]{grid-area:4/1;margin-top:12px}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l4"]{grid-area:4/2;margin-top:12px}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v3"]{grid-area:5/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v4"]{grid-area:5/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t3"]{grid-area:6/1}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t4"]{grid-area:6/2}
-.player.is-read[data-read="s"] .ck-pdj-g>[data-k="lc"]{grid-area:7/1/8/3;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.player.is-read[data-read="s"] .ck-canal{grid-area:8/1/9/3;gap:7px;padding-left:0;border-left:0}
-/* la valeur du jour, sous celle d'hier : « Aujourd'hui : 3 depuis minuit » */
-.player.is-read[data-read="s"] .ck-pdj-t{display:block;align-self:start;min-height:0;margin-top:4px;padding-top:5px}
-.player.is-read[data-read="s"] .ck-pdj-t::before{content:"Aujourd'hui\00a0: ";font-weight:400;color:var(--text-2)}
-/* Projection : cinq sites. m, l : le tableau, têtes de colonnes sur deux lignes au besoin */
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l3"]{grid-area:3/1;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="l4"]{grid-area:3/2;margin-top:12px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v3"]{grid-area:4/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="v4"]{grid-area:4/2}
+.player.is-read[data-read="s"] .ck-pdj-g>.ck-pdj-k--t{grid-area:5/1/6/3}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t1"]{grid-area:6/1}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]{grid-area:6/2}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t3"]{grid-area:7/1;margin-top:5px}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t4"]{grid-area:7/2;margin-top:5px}
+/* loin de leur colonne, « 3 depuis minuit » et « 7 attendus » reprennent le nom de leur grandeur */
+.player.is-read[data-read="s"] .ck-pdj-g>:is([data-k="t1"],[data-k="t2"]){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px}
+.player.is-read[data-read="s"] .ck-pdj-g>:is([data-k="t1"],[data-k="t2"])::before{content:"Demandes";font-size:12px;font-weight:400;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="t2"]::before{content:"Clients"}
+.player.is-read[data-read="s"] .ck-pdj-g>[data-k="lc"]{grid-area:8/1/9/3;margin-top:12px}
+.player.is-read[data-read="s"] .ck-canal{grid-area:9/1/10/3;display:grid;grid-auto-flow:column;grid-template:repeat(3,auto)/repeat(2,minmax(0,1fr));gap:5px 16px}
+.player.is-read[data-read="s"] .ck-canal li{grid-template-columns:57px minmax(0,1fr) 8px}
+.player.is-read[data-read="s"] .ck-canal li:nth-child(n+4){grid-template-columns:95px minmax(0,1fr) 8px}
+.player.is-read[data-read="s"] .ck-canal i{width:calc(var(--ck-canal)*var(--k))}
+
+/* ---------- Projection : cinq sites ---------- */
 .player.is-read .ck-proj{font-size:13px}
 .player.is-read .ck-proj th,.player.is-read .ck-proj td{height:26px}
-.player.is-read .ck-proj thead th{padding-bottom:5px;line-height:1.25;white-space:normal;vertical-align:bottom}
-/* s : une fiche par site, six ou sept valeurs étiquetées (les têtes de colonnes sont reprises en ::before) */
-.player.is-read[data-read="s"] .ck-proj,.player.is-read[data-read="s"] .ck-proj tbody{display:block}
-.player.is-read[data-read="s"] .ck-proj thead{display:none}
-.player.is-read[data-read="s"] .ck-proj tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:end;padding:10px 0}
-.player.is-read[data-read="s"] .ck-proj tbody tr:first-child{border-top:0;padding-top:0}
-.player.is-read[data-read="s"] .ck-proj tbody th{grid-column:1/-1;height:auto;font-size:13.500px}
-.player.is-read[data-read="s"] .ck-proj td{height:auto;padding:0;text-align:left;white-space:normal}
-.player.is-read[data-read="s"] .ck-proj td:last-child{grid-column:span 2}
-.player.is-read[data-read="s"] .ck-proj td::before{display:block;margin-bottom:1px;font-size:11px;font-weight:400;line-height:1.25;color:var(--text-2)}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(2)::before{content:"Demandes"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(3)::before{content:"dont curieux"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(4)::before{content:"Clients venus"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(5)::before{content:"Panier moyen"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(6)::before{content:"Prestations faites"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(7)::before{content:"encaissées"}
-.player.is-read[data-read="s"] .ck-proj td:nth-child(8)::before{content:"Canal principal"}
+.player.is-read .ck-proj thead th{height:auto;padding-bottom:6px;line-height:1.25;white-space:normal;vertical-align:bottom}
+/* « dont encaissées », comme « dont curieux » : à côté de « Prestations faites », le mot seul se lisait à la suite */
+.player.is-read .ck-proj thead th:nth-child(7)::before{content:"dont "}
+/* m, l : l'écart entre deux colonnes s'ouvre avec la place ; à moins de 16 px, les têtes passent sur deux lignes */
+.player.is-read:not([data-read="s"]) .ck-proj :is(th,td):not(:last-child){padding-right:clamp(10px,calc((var(--view-w) - 530px)/8),16px)}
+/* s : une rangée par site sous une seule rangée de têtes, sur la même grille de quatre colonnes */
+.player.is-read[data-read="s"] .ck-proj,.player.is-read[data-read="s"] .ck-proj :is(thead,tbody){display:block}
+.player.is-read[data-read="s"] .ck-proj tr{display:grid;grid-template-columns:minmax(clamp(58px,calc(var(--view-w)/3 - 48px),64px),62fr) minmax(40px,64fr) minmax(54px,68fr) minmax(86px,86fr);gap:3px 8px;align-items:baseline;padding:9px 0}
+.player.is-read[data-read="s"] .screen[data-ck-role="garage"] .ck-proj tr{grid-template-columns:minmax(58px,62fr) minmax(40px,64fr) 0 minmax(86px,86fr)}
+.player.is-read[data-read="s"] .ck-proj thead tr{row-gap:0;padding:0 0 8px}
+.player.is-read[data-read="s"] .ck-proj tbody tr:last-child{padding-bottom:0}
+.player.is-read[data-read="s"] .ck-proj :is(th,td){height:auto;padding:0;text-align:left;white-space:normal}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):is(:nth-child(2),:nth-child(3)){grid-area:2/1}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):nth-child(4){grid-area:2/2}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):nth-child(5){grid-area:2/3}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):is(:nth-child(6),:nth-child(7)){grid-area:2/4}
+.player.is-read[data-read="s"] .ck-proj thead th:is(:nth-child(3),:nth-child(7)){grid-row:3;white-space:nowrap}
+.player.is-read[data-read="s"] .ck-proj thead th:is(:nth-child(4),:nth-child(5)){grid-row:2/4}
+.player.is-read[data-read="s"] .ck-proj th:first-child{grid-area:1/1/2/4}
+.player.is-read[data-read="s"] .ck-proj :is(th,td):last-child{grid-area:1/3/2/5;text-align:right}
+.player.is-read[data-read="s"] .ck-proj tbody th{align-items:baseline;font-size:13.500px}
+.player.is-read[data-read="s"] .ck-proj tbody th .i{align-self:center}
+.player.is-read[data-read="s"] .ck-proj td{justify-self:start;min-width:18px;font-size:15px;text-align:right;white-space:nowrap}
+.player.is-read[data-read="s"] .ck-proj td:nth-child(5){min-width:52px}
+.player.is-read[data-read="s"] .ck-proj td:is(:nth-child(3),:nth-child(7)){margin-left:24px;font-size:12px;font-weight:400;color:var(--text-2)}
+.player.is-read[data-read="s"] .ck-proj td:last-child{justify-self:end;font-size:12px}
+.player.is-read[data-read="s"] .ck-proj td:is(:nth-child(3),:nth-child(7))::before{content:"dont "}
 
-/* ---------- Trois décisions, puis restitutions et fil en direct ---------- */
+/* ---------- Trois décisions ---------- */
 .player.is-read .ck-today{grid-template-columns:minmax(0,1fr)}
 .player.is-read .ck-today .ck-card{padding:14px}
-.player.is-read:not([data-read="s"]) .ck-today>aside.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.player.is-read .ck-dec-row{grid-template-columns:30px minmax(0,1fr);row-gap:12px;align-items:start;padding:14px 0}
+.player.is-read .ck-dec-row{grid-template-columns:30px minmax(0,1fr) 232px;gap:0 14px;align-items:start;padding:14px 0}
 .player.is-read .ck-dec-row:last-child{padding-bottom:2px}
-.player.is-read .ck-dec-n{margin-top:-4px}
+.player.is-read :is(.ck-dec-n,.ck-dec-body,.ck-dec-done){align-self:baseline;margin:0}
+.player.is-read .ck-dec-body{display:flex;flex-direction:column}
 .player.is-read .ck-dec-t{font-size:15px;white-space:normal;text-wrap:balance}
-.player.is-read .ck-dec-p{margin-top:4px;font-size:13px;line-height:1.45}
-.player.is-read .ck-dec-m{flex-wrap:wrap;margin-top:10px}
-.player.is-read .ck-dec-act,.player.is-read .ck-dec-done{grid-column:2}
+.player.is-read .ck-dec-m{order:1;flex-wrap:wrap;margin-top:8px}
+.player.is-read .ck-dec-p{order:2;margin-top:8px;font-size:13px;line-height:1.45}
 .player.is-read .ck-dec-act{gap:8px}
-.player.is-read .ck-dec-done{font-size:13px}
-.player.is-read .ck-dec-done .ck-st{font-size:14px}
-/* m : les deux boutons côte à côte sous le texte */
-.player.is-read[data-read="m"] .ck-dec-act{flex-direction:row;flex-wrap:wrap}
-.player.is-read[data-read="m"] .ck-dec-act .btn{flex:1 1 200px;width:auto}
-/* l : les boutons en colonne, à droite du texte */
-.player.is-read[data-read="l"] .ck-dec-row{grid-template-columns:30px minmax(0,1fr) 256px;column-gap:16px}
-.player.is-read[data-read="l"] .ck-dec-act,.player.is-read[data-read="l"] .ck-dec-done{grid-column:3;align-self:center}
-/* Restitutions du jour, En direct */
+.player.is-read .ck-dec-act .ck-btn{padding:0 12px}
+.player.is-read .ck-dec-done{font-size:13px;text-wrap:pretty}
+.player.is-read .ck-dec-done .ck-st{align-items:baseline;font-size:14px}
+.player.is-read .ck-dec-done .ck-st .i{align-self:center}
+/* la décision qui brûle : tant que sa pastille est rouge, sa rangée est un panneau teinté */
+.player.is-read .ck-dec-row:not(.is-done):has(.chip--bad){margin:0 -8px 2px;padding:13px 7px;border:1px solid color-mix(in srgb,var(--bad) 42%,transparent);border-radius:var(--r-m);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.player.is-read .ck-dec-row:not(.is-done):has(.chip--bad)+.ck-dec-row{border-top-color:transparent}
+/* s, et m sous 684 px de fenêtre (à droite des textes, les boutons n'ont plus leur place) : le numéro à côté du titre,
+   tout le reste sur la largeur de la carte */
+@media (max-width:683px){
+  .player.is-read .ck-dec-row{grid-template-columns:18px minmax(0,1fr);gap:0 8px}
+  .player.is-read .ck-dec-body{display:contents}
+  .player.is-read .ck-dec-n{font-size:26px;line-height:22px}
+  .player.is-read .ck-dec-t{align-self:baseline}
+  .player.is-read :is(.ck-dec-m,.ck-dec-p,.ck-dec-act,.ck-dec-done){grid-column:1/-1}
+  .player.is-read :is(.ck-dec-act,.ck-dec-done){order:3;margin-top:12px}
+  .player.is-read .ck-dec-act{flex-direction:row;flex-wrap:wrap}
+  .player.is-read .ck-dec-act .btn{flex:1 1 auto;width:auto}
+  .player.is-read .ck-dec-row.is-done :is(.ck-dec-t,.ck-dec-m,.ck-dec-p){opacity:.85}
+}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-dec-m .chip{padding:0 7px;gap:4px}
+.player.is-read[data-read="s"] .ck-dec-m{gap:6px}
+
+/* ---------- L'atelier du jour : restitutions, en direct, puis la porte de l'atelier ---------- */
+@media (min-width:684px){
+  .player.is-read .ck-today>aside.ck-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .player.is-read .ck-deliv li{grid-template-columns:52px minmax(0,1fr) auto;padding:8px 0}
+.player.is-read .ck-deliv li:first-child{padding-top:0}
+.player.is-read .ck-deliv li:last-child{padding-bottom:0}
 .player.is-read .ck-time{font-size:13px}
-.player.is-read .ck-deliv small,.player.is-read .ck-feed small{font-size:12px;line-height:1.4;white-space:normal}
-.player.is-read .ck-feed li{padding:8px 0}
+.player.is-read .ck-deliv small,.player.is-read .ck-feed small{font-size:12px;line-height:1.4;white-space:normal;text-wrap:pretty}
+.player.is-read .ck-feed ul{flex:1}
+.player.is-read .ck-feed li{flex:1 1 auto;align-content:center;padding:8px 0}
+.player.is-read .ck-feed li:last-child{padding-bottom:0}
+.player.is-read .ck-feed li.is-out{display:grid}
 .player.is-read .ck-feed b{white-space:normal}
-.player.is-read .ck-feed time{font-size:12px}
-.player.is-read .ck-feed li.is-new{padding:9px 8px}
+.player.is-read .ck-feed time{font-size:12px;color:var(--text-2)}
+.player.is-read .ck-feed li.is-new{flex:none;padding:9px 8px}
+.player.is-read .ck-atl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 7px 7px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read .screen[data-product="cockpit"] .ck-atl .chip{height:auto;padding:0;gap:9px;border:0;background:none;color:var(--text);font-size:13px;line-height:1.3;white-space:normal;text-wrap:balance}
+.player.is-read .ck-atl .btn{flex:none}

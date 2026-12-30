@@ -558,6 +558,27 @@
       MO.later(() => { if (notif) notif.classList.add('out'); }, 5200);
       MO.later(dropNotif, 5600);
     }
+    /* Mode lecture : les commandes de la tête (la pastille de l'atelier, « Voir l'atelier ») repoussaient les chiffres : elles ferment
+       la page, sous l'atelier du jour (restitutions, fil en direct). Ce sont les mêmes éléments, déplacés, quels qu'ils soient :
+       l'ordre du clavier et de la lecture à voix haute reste celui de l'écran. Hors du mode lecture ils sont à leur place. */
+    const tete = $('.ck-head-r', root), prises = Array.from(tete.children);
+    let pied = null;
+    function seat() {
+      if (reading() === !!pied) return;
+      const f = document.activeElement;
+      if (pied) {
+        tete.append(...prises);
+        pied.remove(); pied = null;
+      } else {
+        pied = document.createElement('div');
+        pied.className = 'ck-atl';
+        pied.append(...prises);
+        $('.ck-today', root).appendChild(pied);
+      }
+      if (prises.includes(f)) f.focus({ preventScroll: true });
+    }
+    onWidth(1, seat);
+    MO.onEnter('cockpit', 1, seat);
     MO.onEnter('cockpit', 1, () => {
       dropNotif();
       renderPdj();
