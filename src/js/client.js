@@ -70,34 +70,8 @@
     afresh = false;
   });
 
-  /* ---------- Geste « retour » du téléphone ----------
-     Une feuille ou une photo ouverte pose une entrée d'historique (même adresse : le lecteur ne change pas d'écran) :
-     le retour la referme au lieu de quitter l'écran. Fermée autrement (« Fermer », voile, Échap, poignée), son entrée
-     s'en va avec elle ; quittée par un lien de la feuille, elle est remplacée par celle de l'écran suivant. */
-  var back = { on: false, own: 0 };   // on : une entrée est posée ; own : retours demandés par le script, pas par le doigt
-  function backOpen() {
-    if (back.on) return;
-    try { history.pushState({ ec: 'feuille' }, '', location.href); back.on = true; } catch (e) { /* cadre sans historique */ }
-  }
-  function backClose() {
-    if (!back.on) return;
-    back.on = false;
-    back.own++;
-    setTimeout(function () { back.own = 0; }, 600);   // un retour resté sans réponse ne doit pas avaler le suivant
-    try { history.back(); } catch (e) { back.own = 0; }
-  }
-  function backLeave() {
-    if (!back.on) return;
-    back.on = false;
-    /* sans ancre, le lecteur remplace l'entrée au lieu d'en empiler une (setHash, core.js) : un retour, un écran */
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* cadre sans historique */ }
-  }
-  window.addEventListener('popstate', function () {
-    if (back.own) { back.own--; return; }
-    if (!back.on) return;
-    back.on = false;
-    dismiss(scr(MO.current.step), true);
-  });
+  /* geste « retour » du téléphone : il referme la feuille ou la photo ouverte (MO.cover) au lieu de changer d'écran */
+  function byBack() { dismiss(scr(MO.current.step)); }
 
   /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ----------
      Une feuille ouverte est modale : le focus y entre sur « Fermer », Tab y reste, et une fermeture voulue
@@ -106,15 +80,14 @@
   function closeSheets(host) {
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
-  /* fermeture voulue de ce qui est ouvert sur l'écran, feuille ou photo ; byBack : le geste retour a déjà rendu l'entrée d'historique.
-     La photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
-  function dismiss(host, byBack) {
+  /* fermeture voulue de ce qui est ouvert sur l'écran, feuille ou photo. La photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
+  function dismiss(host) {
     var a = document.activeElement;
     var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
-    dismissSheets(host, byBack);
+    dismissSheets(host);
     if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
   }
-  function dismissSheets(host, byBack) {
+  function dismissSheets(host) {
     /* le focus revient à l'ouvreur s'il était dans l'écran de la feuille (feuille, voile, écran lui-même
        quand le lecteur l'a rendu focalisable) ou nulle part ; resté dans le lecteur (dock, fiche de notes),
        hors de l'écran, il y reste */
@@ -122,7 +95,7 @@
     var from = sh && (!a || a === document.body || (!!scrn && scrn.contains(a))) && sheetFrom;
     closeSheets(host);
     sheetFrom = null;
-    if (!byBack) backClose();
+    MO.uncover(byBack);
     if (from && from.isConnected && from.getClientRects().length) from.focus({ preventScroll: true });
   }
   function openSheet(id) {
@@ -133,7 +106,7 @@
     sh.classList.add('on');
     var sc = $('.ec-scrim', host);
     if (sc) sc.classList.add('on');
-    backOpen();
+    MO.cover(byBack);
     /* ouverte depuis un autre écran (Dossier, au Suivi) : son ouvreur est le bouton de cet écran qui l'ouvre */
     sheetFrom = from && from !== host && host.contains(from) ? from : $('[data-ec-open="' + id + '"]', host);
     /* la feuille monte encore : le focus la suit sans faire défiler l'écran */
@@ -226,7 +199,7 @@
     e.preventDefault();
     dismiss(host);
   }, true);
-  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; backLeave(); });
+  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; MO.uncover(byBack); });
 
   /* La mise en page bouge sans que personne ait touché l'écran : appareil tourné, fenêtre redimensionnée, polices arrivées. Le
      lecteur retire et repose alors l'échelle du téléphone, et le navigateur rabat ou décale les défilements au passage. Ce qui
@@ -365,7 +338,7 @@
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
-      backOpen();
+      MO.cover(byBack);
       /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
       lbFrom = t;
       lbKbd = e.detail === 0; /* ouverte au clavier (Entrée, Espace) */
@@ -374,7 +347,7 @@
     }
     if (e.target.closest('#ec-lb')) {
       lb.classList.remove('on');
-      backClose();
+      MO.uncover(byBack);
       /* au clavier, le focus revient à la vignette sans faire défiler la liste ; après un appui au doigt
          ou à la souris, il est simplement rendu : la liste ne bouge pas */
       if (lbFrom && (lbKbd || e.detail === 0)) lbFrom.focus({ preventScroll: true });

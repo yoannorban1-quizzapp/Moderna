@@ -226,6 +226,7 @@
         panel.style.bottom = Math.round(box.clientHeight - bot + 8) + 'px';
       }
     };
+    const byBack = () => o.close();   // le geste « retour » referme le panneau
     const o = {
       step: step,
       fit: fit,
@@ -238,12 +239,14 @@
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         fit();
+        MO.cover(byBack);
         const x = $('[data-close]', panel);
         if (x) x.focus({ preventScroll: true });
       },
       close: (quiet) => {
         if (panel.hidden) return;
         last = now;
+        MO.uncover(byBack);
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         const back = typeof opener === 'function' ? opener() : opener;
         if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });

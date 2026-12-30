@@ -60,6 +60,8 @@
 /* le contenu s'éteint derrière elle, comme derrière le bas de la page : aucune ligne coupée à mi-hauteur autour de la pastille */
 .player.is-read[data-read="s"] .ck-notif-host::before{content:"";position:absolute;z-index:-1;inset:-30px calc(-1*var(--ck-g)) -13px;background:linear-gradient(transparent,var(--bg) 34px);transition:opacity .3s}
 .player.is-read[data-read="s"] .ck-notif-host:not(:has(.ck-notif:not(.out)))::before{opacity:0}
+/* fiche des notes ouverte : la page remonte pour elle, la notification lui laisse la place */
+.player.is-read:has(>.sheet:not([hidden])) .ck-notif-host{visibility:hidden}
 @keyframes ck-monte{from{opacity:0;transform:translateY(10px)}}
 
 /* ---------- Le point du jour ---------- */

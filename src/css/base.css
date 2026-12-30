@@ -504,6 +504,8 @@ svg{display:block}
 .sheet #sheet-b{padding-top:10px;border-top:1px solid var(--line)}
 .sheet #sheet-effet{font-size:14.500px;line-height:1.38;color:var(--text)}
 @media (max-width:379px){.sheet .note-k .i{display:none}.sheet .note-v{font-size:13px}.sheet .verdict-note{font-size:12px}.sheet #sheet-effet{font-size:14px}}
+/* accès direct à chaque écran du produit, par son nom (mode lecture, plus bas : ailleurs le dock garde ses points) */
+.sheet-steps{display:none}
 .sheet-tabs{flex:none;display:flex;gap:6px;margin-top:10px}
 .sheet-tabs .btn{flex:1 1 0;min-width:0;height:40px;padding:0 4px}
 .sheet-tabs .dock-fs{display:grid;margin-right:-8px}
@@ -621,7 +623,7 @@ svg{display:block}
 .player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 /* un message éphémère se pose à cet endroit : le fondu l'effacerait avec la page, il se lève le temps de le lire.
    Le message est fixé dans la fenêtre (core.js lui donne sa hauteur) : la page défile dessous sans l'emporter */
-.player.is-compact .viewport.is-cut-bot:has(.toast){-webkit-mask-image:none;mask-image:none}
+.player.is-compact .viewport.is-cut-bot:has(.toast){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent)}
 .player.is-compact .toast{position:fixed}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
@@ -647,7 +649,7 @@ svg{display:block}
 #app[data-size="m"] .player.is-fluid .device--phone{width:390px}
 /* pliable couché, tablette : le téléphone se lit à taille réelle, un peu plus large ; ce qu'il gagne en largeur, il le rend en hauteur */
 @media (min-width:760px){#app[data-size="m"] .player.is-fluid .device--phone{width:440px}}
-#app[data-size="m"] .player[data-kind="phone"] .notes{--ft:0px;--fb:0px;grid-column:2;grid-row:1;align-self:stretch;display:flex;flex-direction:column;gap:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+#app[data-size="m"] .player[data-kind="phone"] .notes{--ft:0px;--fb:0px;grid-column:2;grid-row:1;align-self:center;height:100%;max-height:880px;display:flex;flex-direction:column;gap:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 #app[data-size="m"] .player[data-kind="phone"] .notes::-webkit-scrollbar{display:none}
 #app[data-size="m"] .player[data-kind="phone"] .notes.is-cut-top{--ft:16px}
@@ -698,6 +700,13 @@ svg{display:block}
 #app[data-size="m"] .sheet-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:0 24px}
 #app[data-size="m"] .sheet #sheet-b{align-self:stretch;padding:0 0 0 24px;border-top:0;border-left:1px solid var(--line)}
 #app[data-size="m"] .sheet-tabs{display:none}
+#app[data-size="m"] .player.is-read .sheet-steps{flex:none;display:flex;gap:8px;margin:10px -8px 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none}
+.sheet-steps li{flex:1 1 0;min-width:0}
+.sheet-steps button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:46px;border-radius:12px;font-size:12.500px;line-height:1.1;color:var(--text-2);transition:background .2s,color .2s}
+.sheet-steps b{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3)}
+.sheet-steps button:hover{color:var(--text)}
+.sheet-steps [aria-current]{background:var(--raised);font-weight:500;color:var(--text)}
+.sheet-steps [aria-current] b{color:inherit}
 /* quatre onglets dans le dock : sans leur numéro, sauf dans une large fenêtre basse ; sous 700 px, le dock prend la forme de celui du téléphone */
 @media (max-width:1039px){#app[data-size="m"] .dock-tabs .tab-n{display:none}}
 @media (max-width:699px){

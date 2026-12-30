@@ -160,6 +160,7 @@
     /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture ; last : l'appui qui a ouvert ou fermé le panneau */
     let opener = null, back = null, moved = false, last = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
+    const byBack = () => o.close();   // le geste « retour » referme le panneau
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
@@ -172,12 +173,14 @@
         /* mode lecture : le panneau est fixé dans la zone (atelier.lecture-0.css), la page figée dessous ne bouge pas */
         const vp = compactVp();
         if (vp) { back = vp.scrollTop; if (!readVp()) reveal(panel, 8); }
+        MO.cover(byBack);
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
       close: (e) => {
         if (panel.hidden) return;
         last = e ? tap(e) : null;
+        MO.uncover(byBack);
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
         /* la vue revient où elle était. Au clavier (anneau visible) ou après un changement de taille (téléphone tourné), l'élément
@@ -188,7 +191,7 @@
         if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); if (moved || opener.matches(':focus-visible')) reveal(opener, 8); }
         opener = null; moved = false;
       },
-      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
+      reset: () => { MO.uncover(byBack); veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
     /* un double appui ouvre le panneau, ou le ferme, et rien de plus : son second appui tombe sur ce que le premier vient de découvrir

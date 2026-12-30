@@ -9,14 +9,14 @@
      MO.fmt(n, décimales)                            nombre au format fr-FR
      MO.toast(html, ms)                              message éphémère en bas de l'écran actif, au-dessus de sa barre. Il ne bouge pas
                                                      quand la page défile, ne prend pas les appuis et s'efface si l'on change d'écran
+     MO.cover(fermer) / MO.uncover(fermer)           ce qui vient de s'ouvrir sur l'écran, ou de se fermer : le geste « retour » appelle
+                                                     fermer() au lieu de changer d'écran
      MO.hush()                                       une demi-seconde sans appui dans l'appareil : à appeler quand une carte vient se
                                                      placer sous le doigt sans changer d'écran (la navigation le fait d'elle-même)
      MO.$ / MO.$$                                    sélecteurs
 
    Attributs déclaratifs dans un écran
      data-count="1965" [data-decimals="2"] [data-prefix] [data-suffix=" €"]   compteur animé à l'entrée
-     data-countdown="114480"   compte à rebours vivant (secondes restantes à l'entrée) ;
-                               enfants optionnels [data-cd="d|h|m|s"], sinon texte « 1 j 07 h 48 min 12 s »
 
    Attributs de la section d'un écran, lus par le lecteur (notes et fiche du dock)
      data-title, data-goulot, data-effet        titre, hypothèse de goulot, « Ce que ça change »
@@ -25,6 +25,7 @@
      data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
      data-clock="9:42"                          heure affichée par le téléphone sur cet écran
      data-day="Mardi 22 décembre"               jour de la scène, si ce n'est pas celui du produit (voir dayOf)
+     data-nom="Goulots"                         nom court de l'écran, dans la rangée de la fiche des notes (Cockpit et Atelier sur le pliable)
      data-souple="440"                          tablette de l'Atelier, fenêtre d'ordinateur basse : l'écran ne défile pas, l'appareil prend la
                                                 hauteur que l'on voit (440 px au moins) et la feuille de l'écran le recompose (voir place)
 
@@ -106,20 +107,6 @@
     })(t0);
   }
 
-  /* ---------- compte à rebours vivant ---------- */
-  function countdown(el, total) {
-    const t0 = Date.now();
-    const slots = $$('[data-cd]', el);
-    const render = () => {
-      const left = Math.max(0, total - Math.floor((Date.now() - t0) / 1000));
-      const v = { d: Math.floor(left / 86400), h: pad(Math.floor(left % 86400 / 3600)), m: pad(Math.floor(left % 3600 / 60)), s: pad(left % 60) };
-      if (slots.length) slots.forEach((n) => { n.textContent = v[n.dataset.cd]; });
-      else el.textContent = (v.d ? v.d + ' j ' : '') + v.h + ' h ' + v.m + ' min ' + v.s + ' s';
-    };
-    render();
-    every(render, 1000);
-  }
-
   /* ---------- navigation ---------- */
   const screens = (p) => $$('.screen[data-product="' + p + '"]');
 
@@ -132,25 +119,35 @@
 
   /* Chaque écran laisse une entrée d'historique : le geste « retour » du téléphone revient à l'écran
      précédent au lieu de quitter la maquette en pleine démonstration.
-     La fiche des notes en pose une aussi, à la même adresse : le retour la referme d'abord. Fermée autrement, elle laisse la sienne
-     (spare : on est dessus), que l'écran suivant remplace, que la fiche rouverte reprend, et qu'un retour enjambe */
+     Ce qui s'ouvre par-dessus l'écran (fiche des notes, tiroir, feuille, photo) en pose une aussi, à la même adresse : le retour
+     referme d'abord le dernier ouvert (covers, du dessous au dessus). Fermé autrement, il laisse son entrée, que l'écran suivant
+     remplace, que la prochaine ouverture reprend, et qu'un retour enjambe. depth : combien d'entrées au-dessus de celle de l'écran */
   const here = () => (cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step);
   const hash = () => (location.hash || '').replace(/^#/, '');
-  let spare = !!(history.state && history.state.fiche);
+  const covers = [];
+  let depth = (history.state && history.state.dessus) || 0;
   function setHash(name) {
     const now = hash();
     if (now === name) return;
-    try { if (now && !spare) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
+    try { if (now && !depth) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
     catch (e) { try { location.hash = name; } catch (_) { /* cadre sans historique */ } }
-    spare = false;
+    depth = 0;
+  }
+  function cover(close) {
+    if (covers.indexOf(close) < 0) covers.push(close);
+    if (depth >= covers.length) return;
+    try { history.pushState({ dessus: covers.length }, ''); depth = covers.length; } catch (e) { /* cadre sans historique */ }
+  }
+  function uncover(close) {
+    const i = covers.indexOf(close);
+    if (i >= 0) covers.splice(i, 1);
   }
   window.addEventListener('popstate', (e) => {
-    const onto = !!(e.state && e.state.fiche), past = spare && !onto && hash() === here();
-    spare = onto;
-    if (!past) return;
-    if (sheet.hidden) { history.back(); return; }
-    e.stopImmediatePropagation(); // elle était au-dessus de tout : rien d'autre ne se referme avec elle
-    dismissSheet();
+    const from = depth;
+    depth = (e.state && e.state.dessus) || 0;
+    if (depth >= from || hash() !== here()) return;                 // un autre écran, ou un pas en avant : sync s'en charge
+    if (covers.length <= depth) { history.back(); return; }         // l'entrée de ce qui est déjà fermé : on l'enjambe
+    covers.pop()();
   });
 
   function leave() {
@@ -263,7 +260,6 @@
     $$('[data-count]', el).forEach((n) => count(n, parseFloat(n.dataset.count), {
       decimals: +(n.dataset.decimals || 0), prefix: n.dataset.prefix || '', suffix: n.dataset.suffix || '',
     }));
-    $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
     run('enter', el);
     refocus(was, wasIn);
   }
@@ -363,6 +359,15 @@
       dl.dataset.p = cur.product;
     }
     $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
+    // les mêmes, nommés, dans la fiche des notes du mode lecture : le dock n'y a plus la place des points
+    const sl = $('#sheet-steps');
+    if (sl.dataset.p !== cur.product) {
+      sl.innerHTML = list.map((s, k) =>
+        '<li><button data-go="' + cur.product + '-' + (k + 1) + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"><b>' + (k + 1) + '</b>' + esc(s.dataset.nom || '') + '</button></li>'
+      ).join('');
+      sl.dataset.p = cur.product;
+    }
+    $$('button', sl).forEach((b, k) => { if (k + 1 === cur.step) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     text('#dock-product', P.short);
     text('#dock-count', cur.step + '/' + n);
     const v = status(d); // le statut se voit sans ouvrir la fiche
@@ -390,7 +395,7 @@
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
-    return w < 600 ? 'n' : (w < 900 || h < 700) ? 'm' : 'w';
+    return w < 600 ? 'n' : (w < 944 || h < 700) ? 'm' : 'w'; // 943 px : au-dessous, le Cockpit serait réduit sous 0,9
   }
   /* la boîte de la zone d'affichage, donnée aux feuilles des produits en mode lecture (contrat en tête de fichier) */
   const VIEW = ['--view-w', '--view-h', '--view-x', '--view-y'];
@@ -426,6 +431,8 @@
     // Après la décision de mode : en mode lecture le libellé du dock reste affiché à toutes les hauteurs
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (!dev) return;
+    // le cadre reprend un instant sa taille pleine : l'écran du téléphone, s'il a défilé, retrouvera sa place
+    const body = phone ? $('.screen.is-active .m-body', dev) : null, at = body ? body.scrollTop : 0;
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; d.style.removeProperty('--souple'); });
     // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
     player.classList.toggle('is-fluid', phone && size !== 'w');
@@ -443,7 +450,7 @@
         // tient en entier si on y perd 15 % au plus. Sur téléphone et pliable (n, m), jamais : taille réelle, l'écran est
         // simplement moins haut, et les feuilles des produits resserrent leur rythme (requêtes de hauteur)
         const z = Math.max(0.85, Math.min(1, H / ARTBOARD_H));
-        if (z < 1) dev.style.zoom = z.toFixed(4);
+        if (z < 1) { dev.style.zoom = z.toFixed(4); if (body) body.scrollTop = at; }
       }
       return;
     }
@@ -613,13 +620,14 @@
   function closeSheet(soft) {
     if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
     takeBack(soft && !reduced());
+    uncover(dismissSheet);
     sheet.hidden = true;
     sheet.style.transform = '';
     $('#dock-label').setAttribute('aria-expanded', 'false');
     seatToast();
   }
   function openSheet() {
-    if (!spare) try { history.pushState({ fiche: 1 }, ''); spare = true; } catch (e) { /* cadre sans historique */ }
+    cover(dismissSheet);
     sheet.hidden = false;
     $('#dock-label').setAttribute('aria-expanded', 'true');
     $('#sheet-body').scrollTop = 0;
@@ -891,7 +899,7 @@
 
   window.MO = {
     go: go, onEnter: onEnter, onLeave: onLeave, later: later, every: every,
-    count: count, fmt: fmt, toast: toast, hush: hush, $: $, $$: $$, boot: boot, state: {},
+    count: count, fmt: fmt, toast: toast, hush: hush, cover: cover, uncover: uncover, $: $, $$: $$, boot: boot, state: {},
     get current() { return { view: cur.view, product: cur.product, step: cur.step }; },
   };
 })();
