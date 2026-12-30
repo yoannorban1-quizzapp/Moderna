@@ -37,6 +37,8 @@
 /* ---------- La page : une grille d'une colonne, les blocs posés par leur nom ; entre deux cartes, la gouttière commune (--ck-g) ----------
    --j1 à --j6 : les colonnes des jours, partagées par le planning et par la bande ; --ck-pli : un jour replié (une cible) */
 .player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--ck-p:112px;--ck-h:44px;--ck-pli:40px;--j1:minmax(0,.900fr);--j2:minmax(118px,1.180fr);--j3:minmax(0,1fr);--j4:minmax(0,1.400fr);--j5:minmax(0,1fr);--j6:minmax(0,.900fr);--ck-cols:var(--ck-p) var(--j1) var(--j2) var(--j3) var(--j4) var(--j5) var(--j6);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "fil" "dec" "plan";gap:0!important;align-content:start}
+/* le pliable au plus étroit : mercredi reprend à mardi et à jeudi de quoi tenir « Cayenne GTS » et « Huracán EVO » */
+@media (max-width:639px){.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--j2:minmax(114px,1.180fr);--j4:minmax(0,1.300fr)}}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] .d-main{grid-template-areas:"vue" "tete" "dec" "plan" "fil"}
 .player.is-read .screen[data-step="5"] :is(.ck-head,.ck-head-r){display:contents}
 .player.is-read .screen[data-step="5"] .ck-head>div:first-child{grid-area:tete}
