@@ -560,11 +560,10 @@
   .dv-after{gap:7px}
 }
 /* moins de 360 px de large (l'écran extérieur d'un pliable fermé en a 344) : les deux pastilles du récit restent sur une rangée,
-   « Pare-chocs arrière » et les horaires de l'atelier sur une ligne */
+   « Pare-chocs arrière » et les horaires de l'atelier sur une ligne, le nom entier dans la demande de rendez-vous */
 @container dv (max-width:359px){
   .dv-addr{gap:6px;padding-inline:10px}
-}
-@container dv (max-height:739px) and (max-width:359px){
+  .dv-ppf .dv-field{padding-inline:8px}
   .dv-zlist{column-gap:5px}
   .dv-zlist li{gap:1px;padding:0 2px 0 9px}
   .dv-zlist button{width:20px}
