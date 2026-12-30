@@ -248,8 +248,17 @@
     pill('#' + where + '-verdict', v);
     note.hidden = !(v && d.verdictNote);
     note.dataset.v = v;
-    note.textContent = v ? (d.verdictNote || '') : '';
+    note.textContent = v ? tie(d.verdictNote) : '';
     $('#' + where + '-goulot-row').hidden = !(d.goulot || v);
+  }
+
+  /* pas de mot seul au bout d'une note : ses derniers mots restent ensemble, treize lettres au moins ; ni coupe à un trait d'union
+     (« vous-même », « rendez-vous »). text-wrap:pretty y veille déjà, mais lâche dans une colonne étroite */
+  function tie(s) {
+    const w = (s || '').replace(/([a-zà-ÿ])-(?=[a-zà-ÿ])/g, '$1\u2060-\u2060').split(' ');
+    let end = w.pop();
+    while (w.length && end.length < 13 && end.length + w[w.length - 1].length < 24) end = w.pop() + '\u00A0' + end;
+    return w.concat(end).join(' ');
   }
 
   /* jour de la scène : une étiquette dans les notes et dans la fiche. Devis Express et le Cockpit se jouent le mardi 15, l'Atelier et
@@ -257,7 +266,8 @@
   function dayOf(product, step) {
     const s = screens(product)[step - 1];
     if (!s) return '';
-    return s.dataset.day || (product === 'devis' || product === 'cockpit' ? 'Mardi 15 décembre' : product === 'client' && step > 4 ? 'Mardi 22 décembre' : 'Lundi 21 décembre');
+    const d = s.dataset.day || (product === 'devis' || product === 'cockpit' ? 'Mardi 15 décembre' : product === 'client' && step > 4 ? 'Mardi 22 décembre' : 'Lundi 21 décembre');
+    return d.replace(/ (?=\S+$)/, '\u00A0'); // « 15 décembre » ne se coupe pas
   }
 
   function paint(el) {
@@ -265,18 +275,21 @@
     const d = el.dataset;
     // le jour ressort quand il n'est plus celui de l'écran d'avant, dans l'ordre de la démonstration : le saut se lit
     const day = dayOf(cur.product, cur.step), eve = cur.step > 1 ? dayOf(cur.product, cur.step - 1) : idx ? dayOf(ORDER[idx - 1], screens(ORDER[idx - 1]).length) : '';
-    $$('.note-day').forEach((e) => { e.textContent = day; e.classList.toggle('is-new', day !== eve); });
+    $$('.note-day').forEach((e) => {
+      if (e.textContent !== day) e.textContent = day; // le même jour n'est pas annoncé deux fois
+      e.classList.toggle('is-new', !!eve && day !== eve);
+    });
     const label = '0' + (idx + 1) + ' · ' + P.name + ' · ' + P.side;
     text('#note-n', pad(cur.step));
     text('#note-of', '/ ' + pad(n));
     text('#note-product', label);
     text('#note-title', d.title || '');
-    text('#note-goulot', d.goulot || '');
-    text('#note-effet', d.effet || '');
+    text('#note-goulot', tie(d.goulot));
+    text('#note-effet', tie(d.effet));
     $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
     text('#sheet-title', pad(cur.step) + '/' + pad(n) + ' · ' + label + ' : ' + (d.title || ''));
-    text('#sheet-goulot', d.goulot || '');
-    text('#sheet-effet', d.effet || '');
+    text('#sheet-goulot', tie(d.goulot));
+    text('#sheet-effet', tie(d.effet));
     verdict(d, 'note');
     verdict(d, 'sheet');
     $('#notes').scrollTop = 0;
@@ -300,7 +313,6 @@
     text('#dock-count', cur.step + '/' + n);
     const v = status(d); // le statut se voit sans ouvrir la fiche
     pill('#dock-verdict', v, v && '<span>' + VERDICTS[v][0] + '<span class="verdict-more">' + VERDICTS[v][1] + '</span></span>');
-    text('#rotate-txt', "Tournez l'écran pour voir " + (cur.product === 'atelier' ? "l'Atelier" : 'le ' + P.name) + ' en grand');
     text('#dock-title', d.title || '');
     const last = cur.step === n;
     text('#dock-next', last ? (idx === ORDER.length - 1 ? 'Terminer' : PRODUCTS[ORDER[idx + 1]].name) : 'Suivant');

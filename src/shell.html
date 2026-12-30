@@ -80,14 +80,12 @@
             <div class="phone-home"><i></i></div>
           </div>
         </div>
-
-        <p class="rotate-hint"><svg class="i i--s"><use href="#i-refresh"/></svg><span id="rotate-txt">Tournez l'écran pour voir le Cockpit en grand</span></p>
       </div>
 
       <!-- notes de l'écran : autour du téléphone, sous le Cockpit et l'Atelier, en une colonne à côté de l'écran sur un téléphone tenu en paysage -->
       <div class="notes" id="notes">
         <aside class="note note-a" aria-live="polite">
-          <div class="note-step"><b id="note-n">01</b><span id="note-of">/ 07</span></div>
+          <div class="note-step"><b id="note-n">01</b><span id="note-of">/ 07</span><span class="note-day"></span></div>
           <div class="note-body">
             <p class="eyebrow" id="note-product"></p>
             <h2 class="note-title" id="note-title"></h2>
@@ -104,6 +102,7 @@
         <aside class="note note-b" id="note-b">
           <p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p>
           <p class="note-v" id="note-effet"></p>
+          <small class="flag-s">Données fictives</small>
         </aside>
       </div>
     </div>
@@ -112,8 +111,8 @@
          au-dessus de l'action principale). Le titre et le numéro restent dans le libellé, juste dessous : ici, pour les lecteurs d'écran -->
     <section class="sheet" id="sheet" aria-labelledby="sheet-title" hidden>
       <div class="sheet-head">
-        <span class="note-day" id="sheet-day"></span>
-        <span class="flag-s">Données fictives</span>
+        <span class="note-day"></span>
+        <small class="flag-s">Données fictives</small>
         <button class="sheet-grip" id="sheet-grip" aria-label="Fermer les notes"></button>
       </div>
       <div class="sheet-body" id="sheet-body">
@@ -133,11 +132,13 @@
         <button class="btn btn--sm" data-go="cockpit-1">Cockpit</button>
         <button class="btn btn--sm" data-go="atelier-1">Atelier</button>
         <button class="btn btn--sm" data-go="client-1">Client</button>
+        <button class="dock-btn dock-fs js-fs" aria-label="Plein écran"><svg class="i"><use href="#i-expand"/></svg></button>
       </div>
     </section>
 
     <footer class="dock">
       <button class="dock-btn dock-home" data-go="home" aria-label="Accueil"><svg class="i"><use href="#i-home"/></svg></button>
+      <button class="dock-btn dock-fs js-fs" aria-label="Plein écran"><svg class="i"><use href="#i-expand"/></svg></button>
       <nav class="tabs dock-tabs" aria-label="Produits">
         <button class="tab" data-go="devis-1"><span class="tab-n">01</span>Devis</button>
         <button class="tab" data-go="cockpit-1"><span class="tab-n">02</span>Cockpit</button>

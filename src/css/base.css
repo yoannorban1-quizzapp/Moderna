@@ -400,6 +400,14 @@ svg{display:block}
 .note-step{display:flex;flex:none;align-items:baseline;gap:8px;font-family:var(--f-display);white-space:nowrap}
 .note-step b{font-size:70px;line-height:1;font-weight:400;color:var(--text)}
 .note-step span{font-size:20px;color:var(--text-3)}
+/* le jour de la scène : une étiquette au bout du numéro, sous lui dans le bandeau du Cockpit et de l'Atelier. Elle s'allume quand ce jour
+   n'est plus celui de l'écran d'avant : six jours passent entre le Cockpit et l'Atelier, un de plus avant la restitution */
+.note-day{flex:none;padding:3px 0;border-radius:9px;font:500 12px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}
+.note-day.is-new{padding:3px 9px;background:var(--surface-3);color:var(--text)}
+.note-step .note-day{margin-left:auto}
+/* la mention : dans la barre en grand, au bout de « Ce que ça change » quand la barre n'est pas là, en tête de la fiche */
+.flag-s{font:400 11.500px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}
+.note-b .flag-s{display:none}
 .note-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .note-title{font:400 27px/1.2 var(--f-display);text-wrap:balance}
 .note-block{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -433,6 +441,9 @@ svg{display:block}
 .player[data-kind="desk"] .note-b{grid-column:2;grid-row:1;justify-self:stretch;max-width:none;gap:6px}
 .player[data-kind="desk"] .note-step b{font-size:46px}
 .player[data-kind="desk"] .note-step span{font-size:15px}
+.player[data-kind="desk"] .note-step{position:relative}
+.player[data-kind="desk"] .note-step .note-day{position:absolute;left:2px;top:calc(100% + 3px);width:min-content;margin:0;font-size:11.500px;white-space:normal}
+.player[data-kind="desk"] .note-step .note-day.is-new{left:-5px;padding:3px 7px}
 .player[data-kind="desk"] .note-title{padding-top:5px;font-size:17px}
 .player[data-kind="desk"] .note-block{gap:3px}
 .player[data-kind="desk"] .note-kline{min-height:18px}
@@ -445,6 +456,8 @@ svg{display:block}
 .dock{position:relative;z-index:2;justify-self:center;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin:4px 16px 10px;padding:6px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);box-shadow:var(--rim),var(--shadow-s)}
 .dock-btn{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--text);transition:transform .3s var(--spring),background .15s}
 .dock-btn:active{transform:scale(.94)}
+/* plein écran : un geste de confort, sans fond ; il n'est là que si le navigateur sait le faire (core.js) */
+.dock-fs{display:none;background:none;border-color:transparent;color:var(--text-2)}
 .dock-btn--next{width:auto;display:flex;align-items:center;gap:6px;padding:0 14px 0 18px;border-radius:999px;border-color:transparent;background:var(--cta-fill);color:var(--on-accent);font-size:14px;font-weight:600;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 22px -10px rgba(255,255,255,.3)}
 .dock-home,.dock-label{display:none}
 .dots{display:flex;gap:2px;padding:0 4px}
@@ -471,8 +484,10 @@ svg{display:block}
 .sheet{position:absolute;left:10px;right:10px;bottom:85px;z-index:40;display:flex;flex-direction:column;max-height:50%;padding:0 18px 10px;border-radius:24px;border:1px solid var(--edge);background:rgba(24,24,28,.94);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);touch-action:none;animation:rise .35s var(--ease) backwards}
 /* tout le haut de la fiche est sa poignée : le jour et la mention de part et d'autre du trait, une seule ligne */
 .sheet-head{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;height:32px;font-size:11.500px;line-height:1.2;color:var(--text-2)}
-.sheet-grip{position:absolute;inset:-6px -18px 0;border-radius:24px 24px 0 0;cursor:grab;touch-action:none}
-.sheet-grip::before{content:"";position:absolute;left:50%;top:20px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line-2);transition:background .2s}
+.sheet-grip{position:absolute;inset:-8px -18px 0;border-radius:24px 24px 0 0;cursor:grab;touch-action:none}
+.sheet-grip::before{content:"";position:absolute;left:50%;top:22px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line-2);transition:background .2s}
+.sheet .note-day{font-size:11.500px;font-weight:400}
+.sheet .note-day.is-new{margin-left:-7px;font-weight:500}
 .sheet-grip:hover::before,.sheet-grip:focus-visible::before{background:var(--text)}
 .sheet-grip:focus-visible{outline-offset:-10px}
 .sheet-body{--ft:0px;--fb:0px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:none;
@@ -497,13 +512,15 @@ svg{display:block}
 .sheet #sheet-b{padding-top:10px;border-top:1px solid var(--line)}
 .sheet #sheet-effet{font-size:14.500px;line-height:1.38;color:var(--text)}
 @media (max-width:379px){.sheet .note-k .i{display:none}.sheet .note-v{font-size:13px}.sheet .verdict-note{font-size:12px}.sheet #sheet-effet{font-size:14px}}
-.sheet-tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-.sheet-tabs .btn{min-width:0;height:40px;padding:0 4px}
+.sheet-tabs{flex:none;display:flex;gap:6px;margin-top:10px}
+.sheet-tabs .btn{flex:1 1 0;min-width:0;height:40px;padding:0 4px}
+.sheet-tabs .dock-fs{display:grid;margin-right:-8px}
 .sheet-tabs .btn.on{background:var(--raised);border-color:transparent;color:var(--text)}
-.rotate-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--float);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd);box-shadow:var(--rim),var(--shadow);font-size:12px;color:var(--text);white-space:nowrap}
 
 /* ---------- Accueil sur écran étroit ---------- */
 @media (max-width:899px){
+  .home-tools .icon-btn{position:relative}
+  .home-tools .icon-btn::after{content:"";position:absolute;inset:-5px} /* 36 px à l'œil, plus de 40 sous le doigt */
   .home-in{padding:20px 20px 32px;gap:28px}
   .home-top{justify-content:center;gap:12px}
   .home-top .demo-flag{max-width:100%;white-space:normal;text-align:center;font-size:10px}
@@ -588,6 +605,9 @@ svg{display:block}
 /* ---------- Taille m : tablette, pliable déplié, fenêtre basse. Écran à gauche, notes à droite ---------- */
 .dock-tabs{display:none}
 #app[data-size="m"] .bar{display:none}
+#app[data-size="m"] .note-b{position:relative}
+#app[data-size="m"] .note-b .flag-s{display:block;position:absolute;right:0;top:0}
+#app[data-size="m"] .player[data-kind="phone"] .note-b .flag-s{top:14px}
 /* notes posées sur l'ambiance, plus claire à cette taille : « / 07 », le produit et « Hypothèse de goulot » passent en --text-2 */
 #app[data-size="m"] #note-of,#app[data-size="m"] #note-product,#app[data-size="m"] .note-a .note-k{color:var(--text-2)}
 /* téléphone : l'écran à gauche, les notes à droite en une colonne qui défile si elle dépasse, le bord fondu pour le dire */
@@ -603,6 +623,9 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="phone"] .notes.is-cut-bot{--fb:30px}
 #app[data-size="m"] .player[data-kind="phone"] .note-a{flex:none;justify-self:auto;max-width:none;gap:10px;padding-top:10px}
 #app[data-size="m"] .player[data-kind="phone"] .note-b{flex:none;justify-self:auto;max-width:none;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+/* « Hypothèse de goulot » un peu moins espacé : sa pastille tient au bout de la ligne sur un pliable couché */
+#app[data-size="m"] .player[data-kind="phone"] .note-k{letter-spacing:.08em}
+#app[data-size="m"] .player[data-kind="phone"] .note-kline{gap:6px 8px}
 #app[data-size="m"] .player[data-kind="phone"] .note-step b{font-size:56px}
 #app[data-size="m"] .player[data-kind="phone"] .note-step span{font-size:17px}
 #app[data-size="m"] .player[data-kind="phone"] .note-title{font-size:23px}
@@ -621,9 +644,13 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="desk"] .note-b .note-v{font-size:14px}
 /* le dock a la même place et la même hauteur pour les quatre produits */
 #app[data-size="m"] .dock{justify-self:stretch;justify-content:flex-start;gap:8px;min-height:56px;margin:0 8px 8px;padding:5px}
-#app[data-size="m"] .dock-home{display:grid}
+#app[data-size="m"] .dock-home,#app[data-size="m"] .dock-fs{display:grid}
 #app[data-size="m"] .dock-tabs{display:flex;margin-right:auto}
-#app[data-size="m"] .dock-tabs .tab{height:32px;padding:0 11px;gap:6px}
+#app[data-size="m"] .dock-tabs .tab{position:relative;height:32px;padding:0 11px;gap:6px}
+/* zones sensibles plus grandes que le dessin : 40 px de haut pour les onglets ; 24 × 40 px pour chaque point, bord à bord */
+#app[data-size="m"] .dock-tabs .tab::after{content:"";position:absolute;inset:-4px -1px}
+#app[data-size="m"] .dots button{position:relative}
+#app[data-size="m"] .dots button::after{content:"";position:absolute;inset:-9px -1px}
 /* « Suivant », « Cockpit » ou « Terminer » : même largeur, « précédent » ne bouge pas */
 #app[data-size="m"] .dock-btn--next{justify-content:center;min-width:118px}
 /* le libellé (en mode lecture et dans les fenêtres basses, plus bas) : le produit se lit déjà sur l'onglet actif, la place va au statut.
@@ -645,6 +672,10 @@ svg{display:block}
   #app[data-size="m"] .dock-tabs .tab{padding:0 10px}
   #app[data-size="m"] .dock-btn--next span{display:none}
   #app[data-size="m"] .dock-btn--next{width:40px;min-width:0;padding:0}
+}
+@media (max-width:659px){
+  #app[data-size="m"] .dock{gap:4px}
+  #app[data-size="m"] .dock-tabs .tab{padding:0 6px}
 }
 @media (max-height:619px){
   /* trop bas pour garder les notes sous le Cockpit et l'Atelier : elles passent dans la fiche, ouverte depuis la barre du bas */
@@ -746,14 +777,6 @@ svg{display:block}
   #app[data-size="m"] .player[data-kind="desk"] .dots,
   #app[data-size="m"] .player.is-read .dots{display:flex}
 }
-
-/* Tant qu'un produit n'est pas en mode lecture, il se lit mieux en tenant l'appareil en paysage : rappel discret, qui s'efface seul */
-@media (orientation:portrait){
-  #app[data-size="n"] .player[data-kind="desk"]:not(.is-read) .rotate-hint,#app[data-size="m"] .player[data-kind="desk"]:not(.is-read) .rotate-hint{display:flex;animation:hint 7s ease both;pointer-events:none}
-}
-@keyframes hint{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
-/* sans mouvement : la bulle apparaît puis disparaît d'un coup, sans fondu (#app l'emporte sur la règle * !important) */
-@media (prefers-reduced-motion:reduce){#app .rotate-hint{animation-duration:7s!important;animation-timing-function:step-end!important}}
 
 /* Sans flou d'arrière-plan disponible : le verre flottant devient presque opaque, pour rester lisible */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
