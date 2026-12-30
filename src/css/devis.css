@@ -465,7 +465,6 @@
   .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
   .dv-idcard>.dv-studio{width:min(156px,100cqw - 226px);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto} /* le nom du modèle garde 146 px : il tient sur une ligne */
   .dv-studio-car{left:7%;width:86%}
-  .dv-spec{padding-inline:clamp(6px,(100cqw - 300px)/6,11px)} /* les trois faits se lisent en entier jusqu'à 336 px de large */
   .dv-specs,.dv-paint{grid-column:1/-1}
   .dv-s2 .m-cta{gap:2px;padding-bottom:6px}
   #dv-replate{height:44px}
@@ -570,8 +569,10 @@
   .dv-zlist button::after{inset:-10px -2px -10px -22px}
   .dv-mini{width:39%}
 }
-/* 3 · sur un écran étroit, le schéma garde au moins 252 px de long : sa plus petite zone fait 44 px sous le doigt */
+/* écran étroit : à l'écran 2, les trois faits se lisent en entier jusqu'à 336 px de large ; à l'écran 3, le schéma garde au moins 252 px de
+   long et sa plus petite zone fait 44 px sous le doigt */
 @container dv (max-width:371px){
+  .dv-spec{padding-inline:clamp(6px,(100cqw - 300px)/6,11px)}
   .dv-zones{padding:8px}
   .dv-zmap{padding-inline:17px}
 }
