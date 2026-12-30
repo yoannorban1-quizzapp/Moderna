@@ -34,7 +34,7 @@
    bornes (rotation) montre la fin de la semaine, avec le même nombre de jours.
    ============================================================================= */
 
-/* ---------- La page : une grille d'une colonne, les blocs posés par leur nom ----------
+/* ---------- La page : une grille d'une colonne, les blocs posés par leur nom ; entre deux cartes, la gouttière commune (--ck-g) ----------
    --j1 à --j6 : les colonnes des jours, partagées par le planning et par la bande ; --ck-pli : un jour replié (une cible) */
 .player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--ck-p:112px;--ck-h:44px;--ck-pli:40px;--j1:minmax(0,.900fr);--j2:minmax(118px,1.180fr);--j3:minmax(0,1fr);--j4:minmax(0,1.400fr);--j5:minmax(0,1fr);--j6:minmax(0,.900fr);--ck-cols:var(--ck-p) var(--j1) var(--j2) var(--j3) var(--j4) var(--j5) var(--j6);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "fil" "dec" "plan";gap:0!important;align-content:start}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] .d-main{grid-template-areas:"vue" "tete" "dec" "plan" "fil"}
@@ -49,24 +49,24 @@
 .player.is-read #ck-fil{justify-self:start;margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .player.is-read #ck-fil dl{grid-auto-flow:column;grid-template:auto auto/auto auto auto;gap:2px 28px;font-size:12px;line-height:16px}
 .player.is-read #ck-fil .ck-fil-car{line-height:16px}
-.player.is-read[data-read="s"] #ck-fil{justify-self:stretch;margin-top:12px;padding:12px 14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read[data-read="s"] #ck-fil{justify-self:stretch;margin-top:var(--ck-g);padding:12px 14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
 .player.is-read[data-read="s"] #ck-fil dl{grid-auto-flow:row;grid-template:none/auto auto;justify-content:space-between;gap:8px 12px;font-size:13px}
 .player.is-read[data-read="s"] #ck-fil dd{text-align:right;white-space:normal}
 
 /* ---------- La décision : l'alerte et la proposition, une seule carte ---------- */
-.player.is-read #ck-sug{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:84px;padding:9px 14px 9px 146px}
+.player.is-read #ck-sug{margin-top:var(--ck-g);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:84px;padding:9px 14px 9px 146px}
 /* m : la hauteur de la proposition, pour que la carte ne bouge pas quand le texte change */
 .player.is-read[data-read="m"] #ck-sug{min-height:105px}
 .player.is-read #ck-sug>.i{display:none}
 .player.is-read #ck-sug p{font-size:13px;line-height:17px;text-wrap:pretty}
-.player.is-read .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{z-index:1;justify-self:start;width:132px;height:auto;margin-top:12px;padding:0 6px 0 12px;gap:8px;border:0;border-radius:var(--r-l) 0 0 var(--r-l);font-size:14px;font-weight:600;line-height:17px;color:var(--text);white-space:normal;text-wrap:balance}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{z-index:1;justify-self:start;width:132px;height:auto;margin-top:var(--ck-g);padding:0 6px 0 12px;gap:8px;border:0;border-radius:var(--r-l) 0 0 var(--r-l);font-size:14px;font-weight:600;line-height:17px;color:var(--text);white-space:normal;text-wrap:balance}
 .player.is-read .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip.chip--bad{font-size:16px;line-height:19px;color:#fff}
 .player.is-read .screen[data-step="5"] #ck-plan-chip .i{width:20px;height:20px}
-.player.is-read[data-read="s"] #ck-sug{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:10px;padding:51px 14px 13px}
-.player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{align-self:start;justify-self:stretch;width:auto;height:42px;margin-top:10px;padding:0 14px;border-radius:var(--r-l) var(--r-l) 0 0;font-size:16px}
+.player.is-read[data-read="s"] #ck-sug{grid-template-columns:minmax(0,1fr);gap:11px;padding:51px 14px 13px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{align-self:start;justify-self:stretch;width:auto;height:42px;padding:0 14px;border-radius:var(--r-l) var(--r-l) 0 0;font-size:16px}
 
 /* ---------- Le planning ---------- */
-.player.is-read #ck-plan{position:relative;margin-top:12px;grid-template-columns:var(--ck-cols);grid-template-rows:var(--ck-h);grid-auto-rows:auto;gap:0;padding:0 10px 36px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass);overflow:clip;reading-flow:grid-order}
+.player.is-read #ck-plan{position:relative;margin-top:var(--ck-g);grid-template-columns:var(--ck-cols);grid-template-rows:var(--ck-h);grid-auto-rows:auto;gap:0;padding:0 10px 36px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass);overflow:clip;reading-flow:grid-order}
 .player.is-read #ck-plan>*{border-top:1px solid var(--line);border-radius:0;background:none}
 .player.is-read #ck-plan>.is-today{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .player.is-read #ck-plan>.is-past{opacity:.9}
@@ -135,7 +135,7 @@
 .player.is-read .ck-plan-n .i{margin-top:2px}
 
 /* ---------- La bande des jours, posée sur la rangée des têtes ---------- */
-.player.is-read .screen[data-product="cockpit"] .seg.ck-days{position:sticky;top:0;z-index:2;align-self:start;display:grid;grid-template-columns:var(--ck-cols);gap:0;height:var(--ck-h);margin:13px 1px 0;padding:0 10px;border-radius:0;background:none}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days{position:sticky;top:0;z-index:2;align-self:start;display:grid;grid-template-columns:var(--ck-cols);gap:0;height:var(--ck-h);margin:calc(var(--ck-g) + 1px) 1px 0;padding:0 10px;border-radius:0;background:none}
 .player.is-read .screen[data-product="cockpit"] .seg.ck-days button{position:relative;height:auto;padding:0;border-radius:10px;background:none;box-shadow:none;font-size:12px;line-height:15px;text-align:center;color:var(--text)}
 .player.is-read .screen[data-product="cockpit"] .seg.ck-days button b{margin:0;font:600 14px/17px var(--f-ui);color:inherit}
 .player.is-read .ck-days button>*{display:block}
@@ -218,6 +218,8 @@
 /* la journée de gauche à droite : matin, après-midi, soir */
 .player.is-read[data-read="s"] #ck-plan>.ck-cell{grid-template:minmax(28px,auto)/repeat(2,minmax(0,1fr));gap:4px;padding:8px 0}
 .player.is-read[data-read="s"] .ck-b{font-size:13px}
+.player.is-read[data-read="s"] :is(.ck-lane,.ck-lane b){font-size:13px;line-height:17px}
+.player.is-read[data-read="s"] .ck-lane li .i{margin-top:2.500px}
 .player.is-read[data-read="s"] .ck-b--full{grid-area:auto/1/auto/-1}
 /* cabines : le nom, le rôle, la jauge et la charge sur une ligne, puis la journée sur toute la largeur */
 .player.is-read[data-read="s"] #ck-plan>:nth-child(n+8):nth-child(-n+21){grid-column:1/-1}
