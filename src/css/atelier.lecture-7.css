@@ -46,7 +46,7 @@
 @media (max-width:797px) and (max-height:589.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jeu:8px}}
 /* sous 644 px de large, les noms de la frise prennent trois lignes */
 @media (max-width:643.9px) and (min-height:625px) and (max-height:739.9px){.player.is-read[data-read="m"] .at-main:has(>.at-cab){--z0:9999px;--jusque:bas-end;--jeu:96px}}
-@media (max-width:643.9px) and (min-height:740px) and (max-height:849.9px){.player.is-read[data-read="m"] .at-main:has(>.at-cab){--z0:690px;--jusque:etapes-end}}
+@media (max-width:643.9px) and (min-height:740px) and (max-height:814.9px){.player.is-read[data-read="m"] .at-main:has(>.at-cab){--z0:690px;--jusque:etapes-end}}
 /* la barre d'application sur une ligne (fenêtre de 798 px et plus) : 52 px de mieux pour l'écran, et le mot plus large que la photo tant que
    la photo n'est pas assez haute pour prendre sa moitié */
 @media (min-width:798px){
