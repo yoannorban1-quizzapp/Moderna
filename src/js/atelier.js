@@ -1009,6 +1009,23 @@
       '<div class="at-tc-foot"><span class="at-tc-hint">' + t('Fin forcée possible, avec un motif') + '</span>' +
       '<button type="button" class="btn at-btn" id="at-force" aria-haspopup="dialog">' + ico('flag') + 'Terminer quand même</button></div>';
   }
+  /* mode lecture (atelier.lecture-5.css) : le nombre mesuré se lit seul, en grand, et ce qui l'explique passe dessous. Le séparateur qui les
+     tenait sur une ligne reçoit sa balise, que la feuille remplace par le passage à la ligne ; « vers 15 h » devient un nombre comme les autres.
+     Ailleurs le texte reste d'un seul tenant (voir cut6) */
+  function cut5(el) {
+    if (!readVp()) return;
+    const sep = '<span class="at-sep">$1</span>';
+    $$('.at-tc-r dd,.at-ref .eyebrow', el).forEach((n) => {
+      if ($('.at-sep', n)) return; // déjà fait
+      n.innerHTML = n.innerHTML.replace(/&nbsp;/g, NB).replace(/^vers [^,]+/, '<span class="at-nb">$&</span>').replace(/(\u00A0· )/g, sep).replace(/(, )(?=quand|toujours)/, sep);
+    });
+  }
+  /* les barres des attentes (mode lecture) : à l'échelle de la durée réelle affichée à côté, 2 h 14, d'après les nombres écrits */
+  function scale5(el) {
+    const min = (n) => { const m = /(?:(\d+)\D*h\D*)?(\d*)/.exec(n.textContent); return (+m[1] || 0) * 60 + (+m[2] || 0); };
+    const full = min($('.at-ref-v b', el));
+    $$('.at-ref-list li', el).forEach((x) => x.style.setProperty('--w', (min($('b', x)) / full).toFixed(4)));
+  }
   function modal5Html() {
     return '<div class="at-modal-h"><div><h2 class="at-modal-t" id="at-m5-t">Terminer quand même</h2>' +
       '<p class="at-modal-s">' + t('Alfa Romeo Giulia · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
@@ -1039,6 +1056,7 @@
         modal5.close();
         const card = $('#at-giulia', el);
         card.innerHTML = giulia5({ at: at, motif: motif });
+        cut5(el);
         card.classList.remove('is-closed'); void card.offsetWidth; card.classList.add('is-closed');
         card.setAttribute('aria-label', 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
@@ -1054,7 +1072,9 @@
       modal5.reset();
       motif5 = '';
       track5(el);
+      cut5(el); scale5(el);
     });
+    window.addEventListener('resize', () => requestAnimationFrame(() => { if (here(5)) cut5(el); }));
   });
 
   /* =====================================================================
