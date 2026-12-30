@@ -19,9 +19,9 @@
    Variables  posées sur .at-main selon la fenêtre : --air (l'air que laisse la hauteur, 0 à 14 px), --gap entre deux cartes,
               --py dans une carte, --pl-w et --pl-h la plaque (520 × 110 mm), --ph-h un cliché, --act la barre, --cta et
               --cta-w le bouton, --flow-b l'assise des trois états, --lab la colonne des titres (bandes).
-   Tient      de 320 à 1047 px, le bouton est visible dès l'arrivée (seule exception : le téléphone couché de moins de 360 px
-              de haut ou de moins de 650 px de large, où il suit juste sous la zone) ; aucun texte sous 12 px, aucune troncature ;
-              pendant la recherche les champs attendent en gris à leur place, puis se remplissent sans que la page bouge.
+   Tient      de 320 à 1047 px, le bouton est visible dès l'arrivée ; seule exception, le téléphone couché de moins de 390 px de
+              haut ou de moins de 670 px de large, où le bas de la zone peut le couper ou le cacher ; aucun texte sous 12 px, aucune
+              troncature ; pendant la recherche les champs attendent en gris à leur place, puis se remplissent sans que la page bouge.
    ============================================================================= */
 /* ---------- Le gabarit : une seule grille, celle de .at-main ---------- */
 .player.is-read .at-main>.at-head:has(+.at-arr),.player.is-read :is(.at-arr,.at-arr-l,.at-arr-r,.at-plate-row){display:contents}
@@ -267,7 +267,8 @@
   .player.is-read .at-ph-e>.i{width:18px;height:18px}
 }
 @media (max-height:479px) and (min-width:798px){
-  .player.is-read[data-read] .at-main:has(>.at-arr){grid-template-areas:"tete tete" "plaque veh" "barre barre" "resa resa" "photos photos" "edl edl" "note note" "pied pied"}
+  .player.is-read[data-read] .at-main:has(>.at-arr){--pl-w:min(50cqi - 6px,400px);grid-template-columns:min(50% - 6px,400px) minmax(0,1fr);
+    grid-template-areas:"tete tete" "plaque veh" "barre barre" "resa resa" "photos photos" "edl edl" "note note" "pied pied"}
 }
 /* moins de 390 px de haut : un cran plus serré, pour que le bouton reste dans la vue */
 @media (max-height:389px){
