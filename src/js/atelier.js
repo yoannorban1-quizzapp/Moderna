@@ -456,6 +456,10 @@
     if (total) total.textContent = CARS.filter((c) => fam === 'all' || c.fam === fam).length;
     summary1(el);
   }
+  /* mode lecture, colonnes étroites du tiroir : un petit mot suit le mot d'après, aucune ligne ne finit sur « à » ni sur « la »
+     (« mardi 22 déc., / à partir de 17 h 30 ») ; ailleurs le texte reste tel quel */
+  const SMALL = /(?:^|[ \u00A0«])(?:à|au|avec|chez|d'une?|de|des|du|en|et|la|le|les|par|partir|puis|sans|une?|vers|(?:lun|mar|mercre|jeu|vendre|same)di)$/i;
+  const tied = (s) => readVp() ? t(s).split(' ').reduce((a, w) => a + (SMALL.test(a) ? NB : ' ') + w) : t(s);
   function drawerHtml(c) {
     const st = ST[c.st];
     const segs = (() => {
@@ -465,7 +469,7 @@
     })();
     const rows = c.arr.map((r) => '<div><dt>' + t(r[0]) + '</dt><dd>' + (r[1] === 'wait'
       ? 'depuis <b data-at-wait="' + c.since + '">' + dur(now() - c.since) + '</b>, sans démarrage'
-      : t(r[1])) + '</dd></div>').join('');
+      : tied(r[1])) + '</dd></div>').join('');
     /* sans total (déchromage) : l'avancement seul, sans segments */
     const done = c.k[1] ? 'Étapes : ' + c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1] : 'Avancement : ' + (c.k[0] ? c.k[0] + ' étapes faites' : 'pas commencé');
     /* seule la fiche du Lavage essentiel donne ses étapes et ses durées ; ailleurs, l'état seul viendra de son outil.
@@ -477,16 +481,17 @@
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
       /* .at-dr-id est un conteneur flex : en mode lecture, où whole() pose un span sur le numéro de dossier, tout le texte
-         reste dans un seul bloc (sans quoi le numéro et la suite feraient trois blocs, dont un qui commence par « · ») */
-      '<p class="at-dr-id" style="margin-top:6px">' + (readVp() ? '<span>' + whole(t(c.cl + ' · ' + c.sale)) + '</span>' : t(c.cl + ' · ' + c.sale)) + '</p></div>' +
+         reste dans un seul bloc (sans quoi le numéro et la suite feraient trois blocs, dont un qui commence par « · »), et ne
+         passe à la ligne qu'après une virgule ou un point médian : « prix « à partir de » pour un SUV » ne se coupe pas */
+      '<p class="at-dr-id" style="margin-top:6px">' + (readVp() ? '<span>' + whole(t(c.cl + ' · ' + c.sale).replace(/([^,·]) /g, '$1' + NB)) + '</span>' : t(c.cl + ' · ' + c.sale)) + '</p></div>' +
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">Deux durées</p><dl class="at-dr-r at-dr-r--two">' +
-        '<div><dt>Durée atelier</dt><dd><b>' + t(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
-        '<div><dt>Annoncée au client</dt><dd><b>' + t(c.annonce) + '</b></dd></div></dl>' +
+        '<div><dt>Durée atelier</dt><dd><b>' + tied(c.atelier).replace("main-d'œuvre", '<span class="at-nw">main-d\'œuvre</span>') + '</b></dd></div>' +
+        '<div><dt>Annoncée au client</dt><dd><b>' + tied(c.annonce) + '</b></dd></div></dl>' +
         '<p class="at-dr-note">' + ico('info') + '<span>' + t("L'équipe voit les deux. Le client ne voit que la date annoncée, avec sa marge.") + '</span></p></section>' +
       '<section class="at-dr-s"><p class="eyebrow">Arrivée et attente</p><dl class="at-dr-r">' + rows + '</dl></section>' +
       '<section class="at-dr-s" style="--c:var(--at-' + c.st + ')"><p class="eyebrow">' + t(done) + '</p>' +
         (c.k[1] ? '<div class="at-dr-segs" aria-hidden="true">' + segs + '</div>' : '') +
-        '<p style="font-size:14.5px;font-weight:500">' + t(c.now) + '</p><p style="font-size:14px;color:var(--text-2)">' + t(c.next) + '</p></section>' +
+        '<p style="font-size:14.5px;font-weight:500">' + tied(c.now) + '</p><p style="font-size:14px;color:var(--text-2)">' + tied(c.next) + '</p></section>' +
       '<p class="at-dr-foot">' + ico('layers') + t(foot + noEuro) + '</p>';
   }
   safe('entree', () => {
