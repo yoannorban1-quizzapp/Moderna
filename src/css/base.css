@@ -517,14 +517,15 @@ svg{display:block}
 .sheet-tabs .dock-fs{display:grid;margin-right:-8px}
 .sheet-tabs .btn.on{background:var(--raised);border-color:transparent;color:var(--text)}
 
+/* tactile (tailles n et m) : 36 px à l'œil, plus de 40 sous le doigt */
+#app:not([data-size="w"]) .home-tools .icon-btn{position:relative}
+#app:not([data-size="w"]) .home-tools .icon-btn::after{content:"";position:absolute;inset:-5px}
 /* ---------- Accueil sur écran étroit : la voiture, les quatre produits et l'annonce de la méthode dès le premier regard ---------- */
 @media (max-width:899px){
   .home-in{padding:14px 16px 20px;gap:14px}
   .home-top{position:relative;z-index:1;flex-wrap:nowrap}
   .logo-full{flex:none;width:82px;height:44px}
   .home-top .demo-flag{white-space:normal;text-align:center;text-wrap:balance}
-  .home-tools .icon-btn{position:relative}
-  .home-tools .icon-btn::after{content:"";position:absolute;inset:-5px} /* 36 px à l'œil, plus de 40 sous le doigt */
   /* la voiture remonte sous l'en-tête : le vide au-dessus du toit passe derrière le logo et la mention */
   .hero{min-height:150px;margin-top:-26px}
   /* verre un peu fumé : les cartes sont plus haut que sur un ordinateur, là où l'ambiance est claire */

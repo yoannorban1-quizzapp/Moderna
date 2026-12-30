@@ -474,14 +474,15 @@
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
   /* ce qui doit rester visible sous un élément posé sur l'écran. bar : la barre du bas du téléphone (boutons, onglets de l'Espace Client) ;
-     full : les boutons pleins que l'on voit quand cette barre n'en porte pas, ou tous les boutons du panneau ouvert */
-  function actions(z, panel) {
+     full : les boutons pleins que l'on voit quand cette barre n'en porte pas, ou tous les boutons du panneau ouvert. La fiche ne
+     compte que ceux que l'on voit presque entiers ; un message, tous (any) : il laisserait dépasser un bout de bouton */
+  function actions(z, panel, any) {
     const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])';
     const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
     const n = s && $$('.m-cta,.tabbar', s).find(seen);
     return {
       bar: n ? [box(n, n.matches('.m-cta') && $$('*', n).find(seen))] : [],
-      full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * 0.6),
+      full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (any ? 2 : (r.bottom - r.top) * 0.6)),
     };
   }
   function seatSheet() {
@@ -577,7 +578,7 @@
     if (!t) return;
     const z = viewport.getBoundingClientRect(), host = t.parentNode, a = host.getBoundingClientRect(), k = a.height / host.offsetHeight || 1;
     const r = t.getBoundingClientRect(), h = t.offsetHeight * k, hi = Math.max(z.top, a.top), lo = Math.min(z.bottom, a.bottom);
-    const panel = $$('.screen.is-active [aria-modal="true"]').find(seen), act = actions(z, panel), pinned = act.bar;
+    const panel = $$('.screen.is-active [aria-modal="true"]').find(seen), act = actions(z, panel, true), pinned = act.bar;
     if (panel) { // feuille ouverte au bas du téléphone : le message reste au-dessus d'elle, sur le voile
       const p = panel.getBoundingClientRect();
       if (p.top > hi + (lo - hi) * 0.2 && p.bottom > lo - 24) pinned.push(p);
