@@ -117,7 +117,7 @@
 .player.is-read .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:3/1/4/-1}
 .player.is-read .ck-cell--eve.is-moved{grid-template:repeat(2,minmax(24px,1fr))/var(--ck-ev,minmax(0,1fr) 54px)}
 .player.is-read .ck-cell--eve .ck-eve.is-open{gap:1px;padding:0;box-shadow:none;color:var(--text)}
-.player.is-read .ck-cell--eve .ck-b--moved{flex:1;width:auto}
+.player.is-read .ck-cell--eve .ck-b--moved{flex:1;width:auto;padding-inline:0}
 /* restitutions */
 .player.is-read :is(.ck-lane-l,.ck-lane){padding:9px 0 10px 6px;font-size:12px;line-height:15px}
 .player.is-read .ck-lane-l{justify-content:flex-start;padding-left:4px;font-size:13px;line-height:17px}
@@ -142,8 +142,9 @@
 /* un jour replié : une touche dans la tête, et toute la colonne l'ouvre */
 .player.is-read:not([data-read="s"]) .ck-days button:not(.on)::before{content:"";position:absolute;z-index:-1;inset:3px 2px;border-radius:10px;background:var(--surface-3)}
 .player.is-read:not([data-read="s"]) .ck-days button:not(.on)::after{content:"";position:absolute;inset:100% 0 auto;height:200vh}
-/* jeudi, tant que la décision reste à prendre */
-.player.is-read .ck-days .is-alert:not(.on)>span::after,.player.is-read[data-read="s"] .ck-days .is-alert>span::after{content:"";position:absolute;top:7px;right:calc(50% - 19px);width:7px;height:7px;border-radius:50%;background:var(--bad)}
+/* jeudi, tant que la décision reste à prendre : une pastille, au coin de la tête repliée ; au téléphone, à côté du jour */
+.player.is-read .ck-days .is-alert:not(.on)>span::after,.player.is-read[data-read="s"] .ck-days .is-alert>span::after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.player.is-read[data-read="s"] .ck-days .is-alert>span::after{top:7px;right:calc(50% - 19px);width:7px;height:7px}
 
 /* ---------- m, l : les jours repliés ----------
    Le jour replié se règle d'un seul coup, par ces variables : --ck-mot masque les mots, les autres font de chaque bloc une barre */
@@ -167,6 +168,10 @@
   .player.is-read[data-read="m"] .ck-plan[data-de="2"]>:nth-child(7n+6),
   .player.is-read[data-read="m"] .ck-plan[data-de="3"]>:nth-child(7n),
   .player.is-read[data-read="m"] .ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])>:nth-child(7n+4){--ck-mot:none;--ck-bj:center;--ck-bl:12px;--ck-bp:0;--ck-br:6px;--ck-bs:none;--ck-bf:var(--ck-ghost);--ck-ev:minmax(0,1fr)}
+}
+/* trois ou quatre jours ouverts et la place de le faire : les noms un cran plus grands */
+@media (min-width:676px) and (max-width:815px){
+  .player.is-read:not([data-read="s"]) .ck-cell .ck-b{font-size:13px;line-height:16px}
 }
 /* l : la semaine entière. Planchers en px, au plus juste pour « Huracán EVO », « 16 h 30 · F-Type R », « MC20 sans créneau » */
 @media (min-width:816px){
@@ -219,6 +224,9 @@
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.is-moved{grid-template-rows:minmax(30px,auto)}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3}
 .player.is-read[data-read="s"] .ck-eve br{display:none}
+/* la case du soir garde la hauteur des deux autres : « G63 proposé » sur une ligne, un seul contour */
+.player.is-read[data-read="s"] .ck-cell--eve .ck-eve.is-open{flex-direction:row;align-items:center;gap:5px;box-shadow:inset 0 0 0 1px var(--text)}
+.player.is-read[data-read="s"] .ck-cell--eve .ck-b--moved{flex:none;box-shadow:none}
 .player.is-read[data-read="s"] .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:2/1/auto/-1}
 
 /* petits téléphones : les demi-journées de l'équipe l'une sous l'autre ; à 320 px, la ligne du jour et les trois dates au plus juste */
