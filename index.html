@@ -485,9 +485,9 @@ svg{display:block}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
-.player.is-compact .device--tablet{position:relative;left:auto;top:auto;flex:none;width:1144px;height:784px;margin:auto;padding:0;border-radius:18px;box-shadow:0 0 0 1px var(--line-2);transform:none!important}
+.player.is-compact .device--tablet{position:relative;left:auto;top:auto;flex:none;width:1144px;height:var(--souple,784px);margin:auto;padding:0;border-radius:18px;box-shadow:0 0 0 1px var(--line-2);transform:none!important}
 .player.is-compact .device--tablet::before{display:none}
-.player.is-compact .device--tablet .artboard{border-radius:18px}
+.player.is-compact .device--tablet .artboard{height:var(--souple,784px);border-radius:18px} 
 .player.is-compact .d{grid-template-columns:minmax(0,1fr)}
 .player.is-compact .d-side{display:none}
 .dock-tabs{display:none}
@@ -975,6 +975,7 @@ svg{display:block}
 @container dv (max-width:383px){
   .dv-addr{gap:8px;padding-inline:12px;font-size:12px}
 }
+:where(.player.is-fluid) :is(.dv-stepn,.dv-zdir,.dv-mini-n){font-size:11px}
 @container dv (max-height:676px) or ((max-height:706px) and (min-width:400px)) or ((max-height:739px) and (max-width:359px)){
   .dv-stepn,.dv-zdir{font-size:11px}
   .dv-spec dt,.dv-cam-cap b,.dv-thumb-l,.dv-mini-n,.dv-sum-list .dv-num,.dv-day,.dv-field>span,.dv-ppf-slot,.dv-ticket-car p,.dv-ticket-opts .chip,.dv-ticket .plate--s{font-size:12px}
@@ -1644,6 +1645,7 @@ svg{display:block}
 .ck-q-v{min-width:0}
 .ck-q-v b{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
 .ck-q-v>span{font-size:11.500px;color:var(--text-2);white-space:nowrap}
+.ck-q-why{display:none;font-style:normal} 
 .ck-q-a{white-space:nowrap}
 .ck-q-a b{display:block;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .ck-q-a span{font-size:11.500px;color:var(--text-3)}
@@ -2311,15 +2313,8 @@ svg{display:block}
 @media (max-width:339px){
   .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{margin:-1px 0 4px}
 }
-@supports (anchor-name:--ck-cli){
-  .player.is-read .ck-q:has(.chip--warn[title]){position:relative;anchor-scope:--ck-cli}
-  .player.is-read .ck-q-v:has(.chip--warn[title])>span{justify-self:start;width:fit-content;anchor-name:--ck-cli}
-  .player.is-read .ck-q-v .chip--warn[title]::after{content:"\00a0· " attr(title);position:absolute;position-anchor:--ck-cli;top:anchor(top);left:anchor(right);font-size:12.500px;font-weight:400;line-height:17px;color:var(--text)}
-  .player.is-read[data-read="s"] .ck-q-v .chip--warn[title]::after{font-size:13px}
-  @media (max-width:679px){.player.is-read[data-read="m"] .ck-q-v .chip--warn[title]::after{font-size:12px}}
-  @media (max-width:647px){.player.is-read[data-read="m"] .ck-q-v .chip--warn[title]::after{display:none}}
-  @media (max-width:343px){.player.is-read[data-read="s"] .ck-q-v .chip--warn[title]::after{display:none}}
-}
+.player.is-read .ck-q-why{display:inline}
+.player.is-read:not([data-read="s"]) .ck-q-v>span:has(.ck-q-why){white-space:nowrap} 
 .player.is-read .ck-seq-foot{gap:7px;padding-top:12px;font-size:12.500px;line-height:1.4}
 .player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal;text-wrap:balance}
 .player.is-read .ck-seq-foot p .i{display:inline-block;vertical-align:-2px}
@@ -4781,8 +4776,8 @@ svg{display:block}
 .at-pc-axe::before{content:"";position:absolute;left:0;right:0;bottom:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.18)}
 #at-pc-av{position:absolute;left:0;bottom:18px;height:2px;border-radius:2px;background:#fff;width:0}
 #at-pc-av::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(12,12,14,.9)}
-#at-pc-cols>i{position:absolute;bottom:18px;width:16px;margin-left:-8px;height:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding-bottom:5px}
-#at-pc-cols u{width:14px;height:6.5px;border-radius:2.5px;background:var(--warn);opacity:.55;transition:opacity .2s}
+#at-pc-cols>i{position:absolute;bottom:18px;width:var(--pile,16px);margin-left:calc(var(--pile,16px)/-2);height:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding-bottom:5px}
+#at-pc-cols u{width:calc(var(--pile,16px) - 2px);height:6.5px;border-radius:2.5px;background:var(--warn);opacity:.55;transition:opacity .2s}
 #at-pc-cols s{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6}
 #at-pc-cols .is-ici :is(u,s){opacity:1}
 #at-pc-cols .is-ici u{box-shadow:0 0 0 1.5px rgba(255,184,107,.3)}
@@ -4791,6 +4786,44 @@ svg{display:block}
 #at-pc-heures em:last-of-type{transform:translateX(-72%)}
 .at-pc-cle{position:absolute;right:14px;top:0;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:14px;color:var(--text-3)}
 .at-pc-cle i{width:14px;height:7px;border-radius:2.5px;background:var(--warn)}
+.player.is-compact:not(.is-read) .at-main:has(>.at-pc){container:cour / size}
+@container cour (max-height:595px){
+  .at-pc{gap:9px 14px;grid-template:auto auto minmax(0,1fr) auto auto / min(calc(100cqh*1.345 - 34px),calc(100% - 554px)) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plan tete tete" "plan mode eq" "plan now eq" "plan go eq" "plan temps temps"}
+  .at-pc-cote{display:contents}
+  .at-pc-tete .at-head-r{align-self:end}
+  .at-pc-tete .eyebrow span{display:none}
+  .at-pc-mode{grid-area:mode;border-radius:21px}
+  .at-pc-mode button{padding-right:6px;border-radius:17px}
+  .at-pc-mode strong{font-size:13px;letter-spacing:-.01em}
+  .at-pc-nom{font-size:14px;letter-spacing:-.01em}
+  .at-pc-now{grid-area:now;min-height:0;align-content:center}
+  .at-pc-eq{grid-area:eq}
+  .at-pc-eq li{padding-left:0} 
+  .at-pc-eq li b{padding-left:14px;font-size:15px}
+  .at-pc-eq li span{font-size:13px}
+  .at-pc-go{grid-area:go}
+  .at-pc-temps{height:60px}
+}
+@container cour (max-height:520px){
+  .at-pc-mode button{gap:4px;padding:9px 6px 10px 10px}
+  .at-pc-mode b{font-size:38px}
+  .screen[data-product="atelier"] .at-pc-go{height:48px;font-size:16px}
+}
+@container cour (max-height:440px){
+  .at-pc{gap:7px 14px;margin:-4px 0 -6px}
+  .at-pc-tete{min-height:34px}
+  .at-pc-tete .eyebrow{display:none}
+  .at-pc-mode button{gap:2px;padding:7px 6px 8px 10px}
+  .at-pc-mode b{font-size:34px}
+  .at-pc-now{padding:6px 13px}
+  .at-pc-now :is(time,b){line-height:21px}
+  .at-pc-now :is(span,em){font-size:13.5px;line-height:1.28}
+  .at-pc-eq{padding:9px 13px}
+  .at-pc-temps{height:56px}
+  #at-pc-cols u{height:5.5px}
+  #at-pc-cols>i{gap:1.5px}
+  .screen[data-product="atelier"] .at-pc-go{height:46px}
+}
 @media (prefers-reduced-motion:reduce){.at-pc *{transition:none!important;animation:none!important}}
 
 
@@ -6646,7 +6679,7 @@ svg{display:block}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="8" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="À mesurer ensemble&nbsp;: combien de voitures sorties par jour, combien de personnes arrêtées, combien de temps.">
+<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="À mesurer ensemble&nbsp;: combien de voitures sorties par jour, combien de personnes arrêtées, combien de temps.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -7603,7 +7636,7 @@ svg{display:block}
     else { delete player.dataset.read; VIEW.forEach((p) => viewport.style.removeProperty(p)); }
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (!dev) return;
-    $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
+    $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; d.style.removeProperty('--souple'); });
     player.classList.toggle('is-fluid', phone && size !== 'w');
     player.classList.toggle('is-compact', !phone && size !== 'w');
     let W = viewport.clientWidth, H = viewport.clientHeight;
@@ -7632,6 +7665,8 @@ svg{display:block}
       return;
     }
     const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
+    const bas = +(($('.screen.is-active', dev) || dev).dataset.souple || 0), vu = Math.floor((H - 2) / sw);
+    if (bas && vu < SMALL.h) { dev.style.setProperty('--souple', Math.max(bas, vu) + 'px'); dev.style.zoom = sw.toFixed(4); return; }
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
 
@@ -8770,11 +8805,11 @@ svg{display:block}
         b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
       });
       if (all) {
-        pdj.innerHTML = '<table class="ck-proj"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead><tr>' +
-          '<th scope="col">Site</th><th scope="col">Demandes</th><th scope="col">dont curieux</th><th scope="col">Clients venus</th>' +
-          '<th scope="col" data-only="direction">Panier moyen</th><th scope="col">Prestations faites</th><th scope="col">encaissées</th><th scope="col">Canal principal</th></tr></thead><tbody>' +
-          SITES.map((g, i) => '<tr class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
-            '<td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td data-only="direction">' + fmt(g[4]) + N + '€</td><td>' + g[5] + '</td><td>' + g[6] + '</td><td>' + esc(g[7]) + '</td></tr>').join('') +
+        pdj.innerHTML = '<table class="ck-proj" role="table"><caption class="ck-sr">Point du jour d\'hier, par site. Tous les chiffres sont fictifs, Courbevoie compris.</caption><thead role="rowgroup"><tr role="row">' +
+          '<th role="columnheader" scope="col">Site</th><th role="columnheader" scope="col">Demandes</th><th role="columnheader" scope="col">dont curieux</th><th role="columnheader" scope="col">Clients venus</th>' +
+          '<th role="columnheader" scope="col" data-only="direction">Panier moyen</th><th role="columnheader" scope="col">Prestations faites</th><th role="columnheader" scope="col">encaissées</th><th role="columnheader" scope="col">Canal principal</th></tr></thead><tbody role="rowgroup">' +
+          SITES.map((g, i) => '<tr role="row" class="' + (i ? 'is-more' : 'is-first') + ' ck-in" style="--i:' + i + '"><th role="rowheader" scope="row">' + (i ? '' : ico('pin')) + esc(g[0]) + '</th>' +
+            '<td role="cell">' + g[1] + '</td><td role="cell">' + g[2] + '</td><td role="cell">' + g[3] + '</td><td role="cell" data-only="direction">' + fmt(g[4]) + N + '€</td><td role="cell">' + g[5] + '</td><td role="cell">' + g[6] + '</td><td role="cell">' + esc(g[7]) + '</td></tr>').join('') +
           '</tbody></table>';
         return;
       }
@@ -9321,7 +9356,7 @@ svg{display:block}
         return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
           '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
             : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
-          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
+          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + (hot ? '<i class="ck-q-why"> · ' + t(q[7]) + '</i>' : '') + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
             ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 10 h') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 10 h' : 'sur rendez-vous') + '</span></div>'
@@ -11384,7 +11419,7 @@ svg{display:block}
   const pc = (t) => (t - D0) / (D1 - D0) * 100; let cols = [];
   function fabrique() {
     const S = suite(), vus = {};
-    $('#at-pc-cols').innerHTML = S.map((s) => { if (s.type === 'arrivee') return '<i class="is-arr" style="left:' + pc(s.t) + '%"></i>'; const d = vus[s.t] = (vus[s.t] || 0) + 1, m = S.filter((x) => x.t === s.t && x.type !== 'arrivee').length; return '<i style="left:calc(' + pc(s.t) + '% + ' + (d - 1 - (m - 1) / 2) * 19 + 'px)">' + (s.bouge.map(() => '<u></u>').join('') || '<s></s>') + '</i>'; }).join('');
+    $('#at-pc-cols').innerHTML = S.map((s) => { if (s.type === 'arrivee') return '<i class="is-arr" style="left:' + pc(s.t) + '%"></i>'; const d = vus[s.t] = (vus[s.t] || 0) + 1, m = S.filter((x) => x.t === s.t && x.type !== 'arrivee').length; return '<i style="left:calc(' + pc(s.t) + '% + var(--pas,19px)*' + (d - 1 - (m - 1) / 2) + ')">' + (s.bouge.map(() => '<u></u>').join('') || '<s></s>') + '</i>'; }).join('');
     cols = Array.from($('#at-pc-cols').children); frise.setAttribute('aria-valuemax', S.length);
   }
   function barres() { cols.forEach((c, i) => met(c, 'cls', (suite()[i].type === 'arrivee' ? 'is-arr ' : '') + (i < n ? 'is-fait' : i === n ? 'is-ici' : ''))); const s = suite()[n], t = s ? (n || tau || joue ? s.t : D0) : D1; $('#at-pc-av').style.width = pc(t) + '%'; }
@@ -11417,6 +11452,8 @@ svg{display:block}
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((k) => frise.addEventListener(k, () => { tient = false; }));
   frise.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 3, PageDown: -3 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? suite().length : d ? n + d : null; if (k === null) return; e.preventDefault(); aller(mode, k, true); });
   $('#at-pc-heures').innerHTML = [14, 15, 16, 17, 18].map((h) => '<em style="left:' + pc(h * 60) + '%">' + h + NB + 'h</em>').join('');
+  const piles = () => { const q = ($('#at-pc-cols').clientWidth || 0) * 15 / (D1 - D0), w = Math.max(7, Math.min(16, Math.floor((q - 3.5) / 1.5))); if (q) { frise.style.setProperty('--pile', w + 'px'); frise.style.setProperty('--pas', w + 3 + 'px'); } };
+  if (window.ResizeObserver) new ResizeObserver(piles).observe(frise);
   if (window.ResizeObserver) new ResizeObserver(() => { if (plan.clientWidth) requestAnimationFrame(() => { plan.classList.remove('is-glisse'); image(); }); }).observe(plan);
   MO.onEnter(P, ECRAN, () => { cle = ''; aller('fil', 0, false); });
   MO.onLeave(P, ECRAN, () => { clearTimeout(glisse); joue = false; if (image0) cancelAnimationFrame(image0); image0 = 0; });
