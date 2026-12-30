@@ -3,7 +3,7 @@
    Le dossier de Camille Laurent suit le parcours de référence (dépôt jeudi 17 déc. à 9 h 00, teinte vue à l'atelier
    lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
    Ce qui passe d'un écran à l'autre est dans MO.state.client et y reste tant qu'on ne repart pas de l'accueil :
-   - rdv : l'heure de venue confirmée sur l'écran 3, que l'écran 4 reprend (« Le voir à 13 h 00 ») ;
+   - rdv : l'heure de venue confirmée sur l'écran 3, que reprennent l'accueil, ses notifications, Sarah, le Suivi et l'écran 4 ;
    - supplement : l'accord donné sur l'écran 4, que l'accueil et l'écran 4 reprennent (carte, notifications, documents,
      réponse de Sarah). L'écran 5, le lendemain, tient l'accord pour donné et le dit (« accepté lundi 21 ») ;
    - assureur : le dossier pour l'assureur, préparé depuis les documents ; l'option du Devis Express (MO.state.devis) vaut autant ;
@@ -247,7 +247,9 @@
   var ANSWERS = {
     visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de <span class="ec-nb">9 h à 19 h.</span>',
     paiement: 'Rien à payer avant que votre 911 soit prête. Mardi, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi <span class="ec-nb">à partir de 17 h 30,</span> ou mercredi matin.'
+    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi <span class="ec-nb">à partir de 17 h 30,</span> ou mercredi matin.',
+    /* « visite », une fois la venue confirmée sur l'écran 3 (HEURE : celle qui a été choisie) */
+    venue: 'Avec plaisir' + NB + ': nous vous attendons aujourd\'hui à' + NB + 'HEURE, au 17 rue Pierre' + NB + 'Curie. Vous pouvez encore changer d\'heure dans l\'onglet Teinte.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -258,13 +260,14 @@
     return p;
   }
   on(quick, 'click', function (e) {
-    var b = e.target.closest('button[data-q]');
-    var a = b && ANSWERS[b.getAttribute('data-q')];
+    var b = e.target.closest('button[data-q]'), about = b && b.getAttribute('data-q');
+    var a = ANSWERS[about === 'visite' && rdvAt() ? 'venue' : about];
     if (!a) return;
     /* au clavier, la question posée s'éteint : le focus passe à la question suivante, sinon à la première qui reste,
        sinon à « Appeler l'atelier ». Il reste dans la feuille au lieu de tomber sur la page. */
     var qs = $$('button[data-q]', quick).filter(function (n) { return !n.disabled; }), k = qs.indexOf(b);
     var nx = qs[k + 1] || qs.filter(function (n) { return n !== b; })[0] || $('.ec-call', quick.parentNode);
+    a = a.replace('HEURE', rdvAt());
     if (book.supplement) a = a.replace('si vous l\'acceptez', 'que vous avez accepté');
     /* rien ne bouge sous le doigt : la question posée garde sa place, éteinte, et le fil prend sa hauteur une fois pour toutes */
     b.disabled = true;
@@ -292,7 +295,6 @@
 
   /* le supplément, une fois accepté sur l'écran 4 : la carte, sa notification et sa ligne du dossier le disent. Sinon, le texte de la page */
   var supCard = $('.ec-alert', scr(1)), supNews = $('#ec-sheet-notifs [data-go="client-4"]'), supDoc = $('#ec-sheet-docs [data-go="client-4"] .chip');
-  var bell = $('.ec-bell', scr(1)), BELL0 = bell.getAttribute('aria-label');
   var ASK0 = $('.row-title', supCard).textContent, NEWS0 = $('.row-main', supNews).innerHTML, DOC0 = supDoc.textContent;
   function paintSup() {
     var yes = !!book.supplement;
@@ -301,9 +303,27 @@
     $('.row-title', supCard).textContent = yes ? 'Supplément accepté' : ASK0;
     supNews.classList.toggle('is-new', !yes);
     $('.row-main', supNews).innerHTML = yes ? '<p class="row-title">Supplément accepté</p><p class="row-sub">Karim' + NB + 'B., chef d\'atelier · pièce commandée à 9' + NB + 'h' + NB + '42</p>' : NEWS0;
-    bell.setAttribute('aria-label', yes ? 'Notifications, 1 nouvelle' : BELL0);
     supDoc.className = yes ? 'chip chip--ok' : 'chip chip--warn';
     supDoc.textContent = yes ? 'Accepté' : DOC0;
+  }
+  /* la venue, une fois confirmée sur l'écran 3 : l'invitation de l'accueil, sa notification et le Suivi disent l'heure convenue au
+     lieu de proposer un créneau ; en changer reste possible. Sinon, le texte de la page */
+  var venueNews = $('#ec-sheet-notifs [data-go="client-3"]'), venueAsk = [$('.ec-notif-b', scr(1)), $('.row-sub', venueNews)];
+  var venueRow = $('.ec-now .row-sub', scr(2)), venueGo = $('.ec-now .btn', scr(2)).firstChild;   // le texte du bouton, sans sa flèche
+  var VENUE0 = [venueAsk[0].textContent, venueRow.textContent, venueGo.nodeValue];
+  function paintVenue() {
+    var h = rdvAt();
+    venueAsk.forEach(function (n) { n.textContent = h ? 'Nous vous attendons aujourd\'hui à' + NB + h + ' pour voir la teinte à la lumière.' : VENUE0[0]; });
+    venueNews.classList.toggle('is-new', !h);
+    venueRow.textContent = h ? 'Vous attend aujourd\'hui à' + NB + h : VENUE0[1];
+    venueGo.nodeValue = h ? 'Changer de créneau' : VENUE0[2];
+  }
+  /* la cloche compte ce qui attend encore une réponse */
+  var bell = $('.ec-bell', scr(1));
+  function paintBell() {
+    var n = $$('#ec-sheet-notifs .is-new').length;
+    bell.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' nouvelle' + (n > 1 ? 's' : '') : ''));
+    bell.lastElementChild.hidden = !n;
   }
   /* le dossier pour l'assureur n'est prêt que s'il a été demandé, dans le Devis Express ou ici ; sinon la ligne le propose,
      et l'appui le prépare */
@@ -329,6 +349,8 @@
   MO.onEnter(P, 1, function () {
     var p = SETTLED[book.reglement] || {};
     paintSup();
+    paintVenue();
+    paintBell();
     paintIns();
     paintDoc('facture', p.doc, p.chip);
     paintDoc('pv', book.pv && 'Signé à la remise des clés', book.pv && 'Signé');
@@ -402,6 +424,7 @@
   sized.observe(tlBody);
   sized.observe(tl);
   MO.onEnter(P, 2, function () {
+    paintVenue();
     lb.classList.remove('on');
     lbFrom = null;
     tlAt = null;
