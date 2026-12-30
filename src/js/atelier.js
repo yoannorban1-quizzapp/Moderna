@@ -1040,6 +1040,18 @@
   }
   /* à la borne (0 ou 400 ml), le bouton garde le focus et ignore l'appui (aria-disabled) ; une fois la saisie confirmée, il est désactivé */
   const bound6 = (atBound) => s6.ok ? ' disabled' : atBound ? ' aria-disabled="true"' : '';
+  /* mode lecture : le point médian entre les deux parties d'un texte reçoit sa balise ; quand une ligne ne suffit plus, atelier.lecture-6.css le
+     remplace par le passage à la ligne. Ailleurs le texte reste d'un seul tenant : découpé, il bougerait d'une fraction de pixel */
+  const SEP6 = '<span class="at-sep">' + NB + '· </span>';
+  function cut6(el) {
+    if (!readVp()) return;
+    el.querySelectorAll('.at-head .eyebrow,.at-head .at-tag,.is-wip .at-pl-h div>span,.at-dict-ex p:last-child>span').forEach((n) => {
+      const tx = n.lastChild, s = document.createElement('span');
+      if (!tx.data) return; // déjà fait
+      s.innerHTML = esc(tx.data).replace(/\u00A0· (?=[^·]*$)/, SEP6);
+      tx.replaceWith(s);
+    });
+  }
   function pnow6(el) {
     $('#at-pnow', el).innerHTML =
       '<div class="at-pl' + (s6.ok ? ' is-ok' : '') + '" id="at-pl1">' +
@@ -1056,6 +1068,7 @@
       '<div class="at-pl is-wip">' +
         '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis ' + said(miniEnd(0)) + ' · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
           '<span class="at-pl-wip">' + ico('clock') + t('à confirmer en fin d\'étape') + '</span></div></div>';
+    cut6(el);
   }
   function plist6(el) {
     $('#at-plist', el).innerHTML = PRODS.map(prow).join('');
@@ -1100,7 +1113,7 @@
       const li = document.createElement('li');
       /* mode lecture : une ligne se coupe après une virgule ou un point médian, jamais au milieu d'un nom ou d'un nombre (« trente- / cinq ») */
       const p = readVp() ? d.map((x) => x.replace(/([^,]) /g, '$1' + NB).replace(/-/g, '-\u2060')) : d;
-      li.innerHTML = t('« ' + p[0] + ' »') + '<small>' + t('Lavage intégral · ' + p[1] + ' · ' + p[2] + ' · ' + p[3]) + '</small>';
+      li.innerHTML = t('« ' + p[0] + ' »') + '<small>' + t('Lavage intégral · ' + p[1]) + (readVp() ? SEP6 : NB + '· ') + t(p[2] + ' · ' + p[3]) + '</small>';
       log.appendChild(li);
       /* les deux dernières phrases, avec ce qu'elles remplissent ; en mode lecture le journal n'a plus de hauteur imposée
          (atelier.lecture-6.css) : les quatre phrases dictées restent, la dernière ligne peut bien dire « 4 quantités » */
@@ -1164,6 +1177,7 @@
       $('#at-dict-ex', el).hidden = false;
     });
     MO.onLeave(P, 6, stop6);
+    window.addEventListener('resize', () => requestAnimationFrame(() => { if (here(6)) cut6(el); }));
   });
 
   /* =====================================================================
