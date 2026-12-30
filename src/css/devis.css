@@ -371,13 +371,16 @@
    Le téléphone y est à taille réelle, sur un écran moins haut que les 716 px pour lesquels les gabarits sont dessinés :
    440 × 480 sur le pliable couché, 390 × 620 sur le pliable debout, 360 × 561 sur un petit téléphone, 390 × 681 sur un téléphone courant.
    L'écran devient un conteneur nommé dv ; chaque palier se décide sur sa hauteur à lui, pas sur celle de la fenêtre :
-     moins de 716 px   un rien trop court : on rend les quelques pixels que le fondu mangeait, rien d'autre ne bouge
-     670 px au plus    serré : rythme vertical resserré, l'image à gauche et les faits à droite
+     720 px au plus    un rien trop court : on rend les quelques pixels que le fondu mangeait, rien d'autre ne bouge
+     676 px au plus    serré : rythme vertical resserré, l'image à gauche et les faits à droite. Plus tôt sur un écran large, où l'image et
+                       le schéma grandissent avec lui (706 px dès 400 px de large), et sur un écran étroit, où les textes prennent
+                       une ligne de plus (739 px sous 360 px de large)
      616 px au plus    petit téléphone : en-tête et pied plus fins, ce qui se dit deux fois ne prend plus de ligne
      560 px au plus et 420 px de large au moins   couché : rangées et deux colonnes, les deux boutons du pied côte à côte
      477 px au plus, couché toujours : la barre du navigateur a pris vingt pixels de plus
    Les espaces écrits sont des minimums. La place qui reste va aux cartes de l'écran 1, au viseur de l'écran 4 et entre les blocs des écrans
-   2, 3 et 5 : d'un palier à l'autre l'écran reste plein, sans une dizaine de pixels à défiler cachés sous le fondu.
+   2, 3 et 5. De 360 à 440 px de large et de 540 à 720 px de haut, un écran tient en entier ou défile franchement : jamais une dizaine de
+   pixels cachés sous le fondu. Plus bas, sur un petit téléphone dont le navigateur garde sa barre, les écrans 1 à 4 défilent aussi.
    En taille w (ordinateur) le conteneur n'existe pas : aucune des règles qui suivent n'y vaut.
    ============================================================================= */
 :where(#app:not([data-size="w"])) .screen[data-product="devis"]{container:dv/size}
@@ -400,7 +403,7 @@
 }
 
 /* ---------- un rien trop court (téléphone courant, 390 × 681) ---------- */
-@container dv (max-height:715px){
+@container dv (max-height:720px){
   /* le corps s'arrête au ras du pied et coupait d'un trait l'ombre de la dernière carte : elle s'éteint dans l'espace laissé dessous,
      sans toucher la carte. Un écran qui défile encore garde le fondu du socle, plus long */
   .m-body{--fb:8px}
@@ -414,7 +417,7 @@
 }
 
 /* ---------- serré ---------- */
-@container dv (max-height:670px){
+@container dv (max-height:676px) or ((max-height:706px) and (min-width:400px)) or ((max-height:739px) and (max-width:359px)){
   /* rien sous 12 px, 11 px pour un surtitre */
   .dv-stepn,.dv-zdir{font-size:11px}
   .dv-spec dt,.dv-cam-cap b,.dv-thumb-l,.dv-mini-n,.dv-sum-list .dv-num,.dv-day,.dv-field>span,.dv-ppf-slot,.dv-ticket-car p,.dv-ticket-opts .chip,.dv-ticket .plate--s{font-size:12px}
@@ -547,13 +550,18 @@
   .dv-after{gap:7px}
 }
 /* moins de 360 px de large (l'écran extérieur d'un pliable fermé en a 344) : les deux pastilles du récit restent sur une rangée,
-   « Pare-chocs arrière » sur une ligne */
-@container dv (max-height:670px) and (max-width:359px){
+   « Pare-chocs arrière » et les horaires de l'atelier sur une ligne */
+@container dv (max-height:739px) and (max-width:359px){
+  .dv-addr{gap:6px;padding-inline:10px}
   .dv-zlist{column-gap:5px}
   .dv-zlist li{gap:1px;padding:0 2px 0 9px}
   .dv-zlist button{width:20px}
   .dv-zlist button::after{inset:-10px -2px -10px -22px}
   .dv-mini{width:39%}
+}
+/* 1 · sur un écran étroit, les textes des cartes prennent une ligne de plus : la photo s'efface plus tôt, le site tient en entier */
+@container dv ((max-height:676px) and (max-width:389px)) or ((max-height:690px) and (max-width:359px)){
+  .dv-site .dv-hero{display:none}
 }
 /* 5 · à 360 px de large, la phrase tient sur deux lignes sans son pictogramme */
 @container dv (max-height:616px) and (max-width:379px){
@@ -564,6 +572,14 @@
 @container dv (max-height:560px){
   .dv-s5 .m-body{gap:max(6px,(100cqh - 465px)/3)}
   .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:16px}
+}
+
+/* 3 · un rien plus bas encore, en largeur de téléphone : le schéma prend sa longueur minimale, tout l'écran tient jusqu'à 540 px */
+@container dv (max-height:560px) and (max-width:419px){
+  .dv-s3 .m-body{gap:6px}
+  .dv-zmap{padding-inline:max(17px,50cqw - 163px)}
+  .dv-zdir--l{left:max(7px,50cqw - 176px)}
+  .dv-zdir--r{right:max(7px,50cqw - 176px)}
 }
 
 /* ---------- couché ---------- */
