@@ -797,6 +797,7 @@
     .ec-qc-dots{display:none}
     .ec-pv{gap:6px;padding:9px 14px 11px}
     .ec-sign{height:68px}
+    .ec-sign-hint{padding-bottom:14px}   /* cadre bas : l'invitation remonte, son crayon ne touche plus le nom */
   }
   /* téléphone large (pliable couché) : les textes tiennent sur moins de lignes, le schéma prend ce qu'ils rendent */
   @container ec (min-width:424px) and (max-height:762px){.ec-ba{--reste:494px}}
