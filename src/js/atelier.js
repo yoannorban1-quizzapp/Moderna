@@ -138,21 +138,23 @@
     });
   }
 
-  /* le second appui d'un double toucher ou d'un double clic : moins de 350 ms après le premier, d'après l'heure des deux appuis (timeStamp)
-     et non celle de leur traitement, qu'un téléphone lent retarde. Au clavier, detail vaut 0 */
-  const twice = (e, since) => e.detail !== 0 && e.timeStamp - since < 350;
+  /* e est-il le second appui d'un double toucher (ou d'un double clic) commencé par first ? Moins de 500 ms après lui, la durée des autres
+     produits, et au même endroit. L'heure est celle des appuis (timeStamp), pas celle de leur traitement, qu'un téléphone lent retarde.
+     Au clavier, detail vaut 0 */
+  const twice = (e, first) => !!first && e.detail !== 0 && e.timeStamp - first.timeStamp < 500 &&
+    Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 40;
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
   function overlay(step, veil, panel, first) {
-    /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
-    let opener = null, back = null, moved = false, openedAt = -Infinity;
+    /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture ; last : l'appui qui a ouvert ou fermé le panneau */
+    let opener = null, back = null, moved = false, last = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
       open: (html, from, e) => {
-        opener = from || null; moved = false; openedAt = e.timeStamp;
+        opener = from || null; moved = false; last = e;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -163,8 +165,9 @@
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
-      close: () => {
+      close: (e) => {
         if (panel.hidden) return;
+        last = e || null;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
         /* la vue revient où elle était. Au clavier (anneau visible) ou après un changement de taille (téléphone tourné), l'élément
@@ -178,11 +181,13 @@
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
-    /* un double appui sur la carte ouvre le panneau sans le refermer : son second appui tombe sur le voile, ou sur « Fermer ».
-       Le voile ne retire pas le focus au panneau */
+    /* un double appui ouvre le panneau, ou le ferme, et rien de plus : son second appui tombe sur ce que le premier vient de découvrir
+       (le voile, « Fermer », un motif ; à la fermeture, la voiture ou le filtre qui était dessous) et s'arrête à l'entrée de l'écran */
+    panel.closest('.screen').addEventListener('click', (e) => { if (twice(e, last)) e.stopPropagation(); }, true);
+    /* le voile ne retire pas le focus au panneau */
     veil.addEventListener('mousedown', (e) => e.preventDefault());
-    veil.addEventListener('click', (e) => { if (!twice(e, openedAt)) o.close(); });
-    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]') && !twice(e, openedAt)) o.close(); });
+    veil.addEventListener('click', (e) => o.close(e));
+    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(e); });
     /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
@@ -698,9 +703,10 @@
   safe('code', () => {
     const el = scr(3);
     const pad3 = $('#at-pad', el);
+    let out3 = null; // l'appui sur « Changer de compagnon » : sur un petit téléphone le pavé revient sous le doigt, le second appui ne tape rien
     pad3.addEventListener('click', (e) => {
       const k = e.target.closest('.at-key');
-      if (k && !k.disabled) press3(el, k.dataset.k, false);
+      if (k && !k.disabled && !twice(e, out3)) press3(el, k.dataset.k, false);
     });
     /* la frappe de démonstration s'arrête dès que quelqu'un prend le pavé, au doigt ou au clavier ; ses chiffres déjà tapés
        s'effacent : la personne tape ses quatre chiffres, et le dernier ne part pas en raccourci de produit */
@@ -718,7 +724,8 @@
       e.preventDefault(); e.stopPropagation();
       press3(el, k, false);
     }, true);
-    $('#at-logout', el).addEventListener('click', () => {
+    $('#at-logout', el).addEventListener('click', (e) => {
+      out3 = e;
       lock3(el);
       MO.hush();   // le pavé vient sous le doigt : le second appui d'un double toucher ne tape pas de chiffre
       /* mode lecture : la page raccourcit et repart du haut, barre et titre compris ; le pavé revient ensuite en entier s'il dépasse */
@@ -850,15 +857,15 @@
   }
   safe('fiche', () => {
     const el = scr(4);
-    let goAt = -Infinity;
+    let mark = null; // l'appui qui a démarré la fiche, ou qui l'a finie
     $('#at-go', el).addEventListener('click', (e) => {
       /* un double appui démarre la fiche sans terminer aussitôt l'étape 1 (l'histoire sauterait à 9 h 36) ; sur la dernière étape, il ne la rejoue pas */
-      if (twice(e, goAt)) return;
+      if (twice(e, mark)) return;
       if (s4.cur >= SHEET.length) { start4(el); return; } // « Rejouer la fiche »
       if (!s4.run) {
         s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
-          s4.start = true; goAt = e.timeStamp;
+          s4.start = true; mark = e;
           wait4(el);
           MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
@@ -868,7 +875,7 @@
         s4.run = false;
         s4.cur++;
         if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
-        else if (s4.cur >= SHEET.length) { goAt = e.timeStamp; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
+        else if (s4.cur >= SHEET.length) { mark = e; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -1054,7 +1061,7 @@
       if (e.target.closest('#at-m5-ok') && motif5) {
         const at = now();
         const motif = motif5;
-        modal5.close();
+        modal5.close(e);
         const card = $('#at-giulia', el);
         card.innerHTML = giulia5({ at: at, motif: motif });
         cut5(el);
@@ -1293,7 +1300,7 @@
   }
   safe('photo', () => {
     const el = scr(7);
-    let seeAt = 0;
+    let sent7 = null; // l'appui sur « Envoyer »
     $('#at-shoot', el).addEventListener('click', () => {
       if (s7.shot) return;
       s7.shot = true;
@@ -1313,9 +1320,9 @@
          En mode lecture non plus : « Envoyer » prend la place exacte de « Photo d'étape » (atelier.lecture-7.css) */
       if (!readVp() && send.matches(':focus-visible')) reveal(send, 8);
     });
-    $('#at-send', el).addEventListener('click', () => {
+    $('#at-send', el).addEventListener('click', (e) => {
       if (!s7.shot || s7.sent) return;
-      s7.sent = true;
+      s7.sent = true; sent7 = e;
       const send = $('#at-send', el);
       send.classList.add('is-sent');
       send.disabled = true;
@@ -1324,14 +1331,13 @@
       $('#at-sub-val', el).textContent = fr('Invitation envoyée à ' + SENT_H + ' : 12 h 30, 13 h 00 ou 13 h 30');
       const see = $('#at-see', el);
       see.hidden = false;
-      seeAt = Date.now();
       see.focus({ preventScroll: true });
       /* mode lecture : tout se lit sur place (le cachet « Envoyé » à côté du nom, l'invitation dans l'étape, ce bouton à la place d'« Envoyer ») :
          un message en bas de la zone le répéterait, posé sur l'étape qui vient de changer */
       if (!readVp()) MO.toast(t('Envoyé à Camille Laurent à ' + SENT_H + ' : la photo d\'étape et l\'invitation à venir voir la teinte.'), 3600);
     });
     /* « Voir ce que reçoit la cliente » apparaît sous le doigt qui vient d'envoyer : un second appui rapide (double toucher, double clic) ne l'ouvre pas */
-    $('#at-see', el).addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - seeAt < 500) return; MO.go('client-1'); });
+    $('#at-see', el).addEventListener('click', (e) => { if (!twice(e, sent7)) MO.go('client-1'); });
     MO.onEnter(P, 7, () => reset7(el));
   });
   /* mode lecture : un seul bouton, collé au bas de la zone, change de rôle sous le doigt (atelier.lecture-7.css) */
