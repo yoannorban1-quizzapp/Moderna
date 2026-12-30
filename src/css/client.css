@@ -15,8 +15,8 @@
 [data-product="client"]>.m{container:ec / size}
 /* zones sensibles : 44 px au moins sous le doigt, même quand le dessin est plus petit (38 px pour « Retour », 34 px pour les
    petits boutons) ; un pseudo-élément invisible déborde du dessin (--z), rien ne bouge à l'écran */
-[data-product="client"] :is(.back:not(.ec-lb-x),.btn--sm,.seg button,.ec-link,.ec-code,.ec-stars button,.ec-chat-quick .chip){position:relative}
-[data-product="client"] :is(.back,.btn--sm,.seg button,.ec-link,.ec-code,.ec-stars button,.ec-chat-quick .chip,.ec-bell,.switch)::before{content:"";position:absolute;inset:var(--z,-6px 0)}
+[data-product="client"] :is(.back:not(.ec-lb-x),.btn--sm,.seg button,.ec-link,.ec-code,.ec-stars button,.ec-chat-quick .chip,.ec-now .ec-thumb){position:relative}
+[data-product="client"] :is(.back,.btn--sm,.seg button,.ec-link,.ec-code,.ec-stars button,.ec-chat-quick .chip,.ec-now .ec-thumb,.ec-bell,.switch)::before{content:"";position:absolute;inset:var(--z,-6px 0)}
 [data-product="client"] .back{--z:-4px}
 .ec-bell{--z:-3px}
 .ec-stars button{--z:-2px}
@@ -87,7 +87,8 @@
 .ec-notif-head>.i{width:16px;height:16px;margin:0 -3px 0 -4px;color:var(--text-2)}
 .ec-notif-head .avatar{width:24px;height:24px;font-size:9.500px}
 .ec-notif-from{flex:1;min-width:0;font-size:12.500px;font-weight:600;line-height:1.3}
-.ec-notif-time{font-size:12px;line-height:1.3;color:var(--text-2);white-space:nowrap}
+.ec-notif-time{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.3;color:var(--text-2);white-space:nowrap}
+.ec-notif-time .i{width:14px;height:14px}   /* la photo jointe au message */
 .ec-notif-t{font-size:15px;font-weight:600;line-height:1.3}
 .ec-notif-b{font-size:13.500px;line-height:1.42;color:var(--text-2);text-wrap:pretty}
 
@@ -181,6 +182,9 @@
 .ec-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--r-l);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim),var(--shadow)}
 .ec-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ec-nowphoto{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:var(--r-m);overflow:hidden;background-position:50% 22%;cursor:zoom-in}
+/* la photo reçue ce matin, dans la rangée de qui l'a prise : la même vignette, à la hauteur de ses deux lignes */
+.ec-now .ec-thumb{width:46px;border-radius:10px}
+.ec-now .ec-thumb .i{width:16px;height:16px}
 .ec-now-note{display:flex;align-items:flex-start;gap:7px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-now-note .i{flex:none;margin-top:1px;color:var(--text)}
 
@@ -487,7 +491,7 @@
   /* retours à la ligne : une date, une heure, un montant ne se coupent pas (.ec-nb) ; un texte court qui
      prend deux lignes les partage, pas de mot seul sur la seconde */
   .ec-nb{white-space:nowrap}
-  .ec-hero-sub,.ec-tl-sub,.ec-now .row-sub,.ec-now-note,.ec-indic,.ec-welcome .row-sub,.ec-pay-lead,.ec-pay>.row-sub,.ec-qc-incl,.ec-pv-txt,.ec-recall .row-sub{text-wrap:balance}
+  .ec-notif-t,.ec-notif-b,.ec-notifs .row-title,.ec-notifs .row-sub,.ec-hero-sub,.ec-tl-sub,.ec-now .row-sub,.ec-now-note,.ec-indic,.ec-welcome .row-sub,.ec-pay-lead,.ec-pay>.row-sub,.ec-qc-incl,.ec-pv-txt,.ec-recall .row-sub{text-wrap:balance}
   @container ec (max-height:800px){
     .m-top{min-height:50px;padding-top:6px;padding-bottom:4px}
     .m-cta{padding-top:8px;padding-bottom:14px}
@@ -533,6 +537,7 @@
     .ec-notif-time{grid-area:1/3}
     .ec-notif-head>.i{grid-area:1/4;margin:0;align-self:center}
     .ec-notif-t{grid-area:2/2/3/5}
+    .ec-notif-t{font-size:14px}
     .ec-notif-b{grid-area:3/2/4/5;margin-top:1px;font-size:13px;line-height:1.38}
     .ec-alert,.ec-sarah{padding-top:8px;padding-bottom:8px}
     .ec-hero{gap:8px;padding-top:11px;padding-bottom:12px}
@@ -589,6 +594,10 @@
   }
   @container ec (max-height:590px){
     .ec-nowphoto{height:80px}
+  }
+  @container ec (max-width:389px) or ((min-width:424px) and (max-height:540px)){
+    /* rangée étroite : la vignette prend la place des initiales, le nom et la phrase gardent la leur */
+    .ec-now .avatar{display:none}
   }
   @container ec (min-width:424px) and (max-height:540px){
     /* la photo à gauche, qui et quoi à droite */
