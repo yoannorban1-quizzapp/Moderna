@@ -600,6 +600,12 @@
   .ec-why-t{font-size:18px}
   .ec-why p{font-size:13px;line-height:1.4}
   .ec-visit{gap:8px}
+  /* venue confirmée : sa carte prend la place du choix sans faire glisser l'écran */
+  .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:8px}
+  .ec-teinte:has(#ec-rdv:not([hidden])) .ec-essai{padding-top:19px;padding-bottom:8px}
+  .ec-rdv{gap:3px;padding:9px 14px}
+  .ec-rdv-head{margin-bottom:0}
+  .ec-rdv-acts{margin-top:4px}
   /* 4 : le prix d'abord, en entier ; la photo le suit, son titre dépasse et annonce la suite.
      Son icône monte sur la ligne du titre, sa légende prend toute la largeur */
   .ec-sup .m-body{gap:7px}
@@ -631,6 +637,7 @@
 /* petit téléphone : ce qui se casserait en deux lignes pour quelques pixels */
 @container ec (max-height:590px) and (max-width:380px){
   .ec-sarah-go,.ec-ref .ico{display:none}
+  .ec-teinte:has(#ec-rdv:not([hidden])) .m-body{gap:6px;padding-bottom:4px}
 }
 
 /* ---------- 4. Pliable couché : 440 px de large, moins de 540 px de haut ; l'image à gauche, les faits à droite ---------- */
