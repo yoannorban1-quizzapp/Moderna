@@ -186,8 +186,10 @@
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e>:is(.at-ph-t,.at-ph-x){font-size:13px}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e>.i{width:24px;height:24px;margin-bottom:3px}
-  .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-x{display:block}
-  .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph:has(.at-ph-x)::after{display:none}
+  @container at (min-width:660px){
+    .player.is-read[data-read] .at-ph-x{display:block}
+    .player.is-read[data-read] .at-ph:has(.at-ph-x)::after{display:none}
+  }
   @container at (min-width:716px){
     .player.is-read[data-read="l"] .at-veh{grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 24px;align-content:center;align-items:end;align-items:last baseline}
     .player.is-read[data-read="l"] .at-veh-h{grid-area:1 / 1}
@@ -214,7 +216,7 @@
 .player.is-read .at-flow li:has(~.is-on){--c:var(--text-3)}
 .player.is-read .at-flow span{line-height:17px}
 .player.is-read .at-arr::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(rgba(20,20,22,.94),#141416 60%);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
-.player.is-read .screen[data-product="atelier"] #at-arrive{grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:7px;z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:7px;padding-inline:12px}
+.player.is-read .screen[data-product="atelier"] #at-arrive{grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:7px;z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:7px;padding-inline:8px}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-flow{margin-right:calc(var(--cta-w) + 18px)}
 .player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"] #at-arrive{bottom:calc((var(--act) - var(--cta))/2);margin-bottom:calc((var(--act) - var(--cta))/2)}
 /* la barre remplace le fondu du bas (base.css, .is-cut-bot) et la marge de défilement qui va avec (sinon la page saute quand le bouton
@@ -285,5 +287,6 @@
     .player.is-read .at-ph-e>.i{width:18px;height:18px}
     .player.is-read[data-read="m"] .at-flow{margin-right:250px}
     .player.is-read[data-read="m"] .screen[data-product="atelier"] #at-arrive{width:238px;font-size:15.5px}
+    .player.is-read[data-read="m"] .screen[data-product="atelier"] #at-arrive.is-sent{font-size:15px}
   }
 }
