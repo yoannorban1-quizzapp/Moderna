@@ -143,12 +143,14 @@
   /* e est-il le second appui d'un double toucher (ou d'un double clic) dont a est le premier ? Moins de 500 ms après, la durée des autres
      produits, et au même endroit. Au clavier, detail vaut 0 */
   const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
-  /* Double clic sur une commande : le second appui tombe souvent sur ce que le premier vient de découvrir. Il ne surligne pas un mot et ne
-     déplace pas le focus que l'écran vient de poser. Un double clic sur un simple texte le surligne toujours */
+  /* Double clic sur une commande (un bouton, le voile, ce qui montre la main) : le second appui tombe souvent sur ce que le premier vient de
+     découvrir. Il ne surligne pas un mot et ne déplace pas le focus que l'écran vient de poser. Un double clic sur un simple texte le
+     surligne toujours. detail à 0, au clavier ou par le script : ce n'est pas un appui */
   const dev = $('.device[data-product="' + P + '"]');
   if (dev) {
     let cmd = null; // le dernier appui sur une commande
-    dev.addEventListener('click', (e) => { cmd = twice(e, cmd) || e.target.closest('button,.at-veil') ? tap(e) : null; }, true);
+    const isCmd = (n) => n.closest('button,.at-veil') || getComputedStyle(n).cursor === 'pointer';
+    dev.addEventListener('click', (e) => { if (e.detail) cmd = twice(e, cmd) || isCmd(e.target) ? tap(e) : null; }, true);
     dev.addEventListener('mousedown', (e) => { if (twice(e, cmd)) e.preventDefault(); }, true);
   }
 
