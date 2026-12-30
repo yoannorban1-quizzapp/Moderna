@@ -76,18 +76,22 @@
   }
   /* Écrire un contenu seulement s'il change : une région annoncée ne se répète pas, et le focus qui s'y trouve reste */
   const put = (el, html) => { if (el.ckHtml !== html) { el.ckHtml = html; el.innerHTML = html; } };
-  /* Double appui : le bouton vient de changer de sens sous le doigt (« Annuler » a pris la place de « Proposer ») ; un second
-     appui dans la demi-seconde ne compte pas. Même garde que Devis Express ; le clavier (detail à 0) n'est pas concerné. */
+  /* Double appui : un second appui dans la demi-seconde ne compte pas. L'heure est celle du geste (timeStamp), pas celle de son
+     traitement, qu'un téléphone lent retarde ; le clavier (detail à 0) n'est pas concerné.
+     once : le bouton vient de changer de sens sous le doigt (« Annuler » a pris la place de « Proposer »).
+     twice : e est-il le second appui, au même endroit, d'un double clic dont a est le premier ? Pour les panneaux (overlay), où l'appui
+     tombe sur ce que le premier vient de découvrir. Même garde qu'à l'Atelier. */
   function once(root, sel, group) {
     let at = 0, last = null;
     root.addEventListener('click', (e) => {
       const b = e.target.closest(sel);
       if (!b || !e.detail) return;
       const g = group ? b.closest(group) : b;
-      if (g === last && Date.now() - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
-      at = Date.now(); last = g;
+      if (g === last && e.timeStamp - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
+      at = e.timeStamp; last = g;
     }, true);
   }
+  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
 
   /* Compteur animé, calqué sur MO.count (même courbe, même durée) mais avec le format ci-dessus.
      o.each(v) : appelé à chaque image avec la valeur affichée (arrondie), pour qu'un libellé suive le nombre. */
@@ -204,6 +208,7 @@
   });
   function overlay(step, veil, panel) {
     let opener = null;   // le bouton qui a ouvert le panneau, ou une fonction qui le retrouve si l'écran l'a redessiné entre-temps
+    let now = null, last = null;   // l'appui en cours ; celui qui a ouvert, réécrit ou fermé le panneau
     /* Cockpit compact : l'écran défile dans #viewport et le panneau tient dans la partie visible. Le tiroir en prend
        la hauteur, moins 8 px en haut et en bas : son corps défile à l'intérieur, son pied reste en bas (cockpit.css).
        La fenêtre se centre dans cette partie. */
@@ -225,8 +230,9 @@
       step: step,
       fit: fit,
       isOpen: () => !panel.hidden,
+      /* Ouvre le panneau ou, s'il est déjà ouvert, en remplace le contenu */
       open: (html, from) => {
-        opener = from || null;
+        opener = from || null; last = now;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         fit();
@@ -235,12 +241,22 @@
       },
       close: (quiet) => {
         if (panel.hidden) return;
+        last = now;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         const back = typeof opener === 'function' ? opener() : opener;
         if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
         opener = null;
       },
     };
+    /* Un double clic ouvre le panneau, ou le ferme, et rien de plus : son second appui tombe sur ce que le premier vient de découvrir
+       (le voile, « Fermer » ; à la fermeture, la voiture ou le « Relancer » du dessous). Il s'arrête à l'entrée de l'écran, sans prendre
+       le focus ni surligner un mot. */
+    const root = screen(step);
+    root.addEventListener('mousedown', (e) => { if (twice(e, last)) e.preventDefault(); }, true);
+    root.addEventListener('click', (e) => {
+      if (twice(e, last)) { e.preventDefault(); e.stopPropagation(); return; }
+      now = e.detail ? { at: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+    }, true);
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
     /* Tab boucle dans le panneau ouvert, d'où que parte le focus (un clic sur un texte du panneau le pose
@@ -1655,10 +1671,8 @@
         const faits = Object.assign({}, ck().faits);
         delete faits['compte|' + key + '|+' + name];   // nouvelle invitation : sa ligne repart à neuf, même sous le nom de la précédente ; un compte listé du même nom garde son geste
         set({ invite: { key: key, row: row }, faits: faits });
-        $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
-          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
-        const x = $('[data-close]', $('#ck-modal-6'));
-        if (x) x.focus({ preventScroll: true });
+        ov.open('<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
+          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>', $('#ck-invite'));
         return;
       }
       const go = e.target.closest('[data-op-go]');
