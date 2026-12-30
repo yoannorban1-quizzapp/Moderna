@@ -182,7 +182,8 @@
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
 .ck-dr-k--top{margin-top:3px;padding-top:8px;border-top:1px solid var(--line)}
-.ck-dr-m{text-align:right;color:var(--text)}
+.ck-dr-m{text-align:right;text-wrap:balance;color:var(--text)}
+.ck-dr-k>span:has(+.ck-dr-m){flex:none}
 .ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2);text-wrap:balance}
 .ck-dr-k--note{padding-top:2px;color:var(--text-2)}
 .ck-dr-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r-m);border:1px dashed var(--line-2);font-size:12px;color:var(--text-2)}
@@ -561,21 +562,27 @@
 .ck-sug p b{font-weight:600;color:var(--text)}
 /* Décision prise (créneau proposé, ou restitutions reportées) : le bandeau reste neutre, ce n'est pas encore une bonne nouvelle */
 .ck-sug.is-done{border-color:var(--line-2)}
-/* Onze lignes : deux cabines, le marbre, puis huit personnes (le chef d'atelier et l'accueil compris) */
-.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:30px repeat(2,minmax(0,1.450fr)) repeat(9,minmax(0,1fr)) 92px;gap:3px 4px}
+/* Douze lignes : deux cabines, le marbre, puis neuf personnes (le chef d'atelier et l'accueil compris). Le marbre, réservé à la journée,
+   tient sur une ligne de texte : c'est lui qui fait la place de la douzième, les demi-journées gardent leur hauteur. */
+.ck-plan{flex:1;min-height:0;display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.500fr) repeat(2,minmax(0,1fr));grid-template-rows:28px repeat(2,minmax(0,1.480fr)) 24px repeat(9,minmax(0,1fr)) 89px;gap:3px 4px}
 .ck-day{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;white-space:nowrap}
 .ck-day small{font-size:11px;font-weight:400;color:var(--text-3)}
 .ck-day.is-today{background:var(--text);color:var(--bg)}
 .ck-day.is-today small{color:inherit;opacity:.65}
-.ck-res{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
+.ck-res{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
 .ck-res-t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.500px;font-weight:600;line-height:1.150;white-space:nowrap}
 .ck-res-t span{font-size:11.500px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-2)}
 .ck-res-t span.is-over{color:var(--bad-ink)}
 .ck-res small{font-size:11px;line-height:1.150;color:var(--text-2);white-space:nowrap}
-.ck-res .meter{height:3px;margin-top:2px}
+.ck-res .meter{flex:none;height:3px;margin-top:1px}
+/* le marbre : le nom, le rôle et la charge sur une ligne */
+.player:not(.is-read) .ck-res--fine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:0 4px}
+.player:not(.is-read) .ck-res--fine .ck-res-t{display:contents}
+.player:not(.is-read) .ck-res--fine .ck-res-t span{order:1}
+.player:not(.is-read) .ck-res--fine .meter{order:2;grid-column:1/-1}
 .ck-res .meter>i{background:var(--ck-ink-2);transition:width .5s var(--ease),background .3s}
 .ck-res .meter.is-over>i{background:var(--bad)}
-.ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:3px;border-radius:10px;background:var(--surface)}
+.ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:2px 3px;border-radius:10px;background:var(--surface)}
 /* Jours passés : à peine estompés, leurs libellés restent lisibles sur le verre */
 .ck-cell.is-past{opacity:.85}
 .ck-cell.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
@@ -615,7 +622,7 @@
 .ck-plan-n{display:flex;align-items:flex-start;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;font-weight:400;line-height:1.250;color:var(--text-2)}
 .ck-plan-n .i{width:12px;height:12px;flex:none;margin-top:1px}
 .ck-plan-n span{text-wrap:balance}
-.ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
+.ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:5px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
 .ck-lane.is-past{opacity:.85}
 .ck-lane.is-today{background:color-mix(in srgb,var(--text) 7%,var(--surface))}
 .ck-lane b{font-size:11.500px;font-weight:600;color:var(--text);white-space:nowrap}

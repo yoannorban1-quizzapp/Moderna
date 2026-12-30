@@ -578,15 +578,17 @@
   /* =====================================================================
      2 · Atelier : vos états, et le flux par prestation
      ===================================================================== */
-  /* Personne n'est attaché à une cabine : on tourne. Les initiales disent qui a le véhicule en main aujourd'hui. */
-  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', SD: 'Sarah D.' };
+  /* Personne n'est attaché à une cabine : on tourne. Les initiales disent qui s'occupe du véhicule à cette étape, d'après sa case
+     au Planning ; la fiche dit s'il l'a en main ou si c'est à suivre (doing). */
+  const TEAM = { KB: 'Karim B.', TR: 'Thomas R.', LM: 'Lucas M.', SA: 'Sofiane A.', JP: 'Julien P.', MK: 'Mehdi K.', YT: 'Yanis T.', IB: 'Inès B.', SD: 'Sarah D.' };
   /* Blocage : [étiquette, titre, détail, action, message] */
   const BLOCK = {
     devis: ['Attente devis', "Devis à établir après examen à l'atelier", 'Véhicule examiné ce matin, dès 8 h. Le chiffrage part avant midi.', 'Envoyer le devis pour accord en ligne', 'Devis envoyé. Le client le valide depuis son espace.'],
     pieces: ['Attente pièces', 'Aile avant gauche en commande', 'Livraison du fournisseur annoncée jeudi matin.', 'Relancer le fournisseur', 'Fournisseur relancé. Réponse attendue avant midi.'],
     accord: ['Attente client', 'Supplément de 380 € à valider', "Ancienne réparation trouvée au ponçage, à reprendre avant l'apprêt. Lien d'accord envoyé hier à 16 h 10.", "Renvoyer le lien d'accord", "Lien d'accord renvoyé par SMS."],
   };
-  /* Véhicule : [étape, marque, modèle, plaque, client, en main, temps avant restitution, état, échéance, blocage, dossier, h vendues, h passées, commentaire]
+  /* Véhicule : [étape, marque, modèle, plaque, client, par qui, temps avant restitution, état, échéance, blocage, dossier, h vendues, h passées, commentaire]
+     Rendu aujourd'hui : le temps restant se calcule de l'heure promise (live), il reste vide ici.
      Pas de marge par dossier : la rentabilité approchée se lit par prestation, avec sa méthode, à l'écran 7.
      La dernière étape, « Restitution », réunit les véhicules terminés, prêts à rendre. */
   const FLOWS = [
@@ -596,7 +598,7 @@
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
         [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
-        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'TR', 'J-6', 'ok', 'lun. 21', '', 1243],
+        [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'LM', 'J-6', 'ok', 'lun. 21', '', 1243],
         [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
         [2, 'Audi', 'RS Q8', 'GH-116-TC', 'Flotte Altéa', 'LM', 'J-3', 'ok', 'ven. 18', '', 1239],
@@ -608,22 +610,22 @@
         [4, 'Bentley', 'Bentayga', 'FY-282-GM', 'M. Okafor', 'SA', 'J-2', 'ok', 'jeu. 17', '', 1233],
         [4, 'Porsche', 'Cayenne GTS', 'GG-609-DA', 'Groupe Étoile', 'JP', 'J-2', 'ok', 'jeu. 17', '', 1234],
         [4, 'BMW', 'X5 M', 'GH-375-RB', 'VTC Prestige', 'JP', 'J-3', 'ok', 'ven. 18', '', 1237],
-        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'SA', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, "À risque : en file d'attente pour une cabine."],
-        [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'JP', 'J-3', 'ok', 'ven. 18', '', 1225],
+        [4, 'Aston Martin', 'Vantage', 'GA-198-JS', 'M. Koenig', 'JP', 'J-2', 'warn', 'jeu. 17', '', 1224, null, null, "À risque : en file d'attente pour une cabine."],
+        [4, 'Maserati', 'Levante', 'FX-830-CV', 'Mme Tran', 'SA', 'J-3', 'ok', 'ven. 18', '', 1225],
         [5, 'Lamborghini', 'Huracán EVO', 'GB-961-MT', 'M. Elbaz', 'TR', 'J-1', 'ok', 'mer. 16', '', 1230],
         [5, 'Alpine', 'A110 S', 'GK-052-FH', 'Mme Girard', 'LM', 'J-1', 'ok', 'mer. 16', '', 1232],
         [6, 'Mercedes-AMG', 'AMG GT', 'FW-447-KX', 'M. Vasseur', 'KB', 'Retard 1 j', 'bad', 'hier', '', 1227, 19.5, 31, "En retard : reprise peinture. Restitution reportée à aujourd'hui, 17 h 30."],
-        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', 'dans 8 h', 'warn', '16 h 30', '', 1228, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
-        [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', 'dans 2 h', 'ok', '10 h 30', '', 1226],
-        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', 'dans 6 h', 'ok', '14 h 00', '', 1229, 11, 10],
+        [6, 'Jaguar', 'F-Type R', 'GC-215-YN', 'M. Garnier', 'KB', '', 'warn', '16 h 30', '', 1228, null, null, 'À risque : contrôle final à faire avant 16 h 30.'],
+        [7, 'Maserati', 'Ghibli', 'GE-674-BP', 'Mme Royer', 'SD', '', 'ok', '10 h 30', '', 1226],
+        [7, 'Audi', 'RS6 Avant', 'FV-139-HL', 'M. Haddad', 'SD', '', 'ok', '14 h 00', '', 1229, 11, 10],
       ] },
     { id: 'ppf', tab: 'PPF et films', full: 'PPF et films',
       stages: [['Réception', 2], ['Décontamination', 2], ['Découpe des films', 2], ['Pose', 2], ['Séchage et finitions', 2], ['Restitution', 3]],
       cars: [
-        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'SD', 'J-4', 'ok', 'sam. 19', '', 1222],
-        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'YT', 'J-3', 'ok', 'ven. 18', '', 1221],
-        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'YT', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19],
-        [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'YT', 'J-1', 'ok', 'mer. 16', '', 1216],
+        [0, 'Land Rover', 'Range Rover Sport', 'GM-045-TZ', 'Prestige Rent Étoile', 'IB', 'J-4', 'ok', 'sam. 19', '', 1222],
+        [2, 'Porsche', '911 GT3', 'GK-733-VD', 'M. Castelli', 'IB', 'J-3', 'ok', 'ven. 18', '', 1221],
+        [3, 'Rolls-Royce', 'Ghost', 'GL-501-AR', 'M. Brunel', 'IB', 'J-2', 'ok', 'jeu. 17', '', 1218, 32, 19],
+        [5, 'Mercedes-AMG', 'AMG SL 63', 'GH-290-QE', 'Mme Weber', 'SD', 'J-1', 'ok', 'mer. 16', '', 1216],
       ] },
     { id: 'cer', tab: 'Céramique', full: 'Céramique',
       stages: [['Réception', 2], ['Décontamination', 2], ['Polissage', 2], ['Application', 1], ['Séchage', 2], ['Restitution', 3]],
@@ -637,16 +639,18 @@
       cars: [[2, 'Porsche', 'Macan GTS', 'GJ-905-HK', 'M. Roche', 'KB', 'J-3', 'ok', 'ven. 18', '', 1214]] },
   ];
   /* Vos états (un exemple : les vôtres seront repris de votre outil), tenus à jour par les tablettes de l'Atelier :
-     sur place sans être commencé, hors du garage */
+     sur place sans être commencé, hors du garage. Sur place : [état, étiquette, depuis quand, ce qui suit] ; la bande des états
+     en tire l'attente la plus longue. Chacune de ces trois voitures a sa case aujourd'hui au Planning. */
   const SITU = {
-    1247: ['wait', 'Pas commencé', 'Sur place depuis hier, 17 h 40. Démontage à 10 h.'],
-    1246: ['wait', 'Pas commencé', 'Sur place depuis hier, 9 h 00. Devis à établir.'],
-    1222: ['wait', 'Pas commencé', "Sur place depuis 8 h 05, remis à l'équipe. Décontamination à 9 h 00."],
+    1247: ['wait', 'Pas commencé', 'depuis hier, 17 h 40', 'Démontage à 14 h.'],
+    1246: ['wait', 'Pas commencé', 'depuis hier, 9 h 00', 'Devis à établir.'],
+    1222: ['wait', 'Pas commencé', 'depuis 8 h 05', "Remis à l'équipe, décontamination à 14 h."],
     1214: ['out', 'Hors du garage', 'Jantes chez le partenaire, retour jeudi matin.'],
   };
   const DUE = { 'mer. 16': 'Mercredi 16 décembre', 'jeu. 17': 'Jeudi 17 décembre', 'ven. 18': 'Vendredi 18 décembre', 'sam. 19': 'Samedi 19 décembre', 'lun. 21': 'Lundi 21 décembre', 'mar. 22': 'Mardi 22 décembre', 'mer. 23': 'Mercredi 23 décembre' };
-  const OPEN = ['mar. 15', 'mer. 16', 'jeu. 17', 'ven. 18', 'sam. 19', 'lun. 21', 'mar. 22', 'mer. 23'];
+  const TODAY = 'mar. 15';
   const fullName = (c) => c[1] + ' ' + c[2].replace(/^(AMG|BMW) /, '');
+  const short = (c) => c[2].replace(/^(AMG|BMW) (?=[A-Z]\d)/, '');   // « G63 », « M5 »
   /* Ce que la décision du jeudi change à la G63 et à la MC20, partout où on les lit : cartes, fiches et compteurs de l'Atelier,
      restitutions du Planning. [temps avant restitution, état, échéance, commentaire] */
   const MOVED = {
@@ -660,13 +664,15 @@
     },
   };
   const live = (c) => {
-    const m = (MOVED[c[10]] || {})[thuOf()];
-    if (!m) return c;
-    const d = c.slice();
-    d[6] = m[0]; d[7] = m[1]; d[8] = m[2]; d[13] = m[3];
+    const m = (MOVED[c[10]] || {})[thuOf()], d = c.slice();
+    if (m) { d[6] = m[0]; d[7] = m[1]; d[8] = m[2]; d[13] = m[3]; }
+    else if (!c[6]) d[6] = inTime(c[8]);   // rendu aujourd'hui : « dans 2 h 18 », comme sur « Aujourd'hui »
     return d;
   };
   const carsOf = (f) => f.cars.map(live);
+  /* Ce que le Planning sait d'une voiture : sa prochaine demi-journée, et celle où elle sera prête. Posé avec les cases (section 5) :
+     une fiche de l'Atelier et le Planning ne peuvent pas dire deux choses différentes. */
+  let planOf = () => ({ next: null, ready: null });
   const START = ['35 min', '1 h 10', '50 min', '2 h 20', '25 min', '1 h 45', '40 min', '3 h 05', '1 h 20'];
 
   safe('atelier', () => {
@@ -676,19 +682,24 @@
     let flow = flowOf(), cars = carsOf(flow), open = null;   // l'onglet affiché, ses voitures, celle dont la fiche est ouverte
     /* La légende de l'en-tête et la bande des états comptent tout le garage ; le filtre compte l'onglet affiché. */
     function totals() {
-      const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 };
+      const all = { ok: 0, warn: 0, bad: 0 }, st = { wait: 0, out: 0, done: 0, run: 0 }, here = [];
       FLOWS.forEach((f) => carsOf(f).forEach((c) => {
         all[c[7]]++;
         const S = SITU[c[10]];
         st[S ? S[0] : c[0] === f.stages.length - 1 ? 'done' : 'run']++;
+        if (S && S[0] === 'wait') {
+          const p = /(\d+) h (\d+)/.exec(S[2]);
+          here.push([+p[1] * 60 + +p[2] - (/hier/.test(S[2]) ? 1440 : 0), short(c), S[2]]);
+        }
       }));
+      here.sort((a, b) => a[0] - b[0]);   // la plus ancienne d'abord
       legend.innerHTML = '<span class="ck-hs">Temps avant restitution</span>' +
         '<span class="chip">' + ico('check-circle', 'ck-ic-ok') + all.ok + " à l'heure</span>" +
         '<span class="chip chip--warn">' + ico('clock') + all.warn + ' à risque</span>' +
         '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       band.innerHTML = [
-        ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, PPF face avant, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
-        ['clock', 'Sur place, pas commencés', st.wait, 'attente 1 h 50', 'attente moyenne avant démarrage : 1 h 50'],
+        ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, rénovation des jantes, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
+        ['clock', 'Sur place, pas commencés', st.wait, here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
         ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
         ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
         ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
@@ -750,26 +761,38 @@
     }
     /* Deux durées : ce que prévoit l'atelier, et ce qui a été annoncé au client (plus large, par précaution).
        La règle de la date prudente : une demi-journée d'avance au moins sur l'heure annoncée (la 911 du fil rouge :
-       prête vers 13 h, annoncée à partir de 17 h 30). Une fin prévue la veille vers 16 h la tient largement. */
-    /* Fin réelle quand la veille ne tient pas : la M3 est peinte samedi matin, puis remontée lundi, et n'a que 1 h 30
-       d'avance (sa fiche le dit) ; la Taycan 4S est remontée lundi après la M3, finie et contrôlée mardi matin (Atelier, lundi 21) */
-    const READY = { 1244: ['lun. 21, vers 16 h', "1 h 30 d'avance seulement"], 1247: ['mar. 22, vers 12 h', "5 h 30 d'avance sur l'annonce"] };
+       prête vers 13 h, annoncée à partir de 17 h 30). La première durée se lit dans les cases du Planning (planOf) : elle ne
+       précède jamais le dernier passage qu'il affiche ; la seconde ouvre à 17 h 30, ou à l'heure dite le jour même. */
     function twoDur(c) {
-      if (READY[c[10]]) return READY[c[10]];
-      const last = c[0] === flow.stages.length - 1;
-      if (last) return ['Prête', "prête avant l'heure annoncée"];
-      if (c[7] === 'bad') return ["Aujourd'hui, vers 16 h 30", "promise hier : en retard sur l'annonce"];
-      if (!/^J-/.test(c[6])) return ["Aujourd'hui, vers 16 h", c[7] === 'warn' ? "30 min d'avance seulement" : "en avance sur l'heure annoncée"];
-      const i = OPEN.indexOf(c[8]);
-      if (c[7] === 'warn') return [c[8] + ', vers 17 h', "30 min d'avance seulement"];
-      return [(i > 1 ? OPEN[i - 1] : "Aujourd'hui") + ', vers 16 h', "une demi-journée d'avance au moins sur l'annonce"];
+      if (c[0] === flow.stages.length - 1) return ['Prête', "prête avant l'heure annoncée"];
+      const r = planOf(c).ready;
+      if (!r) return ['À caler', 'pas de passage en cabine jeudi'];
+      const p = /^(\d+) h (\d+)/.exec(c[8]);
+      if (p) r[1] = Math.min(r[1], Math.floor((+p[1] * 60 + +p[2] - 30) / 60));   // rendue aujourd'hui : prête une demi-heure avant, au plus tard
+      const at = (r[0] === TODAY ? "Aujourd'hui" : r[0]) + ', vers ' + r[1] + ' h';
+      if (c[7] === 'bad') return [at, "promise hier : en retard sur l'annonce"];
+      const left = r[0] === (p ? TODAY : c[8]) ? (p ? +p[1] * 60 + +p[2] : 1050) - r[1] * 60 : 1440;   // avance, en minutes
+      return [at, left < 60 ? left + " min d'avance seulement"
+        : left < 240 ? Math.floor(left / 60) + ' h ' + String(left % 60).padStart(2, '0') + " d'avance seulement"
+        : (c[7] === 'warn' ? "si l'un des peintres accepte : " : '') + (left < 1440 ? "une demi-journée d'avance sur l'annonce" : "une journée d'avance au moins sur l'annonce")];
+    }
+    /* Qui a la voiture en main à cette heure-ci, d'après sa case du jour au Planning : une personne n'est « en cours » que sur une
+       voiture à la fois, le reste est à suivre, et l'on dit quand. Quand la case dit autre chose que l'étape (le DBX est poli,
+       son application est prévue cet après-midi), c'est elle qu'on écrit. */
+    function doing(c) {
+      const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
+      if (S && S[0] === 'wait') return 'pas commencé';
+      const what = c[9] ? 'bloqué' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'prête à rendre'
+        : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
+        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
+      return TEAM[c[5]] + ' · ' + what;
     }
     function sheet(c, from) {
       const st = flow.stages, k = c[0], B = c[9] ? BLOCK[c[9]] : null, fg = figures(c), S = SITU[c[10]], D2 = twoDur(c);
       const due = DUE[c[8]] ? DUE[c[8]] + ', à partir de 17 h 30' : c[8] === 'hier' ? 'Lundi 14 décembre, à partir de 17 h 30' : "Aujourd'hui, " + c[8];
       const left = st.length - 1 - k;
       const note = c[13] || ("À l'heure : " + (left > 1 ? left + ' étapes restantes' : left === 1 ? 'une étape restante' : 'véhicule prêt') + ', marge de sécurité tenue.');
-      const start = S ? S[2] : START[(c[10] * 7) % START.length] + ' sur place avant la première étape';
+      const start = !S ? START[(c[10] * 7) % START.length] + ' avant la première étape' : S[3] ? S[2].charAt(0).toUpperCase() + S[2].slice(1) + '. ' + S[3] : S[2];
       open = c;
       const sent = done('voiture|' + c[10]);
       ov.open(
@@ -779,10 +802,10 @@
         '<div class="ck-dr-box"><div class="ck-dr-eta"><div><span>Annoncée au client</span><b>' + t(due) + '</b></div>' + pill(c[7], c[6], true) + '</div>' +
         '<div class="ck-dr-k ck-dr-k--top"><span>Prête côté atelier</span><b>' + t(D2[0]) + '</b></div>' +
         '<p class="ck-dr-sub">' + t(D2[1]) + '</p>' +
-        '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente avant démarrage') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
+        '<div class="ck-dr-k"><span>' + (S && S[0] === 'out' ? 'Hors du garage' : 'Attente sur place') + '</span><span class="ck-dr-m">' + t(start) + '</span></div>' +
         '<p class="ck-dr-k ck-dr-k--note"><span>' + t(note) + '</span></p></div>' +
         '<ol class="ck-steps">' + st.map((s, j) => '<li class="' + (j < k ? 'done' : j === k ? 'now' : '') + '">' + esc(s[0]) +
-          '<span>' + (j < k ? 'terminé' : j === k ? (S && S[0] === 'wait' ? 'pas commencé' : TEAM[c[5]] + N + (B ? '· bloqué' : S && S[0] === 'out' ? '· partenaire' : '· en cours')) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
+          '<span>' + (j < k ? 'terminé' : j === k ? t(doing(c)) : j === st.length - 1 ? t(c[8] === 'hier' ? '17 h 30' : c[8]) : '') + '</span></li>').join('') + '</ol>' +
         '<div class="ck-dr-box" data-only="direction">' + (c[9] === 'devis'
           ? '<div class="ck-dr-k"><span>Heures vendues</span><b>À chiffrer</b></div>'
           : '<div class="ck-dr-k"><span>Heures passées / vendues</span><b>' + dec(fg[1]) + N + 'h / ' + dec(fg[0]) + N + 'h</b></div>' +
@@ -1103,37 +1126,43 @@
   safe('planning', () => {
     const root = screen(5), plan = $('#ck-plan'), sug = $('#ck-sug'), chip = $('#ck-plan-chip');
     const DAYS = [['lun. 14', 'hier', 'past'], ['mar. 15', "aujourd'hui", 'today'], ['mer. 16', 'demain', ''], ['jeu. 17', 'J+2', ''], ['ven. 18', 'J+3', ''], ['sam. 19', 'J+4', '']];
-    /* Ligne : [poste, rôle, charge de la semaine, 6 cellules, marque].
-       Charge : une valeur, ou trois quand la décision du jeudi la change : [à prendre, créneau du soir proposé, restitutions reportées].
+    /* Ligne : [poste, rôle, 6 cellules, marque].
        Marque : le véhicule sans passage le jeudi (cabines) ; 'soir' (peintres à qui le passage du soir est proposé) ;
-       'rem' (remontage de la G63 le vendredi matin, si le passage du soir est accepté).
-       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail.
+       'rem' (remontage de la G63 le vendredi matin, si le passage du soir est accepté) ; 'rend' (restitutions du vendredi) ;
+       'fine' (le marbre se réserve à la journée : une ligne de texte lui suffit).
+       Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail ;
+       '@' ouvre une précision, au survol : les voitures d'un contrôle, un travail court. planOf la lit comme le reste.
+       Deux voitures dans une journée entière : la première le matin, la seconde l'après-midi.
        Personne n'est attaché à une cabine : les peintres tournent d'un jour à l'autre, et le planning dit qui est où ce jour-là
        (aujourd'hui, Sofiane A. en cabine 1 avec la Roma et la Bentayga, Julien P. en cabine 2, comme dans « Vos états »).
        Thomas R. et Mehdi K. reçoivent la 911 selon le créneau choisi dans Devis Express : leurs cellules sont calculées (voir fil()).
-       Un rôle par personne, le même que dans l'Atelier. Le chef d'atelier (devis après examen, remontages, contrôles signés)
-       et l'accueil (dépôts, restitutions, rendez-vous des comptes) ont leur ligne et leur charge : les dépôts, les restitutions,
-       la démo, la visite et le bilan sont ceux que citent « Vos états », les restitutions du bas et « Comptes ».
-       Cabines : 12 passages pour 11 demi-journées (cabine 1), 11 pour 10 (cabine 2). Le passage du soir ajoute une demi-journée
-       à la cabine 1 ; un véhicule reporté sort du compte. Karim B. : 10 demi-journées prises sur 11, 11 avec le remontage de la G63.
+       Un rôle par personne, le même que dans l'Atelier : Inès B. découpe et pose les films, Yanis T. polit, applique la céramique
+       et lave. Le chef d'atelier (devis après examen, remontages, contrôles signés) et l'accueil (dépôts, restitutions, rendez-vous
+       des comptes) ont leur ligne et leur charge : les dépôts, les restitutions, la visite et le bilan sont ceux que citent « Vos
+       états », les restitutions du bas et « Comptes ». Une voiture à l'heure est contrôlée au plus tard le matin du jour promis :
+       c'est la demi-journée d'avance que lit sa fiche.
+       Charge : elle se compte sur les cases (load), demi-journées prises sur demi-journées travaillées ; un repos, une cabine fermée
+       n'en font pas partie. Jeudi, un véhicule sans passage compte en plus : 12 passages pour 11 demi-journées en cabine 1, 11 pour
+       10 en cabine 2. Le passage du soir ouvre une demi-journée de plus en cabine 1 ; un véhicule reporté sort du compte.
        Marbre : deux jours pris sur six, pour le Range Rover. La F8 n'y passe pas : son aile se remplace au poste de tôlerie. */
     const ROWS = [
-      ['Cabine 1', 'Peinture', ['109 %', '100 %', '100 %'], ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
-      ['Cabine 2', 'Peinture', ['110 %', '100 %', '100 %'], ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
-      ['Marbre', 'Redressage', '33 %', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre']],
-      ['Thomas R.', 'Carrossier', '96 %', 'TR'],
-      ['Lucas M.', 'Carrossier', '88 %', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'Range Rover/A110 S', '=F8 Tributo|pièces reçues', '=DB11|démontage', '=-Repos']],
-      ['Mehdi K.', 'Préparateur peinture', '92 %', 'MK'],
-      ['Sofiane A.', 'Peintre, cabine du jour', '100 %', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
-      ['Julien P.', 'Peintre, cabine du jour', '100 %', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
-      ['Karim B.', "Chef d'atelier", ['91 %', '100 %', '91 %'], ['AMG GT|contrôle/2 contrôles', 'DB11, AMG GT/F-Type R|contrôle', '=Roma|remontage, contrôle', 'Macan GTS|remontage/4 contrôles', '-Libre/5 contrôles', '3 contrôles/-Repos'], 'rem'],
-      ['Yanis T.', 'Préparateur esthétique', '94 %', ['AMG SL 63|pose/Purosangue|polissage', 'Range Rover Sport/911 GT3|découpe', '911 GT3|pose/BMW M5|application', '=Range Rover Sport|découpe, pose', '=Range Rover Sport|pose', '2 lavages|essentiels/-Repos']],
-      ['Sarah D.', 'Responsable du garage', '98 %', ['2 dépôts/2 restitutions', '3 dépôts/4 restitutions', '-Repos/6 restitutions', 'Démo à 11 h|Garage du Parc/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
+      ['Cabine 1', 'Peinture', ['Huracán EVO/AMG GT|reprise', 'Roma/Bentayga', 'Vantage/911 Turbo S', 'Model S/RS Q8', 'F8 Tributo/Range Rover', 'BMW M3/-Fermée'], 'G63'],
+      ['Cabine 2', 'Peinture', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
+      ['Marbre', 'Redressage', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre'], 'fine'],
+      ['Thomas R.', 'Carrossier', 'TR'],
+      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
+      ['Mehdi K.', 'Préparateur peinture', 'MK'],
+      ['Sofiane A.', 'Peintre, cabine du jour', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
+      ['Julien P.', 'Peintre, cabine du jour', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
+      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@Examen de la DB11 pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS|remontage', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
+      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', "=Purosangue, DBX|application@Purosangue le matin, DBX l'après-midi ; BMW M4, lavage essentiel", 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
+      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@Range Rover Sport, décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@Range Rover Sport, finitions/-Repos']],
+      ['Sarah D.', 'Responsable du garage', ['4 dépôts@DB11, BMW M3, Urus, Taycan 4S/2 restitutions', '3 dépôts@Range Rover Velar, Porsche Cayenne Coupé, BMW M4/4 restitutions', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
     const BASE = {
-      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['Taycan 4S|démontage', 'G63|tôlerie'], ['G63|tôlerie', 'Huracán EVO|finitions'], ['-Libre', 'BMW M3|tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
+      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
       MK: [['Roma', 'Bentayga'], ['911 Turbo S', 'Model S'], ['~MC20|accord client', 'RS Q8'], ['G63', 'MC20'], ['Range Rover', 'BMW M3'], ['-Libre', '-Repos']],
     };
 
@@ -1173,6 +1202,38 @@
       const a = F.cells[who][i + ':0'] || pair[0], b = F.cells[who][i + ':1'] || pair[1];
       return a === b ? '=' + a : a + '/' + b;
     });
+    const weekOf = (F) => ROWS.map((r) => typeof r[2] === 'string' ? cellsOf(r[2], F) : r[2]);
+    const halves = (cell) => cell[0] === '=' ? [cell.slice(1), cell.slice(1)] : cell.split('/');
+    /* Charge d'une ligne : [demi-journées prises, demi-journées travaillées], comptées sur ses cases : quand la 911 change de semaine,
+       elle suit. La décision du jeudi y ajoute ce qu'elle change : le véhicule de trop, la demi-journée du soir, le remontage de la G63. */
+    function load(r, cells) {
+      const v = thuOf(), eve = r[3] === 'G63' || r[3] === 'MC20', soir = v === 'soir' && (r[3] === 'G63' || r[3] === 'rem');
+      const h = [].concat.apply([], cells.map(halves)).filter((x) => !/^-(Repos|Fermée)/.test(x));
+      return [h.filter((x) => x[0] !== '-').length + (soir || (eve && !v) ? 1 : 0), h.length + (soir && eve ? 1 : 0)];
+    }
+
+    /* Une voiture au Planning, pour sa fiche de l'Atelier. Demi-journées comptées de 0 (lundi matin) à 11 (samedi après-midi).
+       next : la première à partir de ce matin, chez une personne ou en cabine (le marbre porte la voiture, pas la personne).
+       ready : la fin de la dernière où elle figure, 13 h ou 17 h ; après la cabine, la céramique ou la pose, une demi-journée de plus
+       (séchage, finitions). Rien tant que la G63 et la MC20 n'ont pas de passage en cabine.
+       Semaine 52, que cette semaine-ci ne montre pas : la M3 est peinte samedi matin et remontée lundi, elle n'a que 1 h 30 d'avance
+       (sa fiche le dit) ; la Taycan 4S passe après elle, finie et contrôlée mardi matin (Atelier, lundi 21) ; la DB11 est démontée
+       vendredi ; la G63 et la MC20, une fois reportées. */
+    const SUITE = { 1244: ['lun. 21', 16], 1247: ['mar. 22', 13], 1246: ['mer. 23', 13], 1235: ['lun. 21', 17], 1238: ['mar. 22', 17] };
+    planOf = (c) => {
+      const v = thuOf(), late = MOVED[c[10]];
+      let next = null, last = v === 'soir' && c[10] === 1235 ? 8 : -1;   // G63 : remontée vendredi matin
+      weekOf(fil()).forEach((cells, i) => cells.forEach((cell, d) => halves(cell).forEach((h, j) => {
+        const p = h.replace(/^[*~-]/, '').split('@'), q = p[0].split('|'), k = d * 2 + j;
+        let names = q[0].split(', ');
+        if (cell[0] === '=' && names[1]) names = [names[j]];
+        if (!names.concat((p[1] || '').split(', ')).some((x) => x === c[2] || x === short(c))) return;
+        if (k > 1 && ROWS[i][1] !== 'Redressage' && (!next || k < next.k)) next = { k: k, day: DAYS[d][0], what: q[1] || '' };
+        last = Math.max(last, k + (ROWS[i][1] === 'Peinture' || /\b(application|pose)\b/.test(q[1] || '') ? 1 : 0));
+      })));
+      const far = SUITE[c[10]] && !(late && v === 'soir' && c[10] === 1235);
+      return { next: next, ready: late && !v ? null : far ? SUITE[c[10]].slice() : last < 0 ? null : [DAYS[last >> 1][0], last & 1 ? 17 : 13] };
+    };
 
     /* Restitutions : [nombre, [état, texte]…]. Hier et aujourd'hui sont écrits ; la suite se compte sur les voitures de l'Atelier
        (carsOf), et suit donc la décision du jeudi. Une restitution reportée sort du compte du jour où elle était promise et y
@@ -1181,7 +1242,6 @@
       [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
       [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
-    const short = (c) => c[2].replace(/^(AMG|BMW) (?=[A-Z]\d)/, '');   // « G63 », « M5 »
     function lanes(i) {
       if (MON_TUE[i]) return MON_TUE[i];
       const day = DAYS[i][0], all = [].concat.apply([], FLOWS.map((f) => f.cars)), out = [];
@@ -1200,7 +1260,7 @@
     const many = (n) => n + ' restitution' + (n > 1 ? 's' : '');
     /* wait : en attente d'une réponse ; gone : reportée, client prévenu. Ni l'un ni l'autre n'est une alerte : encre neutre. */
     const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
-    let F = fil();
+    let F = fil(), week = weekOf(F);
     const lane = (i) => {
       const l = lanes(i);
       const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
@@ -1214,8 +1274,8 @@
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
-      const p = s.split('|');
-      return '<span class="ck-b' + cls + '">' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
+      const x = s.split('@'), p = x[0].split('|');
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' title="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
     /* Mode lecture : le planning montre les postes et une fenêtre de jours qui se suivent (un seul sur téléphone, trois ou
@@ -1265,17 +1325,16 @@
     }
     /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. */
     function build() {
-      F = fil();
+      F = fil(); week = weekOf(F);
       let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
         DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
           (i === 3 ? '<span data-thu></span>' : '') + '</div>').join('');
       ROWS.forEach((r, k) => {
-        const cells = typeof r[3] === 'string' ? cellsOf(r[3], F) : r[3];
-        h += '<div class="ck-res"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
-        cells.forEach((c, i) => {
-          const eve = i === 3 && (r[4] === 'G63' || r[4] === 'MC20'), full = c[0] === '=';
+        h += '<div class="ck-res' + (r[3] === 'fine' ? ' ck-res--fine' : '') + '"><div class="ck-res-t">' + esc(r[0]) + '<span data-load="' + k + '"></span></div><small>' + t(r[1]) + '</small><div class="meter" data-meter="' + k + '"><i></i></div></div>';
+        week[k].forEach((c, i) => {
+          const eve = i === 3 && (r[3] === 'G63' || r[3] === 'MC20'), full = c[0] === '=';
           const parts = full ? [c.slice(1)] : c.split('/');
-          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[4] + '"' : '') + '>' +
+          h += '<div class="ck-cell' + (DAYS[i][2] ? ' is-' + DAYS[i][2] : '') + (eve ? ' ck-cell--eve' : '') + '"' + (eve ? ' data-eve="' + r[3] + '"' : '') + '>' +
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
@@ -1294,7 +1353,7 @@
       /* Peintres : le passage du soir leur est proposé à tous les deux, quelle que soit leur cabine ce jour-là.
          Un second bloc, au contour, dit l'horaire et « proposé » ; leur charge ne bouge pas tant qu'aucun n'a répondu. */
       ROWS.forEach((r, k) => {
-        if (r[4] !== 'soir') return;
+        if (r[3] !== 'soir') return;
         const cell = $$('.ck-cell', plan)[k * 6 + 3], x = document.createElement('span');
         cell.classList.add('ck-cell--ask');
         x.className = 'ck-b ck-b--if ck-b--ask';
@@ -1317,7 +1376,7 @@
       report: ['n', 'Cabines 100 %', 'check', 'Jeudi : cabines à 100 %', 'check-circle'],
     };
     function apply(v, animate) {
-      const T = THU5[v], li = v === 'soir' ? 1 : v ? 2 : 0;
+      const T = THU5[v];
       shown = v;
       plan.classList.toggle('is-eve', v === 'soir');
       const k = TIPS[5] ? TIPS[5].scale() : 1;
@@ -1350,19 +1409,20 @@
         }
       });
       ROWS.forEach((r, i) => {
-        const txt = Array.isArray(r[2]) ? r[2][li] : r[2], over = parseInt(txt, 10) > 100;
+        const L = load(r, week[i]), pct = Math.round(L[0] / L[1] * 100);
         const el = $('[data-load="' + i + '"]', plan), m = $('[data-meter="' + i + '"]', plan);
-        el.textContent = fr(txt); el.classList.toggle('is-over', over);
-        m.classList.toggle('is-over', over);
-        m.firstElementChild.style.width = Math.min(100, parseInt(txt, 10)) + '%';
+        el.textContent = pct + N + '%'; el.classList.toggle('is-over', pct > 100);
+        el.title = fr(L[0] + ' demi-journées prises sur ' + L[1]);
+        m.classList.toggle('is-over', pct > 100);
+        m.firstElementChild.style.width = Math.min(100, pct) + '%';
         /* Le remontage de la G63, vendredi matin : il n'apparaît que si le passage du soir est proposé */
-        if (r[4] === 'rem') {
+        if (r[3] === 'rem') {
           const b = $('.ck-b', $$('.ck-cell', plan)[i * 6 + 4]);
           b.className = 'ck-b ' + (v === 'soir' ? 'ck-b--if' : 'ck-b--off');
           b.innerHTML = v === 'soir' ? '<span>G63</span><small>remontage</small>' : '<span>Libre</span>';
         }
         /* L'accueil rend, vendredi après-midi, ce qui n'a pas été reporté */
-        if (r[4] === 'rend') $$('.ck-b', $$('.ck-cell', plan)[i * 6 + 4])[1].firstElementChild.textContent = many(lanes(4)[0]);
+        if (r[3] === 'rend') $$('.ck-b', $$('.ck-cell', plan)[i * 6 + 4])[1].firstElementChild.textContent = many(lanes(4)[0]);
       });
       $('[data-thu]', plan).innerHTML = state(T[0], T[1], T[2]);
       chip.className = 'chip' + (v ? '' : ' chip--bad');
@@ -1430,7 +1490,7 @@
           ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', 'Direction', 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
           ['Reflet Auto', 'Toulouse', 'Première réservation', 4, 'n', 'Partager la page de réservation', 'Sarah D.', 'Partager', 'Lien de réservation envoyé à Reflet Auto, prêt à publier.'],
-          ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Démo jeudi à 11 h', 'Sarah D.', 'Rappeler', 'Rappel de démo envoyé à Garage du Parc.'],
+          ['Garage du Parc', 'Strasbourg', 'Démo', 2, 'n', 'Date de démo à confirmer', 'Sarah D.', 'Rappeler', 'Rappel envoyé à Garage du Parc : date de démo à confirmer.'],
           ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Qualifier, proposer une démo', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Nord Covering.'],
         ],
         inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage partenaire', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
@@ -1452,7 +1512,7 @@
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
           ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
-          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Proposer la grille loueur', 'Sarah D.', 'Envoyer', 'Grille loueur envoyée à Rive Gauche Leasing.'],
+          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Grille loueur à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
           ['Monceau Conciergerie', 'Conciergerie', 'Rendez-vous', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
           ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Qualifier la demande', 'Sarah D.', 'Qualifier', 'Questionnaire de qualification envoyé à Seine Ouest Mobilité.'],
