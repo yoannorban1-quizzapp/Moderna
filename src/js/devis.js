@@ -57,11 +57,11 @@
   const digits = (v) => v.replace(/\D/g, '').length;
   /* amène un élément au-dessus du fondu bas de son écran : seul le corps défile, le bouton principal ne bouge pas.
      Dans le lecteur le téléphone est réduit : les mesures sont à l'échelle k, le défilement ne l'est pas */
-  const above = (el) => {
+  const above = (el, gap) => {
     const body = el.closest('.m-body');
     if (!body) return;
     const r = body.getBoundingClientRect(), k = r.height / body.offsetHeight || 1;
-    const over = (el.getBoundingClientRect().bottom - r.bottom) / k + 30;
+    const over = (el.getBoundingClientRect().bottom - r.bottom) / k + (gap || 30);
     if (over > 0) body.scrollBy({ top: over, behavior: reduced() ? 'auto' : 'smooth' });
   };
   /* champ à compléter : le message s'affiche sous les champs, le champ est désigné et reçoit le focus */
@@ -79,7 +79,7 @@
   if (s1) {
     const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
     const slots = $$('.dv-ppf-slot', s1);
-    const nom = $('#dv-ppf-nom', s1), tel = $('#dv-ppf-tel', s1), err = $('#dv-ppf-err', s1);
+    const nom = $('#dv-ppf-nom', s1), tel = $('#dv-ppf-tel', s1), err = $('#dv-ppf-err', s1), go = $('#dv-ppf-go', s1);
     const pick = (b) => slots.forEach((x) => radio(x, x === b));
     // l'encart ouvert remonte au-dessus du fondu bas de la page, bouton « Demander » compris
     const reveal = () => {
@@ -93,7 +93,10 @@
       box.hidden = !on;
       if (on) MO.later(reveal, 40);
     };
-    const reset = () => { open(false); ask.hidden = false; ok.hidden = true; pick(slots[0]); accept(err, [nom, tel]); };
+    /* demande partie : le créneau et les champs restent où ils sont, inertes, et la confirmation prend la place du bouton.
+       Rien ne remonte sous le doigt : un appui de plus au même endroit tombe sur un texte */
+    const sent = (on) => { ask.toggleAttribute('inert', on); go.hidden = on; ok.hidden = !on; };
+    const reset = () => { open(false); sent(false); pick(slots[0]); accept(err, [nom, tel]); };
     $('#dv-call', s1).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     $('#dv-menu-btn', s1).addEventListener('click', () => MO.toast('<span class="dv-toast">Menu' + NB + ': les 7 prestations Modena</span>'));
@@ -106,8 +109,8 @@
       const b = e.target.closest('.dv-ppf-slot');
       if (b) pick(b);
     });
-    /* la demande partie, l'encart raccourcit et la carte « Estimation sur photos » remonte sous le doigt :
-       un second appui rapide (double toucher, double clic) n'ouvre pas l'estimation */
+    /* sur l'ordinateur l'encart se réduit à la confirmation et la carte « Estimation sur photos » remonte sous le pointeur :
+       un second appui rapide (double clic) n'ouvre pas l'estimation */
     let askedAt = 0;
     s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
     /* la demande ne part pas sans un nom et un mobile : c'est par SMS que l'atelier confirme */
@@ -120,11 +123,11 @@
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
       $('#dv-ppf-num', s1).textContent = tel.value.trim().replace(/ /g, NB);
-      ask.hidden = true;
-      ok.hidden = false;
-      ok.focus();
+      sent(true);
+      ok.focus({ preventScroll: true });
+      above(ok, 22); // un peu plus haute que le bouton : on ne défile que si le fondu la touche
     };
-    $('#dv-ppf-go', s1).addEventListener('click', send);
+    go.addEventListener('click', send);
     [nom, tel].forEach((f) => {
       f.addEventListener('input', () => accept(err, [f]));
       // Entrée dans un champ envoie la demande, comme le bouton

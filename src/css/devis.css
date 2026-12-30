@@ -91,6 +91,10 @@
 .dv-ppf-ok{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;color:var(--text-2);outline:none}
 .dv-ppf-ok .i{flex:none;margin-top:2px;color:var(--ok)}
 .dv-ppf-ok b{font-weight:600;color:var(--text)}
+/* demande partie : le formulaire reste en place, éteint, et la confirmation prend la place du bouton ; rien ne vient sous le doigt.
+   Sur l'ordinateur, mise en page gelée, l'encart se réduit à la confirmation. */
+.dv-ppf-ask[inert]{opacity:.55;pointer-events:none}
+#app[data-size="w"] .dv-ppf-ask[inert]{display:none}
 .dv-addr{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:var(--r-l);font-size:13px;line-height:1.45;color:var(--text-2)}
 .dv-addr b{font-weight:600;color:var(--text)}
 .dv-addr .i{margin-top:1px;color:var(--text)}
@@ -473,7 +477,7 @@
   .dv-ticket-rows div{padding:4px 0 5px}
   .dv-ticket-cd{flex:none;padding:6px 11px}
   .dv-ticket-opts{display:contents} /* le lieu et les options prennent la place qui reste à côté du délai */
-  .dv-refnote{text-wrap:pretty}
+  .dv-refnote,.dv-err{text-wrap:pretty}
 }
 
 /* ---------- petit téléphone ---------- */
