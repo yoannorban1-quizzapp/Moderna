@@ -492,6 +492,8 @@
   .ec-pay-detail{line-height:1.3}
   .ec-methods button{height:44px}
   .ec-imprint{margin-top:-3px}
+  /* paiement reçu : « Payer » ne transparaît plus sous « Continuer », que la petite hauteur amène au même endroit */
+  .ec-resti:has(.ec-paid.on)>.m-cta{visibility:hidden;transition:visibility 0s linear .3s}
   /* 6 : le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
   .ec-remise .m-body{gap:9px;padding-bottom:10px}
   .ec-ba{aspect-ratio:auto;height:160px}
@@ -538,8 +540,9 @@
   .ec-eta-ico{width:30px;height:30px}
   .ec-nowphoto{height:76px}
   .ec-now .btn--sm{--z:-3px 0;height:40px}
-  /* 3 : la plaquette profite de la place qui reste */
+  /* 3 : la plaquette profite de la place qui reste ; la venue confirmée tient sans défiler */
   .ec-plaq-card{width:84px;height:112px}
+  .ec-rdv{gap:4px;padding:12px 14px}
   /* 4 : les montants passent sur une rangée */
   .ec-sup .m-body{gap:8px}
   .ec-bubble{font-size:13.500px;line-height:1.4}
@@ -561,7 +564,7 @@
   .ec-avis .m-body{gap:8px;padding-bottom:8px}
   .ec-rate{gap:5px}
   .ec-rate .m-title{font-size:22px}
-  .ec-review{height:62px;padding:7px 13px}
+  .ec-review{height:64px;padding:7px 13px}
   .ec-cert{padding:10px 16px 11px}
   .ec-cert-main{gap:1px}
   .ec-cert-t{font-size:18px;line-height:1.25}
@@ -605,7 +608,7 @@
   .ec-place{order:1}
   /* 7 */
   .ec-avis .m-body{gap:7px}
-  .ec-review{height:58px;padding-top:5px}
+  .ec-review{padding-top:5px}
   /* 6 */
   .ec-remise .m-body{gap:7px}
   .ec-ba{height:108px}
@@ -690,13 +693,18 @@
   .ec-qc-dots{display:flex}
   .ec-pv{gap:4px;padding:7px 14px 10px}
   .ec-sign{height:60px}
-  /* 7 */
-  .ec-rate{gap:4px}
-  .ec-rate .m-title{font-size:21px}
-  .ec-review{height:54px;padding:6px 13px}
-  .ec-cert{padding:9px 16px 10px}
-  .ec-seal{width:52px;height:52px}
-  .ec-seal svg{width:29px;height:27px}
+  /* 7 : la question et ses étoiles sur une rangée, la mention choisie dessous ; au certificat, le geste suit la voiture.
+     Le rappel d'entretien dépasse assez pour s'annoncer */
+  .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+  .ec-rate>*{grid-column:1/-1}
+  .ec-rate .m-title{grid-column:1;font-size:20px}
+  .ec-stars{position:relative;grid-area:1/2;margin-right:-4px}
+  .ec-stars-l{position:absolute;top:100%;right:4px;margin:3px 0 0;line-height:16px}
+  .ec-cert{position:relative;padding:9px 16px 10px}
+  .ec-cert-main{flex:1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 12px}
+  .ec-cert-main>:not(.ec-cert-specs,.ec-link){flex:0 0 100%}
+  .ec-seal{position:absolute;top:9px;right:14px;width:40px;height:40px}
+  .ec-seal svg{width:23px;height:21px}
 }
 
 /* ---------- 5. Téléphone couché : 440 × 312 ; les feuilles prennent toute la hauteur, les questions à Sarah tiennent sur une rangée qui glisse ---------- */
