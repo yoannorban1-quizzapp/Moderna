@@ -554,7 +554,7 @@
 @container dv (max-height:560px) and (min-width:420px){
   .m-top{min-height:44px;padding-top:3px;padding-bottom:3px}
   .m-cta{flex-direction:row-reverse}
-  .m-cta .btn--lg{height:48px}
+  .m-cta .btn--lg{height:48px;padding-inline:16px}
   .m-body{gap:9px;padding-bottom:8px}
   .m-title{font-size:24px}
 
@@ -574,7 +574,7 @@
   .dv-idcard>.dv-studio{width:156px;height:clamp(52px,100cqh - 394px,124px)}
   .dv-paint p>span{text-wrap:balance}
   .dv-s2 .m-cta{gap:8px;padding-bottom:10px}
-  #dv-replate{width:auto;height:48px;flex:none}
+  #dv-replate{width:auto;height:48px;flex:none;padding-inline:10px}
 
   /* 3 · le schéma garde 300 px de long (en dessous, une zone passe sous 44 px) et profite de la hauteur s'il y en a ;
          les quatre types sur une seule rangée, la note à côté du surtitre */
@@ -629,7 +629,7 @@
   .dv-s6 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 152px;align-content:start;gap:13px 12px}
   .dv-s6 .m-title,.dv-pay,.dv-id,.dv-optsbox{grid-column:1/-1}
   .dv-when{gap:10px}
-  .dv-when .dv-place{font-size:12.500px}
+  .dv-when .dv-place{font-size:12.500px;text-wrap:balance}
   .dv-days,.dv-slots{gap:4px}
   .dv-day{padding:7px 0 8px}
   .dv-slot{height:46px;font-size:13.500px}
@@ -646,7 +646,8 @@
   .dv-ticket-rows div+div{border-top:0}
   .dv-ticket-rows div:nth-child(n+3){border-top:1px solid var(--line)}
   .dv-ticket-rows dd{text-align:left}
-  .dv-s7 .m-cta .btn--ghost{width:136px;height:48px;flex:none;padding:0 10px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
+  .dv-s7 .m-cta .btn--primary{flex:1 1 0;width:auto}
+  .dv-s7 .m-cta .btn--ghost{flex:0 1 136px;width:auto;min-width:0;height:48px;padding:0 10px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
 }
 /* couché, barre du navigateur affichée : les écrans 1 à 4 tiennent encore une vingtaine de pixels plus bas */
 @container dv (max-height:477px) and (min-width:420px){
