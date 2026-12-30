@@ -337,10 +337,15 @@
     // « Prenez rendez-vous à l'atelier » répond : le téléphone et les horaires, ceux du site public
     $('#dv-visit', s5).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">Rendez-vous au 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
+    /* ouvert, le détail remonte en haut de l'écran, au plus loin que la page le permet : il se lit en entier là où il tient, et
+       s'ouvre sur son titre là où il est plus haut que l'écran (téléphone couché) */
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);
-      MO.later(() => body.scrollTo({ top: body.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' }), 40);
+      MO.later(() => {
+        const r = body.getBoundingClientRect(), k = r.height / body.offsetHeight || 1;
+        body.scrollBy({ top: (detail.getBoundingClientRect().top - r.top) / k - 8, behavior: reduced() ? 'auto' : 'smooth' });
+      }, 40);
     });
   }
 
