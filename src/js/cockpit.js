@@ -586,9 +586,9 @@
       }
       notif.remove(); notif = null;
     };
-    /* Un message est déjà affiché (décision, changement de vue) : la notification attend qu'il soit parti */
+    /* Un message est déjà affiché (décision, changement de vue), ou le contrat est ouvert : la notification attend qu'il soit parti */
     function arrive() {
-      if ($('.device.is-on .toast')) { MO.later(arrive, 300); return; }
+      if (ov.isOpen() || $('.device.is-on .toast')) { MO.later(arrive, 300); return; }
       notif = document.createElement('button');
       notif.type = 'button'; notif.className = 'ck-notif'; notif.dataset.go = 'cockpit-4';
       notif.innerHTML = '<span class="ck-fi">' + ico('zap') + '</span><b>Nouveau devis web</b><span>Porsche 911 Carrera S</span><span class="ck-notif-x">' + t('· 1 850 – 2 150 €') + '</span><time>' + t('il y a 2 min') + '</time>';
