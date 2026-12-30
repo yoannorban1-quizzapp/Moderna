@@ -199,7 +199,7 @@
 .ec-ph-by{font-size:12px;line-height:1.35}
 .ec-nowphoto .shot-tag{z-index:2}
 
-.ec-lb{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px 20px;background:rgba(8,8,10,.66);color:var(--text);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.ec-lb{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;gap:16px;padding:24px 20px;background:rgba(8,8,10,.66);color:var(--text);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
 .ec-lb.on{opacity:1;visibility:visible;transition:opacity .25s ease}
 .ec-lb-x{position:absolute;right:16px;top:14px}
 .ec-lb-photo{position:relative;width:100%;border-radius:var(--r-l);overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
@@ -227,7 +227,6 @@
 .ec-why-t{font:400 20px/1.3 var(--f-display);text-wrap:balance}
 .ec-why p{font-size:13.500px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
 .ec-visit{gap:10px}
-.ec-sec-sub{font-size:12.500px;font-weight:400;color:var(--text-2);white-space:nowrap}
 .ec-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ec-hour-note{display:flex;align-items:flex-start;gap:7px;min-height:36px;font-size:12.500px;line-height:1.4;color:var(--text-2)}
 .ec-hour-note .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--ok)}
@@ -308,7 +307,6 @@
 .ec-slot.on,.ec-hour.on{border-color:transparent;background:var(--cta-fill,var(--text));color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 22px -12px rgba(0,0,0,.6)}
 .ec-ready{display:flex;align-items:center;gap:6px;font-size:12.500px;color:var(--text-2)}
 .ec-ready .ec-link{margin-left:2px}
-.ec-ready .ec-link[hidden]{display:none}
 .ec-place{display:flex;align-items:center;gap:12px}
 .ec-place .ico{background:var(--surface);border:1px solid var(--edge);box-shadow:var(--rim),var(--shadow-s)}
 .ec-pay{display:flex;flex-direction:column;gap:12px}
@@ -325,7 +323,7 @@
 .ec-paybtn.is-busy{pointer-events:none;opacity:.82}
 .ec-paybtn.is-busy>svg{display:none}
 .ec-paybtn.is-busy::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}
-.ec-paid{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 24px;background:rgba(236,238,242,.74);color:var(--text);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);text-align:center;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.ec-paid{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 24px;background:rgba(236,238,242,.74);color:var(--text);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);text-align:center;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .ec-paid.on{opacity:1;visibility:visible;transition:opacity .3s ease}
 .ec-check{width:84px;height:84px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .ec-check circle,.ec-check path{stroke-dasharray:1;stroke-dashoffset:1}
@@ -335,7 +333,7 @@
 .ec-paid-recap{align-self:stretch;display:flex;flex-direction:column;gap:12px;text-align:left}
 .ec-paid .btn{align-self:stretch}
 /* écran bas (téléphone en paysage) : les voiles défilent au lieu d'écraser leur contenu ; centrés par leurs marges quand ils ont la place */
-.ec-paid,.ec-lb{justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+.ec-paid,.ec-lb{overflow-y:auto;scrollbar-width:none}
 .ec-paid::-webkit-scrollbar,.ec-lb::-webkit-scrollbar{display:none}
 .ec-paid>*,.ec-lb>*{flex:none}
 .ec-paid>:first-child,#ec-lb-photo{margin-top:auto}
@@ -428,6 +426,7 @@
 .ec-pv.is-signed .ec-sign-clear{display:none}
 /* tant qu'il n'y a pas de vrai tracé, le bouton ne signe rien : il a l'allure d'un bouton inactif, et un appui ramène à la zone */
 #ec-pv-cta[aria-disabled="true"]{opacity:.45}
+.ec-pv.is-call .ec-sign-hint{color:var(--text);font-weight:600}
 .ec-pv.is-call .ec-sign-box{animation:ec-call .7s ease 2}
 @keyframes ec-call{50%{border-color:var(--text);box-shadow:inset 0 1px 3px rgba(12,14,20,.06),0 0 0 3px rgba(0,0,0,.16)}}
 
@@ -582,12 +581,14 @@
   @container ec (min-height:699px){
     .ec-nowphoto{aspect-ratio:auto;height:min(calc(100cqh - 623px + var(--une,0px)),177px)}
   }
-  @container ec (min-height:745px){
-    /* quand elle a pris la hauteur d'une étape (60,5 px), elle la rend : une étape faite de plus se lit au-dessus */
-    .ec-nowphoto{height:calc(116px + mod(100cqh - 743px + var(--une,0px),60.500px))}
-  }
-  @container ec (min-height:801px){
-    .ec-nowphoto{height:calc(116px + mod(100cqh - 747px + var(--une,0px),60.500px))}   /* l'en-tête a repris 4 px */
+  @supports (height:mod(9px,2px)){   /* un navigateur sans mod() (Chrome 124, Samsung Internet 26) garde la hauteur d'au-dessus */
+    @container ec (min-height:745px){
+      /* quand elle a pris la hauteur d'une étape (60,5 px), elle la rend : une étape faite de plus se lit au-dessus */
+      .ec-nowphoto{height:calc(116px + mod(100cqh - 743px + var(--une,0px),60.500px))}
+    }
+    @container ec (min-height:801px){
+      .ec-nowphoto{height:calc(116px + mod(100cqh - 747px + var(--une,0px),60.500px))}   /* l'en-tête a repris 4 px */
+    }
   }
   @container ec (min-width:402px){
     .ec-now{--une:10.500px}   /* « Apprêt samedi, masquage ce matin » ne prend plus qu'une ligne */

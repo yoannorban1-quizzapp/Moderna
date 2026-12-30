@@ -31,7 +31,7 @@
   var scrollTo = function (el, top) {
     try { el.scrollTo({ top: top, behavior: reduced() ? 'auto' : 'smooth' }); } catch (e) { el.scrollTop = top; }
   };
-  /* Après un geste au doigt ou à la souris, le curseur rend le focus : les flèches, Échap et 1/2/3 reviennent au lecteur. */
+  /* Après un geste au doigt ou à la souris, le curseur rend le focus : les flèches, Échap et les touches 1 à 4 reviennent au lecteur. */
   var unfocus = function (el) { if (document.activeElement === el) el.blur(); };
 
   /* Un seul bouton actif dans un groupe (segments, radios). */
@@ -113,6 +113,7 @@
     var sc = $('.ec-scrim', host);
     if (sc) sc.classList.add('on');
     MO.cover(byBack);
+    MO.hush();   /* le second appui d'un double appui ne la referme pas et n'y choisit rien ; « Fermer » répond toujours */
     /* ouverte depuis un autre écran (Dossier, au Suivi) : son ouvreur est le bouton de cet écran qui l'ouvre */
     sheetFrom = from && from !== host && host.contains(from) ? from : $('[data-ec-open="' + id + '"]', host);
     /* la feuille monte encore : le focus la suit sans faire défiler l'écran */
@@ -127,6 +128,27 @@
     e.preventDefault();
     (e.shiftKey ? last : first).focus();
   }
+  /* La flèche « Retour » d'un écran ramène à celui que l'on vient de quitter, comme le geste du téléphone : trail retient les écrans
+     traversés par les boutons de l'appareil (carte, onglet, ligne du dossier, « Continuer »). Par le dock, les touches ou un autre
+     produit, on suit l'ordre de la démonstration : la piste s'efface, et la flèche rend l'écran précédent */
+  var trail = [], via = 0;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.screen[data-product="client"] [data-go]') : null, here = MO.current.step;
+    if (!t || t.hasAttribute('disabled') || t.getAttribute('aria-disabled') === 'true') return;
+    var g = t.getAttribute('data-go'), to = g === 'next' ? here + 1 : /^client-\d$/.test(g) ? +g.slice(-1) : 0;
+    if (to) { trail.push(here); via = to; return; }
+    if (g !== 'prev' || !trail.length) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    via = trail.pop();
+    MO.go('client-' + via);
+  }, true);
+  [1, 2, 3, 4, 5, 6, 7].forEach(function (n) {
+    MO.onEnter(P, n, function () {
+      if (n !== via) { if (trail[trail.length - 1] === n) trail.pop(); else trail = []; }
+      via = 0;
+    });
+  });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-ec-open],[data-ec-close],[data-ec-toast]') : null;
     if (!t || !t.closest('.screen[data-product="client"]')) return;
@@ -380,6 +402,7 @@
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
       MO.cover(byBack);
+      MO.hush();
       /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
       lbFrom = t;
       lbKbd = e.detail === 0; /* ouverte au clavier (Entrée, Espace) */
@@ -481,7 +504,7 @@
     visit.hidden = true;
     rdv.hidden = false;
     rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h + ' · avec Sofiane' + NB + 'A.';
-    rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
+    rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez' + NB + 'dix' + NB + 'minutes.';
     rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h;
     setCta(true, wait);
   }
@@ -689,8 +712,7 @@
     x3: { due: ['Reste à payer', '1' + NNB + '434,00' + NB + '€', '1re échéance réglée' + NB + ': 717,00' + NB + '€.'],
       pv: '1re échéance sur 3 réglée' + NB + ': 717,00' + NB + '€', doc: '1re échéance réglée' + NB + ': 717,00' + NB + '€', chip: '1 sur 3' } };
   var due = $$('.ec-pay-head .ec-k, .ec-pay-total, .ec-pay-lead', scr(5)), DUE0 = due.map(function (n) { return n.textContent; });
-  /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
-  var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
+  var st5 = { day: 'mar', slot: null, method: 'mobile', busy: false };
   /* Le créneau retenu suit le dossier (MO.state.client.retour = { day, h }). Les écrans 6 et 7 en tirent leur jour et leur heure :
      les clés deux minutes après le rendez-vous, l'avis un quart d'heure après. Sans choix, c'est le parcours de référence :
      mardi 22 à 17 h 30, clés à 17 h 32. Écrit dès le choix, et non à l'arrivée sur l'écran 6 : le lecteur lit l'heure de la
@@ -746,23 +768,24 @@
     if (st5.method !== book.reglement || st5.method === 'place') delete book.reglement;
     apply5();
   }
+  /* st5.busy : le paiement est parti, le reçu redira ce qui a été confirmé ; d'ici là aucun choix ne bouge */
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
     /* jour déjà choisi : le créneau retenu reste */
-    if (!b || b.getAttribute('data-day') === st5.day) return;
+    if (!b || st5.busy || b.getAttribute('data-day') === st5.day) return;
     st5.day = b.getAttribute('data-day');
     st5.slot = $('.ec-slot[data-day="' + st5.day + '"]', slots);
     choose5();
   });
   on(slots, 'click', function (e) {
     var b = e.target.closest('.ec-slot');
-    if (b) { st5.slot = b; choose5(); }
+    if (b && !st5.busy) { st5.slot = b; choose5(); }
   });
   /* la 911 est prête à 13 h 05 : qui veut venir plus tôt le demande, une voiture finie n'attend pas dans la cour */
   on(sooner, 'click', function () { MO.toast(icon('i-send') + 'C\'est noté. Sarah' + NB + 'D. vous propose une heure.'); });
   on(methods, 'click', function (e) {
     var b = e.target.closest('button[data-method]');
-    if (b) { st5.method = b.getAttribute('data-method'); choose5(); }
+    if (b && !st5.busy) { st5.method = b.getAttribute('data-method'); choose5(); }
   });
   on(payBtn, 'click', function () {
     if (st5.busy) return;
@@ -793,7 +816,7 @@
     /* le paiement se rejoue, il est donc à faire ; le créneau choisi reste choisi */
     delete book.reglement;
     var r = book.retour || REF5;
-    st5 = { mode: 'atelier', day: r.day, slot: slotOf(r), method: 'mobile', busy: false };
+    st5 = { day: r.day, slot: slotOf(r), method: 'mobile', busy: false };
     paid.classList.remove('on');
     payBtn.classList.remove('is-busy');
     apply5();
@@ -870,9 +893,9 @@
   var cv = $('#ec-sign'), signBox = $('#ec-sign-box'), pv = $('#ec-pv'), pvCta = $('#ec-pv-cta'), pvCtaL = $('#ec-pv-cta-l');
   var pvBody = $('.m-body', scr(6));
   var CTA0 = pvCtaL.textContent;
-  var SIGN_MIN = 80, SIGN_WIDE = 40, SIGN_START = 6, SIGN_OUT = 4, SIGN_FLEE = 64;
+  var SIGN_MIN = 80, SIGN_WIDE = 24, SIGN_START = 6, SIGN_OUT = 4, SIGN_FLEE = 64;
   var ctx = null, cvW = 0, cvH = 0, signed = false, sigTok = 0, sigBusy = false;
-  var strokes = [], cur = null;   // traits posés ; trait en cours { id, touch, pts, len, on, scroll, y0, s0, ly, lt, v }
+  var strokes = [], cur = null;   // traits posés { pts, len, on, w, h : le cadre où ils sont nés } ; trait en cours, en plus { id, touch, scroll, y0, s0, ly, lt, v }
   /* Signature type, en courbes de Bézier dans une boîte 300 × 90 : [départ, segments cubiques] */
   var SIG = [
     { m: [66, 28], c: [[58, 14, 36, 16, 32, 40], [29, 58, 44, 68, 60, 58], [70, 52, 76, 42, 82, 44], [74, 44, 72, 60, 80, 60],
@@ -910,19 +933,20 @@
   function redraw() {
     if (!ctx) return;
     ctx.clearRect(0, 0, cvW, cvH);
-    strokes.forEach(function (s) { drawStroke(s); });
+    /* le cadre a changé (rotation, pliage) : chaque trait y revient entier et centré, à ses proportions */
+    strokes.forEach(function (s) {
+      var q = Math.min(cvW / s.w, cvH / s.h);
+      ctx.save();
+      ctx.translate((cvW - s.w * q) / 2, (cvH - s.h * q) / 2);
+      ctx.scale(q, q);
+      drawStroke(s);
+      ctx.restore();
+    });
   }
   function sizeCanvas() {
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
-    /* redimensionner vide le canevas : les traits posés sont mis à la nouvelle taille, puis redessinés (rotation, fenêtre) */
-    if (cvW && cvH && (w !== cvW || h !== cvH)) {
-      var kx = w / cvW, ky = h / cvH;
-      strokes.forEach(function (s) {
-        s.pts.forEach(function (p) { p.x *= kx; p.y *= ky; });
-        s.len *= (kx + ky) / 2;
-      });
-    }
+    /* redimensionner vide le canevas : les traits posés sont redessinés à la fin */
     var k = Math.min(4, (window.devicePixelRatio || 1) * Math.max(1, scaleOf(cv)));
     cv.width = Math.round(w * k);
     cv.height = Math.round(h * k);
@@ -938,6 +962,12 @@
     ctx.fillStyle = col;
     redraw();
     return true;
+  }
+  /* le cadre change de taille sous la signature : elle est redessinée aussitôt, signée ou non */
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (ctx && !cur && !sigBusy && (cv.clientWidth !== cvW || cv.clientHeight !== cvH)) sizeCanvas();
+    }).observe(cv);
   }
   function resetSign() {
     sigTok++;
@@ -967,7 +997,7 @@
         }
         p0 = [c[4], c[5]];
       });
-      out.push({ pts: pts, len: len, on: true });
+      out.push({ pts: pts, len: len, on: true, w: cvW, h: cvH });
     });
     return out;
   }
@@ -1012,7 +1042,6 @@
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
     refreshSign();
-    MO.toast(icon('i-check') + 'PV signé. Une copie est dans vos documents.');
     /* posé après coup : ni le clic en cours ni le second clic d'un double clic (ou d'un double toucher) ne changent d'écran.
        t0 : l'heure du clic au pointeur. Au clavier (t0 nul), pas de double clic à craindre : 80 ms */
     MO.later(function () { pvCta.setAttribute('data-go', 'next'); }, t0 == null ? 80 : Math.max(80, 500 - (Date.now() - t0)));
@@ -1026,7 +1055,7 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (!ctx || cv.clientWidth !== cvW) { if (!sizeCanvas()) return; }
     if (e.pointerType === 'mouse') e.preventDefault();   // pas de sélection de texte en traçant à la souris
-    cur = { id: e.pointerId, touch: e.pointerType === 'touch', pts: [pt(e)], len: 0, on: false, scroll: false,
+    cur = { id: e.pointerId, touch: e.pointerType === 'touch', pts: [pt(e)], len: 0, on: false, w: cvW, h: cvH, scroll: false,
       y0: e.clientY, s0: pvBody.scrollTop, ly: e.clientY, lt: Date.now(), v: 0 };
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
   });
@@ -1081,7 +1110,7 @@
     if (s.on) strokes.push(s);
     else if (strokes.length) {
       /* appui bref pendant la signature : un point (sur un i, après une initiale). Sur une zone vierge, un appui ne laisse rien */
-      s = { pts: [s.pts[0]], len: 0, on: true };
+      s = { pts: [s.pts[0]], len: 0, on: true, w: cvW, h: cvH };
       strokes.push(s);
       drawStroke(s);
     }
@@ -1110,12 +1139,11 @@
     if (signed || sigBusy) return;
     showSign();
     if (realInk()) { finalize(e.detail === 0 ? null : Date.now()); return; }
-    /* pas encore de vrai tracé : le bouton ne signe rien, il ramène à la zone de signature et dit quoi faire */
+    /* pas encore de vrai tracé : le bouton ne signe rien, il ramène à la zone de signature, dont l'invitation passe en gras */
     pv.classList.remove('is-call');
     void pv.offsetWidth;
     pv.classList.add('is-call');
     MO.later(function () { pv.classList.remove('is-call'); }, 1400);
-    MO.toast(icon('i-pen') + 'Signez d\'abord dans le cadre.');
     if (e.detail === 0) cv.focus({ preventScroll: true });
   });
   /* on signe en sachant où en est le règlement ; écran 5 sauté ou « Sur place » : tout se règle à l'accueil (texte de la page) */
