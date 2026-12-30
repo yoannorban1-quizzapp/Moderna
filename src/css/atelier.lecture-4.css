@@ -1,34 +1,158 @@
 /* =============================================================================
    ATELIER · MODE LECTURE · 4 · Les étapes de la fiche
-   Blocs      la tête ; .at-steps-p : les douze étapes (#at-steps) ; #at-now : l'étape en cours (état, nom, produit),
-              le chronomètre, le bouton « Démarrer / Terminer l'étape » (#at-go), l'avancement, l'étape suivante,
-              l'attente avant démarrage et l'heure annoncée au client.
-   Ordre      s     l'étape en cours d'abord (order:-1 : c'est là que l'on agit), puis les douze étapes.
-              m, l  deux colonnes : les étapes | l'étape en cours.
-              Une étape tient sur deux niveaux à toutes les largeurs : le nom et la durée, puis le produit ; les en-têtes
-              de colonnes (« Étape, Durée, Produit », aria-hidden) ne s'affichent plus, ils ne désigneraient plus rien.
-   Tient      aucun nom d'étape coupé, le bouton passe sur deux lignes s'il le faut, le chronomètre et sa référence
-              passent à la ligne dans une colonne étroite.
-   Reste      à 360×640 le bouton est sous la ligne de flottaison (resserrer la tête ou l'en-tête de #at-now) ; en s,
-              l'étape en cours quitte la vue quand on lit la liste (un rappel collant ?) ; la liste suit-elle l'étape
-              en cours quand on avance ; le pied (attente, heure annoncée) en colonnes de 132 px.
+   Le parti     deux objets, toujours ensemble : la fiche (les douze étapes), qui défile, et l'étape en cours, qui reste en vue
+                avec son chronomètre et son bouton. On appuie, la fiche avance d'une ligne sous les yeux.
+   Blocs        la tête ; .at-steps-p : la fiche ; #at-now : l'étape en cours (état, nom, produit, chronomètre, bouton #at-go).
+                Le script (atelier.js, « fiche, mode lecture ») range ce qui parle de la fiche entière avec elle : l'avancement
+                (.at-prog-l) en tête, « Ensuite » (#at-next) après la douzième étape, où il prend le relais de la ligne
+                suivante. L'attente et l'heure annoncée (.at-now-f) restent dans le panneau, sauf quand il est posé au bas.
+   Deux poses   debout   l'étape en cours est posée au bas de la zone, bord à bord, sous le pouce ; la fiche défile au-dessus,
+                         l'attente et l'heure annoncée à son pied (--at-pose:bas le dit au script).
+                         Téléphones, tablettes debout. À partir de 592 px de zone, une étape tient sur une ligne, avec ses
+                         en-têtes de colonne ; à partir de 712, le panneau s'ouvre en deux.
+                couché   la fiche à gauche, l'étape en cours à droite, collée en haut de la zone.
+                         Le pliable dans les deux sens (690 × 700 est presque un carré), les téléphones couchés, les fenêtres
+                         larges et basses. Assez de hauteur : le bouton prend toute la largeur, sous le chronomètre ;
+                         sinon ils sont côte à côte.
+   Le bouton    ne bouge pas de l'étape 1 à l'étape 12 : rien au-dessus de lui ne change de hauteur (couché), rien au-dessous
+                (debout).
+   Le fondu     du bas de la zone (lecteur) est levé sur cet écran : il mangerait le panneau. Couché, la liste a le sien.
    ============================================================================= */
-.player.is-read .at-sheet{flex:none}
-.player.is-read[data-read="s"] .at-sheet{grid-template-columns:minmax(0,1fr)}
-.player.is-read[data-read="s"] .at-now{order:-1}
-.player.is-read[data-read="m"] .at-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.player.is-read[data-read="l"] .at-sheet{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+
+/* ---------- la tête : la mention à droite du titre, sur deux lignes s'il le faut ; sur téléphone, une légende sous le titre ---------- */
+.player.is-read .screen[data-product="atelier"][data-step="4"] .at-head{flex-wrap:nowrap}
+.player.is-read .screen[data-product="atelier"][data-step="4"] .at-head-t{flex:1 0 auto}
+.player.is-read .screen[data-product="atelier"][data-step="4"] .at-tag{padding-inline:12px;text-wrap:balance}
+.player.is-read[data-read="m"] .screen[data-product="atelier"][data-step="4"] .at-tag{max-width:236px}
+.player.is-read[data-read="s"] .screen[data-product="atelier"][data-step="4"] .at-head{flex-wrap:wrap;gap:5px}
+.player.is-read[data-read="s"] .screen[data-product="atelier"][data-step="4"] .at-head-t{flex:1 1 auto}
+.player.is-read[data-read="s"] .screen[data-product="atelier"][data-step="4"] .at-tag{min-height:0;padding:0;border:0;background:none}
+
+/* ---------- la fiche : le nom et le produit l'un sous l'autre, la durée à droite ---------- */
+.player.is-read .at-sheet{flex:1 0 auto;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:12px}
+.player.is-read .at-steps-p{padding:12px 8px 8px}
 .player.is-read .at-steps-h{display:none}
-.player.is-read .at-steps{flex:none;justify-content:flex-start}
-.player.is-read .at-step{grid-template-columns:24px 34px minmax(0,1fr) auto;row-gap:1px;min-height:52px;padding:5px 10px 5px 0}
-.player.is-read .at-step-n,.player.is-read .at-step .at-picto{grid-row:1 / 3}
-.player.is-read .at-step-name{grid-column:3;grid-row:1;overflow:visible;white-space:normal}
-.player.is-read .at-step-d{grid-column:4;grid-row:1;text-align:right}
-.player.is-read .at-step-pr{grid-column:3 / 5;grid-row:2;flex-wrap:wrap;white-space:normal}
+.player.is-read .at-steps-p>.at-prog-l{padding:0 8px 10px}
+.player.is-read .at-steps-p>.at-now-f{margin:8px 0 0;padding:12px 8px 6px}
+.player.is-read .at-segs{height:8px}
+.player.is-read .at-step{grid-template-columns:20px 34px minmax(0,1fr) auto;gap:1px 10px;min-height:50px;padding:4px 10px 4px 2px}
+.player.is-read[data-read="m"] .at-step{grid-template-columns:18px 32px minmax(0,1fr) auto;column-gap:8px;padding-right:8px}
+.player.is-read[data-read="m"] .at-step .at-picto{width:32px;height:32px}
+.player.is-read .at-step-n,.player.is-read .at-step .at-picto,.player.is-read .at-step-d{grid-row:1 / 3}
+.player.is-read .at-step-name{grid-area:1 / 3;overflow:visible;white-space:normal;line-height:1.3;align-self:end}
+.player.is-read .at-step-pr{grid-area:2 / 3;white-space:normal;line-height:1.3;align-self:start}
 .player.is-read .at-step-pr>span{overflow:visible}
-.player.is-read .at-now{padding:var(--at-pad)}
-.player.is-read .at-now-h{flex-wrap:wrap;row-gap:6px}
-.player.is-read .at-chrono{flex-wrap:wrap}
-.player.is-read .at-prog-h{flex-wrap:wrap}
-.player.is-read .at-now-f{margin-top:2px}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-now-f>div{grid-template-columns:132px minmax(0,1fr)}
+.player.is-read .at-step-d{grid-column:4;text-align:right}
+/* « Ensuite » suit la douzième étape : tant que l'étape suivante est une ligne de la fiche, il ne la répète pas */
+.player.is-read .at-steps-p>.at-next{padding:12px 6px 0}
+.player.is-read .at-steps:has(.is-next)+.at-next{display:none}
+
+/* ---------- l'étape en cours ---------- */
+.player.is-read .at-now{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "t t" "c g" "b b" "f f";align-content:start;gap:0 16px;padding:12px var(--at-pad)}
+.player.is-read .at-now>*+*{margin-top:12px}
+.player.is-read .at-now-h{grid-area:h}
+.player.is-read .at-now-t{grid-area:t;gap:12px;min-height:0}
+.player.is-read .at-now-t .at-picto--l{width:48px;height:48px}
+.player.is-read .at-now-name{font-size:22px}
+.player.is-read .at-now-prod{margin-top:0;font-size:14px;line-height:1.35;text-wrap:balance}
+.player.is-read .at-chrono{grid-area:c;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0}
+.player.is-read .at-chrono-v{font-size:42px}
+.player.is-read .at-chrono-r{font-size:13.5px;line-height:1.2}
+.player.is-read .screen[data-product="atelier"] .at-now>#at-go{grid-area:g;padding-inline:10px}
+.player.is-read .screen[data-product="atelier"] .at-now.is-fin>#at-go{grid-column:1 / -1}
+.player.is-read .at-chrono-bar{grid-area:b}
+.player.is-read .at-now>.at-now-f{grid-area:f}
+/* le libellé à gauche, la valeur à droite, la précision dessous */
+.player.is-read .at-now-f>div{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+.player.is-read .at-now-f dd{display:contents}
+.player.is-read .at-wait-s{grid-column:1 / -1;color:var(--text-2)}
+
+/* ---------- debout : posée au bas de la zone, bord à bord, opaque (--solid : la fiche passe dessous) ---------- */
+.player.is-read .viewport:has(.screen[data-product="atelier"][data-step="4"].is-active){-webkit-mask-image:none;mask-image:none}
+.player.is-read .at-now{--at-pose:bas;position:sticky;bottom:0;z-index:2;margin:0 calc(var(--at-g)*-1) -16px;border-width:1px 0 0;border-radius:var(--r-l) var(--r-l) 0 0;background:linear-gradient(var(--surface),var(--surface)),var(--solid);box-shadow:var(--rim),0 -18px 34px -14px rgba(0,0,0,.7)}
+/* moins de 344 px de zone : le bouton garde son libellé, pas son icône */
+@container at (max-width:319px){
+  .player.is-read .screen[data-product="atelier"] .at-now>#at-go .i{display:none}
+}
+/* petit téléphone : tout se resserre un peu, deux étapes entières restent visibles à l'arrivée */
+@media (max-height:679px) and (max-width:539px){
+  .player.is-read .at-steps-p{padding-top:10px}
+  .player.is-read .at-steps-p>.at-prog-l{gap:6px;padding-bottom:7px}
+  .player.is-read .at-now{padding-block:10px 11px}
+  .player.is-read .at-now>*+*{margin-top:9px}
+}
+/* tablette debout : une étape par ligne, avec ses en-têtes de colonne ; le panneau s'ouvre en deux */
+@media not all and (min-aspect-ratio:4/5){
+  @container at (min-width:560px){
+    .player.is-read .at-steps-h{display:grid;grid-template-columns:minmax(0,1fr) 72px 176px;gap:12px;padding:2px 8px 6px 80px}
+    .player.is-read .at-steps-p .at-step{grid-template-columns:20px 34px minmax(0,1fr) 72px 176px;gap:12px;min-height:40px;padding:3px 8px 3px 2px}
+    .player.is-read .at-step .at-picto{width:32px;height:32px}
+    .player.is-read .at-step-n,.player.is-read .at-step .at-picto,.player.is-read .at-step-d,.player.is-read .at-step-name,.player.is-read .at-step-pr{grid-row:1;align-self:center}
+    .player.is-read .at-step-d{text-align:left}
+    .player.is-read .at-step-pr{grid-column:5}
+  }
+  @container at (min-width:680px){
+    .player.is-read .at-now{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h c" "t b" "t g";gap:0 28px;padding:16px 20px}
+    .player.is-read .at-now-name{font-size:25px}
+    .player.is-read .at-now-t .at-picto--l{width:64px;height:64px}
+    .player.is-read .at-chrono{flex-direction:row;align-items:baseline;justify-content:space-between;margin-top:0}
+  }
+}
+/* écran partagé : pas assez de hauteur pour les deux, le panneau redevient une carte, avant la fiche */
+@media (max-height:519px) and (max-width:539px){
+  .player.is-read .at-now{--at-pose:carte;position:relative;bottom:auto;order:-1;margin:0;border-width:1px;border-radius:var(--r-l);background:var(--at-glass);box-shadow:var(--rim),var(--shadow-s)}
+}
+
+/* ---------- couché : la fiche à gauche, l'étape en cours à droite ---------- */
+@media (min-aspect-ratio:4/5) and (min-width:680px),(max-height:559px) and (min-width:540px){
+  .player.is-read .at-sheet{flex:none;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);grid-template-rows:auto;align-items:start}
+  .player.is-read .at-now{--at-pose:cote;top:8px;bottom:auto;margin:0;padding:var(--at-pad);border-width:1px;border-radius:var(--r-l);background:var(--at-glass);box-shadow:var(--rim),var(--shadow-s)}
+  /* le bas de la liste se fond sous le bord de la zone ; le panneau, lui, reste net jusqu'en bas */
+  .player.is-read .at-sheet::after{content:"";grid-area:2 / 1;position:sticky;bottom:0;z-index:1;height:44px;margin:-12px 0 -44px;background:linear-gradient(rgba(10,10,12,0),rgba(10,10,12,.96));pointer-events:none}
+  .player.is-read .at-now-name{font-size:24px}
+  .player.is-read .at-now-t .at-picto--l{width:56px;height:56px}
+}
+/* assez de hauteur : le chronomètre en grand, le bouton sur toute la largeur */
+@media (min-aspect-ratio:4/5) and (min-width:680px) and (max-width:819px) and (min-height:560px),(min-aspect-ratio:4/5) and (min-width:820px) and (min-height:620px){
+  .player.is-read .at-now{grid-template-areas:"h h" "t t" "c c" "b b" "g g" "f f"}
+  .player.is-read .at-chrono{flex-direction:row;align-items:baseline;justify-content:space-between}
+  .player.is-read .at-chrono-v{font-size:54px}
+  .player.is-read .at-chrono-r{font-size:14px}
+}
+/* colonne étroite (le pliable debout) : l'état à côté du pictogramme, le nom de l'étape sur toute la largeur */
+@media (min-aspect-ratio:4/5) and (min-width:680px) and (max-width:819px) and (min-height:560px){
+  .player.is-read .at-now{grid-template-areas:"i h" "t t" "c c" "b b" "g g" "f f";column-gap:14px}
+  .player.is-read .at-now-t{display:contents}
+  .player.is-read .at-now-t>.at-picto--l{grid-area:i;margin:0}
+  .player.is-read .at-now-t>div{grid-area:t;margin-top:12px}
+  .player.is-read .at-now-h{flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}
+}
+/* téléphone couché, 280 à 310 px de zone : le bouton reste visible à l'arrivée */
+@media (max-height:479px) and (min-width:540px){
+  .player.is-read .screen[data-product="atelier"][data-step="4"] .at-main{gap:8px}
+  .player.is-read .screen[data-product="atelier"][data-step="4"] .at-now{padding:8px 14px 10px}
+  .player.is-read .at-now>*+*{margin-top:6px}
+  .player.is-read .at-now .at-st{min-height:26px;padding-block:3px}
+  .player.is-read .at-now-t .at-picto--l{width:44px;height:44px}
+  .player.is-read .at-now-name{font-size:22px}
+  .player.is-read .at-chrono-v{font-size:36px}
+  .player.is-read .screen[data-product="atelier"] .at-now>#at-go{min-height:52px}
+  .player.is-read .at-sheet::after{height:28px;margin-bottom:-28px}
+  .player.is-read[data-read="s"] .screen[data-product="atelier"][data-step="4"] .at-head{flex-wrap:nowrap;gap:16px}
+  .player.is-read[data-read="s"] .screen[data-product="atelier"][data-step="4"] .at-head-t{flex-shrink:0}
+}
+/* bas et étroit (moins de 700 px de zone) : la largeur va au panneau, la liste se passe de pictogrammes */
+@media (max-height:559px) and (min-width:540px){
+  @container at (max-width:667px){
+    .player.is-read .at-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+    .player.is-read .at-steps-p .at-prog-h{flex-wrap:wrap;gap:0 10px}
+    .player.is-read .at-steps-p .at-step{grid-template-columns:18px minmax(0,1fr) auto;column-gap:8px;padding-right:8px}
+    .player.is-read .at-steps-p .at-step .at-picto{display:none}
+    .player.is-read .at-steps-p .at-step-name{grid-column:2;font-size:14.5px}
+    .player.is-read .at-steps-p .at-step-pr{grid-column:2}
+    .player.is-read .at-steps-p .at-step-d{grid-column:3}
+    .player.is-read .at-now-t .at-picto--l{width:44px;height:44px}
+    .player.is-read .at-now-name{font-size:20px}
+    .player.is-read .at-chrono-v{font-size:36px}
+  }
+}
