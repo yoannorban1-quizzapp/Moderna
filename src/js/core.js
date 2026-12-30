@@ -199,7 +199,7 @@
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0; // Cockpit compact : chaque écran repart du haut
-    $$('.toast').forEach((o) => o.style.removeProperty('top')); // et un message encore affiché reprend sa place, en haut
+    seatToast(); // un message encore affiché se cale sur le nouvel écran
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -339,7 +339,8 @@
     // entrée ou sortie du mode lecture : la page n'a plus la même hauteur, la zone repart du haut
     // (le navigateur lui rendrait sinon le défilement d'avant, qui ne désigne plus rien)
     if (was !== player.classList.contains('is-read')) viewport.scrollTop = 0;
-    seatSheet(); // fiche ouverte : elle suit la nouvelle zone
+    seatSheet(); // fiche ouverte, message affiché : ils suivent la nouvelle zone
+    seatToast();
   }
   function place() {
     const size = sizeOf();
@@ -389,7 +390,6 @@
     if (!W || !H) return;
     if (read) { // taille réelle : ni zoom ni transform, la feuille de style fait le reste
       measure();
-      $$('.toast').forEach((o) => o.style.removeProperty('top')); // un message posé en compact passe sous la règle du mode lecture
       return;
     }
     const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
@@ -435,7 +435,7 @@
     if (!sheet.hidden) cut($('#sheet-body'));
   }
   const CUT = ['home', 'notes', 'sheet-body'];
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); if (n === viewport) seatToast(); }, true);
 
   /* ---------- fiche de l'écran : les notes, quand elles n'ont pas leur place à côté de lui ----------
      Elle se pose en bas de la zone d'affichage, juste au-dessus du dock, et en prend la moitié au plus (un peu plus sur un petit
@@ -444,18 +444,16 @@
   const GAP = 8;
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
-  /* ce qui doit rester visible sous un élément posé sur l'écran : la barre du bas du téléphone (boutons, onglets de l'Espace Client),
-     et le premier bouton plein que l'on voit quand cette barre n'en porte pas */
-  function actions(z) {
-    const s = $('.screen.is-active'), full = ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])', out = [];
-    if (!s) return out;
-    const bar = $$('.m-cta,.tabbar', s).find(seen);
-    if (bar) out.push({ top: ((bar.matches('.m-cta') && $$('*', bar).find(seen)) || bar).getBoundingClientRect().top, bottom: bar.getBoundingClientRect().bottom });
-    if (!bar || !$(full, bar)) {
-      const r = $$(full, s).filter(seen).map((n) => n.getBoundingClientRect()).find((b) => Math.min(b.bottom, z.bottom) - Math.max(b.top, z.top) > b.height * 0.6);
-      if (r) out.push({ top: r.top, bottom: r.bottom });
-    }
-    return out;
+  /* ce qui doit rester visible sous un élément posé sur l'écran. bar : la barre du bas du téléphone (boutons, onglets de l'Espace Client) ;
+     full : les boutons pleins que l'on voit quand cette barre n'en porte pas, ou tous les boutons du panneau ouvert */
+  function actions(z, panel) {
+    const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])';
+    const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
+    const n = s && $$('.m-cta,.tabbar', s).find(seen);
+    return {
+      bar: n ? [box(n, n.matches('.m-cta') && $$('*', n).find(seen))] : [],
+      full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * 0.6),
+    };
   }
   function seatSheet() {
     if (sheet.hidden) return;
@@ -464,8 +462,8 @@
     let max = cap, foot = lo;
     sheet.style.maxHeight = max + 'px';
     let h = sheet.offsetHeight;
-    const least = Math.min(h, h - body.clientHeight + 96); // la poignée, les onglets, et cinq lignes de texte
-    actions(z).forEach((a) => {
+    const least = Math.min(h, h - body.clientHeight + 96), act = actions(z); // la poignée, les onglets, et cinq lignes de texte
+    act.bar.concat(act.full.slice(0, 1)).forEach((a) => {
       if (a.top >= foot || a.bottom <= foot - h - GAP) return;
       const under = foot - a.bottom - GAP, over = a.top - GAP - hi;
       if (under >= least) max = Math.min(max, under);
@@ -482,12 +480,14 @@
     sheet.hidden = true;
     sheet.style.transform = '';
     $('#dock-label').setAttribute('aria-expanded', 'false');
+    seatToast();
   }
   function openSheet() {
     sheet.hidden = false;
     $('#dock-label').setAttribute('aria-expanded', 'true');
     $('#sheet-body').scrollTop = 0;
     seatSheet();
+    seatToast();
   }
   /* fermée depuis elle-même (poignée, Échap) : le focus revient au libellé qui l'a ouverte, s'il était dedans */
   function dismissSheet() {
@@ -539,7 +539,38 @@
   sheet.addEventListener('pointercancel', release);
   $('#sheet-grip').addEventListener('click', () => { if (!pulled) dismissSheet(); });
 
-  /* ---------- message éphémère ---------- */
+  /* ---------- message éphémère ----------
+     Une capsule de verre fumé en bas de ce que l'on voit de l'écran, page défilée ou non : ni le titre ni la navigation ne sont couverts.
+     Elle se pose au-dessus de ce qui sert là : la barre du bas du téléphone, une feuille ouverte, le bouton plein, la fiche des notes.
+     Elle ne reçoit aucun appui : ce qui est dessous répond toujours (base.css, .toast) */
+  function seatToast() {
+    const t = $('.device.is-on .toast');
+    if (!t) return;
+    const z = viewport.getBoundingClientRect(), host = t.parentNode, a = host.getBoundingClientRect(), k = a.height / host.offsetHeight || 1;
+    const r = t.getBoundingClientRect(), h = t.offsetHeight * k, hi = Math.max(z.top, a.top), lo = Math.min(z.bottom, a.bottom);
+    const panel = $$('.screen.is-active [aria-modal="true"]').find(seen), act = actions(z, panel), pinned = act.bar;
+    if (panel) { // feuille ouverte au bas du téléphone : le message reste au-dessus d'elle, sur le voile
+      const p = panel.getBoundingClientRect();
+      if (p.top > hi + (lo - hi) * 0.2 && p.bottom > lo - 24) pinned.push(p);
+    }
+    if (!sheet.hidden) pinned.push(sheet.getBoundingClientRect());
+    // ce que l'on vient de toucher, ou l'action qui prend sa suite, a le focus : le message ne tombe pas dessus
+    const f = document.activeElement;
+    if (f && f.closest && f.closest('.screen.is-active') && !f.matches('.screen')) act.full.push(f.getBoundingClientRect());
+    // il monte juste au-dessus de ce qu'il couvrirait ; null : pas de place sans dépasser « top »
+    const clear = (foot, list, top) => {
+      for (;;) {
+        const o = list.find((b) => b.top < foot + GAP && b.bottom > foot - h - GAP && b.left < r.right && b.right > r.left);
+        if (!o) return foot;
+        foot = o.top - 10 * k;
+        if (foot - h < top) return null;
+      }
+    };
+    let foot = clear(lo - 12 * k, pinned, hi + GAP) || lo - 12 * k;
+    foot = clear(foot, pinned.concat(act.full), hi + (lo - hi) * 0.4) || foot; // les boutons de la page, tant qu'il reste dans la moitié basse
+    // fixé dans la fenêtre en mode lecture ; ailleurs posé sur la planche, dans ses unités à elle
+    t.style.bottom = (player.classList.contains('is-read') ? document.documentElement.clientHeight - foot : (a.bottom - foot) / k).toFixed(1) + 'px';
+  }
   function toast(html, ms) {
     const host = $('.device.is-on .artboard');
     if (!host) return;
@@ -549,11 +580,10 @@
     t.setAttribute('role', 'status');
     t.innerHTML = html;
     $$('.toast').forEach((o) => o.remove()); // un seul message à la fois : le nouveau remplace le précédent
-    // Cockpit compact défilé : le message se pose en haut de la partie visible, pas en haut de l'écran.
-    // En mode lecture la feuille de style le fixe en haut de la zone d'affichage : il y reste si la page défile sous lui
-    const hr = host.getBoundingClientRect(), k = hr.height / host.offsetHeight || 1, hid = (viewport.getBoundingClientRect().top - hr.top) / k;
-    if (hid > 0 && !player.classList.contains('is-read')) t.style.top = Math.round(hid + 12) + 'px';
     host.appendChild(t);
+    seatToast();
+    setTimeout(seatToast, 60); // le bouton ou le panneau d'où il part vient parfois de changer
+    setTimeout(seatToast, 420);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
   }
