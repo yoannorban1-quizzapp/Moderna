@@ -2,26 +2,39 @@
 /* =============================================================================
    La cour de l'Atelier (écran 8) : vérifier et recalculer.
      node tools/parc.cjs                             relit les deux après-midi : le compte, et aucune voiture qui en touche une autre
-     node tools/parc.cjs placement [pas] [graine]    cherche où garer chaque voiture (recuit simulé)
-     node tools/parc.cjs ballet [secondes]           cherche les trajets de chaque passage, tant de secondes chacun
+     node tools/parc.cjs placement [pas] [départs]   cherche où garer chaque voiture (recuit simulé, une fois depuis le placement inscrit, puis au hasard)
+     node tools/parc.cjs ballet [secondes] [fil:8]   cherche les trajets de chaque passage, tant de secondes chacun, ou d'un seul (l'après-midi, puis son rang depuis 0)
    --ecrire inscrit le résultat (PLAN ou BALLETS) dans src/js/atelier.parc-1-calcul.js. Après une donnée changée : placement, puis ballet.
    ============================================================================= */
 'use strict';
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const SRC = path.join(__dirname, '../src/js/'), CALCUL = SRC + 'atelier.parc-1-calcul.js';
 require(CALCUL); require(SRC + 'atelier.parc-2-ballet.js');
-const { V, ORDRE, FILES, PLAN, BALLETS, derouler, prochain, M, ROUTES, trajets } = globalThis.PARC;
+const { J, V, ORDRE, FILES, PLAN, BALLETS, derouler, prochain, M, ROUTES, trajets } = globalThis.PARC;
 
-/* ---------- deux voitures : l'écart entre leurs lignes de milieu, longues de 1,22 largeur ; une voiture fait 0,92 de large, coins ronds ---------- */
-const MIN = .92, BRAS = .61, RAD = Math.PI / 180;
-function ecart(p, q) {
-  const dx = q[0] - p[0], dy = q[1] - p[1]; if (dx * dx + dy * dy > (MIN + 2 * BRAS) * (MIN + 2 * BRAS)) return 9;
-  const ux = Math.cos(p[2] * RAD) * BRAS, uy = Math.sin(p[2] * RAD) * BRAS, vx = Math.cos(q[2] * RAD) * BRAS, vy = Math.sin(q[2] * RAD) * BRAS;
-  const x = ux * vy - uy * vx; if (Math.abs(x) > 1e-9) { const s = (dx * vy - dy * vx) / x, t = (dx * uy - dy * ux) / x; if (Math.abs(s) <= 1 && Math.abs(t) <= 1) return 0; }
-  const point = (px, py, sx, sy) => { const k = Math.max(-1, Math.min(1, (px * sx + py * sy) / (BRAS * BRAS))); return Math.hypot(px - k * sx, py - k * sy); }; // du point au segment centré en 0
-  return Math.min(point(dx + vx, dy + vy, ux, uy), point(dx - vx, dy - vy, ux, uy), point(ux - dx, uy - dy, vx, vy), point(-ux - dx, -uy - dy, vx, vy));
+/* ---------- deux voitures : un octogone à la forme des dessins, 0,91 de large et 2,06 de long, coins coupés ; elles se touchent si aucun de leurs axes ne les sépare ---------- */
+const RAD = Math.PI / 180, JEU = .015;
+const OCTO = [[1.03, .3], [.9, .455], [-.9, .455], [-1.03, .33], [-1.03, -.33], [-.9, -.455], [.9, -.455], [1.03, -.3]], AXES = [[1, 0], [0, 1], [.766, .643], [.766, -.643], [.693, .721], [.693, -.721]];
+/* ce que l'octogone occupe sur chacun de ses axes ; ses axes et ses coins une fois posé, gardés avec le point du trajet */
+const LARGES = AXES.map(([x, y]) => { const d = OCTO.map(([a, b]) => a * x + b * y); return [Math.min(...d), Math.max(...d)]; });
+const pose = (p) => p.k || (p.k = ((C, S) => ({ n: AXES.map(([x, y]) => [x * C - y * S, x * S + y * C]), v: OCTO.map(([x, y]) => [p[0] + x * C - y * S, p[1] + x * S + y * C]) }))(Math.cos(p[2] * RAD), Math.sin(p[2] * RAD)));
+function ecart(p, q) { // la distance qui les sépare sur leur meilleur axe ; négative : elles se recouvrent d'autant
+  const dx = q[0] - p[0], dy = q[1] - p[1]; if (dx * dx + dy * dy > 5.1) return 9;
+  const A = pose(p), B = pose(q); let sep = -9;
+  for (let k = 0; k < 2; k++) {
+    const o = k ? q : p, a = k ? B : A, b = k ? A : B;
+    for (let i = 0; i < 6; i++) {
+      const nx = a.n[i][0], ny = a.n[i][1], c = o[0] * nx + o[1] * ny; let lo = 9e9, hi = -9e9;
+      for (let z = 0; z < 8; z++) { const d = b.v[z][0] * nx + b.v[z][1] * ny - c; if (d < lo) lo = d; if (d > hi) hi = d; }
+      sep = Math.max(sep, lo - LARGES[i][1], LARGES[i][0] - hi); if (sep > JEU) return sep;
+    }
+  }
+  return sep;
 }
-const touche = (p, q) => { const e = ecart(p, q); return e < MIN - .002 ? 1 - e / MIN : 0; };
+const touche = (p, q) => { const e = ecart(p, q); return e > JEU ? 0 : Math.max(1e-3, JEU - e); };
+/* deux voitures rapides peuvent se croiser entre deux pas : on regarde aussi le milieu du pas (p2 et q2, un pas plus tard) */
+const milieu = (a, b) => { if (a === b) return a; if (a.s === b) return a.m; a.s = b; let d = b[2] - a[2]; while (d > 180) d -= 360; while (d < -180) d += 360; return (a.m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + d / 2]); };
+const croise = (p, q, p2, q2) => Math.max(touche(p, q), p2 && q2 ? touche(milieu(p, p2), milieu(q, q2)) : 0);
 const postes = (avant) => { const o = {}; avant.files.forEach((f, i) => f.forEach((id, k) => { o[id] = [M.place(k), M.file(i), 0]; })); avant.poles.forEach((id, i) => { if (id) o[id] = [M.aPole, M.pole(i), 0]; }); return o; };
 
 /* ---------- la relecture d'une partition ---------- */
@@ -29,36 +42,38 @@ function relire(avant, s, partition) {
   const L = trajets(avant, s, partition), fixe = postes(avant), ids = new Set(Object.keys(fixe).concat(L.map((m) => m.id))), fin = Math.max(...L.map((m) => m.fin)); let pire = 0, qui = '';
   const en = (id, t) => { let m = null; L.forEach((x) => { if (x.id === id && t >= x.t && (!m || x.t > m.t)) m = x; }); if (!m) return fixe[id] || null; return m.loin && t >= m.fin ? null : m.P[Math.min(m.P.length - 1, t - m.t)]; };
   const mobiles = [...new Set(L.map((m) => m.id))];
-  for (let t = 0; t <= fin; t++) for (const a of mobiles) { const p = en(a, t); if (p) for (const b of ids) { if (a === b || (mobiles.includes(b) && b < a)) continue; const q = en(b, t), e = q ? touche(p, q) : 0; if (e > pire) { pire = e; qui = V[a].n + ' et ' + V[b].n + ' au pas ' + t; } } }
+  for (let t = 0; t <= fin; t++) for (const a of mobiles) { const p = en(a, t); if (p) for (const b of ids) { if (a === b || (mobiles.includes(b) && b < a)) continue; const q = en(b, t), e = q ? croise(p, q, en(a, t + 1), en(b, t + 1)) : 0; if (e > pire) { pire = e; qui = V[a].n + ' et ' + V[b].n + ' au pas ' + t; } } }
   return { pire, qui, fin };
 }
 const passages = (r) => r.suite.map((s, n) => ({ s, avant: n ? r.suite[n - 1] : { files: r.debut, poles: r.debutPoles } }));
 
-/* ---------- la recherche d'un ballet : on dégage, on fait entrer, on remet ; des places et des ordres tirés au sort, on garde le plus bref sans contact ---------- */
+/* ---------- la recherche d'un ballet : on dégage, on fait entrer, on remet ; des places et des ordres tirés au sort, puis de petites retouches du meilleur essai ; on garde le plus bref sans contact ---------- */
 function chercheBallet({ s, avant }, secondes, graine) {
-  let g = graine || 11; const hasard = () => (g = (g * 48271) % 2147483647) / 2147483647, cache = {}, fixe = postes(avant), t0 = Date.now(); let best = null, n = 0;
+  let g = graine || 11; const hasard = () => (g = (g * 48271) % 2147483647) / 2147483647, cache = {}, fixe = postes(avant); let best = null, n = 0; // le meilleur essai : le plus bref s'il va au bout, sinon celui qui a posé le plus de trajets
   const memo = (k, f) => cache[k] || (cache[k] = f()), ou = (id) => { const i = avant.files.findIndex((f) => f.includes(id)); return [i, avant.files[i].indexOf(id)]; };
   const bougent = new Set((s.ids || [s.id]).concat(s.bouge.map((b) => b[0]), s.sort || [])), murs = Object.keys(fixe).filter((id) => !bougent.has(id)).map((id) => fixe[id]);
-  const chemin = (k, f) => memo(k, () => { const P = f(); return { P, mur: P.some((p) => murs.some((q) => touche(p, q) > 0)) }; });
+  const chemin = (k, f) => memo(k, () => { const P = f(); return { P, mur: P.some((p, i) => murs.some((q) => croise(p, q, P[i + 1], q) > 0)) }; });
   const places = []; for (let r = 0; r < 2; r++) for (const j of [0, 1, 2, 3, 9, -9]) places.push([r, j]);
-  function essai(x) {
-    const l = {}, out = [], pris = new Set(), dehors = {}, force = [1, .4, 2.5][x % 3], al = (v) => (x ? hasard() * v * force : 0); let fin = 0; bougent.forEach((id) => { l[id] = []; });
+  function essai(x, garde) { // garde : la voiture attendue ne quitte pas l'image
+    const G = best && x % 5 ? best.G.slice() : []; if (G.length) for (let k = 1 + Math.floor(hasard() * 3); k--;) G[Math.floor(hasard() * G.length)] = hasard();
+    let rang = 0; const tirage = () => { if (rang === G.length) G.push(x ? hasard() : 0); return G[rang++]; }, force = [1, .4, 2.5][Math.floor(tirage() * 3)], al = (v) => tirage() * v * force, vite = tirage() > .5;
+    const l = {}, out = [], pris = new Set(), dehors = {}, e = { G, out, garde }; let fin = 0; bougent.forEach((id) => { l[id] = []; });
     const en = (id, t) => { const m = l[id]; for (let i = m.length - 1; i >= 0; i--) if (t >= m[i].t) return m[i].loin && t >= m[i].fin ? null : m[i].P[Math.min(m[i].P.length - 1, t - m[i].t)]; return fixe[id] || null; };
-    const gene = (id, P, t, loin) => { const N = loin ? t + P.length : Math.max(t + P.length, fin + 1); for (const o of bougent) { if (o === id) continue; for (let i = t; i < N; i++) { const q = en(o, i); if (q && touche(P[Math.min(P.length - 1, i - t)], q) > 0) return true; } } return false; };
+    const gene = (id, P, t, loin) => { const N = loin ? t + P.length : Math.max(t + P.length, fin + 1); for (const o of bougent) { if (o === id) continue; for (let i = t; i < N; i++) { const q = en(o, i); if (q && croise(P[Math.min(P.length - 1, i - t)], q, P[Math.min(P.length - 1, i + 1 - t)], en(o, i + 1)) > 0) return true; } } return false; };
     const depart = (id, c, t, loin) => { if (c.mur) return -1; for (; t <= fin + 2; t += 2) if (!gene(id, c.P, t, loin)) return t; return -1; };
     const pose = (id, genre, w, t, P, loin) => { const m = { t, P, fin: t + P.length, loin }; l[id].push(m); fin = Math.max(fin, m.fin); out.push([id, genre, w[0], w[1], t]); };
     const libre = (id) => (l[id].length ? l[id][l[id].length - 1].fin : 0);
     /* sortir dans la rue : la place la plus vite atteinte, plus loin quand d'autres suivent */
     function sortir(id, genre, c, route, t, suivent) {
       let b = null; places.forEach(([r, j]) => {
-        const loin = Math.abs(j) === 9, y = M.long(j); if (!loin && (pris.has(r + ':' + j) || Math.abs(y - c) < M.VIR * .98)) return;
+        const loin = Math.abs(j) === 9, y = M.long(j); if (loin ? garde && id === s.id : pris.has(r + ':' + j) || Math.abs(y - c) < M.VIR * .98) return;
         const w = { r, j, s: y > c ? 1 : -1 }, q = chemin(id + genre + r + j, () => route(w)), d = depart(id, q, t, loin); if (d < 0) return;
         const cout = d + q.P.length + (loin ? 45 : -suivent * Math.abs(y - c) / M.KL * 9) + al(60); if (!b || cout < b.cout) b = { cout, w, d, P: q.P, loin };
       });
       if (!b) return false; if (!b.loin) pris.add(b.w.r + ':' + b.w.j); dehors[id] = b.w; pose(id, genre, [b.w.r, b.w.j], b.d, b.P, b.loin); return true;
     }
-    /* revenir de la rue : de sa place, ou de loin par l'un ou l'autre bout */
-    const retours = (w) => (Math.abs(w.j) === 9 ? [[0, 9], [0, -9], [1, 9], [1, -9]].map(([r, j]) => ({ r, j, s: Math.sign(j) })) : [w]);
+    /* revenir de la rue : de sa place, ou de loin par le bout où elle est partie */
+    const retours = (w) => (Math.abs(w.j) === 9 ? [0, 1].map((r) => ({ r, j: w.j, s: Math.sign(w.j) })) : [w]);
     function revenir(id, cle, route) { let b = null; retours(dehors[id]).forEach((w) => { const q = chemin(id + cle + w.r + w.j + w.s, () => route(w)), d = depart(id, q, libre(id)); if (d >= 0 && (!b || d + q.P.length < b.d + b.P.length)) b = { w, d, P: q.P }; }); return b; }
 
     /* remettre : la plus au fond de sa file d'abord, et parmi celles qui peuvent partir, la première arrivée */
@@ -71,33 +86,39 @@ function chercheBallet({ s, avant }, secondes, graine) {
       }
     }
 
-    if (s.type === 'arrivee') { const P = ROUTES.arriver(s.remis[0][1], s.remis[0][2]); pose(s.id, 5, [0, 0], 0, P); return { out, fin }; }
+    if (s.type === 'arrivee') { const P = ROUTES.arriver(s.remis[0][1], s.remis[0][2]); pose(s.id, 5, [0, 0], 0, P); e.fin = fin; return e; }
     const sort = s.bouge.map((b) => b[0]).concat(s.type === 'pole' && !s.droit ? [s.id] : []).map((id) => [id].concat(ou(id))).sort((a, b) => b[2] - a[2] || (a[0] === s.id) - (b[0] === s.id) || a[1] - b[1] + al(6) - al(6));
-    for (let i = 0; i < sort.length; i++) { const [id, f, k] = sort[i]; if (!sortir(id, 0, M.file(f), (w) => ROUTES.sortir(f, k, w), i * 3, sort.length - 1 - i + (s.sort ? 1 : 0))) return null; }
+    for (let i = 0; i < sort.length; i++) { const [id, f, k] = sort[i]; if (!sortir(id, 0, M.file(f), (w) => ROUTES.sortir(f, k, w), i * 3, sort.length - 1 - i + (s.sort ? 1 : 0))) return e; }
     if (s.type === 'rendues') {
       const partent = s.ids.map((id) => [id].concat(ou(id))).sort((a, b) => b[2] - a[2] || al(2) - al(2));
-      for (let i = 0; i < partent.length; i++) { const [id, f, k] = partent[i]; let b = null; for (const j of [9, -9]) { const q = chemin(id + 'p' + j, () => ROUTES.partir(f, k, j)), d = q.P.length ? depart(id, q, i * 6, true) : -1; if (d >= 0 && (!b || d + (j < 0 ? 6 : 0) < b.d)) b = { d, j, P: q.P }; } if (!b) return null; pose(id, 4, [0, b.j], b.d, b.P, true); }
+      for (let i = 0; i < partent.length; i++) { const [id, f, k] = partent[i]; let b = null; for (const j of [9, -9]) { const q = chemin(id + 'p' + j, () => ROUTES.partir(f, k, j)), d = q.P.length ? depart(id, q, i * 6, true) : -1; if (d >= 0 && (!b || d + (j < 0 ? 6 : 0) < b.d)) b = { d, j, P: q.P }; } if (!b) return e; pose(id, 4, [0, b.j], b.d, b.P, true); }
     } else {
       /* la file d'où sort la voiture attendue n'est pas celle qui se vide pour le pôle : on peut la refermer tout de suite */
-      if (!s.droit && s.de[0] !== s.par && x % 2 && !rendre((r) => r[1] === s.de[0] && r[0] !== s.sort)) return null;
-      if (s.sort && !sortir(s.sort, 1, M.file(s.par), (w) => ROUTES.quitter(s.pole, s.par, w), 0, 0)) return null;
-      let b; if (s.droit) { const q = chemin('droit', () => ROUTES.toutDroit(s.de[0], s.de[1], s.pole)); b = { w: { r: 0, j: 0 }, d: depart(s.id, q, 0), P: q.P }; if (b.d < 0) return null; } else b = revenir(s.id, 'e', (w) => ROUTES.entrer(w, s.par, s.pole));
-      if (!b) return null; pose(s.id, 2, [b.w.r, b.w.j], b.d, b.P); if (dehors[s.id]) pris.delete(dehors[s.id].r + ':' + dehors[s.id].j);
+      if (!s.droit && s.de[0] !== s.par && vite && !rendre((r) => r[1] === s.de[0] && r[0] !== s.sort)) return e;
+      if (s.sort && !sortir(s.sort, 1, M.file(s.par), (w) => ROUTES.quitter(s.pole, s.par, w), 0, 0)) return e;
+      let b; if (s.droit) { const q = chemin('droit', () => ROUTES.toutDroit(s.de[0], s.de[1], s.pole)); b = { w: { r: 0, j: 0 }, d: depart(s.id, q, 0), P: q.P }; if (b.d < 0) return e; } else b = revenir(s.id, 'e', (w) => ROUTES.entrer(w, s.par, s.pole));
+      if (!b) return e; pose(s.id, 2, [b.w.r, b.w.j], b.d, b.P); if (dehors[s.id]) pris.delete(dehors[s.id].r + ':' + dehors[s.id].j);
     }
-    return rendre(() => true) ? { out, fin } : null;
+    if (rendre(() => true)) e.fin = fin; return e;
   }
-  do { const e = essai(n++); if (e && (!best || e.fin < best.fin)) best = e; if (s.type === 'arrivee') break; } while (Date.now() - t0 < (best ? secondes : secondes * 15) * 1000);
-  return best && Object.assign(best, { n });
+  for (const garde of [true, false]) { // d'abord en gardant à l'image la voiture attendue ; sans solution, on l'autorise à s'éloigner
+    const t0 = Date.now(); do { const e = essai(n++, garde); if (!best || (e.fin ? !best.fin || e.fin <= best.fin : !best.fin && e.out.length >= best.out.length)) best = e; if (s.type === 'arrivee') break; } while (Date.now() - t0 < (best.fin ? secondes : secondes * (garde ? 5 : 15)) * 1000);
+    if (best.fin) break;
+  }
+  return best.fin ? Object.assign(best, { n }) : null;
 }
 
 /* ---------- la recherche d'un placement ---------- */
-function cherchePlacement(pas, graine) {
+const D0 = 13 * 60 + 30, jour = (id, t) => { const x = prochain(id, t); return x === Infinity ? 1e9 : x < J ? x : Math.floor(x / J) * J; }; // ce qui s'écrit sur le toit : une heure aujourd'hui, un jour ensuite
+const inversions = (files, t) => { let n = 0; files.forEach((f) => { for (let i = 0; i < f.length; i++) for (let k = i + 1; k < f.length; k++) if (jour(f[k], t) > jour(f[i], t)) n++; }); return n; };
+function cherchePlacement(pas, graine, depart) {
   let g = graine; const al = () => (g = (g * 16807) % 2147483647) / 2147483647, R = (n) => Math.floor(al() * n);
-  const cout = (p) => { // le moins de voitures à sortir, jamais beaucoup de monde à la fois, et une cour déjà dans l'ordre pour demain
-    const r = derouler(p, ORDRE, true); let inv = 0; r.files.forEach((l) => { for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (prochain(l[j], 1080) > prochain(l[i], 1080)) inv++; });
-    p.vus = r.vus; return r.total + r.casse * 40 + Math.max(0, r.max - 3) * 1.2 + r.fois * .3 + inv * .02;
+  /* le moins de voitures à sortir, jamais beaucoup de monde à la fois, le moins de passages dérangés, et à aucun moment une voiture devant une autre qui ressort plus tôt : cela se verrait sur les toits */
+  const cout = (p) => {
+    const r = derouler(p, ORDRE); let inv = inversions(r.debut, D0 - 1) * 2; r.suite.forEach((s) => { inv += inversions(s.files, s.t); });
+    p.vus = r.vus; return r.total + r.casse * 40 + Math.max(0, r.max - 3) * 1.2 + r.suite.filter((s) => s.bouge.length).length * .4 + inv * 1.5 + r.suite[0].bouge.length * 2;
   };
-  let p = { debut: ORDRE.map(() => R(FILES)), suite: {} }, c = cout(p), T = 2.5, best = c, bx = p; const f = Math.pow(.04 / 2.5, 1 / pas), n = ORDRE.length;
+  const chaud = depart ? .6 : 2.5; let p = depart ? { debut: depart.debut, suite: depart.suite } : { debut: ORDRE.map(() => R(FILES)), suite: {} }, c = cout(p), T = chaud, best = c, bx = p; const f = Math.pow(.04 / chaud, 1 / pas), n = ORDRE.length;
   for (let s = 0; s < pas; s++) {
     T *= f; const q = { debut: p.debut.slice(), suite: Object.assign({}, p.suite) }, u = al();
     if (u < .25) { const i = R(n), j = R(n); [q.debut[i], q.debut[j]] = [q.debut[j], q.debut[i]]; } else if (u < .4) q.debut[R(n)] = R(FILES); else if (p.vus.length) q.suite[p.vus[R(p.vus.length)]] = [R(FILES), R(6)];
@@ -109,14 +130,20 @@ const ecrire = (nom, val) => { const t = fs.readFileSync(CALCUL, 'utf8'), re = n
 const nom = (s) => (s.id ? V[s.id].n : s.ids.length + ' clients'), h = (t) => Math.floor(t / 60) + ' h ' + String(t % 60).padStart(2, '0');
 
 if (!isMainThread) {
-  const { taches, secondes } = workerData; taches.forEach(({ mode, n, p }) => parentPort.postMessage({ mode, n, r: chercheBallet(p, secondes) }));
+  const { taches, secondes, pas, graines } = workerData;
+  if (graines) graines.forEach((g) => parentPort.postMessage({ g, r: cherchePlacement(pas, g, g ? null : PLAN) }));
+  else taches.forEach(({ mode, n, p }) => parentPort.postMessage({ mode, n, r: chercheBallet(p, secondes) }));
 } else if (require.main === module) {
   const a = process.argv.slice(2), ecrit = a.includes('--ecrire'), [quoi, x, y] = a.filter((b) => !b.startsWith('--')), R = { fil: derouler('fil'), sortie: derouler(PLAN) };
   if (quoi === 'placement') {
-    const r = cherchePlacement(+x || 60000, +y || 22), S = derouler(r.plan); console.log(S.total + ' voitures sorties au lieu de ' + R.fil.total + ', jusqu’à ' + S.max + ' au volant (coût ' + r.cout.toFixed(2) + ')\n' + JSON.stringify(r.plan)); if (ecrit) ecrire('PLAN', r.plan);
+    const N = +y || 9, NB = 3; let mieux = null, restent = NB; // départ 0 : le placement inscrit
+    const bilan = (r) => { const S = derouler(r.plan); return S.total + ' voitures sorties au lieu de ' + R.fil.total + ', jusqu’à ' + S.max + ' au volant (coût ' + r.cout.toFixed(2) + ')'; };
+    for (let i = 0; i < NB; i++) new Worker(__filename, { workerData: { pas: +x || 40000, graines: Array.from({ length: N }, (_, k) => k * 7).filter((g, k) => k % NB === i) } }).on('message', ({ g, r }) => { console.log('départ ' + g / 7 + ' : ' + bilan(r)); if (!mieux || r.cout < mieux.cout - 1e-9 || (g === 0 && r.cout <= mieux.cout + 1e-9)) mieux = r; }).on('exit', () => {
+      if (--restent) return; console.log('gardé : ' + bilan(mieux) + '\n' + JSON.stringify(mieux.plan)); if (ecrit) ecrire('PLAN', mieux.plan);
+    });
   } else if (quoi === 'ballet') {
-    const T = Object.keys(R).flatMap((mode) => passages(R[mode]).map((p, n) => ({ mode, n, p }))), out = { fil: [], sortie: [] }, NB = 3; let restent = NB;
-    for (let i = 0; i < NB; i++) new Worker(__filename, { workerData: { taches: T.filter((t, k) => k % NB === i), secondes: +x || 4 } }).on('message', ({ mode, n, r }) => { out[mode][n] = r; console.log((mode + '   ').slice(0, 7) + h(R[mode].suite[n].t) + '  ' + nom(R[mode].suite[n]) + ' : ' + (r ? (r.fin * M.DT / 1000).toFixed(1) + ' s, ' + r.n + ' essais' : 'AUCUN trajet sans contact')); }).on('exit', () => {
+    const T = Object.keys(R).flatMap((mode) => passages(R[mode]).map((p, n) => ({ mode, n, p }))).filter((t) => !y || y === t.mode + ':' + t.n), garde = (l) => (y ? l.map((o) => ({ out: o })) : []), out = { fil: garde(BALLETS.fil), sortie: garde(BALLETS.sortie) }, NB = Math.min(3, T.length); let restent = NB;
+    for (let i = 0; i < NB; i++) new Worker(__filename, { workerData: { taches: T.filter((t, k) => k % NB === i), secondes: +x || 4 } }).on('message', ({ mode, n, r }) => { out[mode][n] = r; console.log((mode + '   ').slice(0, 7) + h(R[mode].suite[n].t) + '  ' + nom(R[mode].suite[n]) + ' : ' + (r ? (r.fin * M.DT / 1000).toFixed(1) + ' s, ' + r.n + ' essais' + (r.garde ? '' : ', la voiture attendue sort de l\'image') : 'AUCUN trajet sans contact')); }).on('exit', () => {
       if (--restent) return; const rate = Object.values(out).flat().filter((r) => !r).length; if (rate) { console.log(rate + ' passage(s) sans solution : rien n’est écrit'); process.exitCode = 1; return; }
       const B = { fil: out.fil.map((r) => r.out), sortie: out.sortie.map((r) => r.out) }; if (ecrit) ecrire('BALLETS', B); else console.log(JSON.stringify(B));
     });
@@ -128,4 +155,4 @@ if (!isMainThread) {
     console.log(mal ? mal + ' défaut(s)' : 'aucun contact'); process.exitCode = mal ? 1 : 0;
   }
 }
-module.exports = { ecart, touche, relire, passages, chercheBallet, MIN };
+module.exports = { ecart, touche, relire, passages, chercheBallet, cherchePlacement, inversions };

@@ -19,6 +19,7 @@
 
   /* ---------- un trajet : des lignes et des courbes, parcourues en douceur ; chaque point est [a, c, cap], cap 0 : nez vers les pôles ---------- */
   const douceur = (x) => .22 * x + .78 * x * x * (3 - 2 * x); // départ et arrivée ralentis
+  const VIRAGE = .7; // un radian de virage prend le temps de 0,7 largeur en ligne : on tourne plus lentement qu'on ne roule
   /* chemin : [[a, c], [a, c] (ligne) ou [a, c, b, d, e, f] (courbe)…] ; arriere : la voiture recule ; f : allure */
   function etape(chemin, arriere, f) {
     const P = [chemin[0]]; let d = chemin[0];
@@ -28,7 +29,8 @@
       d = [s[4], s[5]];
     });
     const E = P.filter((p, i) => !i || Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 1e-4), D = [0];
-    for (let i = 1; i < E.length; i++) D.push(D[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1]));
+    const cap = (i) => Math.atan2(E[i][1] - E[i - 1][1], E[i][0] - E[i - 1][0]), tour = (x) => Math.abs(Math.atan2(Math.sin(x), Math.cos(x)));
+    for (let i = 1; i < E.length; i++) D.push(D[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1]) + VIRAGE * ((i > 1 ? tour(cap(i) - cap(i - 1)) : 0) + (i < E.length - 1 ? tour(cap(i + 1) - cap(i)) : 0)) / 2);
     const L = D[D.length - 1]; if (E.length < 2 || L < .02) return [];
     const n = Math.max(6, Math.round((300 + L / KL * 190) * (f || 1) / DT)), out = [];
     const en = (x) => { let i = 1; while (i < D.length - 1 && D[i] < x) i++; const k = (x - D[i - 1]) / (D[i] - D[i - 1]); return [E[i - 1][0] + (E[i][0] - E[i - 1][0]) * k, E[i - 1][1] + (E[i][1] - E[i - 1][1]) * k]; };
@@ -42,14 +44,14 @@
 
   /* ---------- les routes ; w = { r, j, s } : une place dans la rue, s le côté vers lequel la voiture a reculé (son nez regarde l'autre) ---------- */
   const versRue = (c, w) => { const a = rang(w.r), v = VIR * w.s; return [[F0 + KL * .3, c], [a + KL * .12, c, a, c + v * .25, a, c + v], [a, long(w.j)]]; };
-  const auPole = (p, c) => [[A0 - .4, c], [A0, c, A0 + .8, pole(p), aPole, pole(p)]]; // le décalage se fait dans le pôle : la voiture garée à côté garde tout son espace
+  const auPole = (p, c) => [[A0 - .4, c], [A0, c, A0 + .7, pole(p), aPole - .3, pole(p)], [aPole, pole(p)]]; // le décalage se fait dans le pôle : la voiture garée à côté garde tout son espace, et l'on finit droit
   function rentree(w, c, fin) { // de la rue à la file c, puis la fin du chemin ; si la file est derrière elle, elle recule d'abord
     const a = rang(w.r), v = VIR * w.s, y = long(w.j), y0 = c + v, derriere = (y - y0) * w.s < -.02, e = derriere ? [etape([[a, y], [a, y0]], true, .8)] : [];
     e.push(etape([[a, derriere ? y0 : y], [a, y0], [a, c + v * .25, a + KL * .12, c, F0 + KL * .3, c]].concat(fin), false)); return suite(e);
   }
   const ROUTES = {
     sortir: (i, k, w) => suite([etape([[place(k), file(i)]].concat(versRue(file(i), w)), true)]),
-    quitter: (p, par, w) => { const c = file(par); return suite([etape([[aPole, pole(p)], [A0 + .8, pole(p), A0, c, A0 - .4, c]].concat(versRue(c, w)), true, .9)]); },
+    quitter: (p, par, w) => { const c = file(par); return suite([etape([[aPole, pole(p)], [aPole - .3, pole(p)], [A0 + .7, pole(p), A0, c, A0 - .4, c]].concat(versRue(c, w)), true, .9)]); },
     entrer: (w, par, p) => rentree(w, file(par), auPole(p, file(par))),
     toutDroit: (i, k, p) => suite([etape([[place(k), file(i)]].concat(auPole(p, file(i))), false)]),
     ranger: (w, i, k) => rentree(w, file(i), [[place(k), file(i)]]),
@@ -68,7 +70,7 @@
       else if (genre === 4) P = ROUTES.partir(i, k, j);
       else if (genre === 5) P = ROUTES.arriver(s.remis[0][1], s.remis[0][2]);
       else {
-        w.s = Math.abs(j) === 9 ? Math.sign(j) : (dehors[id] || w).s; // le même côté qu'à la sortie ; de loin, elle peut revenir par l'autre bout
+        w.s = Math.abs(j) === 9 ? Math.sign(j) : (dehors[id] || w).s; // le même côté qu'à la sortie
         if (genre === 2) P = s.droit ? ROUTES.toutDroit(i, k, s.pole) : ROUTES.entrer(w, s.par, s.pole);
         else { const d = s.remis.find((x) => x[0] === id); P = ROUTES.ranger(w, d[1], d[2]); }
       }

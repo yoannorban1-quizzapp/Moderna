@@ -22,7 +22,7 @@ L'Atelier, écran par écran :
 5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir à l'atelier la plaquette ajustée à la voiture.
-8. Faire entrer une voiture sans en sortir cinq : quatre pôles et une cour pleine, collée aux portes. Un après-midi déroulé deux fois, les mêmes voitures garées au fil de leur arrivée, puis par ordre de sortie ; à chaque passage, les voitures à sortir dans la rue et les personnes arrêtées. La cour, les voitures et l'équipe sont un exemple, à remplacer par un relevé ; le compte, lui, est calculé.
+8. Faire entrer une voiture sans en sortir cinq : quatre pôles et une cour pleine, collée aux portes. Un après-midi déroulé deux fois, les mêmes voitures garées au fil de leur arrivée, puis par ordre de sortie ; à chaque passage, les voitures à sortir pour rien et les personnes arrêtées : 27 sorties d'un côté, 8 de l'autre. La cour, les voitures et l'équipe sont un exemple, à remplacer par un relevé ; le compte, lui, est calculé (garées au hasard, les mêmes voitures en demandent 26 en moyenne).
 
 ## Revue après le rendez-vous
 
