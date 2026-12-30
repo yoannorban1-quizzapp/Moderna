@@ -6,7 +6,7 @@
      tête        sur-titre, titre, « Clients pros » ou « Garages partenaires » (#ck-acc-seg), l'invitation (#ck-invite)
      chiffres    #ck-acc-kpis : quatre tuiles ; la deuxième, les ouvertures en cours, est le chiffre de l'écran
      marches     #ck-acc-steps : six marches (.ck-stp), une seule bloque (.is-jam) ; .ck-stp-note dit laquelle et pourquoi
-     comptes     #ck-acc-open : huit lignes (.ck-op), neuf après une invitation ; depuis quand (.ck-eta), l'action, qui la fait
+     comptes     #ck-acc-open : huit lignes (.ck-op), les comptes invités en tête ; depuis quand (.ck-eta), l'action, qui la fait
      semaines    #ck-acc-chart : seize semaines et leur objectif, redessinées à la largeur de la carte (cockpit.js)
      sites       .ck-sites : trois points à reprendre de l'outil du client
      fenêtre     #ck-modal-6 : l'invitation, puis sa confirmation

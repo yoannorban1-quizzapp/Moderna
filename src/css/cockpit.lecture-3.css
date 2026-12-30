@@ -82,10 +82,6 @@
 @media (max-width:345px){
   .player.is-read[data-read="s"] .ck-main--goul .ck-head .d-title{font-size:21px}
 }
-/* le sur-titre en deux lignes se coupe à son second point médian (.ck-sep, posé par cockpit.js), qui disparaît */
-@media (max-width:374px),(min-width:617px) and (max-width:722px){
-  .player.is-read .ck-main--goul .ck-sep{display:block;height:0;visibility:hidden}
-}
 
 /* ---------- Les deux chiffres ----------
    La phrase de la mesure se coupe entre ses deux moitiés (« De la demande à la restitution : » / « 64 % du temps à attendre. »)

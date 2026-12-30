@@ -52,7 +52,7 @@
      - écran 1 : les cases du point du jour portent data-k (l1 à l4, v1 à v4, t1 à t4, lc) pour se placer en grille ;
      - écran 3 : un message rappelle le résultat simulé quand un levier change et que la carte du résultat est hors
        de la vue ; les rangées portent leurs mesures en --m et --g, les noms trop longs pour leur segment se lisent debout
-       (.is-up), une rangée fait le total (.ck-lev-tot) et .ck-sep coupe le sur-titre ;
+       (.is-up), une rangée fait le total (.ck-lev-tot) ;
      - écran 5 : #ck-plan porte data-de (premier jour montré) et la bande des jours (.seg.ck-days) est créée ;
      - écran 6 : l'histogramme suit la largeur de sa carte et la hauteur --ck-chart-h.
    ============================================================================= */
@@ -96,6 +96,12 @@
 .player.is-read .ck-head{gap:10px 16px;min-height:0}
 .player.is-read .ck-head>div:first-child{min-width:0}
 .player.is-read .ck-head .eyebrow{margin-bottom:4px;line-height:1.45;white-space:normal;text-wrap:balance}
+/* Un sur-titre en deux moitiés (.ck-nb, puis .ck-suite) tient sur une ligne ou se coupe entre les deux, et le point médian ne pend
+   jamais : il se tient dans la marge de la seconde moitié, qui sort par la gauche, et se cache, quand elle ouvre une ligne. */
+.player.is-read .ck-head .eyebrow:has(>.ck-suite){overflow:hidden}
+.player.is-read .ck-head .eyebrow>.ck-nb{padding-right:.800em}
+.player.is-read .ck-suite{display:inline-block;margin-left:-.800em;white-space:nowrap}
+.player.is-read .ck-suite>span:first-child{display:inline-block;width:.800em;text-align:center;white-space:pre}
 .player.is-read .ck-head .d-title{white-space:normal;text-wrap:balance}
 .player.is-read .ck-head-r{flex-wrap:wrap;min-width:0}
 /* s : une colonne */
