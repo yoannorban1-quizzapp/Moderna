@@ -392,7 +392,7 @@
     const col = (s) => {
       const list = CARS.filter((c) => c.st === s[0]);
       return '<section class="at-col at-col--' + s[0] + '" aria-labelledby="at-col-' + s[0] + '">' +
-        '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1]) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
+        '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1].replace(', pas ', ', pas\u00A0')) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
     };
     host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
