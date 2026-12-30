@@ -835,7 +835,7 @@
       '<section class="at-panel at-tc at-in" style="--i:0" aria-label="Mini Cooper S, poste lavage">' +
         '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + t('Poste lavage · Yanis T.') + '</span>' + stChip('enc', 'Étape 2 sur 12') + '</div>' +
         '<div class="at-tc-m">' + plate('GF-736-NP') + '<b>' + t('Mini Cooper S') + '</b></div>' +
-        '<p class="at-tc-p">' + t('Lavage essentiel · jantes et passages de roue depuis ' + said(miniEnd(0))) + '</p>' +
+        '<p class="at-tc-p">' + t('Lavage essentiel · jantes depuis ' + said(miniEnd(0))) + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn">' + dur(MINI_GO - MINI_ARR) + '</b>' + t(' · arrivée ' + said(MINI_ARR) + ', démarrage ' + said(MINI_GO))) +
           row('Étape 1, pré-lavage', '<b class="is-over">' + t(MINI_REAL1 + ' min réelles') + '</b>' + t(' pour ' + SHEET[0][2] + ' min de fiche')) +

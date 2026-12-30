@@ -413,7 +413,7 @@
 .at-tc-rows{display:grid;gap:5px}
 .at-tc-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.35}
 .at-tc-r dt{color:var(--text-2)}
-.at-tc-r dd{font-weight:500}
+.at-tc-r dd{font-weight:500;text-wrap:pretty}
 .at-tc-r dd b{font-weight:600}
 .at-tc-r .is-warn{color:var(--at-sur)}
 .at-tc-r .is-over{color:var(--at-sur)}
