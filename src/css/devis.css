@@ -585,7 +585,7 @@
 /* ---------- couché ---------- */
 @container dv (max-height:560px) and (min-width:420px){
   .m-top{min-height:44px;padding-top:3px;padding-bottom:3px}
-  .m-cta{flex-direction:row-reverse}
+  .m-cta{flex-direction:row-reverse;reading-flow:flex-visual} /* le bouton principal à droite, sous le pouce ; Tab va de gauche à droite, comme l'œil */
   .m-cta .btn--lg{height:48px;padding-inline:16px}
   .m-body{gap:9px;padding-bottom:8px}
   .m-title{font-size:24px}
