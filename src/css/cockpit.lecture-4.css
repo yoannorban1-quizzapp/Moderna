@@ -52,6 +52,8 @@
 .player.is-read .screen[data-step="4"] .ck-kpi-v{flex:none}
 .player.is-read .screen[data-step="4"] .ck-kpi>:last-child{flex:1 1 80px;min-width:0;line-height:1.3;text-wrap:pretty}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child .ck-kpi-s{font-weight:500;color:var(--text)}
+/* un chiffre qui porte une infobulle a 40 px au doigt lui aussi, et la bulle ne couvre pas son libellé */
+.player.is-read .screen[data-step="4"] .ck-kpi-v [data-tv]{display:inline-block;margin:-7px -8px;padding:7px 8px;border-radius:9px;outline-offset:-6px}
 /* vue du responsable : « Montant en jeu : vue direction » se compose comme les autres précisions, une icône et son texte */
 .player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m{display:flex;align-items:flex-start;min-height:0;padding:0;border:0;border-radius:0;font-size:inherit;font-weight:400;line-height:inherit}
 .player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m .i{flex:none;width:13px;height:13px;margin-top:1px}
@@ -191,6 +193,10 @@
 /* le repère de la moyenne suit la colonne des libellés, élargie de 8 px */
 .player.is-read .ck-src-ref{left:calc(122px + (100% - 122px - 64px)*var(--k))}
 .player.is-read .ck-src-ref span{font-size:11.500px}
+/* au doigt, une marque répond sur toute sa rangée, libellé compris : 40 px de haut au moins, le dessin ne change pas */
+.player.is-read .ck-src .ck-hbar,.player.is-read[data-read="s"] .ck-fun .ck-hbar{position:relative;border-radius:6px}
+.player.is-read .ck-src .ck-hbar::before,.player.is-read[data-read="s"] .ck-fun .ck-hbar::before{content:"";position:absolute;inset:-11px 0 -11px -122px}
+.player.is-read[data-read="s"] .ck-fun{gap:22px}
 .player.is-read .ck-fun-note{margin-top:14px;padding:10px 12px;border-radius:var(--r-m);background:var(--surface-2);font-size:12.500px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
 .player.is-read .ck-fun-note b{font-weight:600;color:var(--text)}
 /* m, l : côte à côte. L'entonnoir est un escalier : une colonne par étape, son nombre posé dessus, son nom dessous. */
