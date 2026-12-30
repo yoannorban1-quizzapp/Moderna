@@ -247,6 +247,7 @@
 .player.is-read[data-read="m"] #ck-drawer-2 :is(.ck-dr-eta,.ck-dr-k--top) b{font-size:13px}
 .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-f .btn{font-size:13px}
 .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-f .btn .i{display:none}
+@media (max-height:679px){.player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-sub+.ck-dr-k{gap:6px;letter-spacing:-.012em}}   /* « 2 h 20 avant la première étape » reste sur une ligne */
 /* m, pliable debout : la hauteur le permet, un fait par rangée et des étapes qui respirent */
 @media (min-height:680px){
   .player.is-read[data-read="m"] #ck-drawer-2 .ck-dr-box:has(.ck-dr-eta){display:flex}
