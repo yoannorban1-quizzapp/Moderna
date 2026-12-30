@@ -1015,7 +1015,7 @@
   function cut5(el) {
     if (!readVp()) return;
     const sep = '<span class="at-sep">$1</span>';
-    $$('.at-tc-r dd,.at-ref .eyebrow,.at-modal-s', el).forEach((n) => {
+    $$('.at-tc-r dd,.at-tc-p,.eyebrow,.at-modal-s', el).forEach((n) => {
       if ($('.at-sep', n)) return; // déjà fait
       n.innerHTML = n.innerHTML.replace(/&nbsp;/g, NB).replace(/^vers [^,]+/, '<span class="at-nb">$&</span>').replace(/(\u00A0· )/g, sep).replace(/(, )(?=quand|toujours)/, sep);
     });
