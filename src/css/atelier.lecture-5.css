@@ -1,5 +1,25 @@
 /* =============================================================================
    ATELIER · MODE LECTURE · 5 · L'attente et la durée réelle, sans rien saisir
+   L'idée     le titre promet deux mesures : elles ouvrent la page côte à côte, à la même échelle (1 h 31 d'attente pour la Volvo XC90,
+              2 h 14 de lavage en moyenne). Vient ensuite la seule voiture qui demande un geste, la Giulia jamais terminée, avec son
+              bouton. Les trois voitures en cours ferment la page, dans un seul panneau, la plus longue attente en tête.
+   Blocs      une seule grille, celle de .at-track ; ses deux colonnes (.at-track-l, .at-track-r) sont en display:contents et chaque bloc
+              se place par zone nommée (att, dur, giulia, xc90, mini, gts, pied). Le fond de deux panneaux est un ::before : celui de
+              .at-track-r porte les deux mesures, celui de .at-track-l les trois voitures.
+              Une voiture (.at-tc) est une grille à son tour : le nom, la plaque et l'état ; le poste et la prestation ; ses mesures.
+   Une mesure toujours la même forme, de la page à la fiche : l'intitulé, le nombre seul, en grand, ce qui l'explique dessous ou à droite,
+              puis sa barre. Bleu, le travail ; orange, l'attente et le dépassement ; un trait blanc, la durée prévue. Une seule
+              attente est en orange, celle qui dure encore. Les deux grandes barres ont la même échelle, 2 h 14 (scale5() dans atelier.js).
+   Ordre      les mesures et les voitures n'ont aucune commande : seul « Terminer quand même » prend le focus, le déplacement des blocs
+              ne change donc rien à l'ordre de tabulation. Trois compositions, selon la largeur utile (conteneur at) :
+              dès 540 px    (m, l) l'explication à droite du nombre ; chaque voiture sur trois colonnes, les mêmes pour toutes ; le bouton
+                            de la Giulia à droite de son alerte. La mention de la tête passe à droite du titre en l.
+              moins         (téléphone, s) les deux mesures restent côte à côte, l'explication sous le nombre ; une voiture sur deux
+                            colonnes ; le bouton sur toute la largeur, juste sous l'alerte, les détails de la Giulia après lui.
+              couché        (moins de 480 px de haut) les deux mesures se resserrent pour tenir au-dessus du fondu.
+   Close      la Giulia terminée passe au vert, sans message éphémère : la carte dit déjà l'heure et le motif (son étiquette aussi).
+   Tient      de 320 à 1047 px de large. « Terminer quand même » est dans le premier regard dès 829 × 560, 690 × 700 et 390 × 760 ; il
+              faut défiler pour l'atteindre à 360 × 640 et téléphone couché, où les deux mesures, elles, se voient en entier.
    ============================================================================= */
 /* ---------- Le gabarit ---------- */
 .player.is-read .at-track{flex:none;gap:0;grid-template:"att dur" auto ". ." var(--at-gap) "giulia giulia" auto ". ." var(--at-gap) "xc90 xc90" auto "mini mini" auto "gts gts" auto ". ." 12px "pied pied" auto / minmax(0,1fr) minmax(0,1fr)}
@@ -11,76 +31,62 @@
 .player.is-read .at-track-l>:nth-child(3){grid-area:gts}
 .player.is-read .at-track-l>:nth-child(4){grid-area:xc90}
 .player.is-read #at-giulia{grid-area:giulia}
-.player.is-read .at-ref-foot{grid-area:pied;margin:0}
 
-/* ---------- La tête ---------- */
-.player.is-read[data-read="s"] .at-head:has(+.at-track) .at-title{max-width:12.2em;text-wrap:wrap}
-.player.is-read .at-head:has(+.at-track) .at-tag{align-items:flex-start;gap:7px;min-height:0;padding:0;border:0;background:none;line-height:1.35;text-wrap:balance}
-.player.is-read .at-head:has(+.at-track) .at-tag .i{margin-top:1px}
-.player.is-read:is([data-read="s"],[data-read="m"]) .at-head:has(+.at-track){gap:5px}
+/* ---------- La tête et le pied : deux mentions, même dessin ---------- */
+.player.is-read .at-head:has(+.at-track){gap:5px 16px}
+.player.is-read .at-head:has(+.at-track) .at-tag,.player.is-read .at-ref-foot{align-items:flex-start;gap:7px;min-height:0;margin:0;padding:0;border:0;background:none;font-size:13px;line-height:18px;color:var(--text-2);text-wrap:balance}
+.player.is-read .at-head:has(+.at-track) .at-tag .i,.player.is-read .at-ref-foot .i{flex:none;width:16px;height:16px;margin-top:1px}
+.player.is-read .at-ref-foot{grid-area:pied}
 .player.is-read[data-read="l"] .at-head:has(+.at-track){flex-wrap:nowrap}
 .player.is-read[data-read="l"] .at-head:has(+.at-track) .at-tag{max-width:172px}
 
-/* ---------- Les deux mesures : l'attente, la durée réelle ---------- */
+/* ---------- Les deux mesures ---------- */
 .player.is-read .at-ref{gap:0;padding:13px var(--at-pad) 14px;border:0;border-radius:0;background:none;box-shadow:none}
 .player.is-read .at-ref:nth-child(1){grid-area:dur;background:linear-gradient(var(--line),var(--line)) 0 50%/1px calc(100% - 28px) no-repeat}
 .player.is-read .at-ref:nth-child(2){grid-area:att}
+.player.is-read .at-ref .eyebrow{line-height:16px}
 .player.is-read .at-ref-v{align-items:flex-end;gap:0 12px;margin-top:5px}
-.player.is-read .at-ref-v b,.player.is-read .at-ref-list li.is-warn b{font:500 40px/40px var(--f-ui);letter-spacing:-.02em;font-variant-numeric:normal}
-.player.is-read .at-ref-v span{padding-bottom:3px;font-size:14px;line-height:18px}
+.player.is-read :is(.at-ref-v b,.at-ref-list li.is-warn b){font:500 40px/40px var(--f-ui);letter-spacing:-.02em;font-variant-numeric:normal}
+.player.is-read .at-ref-v span{padding-bottom:1px;font-size:14px;line-height:18px}
 .player.is-read .at-ref-bar{height:8px;margin-top:10px;background:none}
 .player.is-read .at-ref-s{margin-top:10px;gap:4px;font-size:14px;line-height:20px}
-.player.is-read .at-ref-s span{position:relative;padding-left:12px}
 .player.is-read .at-ref-s b{white-space:nowrap}
+/* le trait de la barre se retrouve devant son nom */
+.player.is-read .at-ref-s span{position:relative;padding-left:12px}
 .player.is-read .at-ref-s span:first-child::before{content:"";position:absolute;left:0;top:3px;width:2px;height:14px;border-radius:1px;background:#fff}
+/* l'attente : de la plus longue à la plus courte. Les barres des deux autres précèdent leur nombre */
 .player.is-read .at-ref-list{display:grid;gap:4px;margin-top:5px}
-.player.is-read .at-ref-list li{position:relative;order:3;display:flex;align-items:center;gap:7px;padding:0 0 0 calc(10% + 9px);border-radius:0;background:none;line-height:20px}
+.player.is-read .at-ref-list li{position:relative;order:3;display:flex;align-items:center;gap:7px;padding:0 0 0 45px;border-radius:0;background:none;line-height:20px}
 .player.is-read .at-ref-list li:nth-child(2){order:2}
 .player.is-read .at-ref-list li::before{content:"";position:absolute;left:0;top:6px;width:calc(var(--w,1)*100%);height:8px;border-radius:999px;background:rgba(255,255,255,.42)}
-.player.is-read .at-ref-list li b{order:1;min-width:43px;text-align:right}
+.player.is-read .at-ref-list li b{order:1;flex:none;min-width:43px;font-variant-numeric:normal;text-align:right}
 .player.is-read .at-ref-list li span{order:2}
 .player.is-read .at-ref-list li.is-warn{order:1;display:grid;grid-template:"v n" 1fr "v s" auto "barre barre" auto / auto minmax(0,1fr);gap:0 12px;margin-bottom:6px;padding:0}
 .player.is-read .at-ref-list li.is-warn::before{grid-area:barre;position:static;margin-top:10px;background:var(--at-sur)}
 .player.is-read .at-ref-list li.is-warn b{grid-area:v;min-width:0;text-align:left}
 .player.is-read .at-ref-list li.is-warn span{grid-area:n;align-self:end;font-size:15px;font-weight:600;line-height:18px;color:var(--text)}
-.player.is-read .at-ref-list li.is-warn small{grid-area:s;padding-bottom:3px;font-size:14px;line-height:18px}
-/* téléphone : le nombre, puis ce qui l'explique */
-.player.is-read[data-read="s"] .at-ref{padding:12px 10px 13px var(--at-pad)}
-.player.is-read[data-read="s"] .at-ref:nth-child(1){padding-inline:12px var(--at-pad)}
-.player.is-read[data-read="s"] .at-ref .eyebrow{--coupe:block;line-height:16px;min-height:32px;text-wrap:balance}
-.player.is-read[data-read="s"] .at-ref-v{display:block}
-.player.is-read[data-read="s"] :is(.at-ref-v,.at-ref-list){margin-top:4px}
-.player.is-read[data-read="s"] .at-ref-v b,.player.is-read[data-read="s"] .at-ref-list li.is-warn b{font-size:36px;line-height:38px}
-.player.is-read[data-read="s"] .at-ref-v span{display:block;min-height:36px;padding:0;font-size:13.5px}
-.player.is-read[data-read="s"] .at-ref-list li.is-warn{grid-template:"v" auto "n" auto "s" auto "barre" auto / minmax(0,1fr);margin-bottom:5px}
-.player.is-read[data-read="s"] .at-ref-list li.is-warn span{font-size:14px}
-.player.is-read[data-read="s"] .at-ref-list li.is-warn small{padding:0;font-size:13.5px}
-.player.is-read[data-read="s"] .at-ref-list li:not(.is-warn){align-items:baseline;gap:6px;padding:0;font-size:13px;line-height:18px}
-.player.is-read[data-read="s"] .at-ref-list li:not(.is-warn)::before{display:none}
-.player.is-read[data-read="s"] .at-ref-list li:not(.is-warn) b{min-width:0;flex:none}
-.player.is-read[data-read="s"] .at-ref-s{margin-top:9px;font-size:13px;line-height:18px}
-.player.is-read[data-read="s"] .at-ref-s span{padding:0}
-.player.is-read[data-read="s"] .at-ref-s span::before{display:none}
+.player.is-read .at-ref-list li.is-warn small{grid-area:s;padding-bottom:1px;font-size:14px;line-height:18px}
 
 /* ---------- Une voiture ---------- */
 .player.is-read .at-tc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 16px;padding:13px var(--at-pad) 15px}
 .player.is-read .at-tc:not([id]){border:0;border-radius:0;background:none;box-shadow:none}
 .player.is-read .at-track-l>:is(:nth-child(1),:nth-child(3)):not([id]){background:linear-gradient(var(--line),var(--line)) 50% 0/calc(100% - 2*var(--at-pad)) 1px no-repeat}
-.player.is-read .at-tc-h{display:contents}
-.player.is-read .at-tc-m{grid-area:1 / 1 / 2 / 3;flex-direction:row-reverse;justify-content:flex-end;flex-wrap:wrap;gap:2px 10px;min-height:30px}
-.player.is-read .at-tc-m b{position:relative;top:3px;overflow:visible;font:400 21px/28px var(--f-display);white-space:normal}
-.player.is-read .at-tc .at-st{grid-area:1 / 3;place-self:center end}
+.player.is-read :is(.at-tc-h,.at-tc-rows,.at-tc-foot){display:contents}
+/* le nom d'abord, sa plaque ensuite ; Gulzar est haut dans sa ligne : le nom descend de 3 px, dans l'axe de la plaque et de l'état */
+.player.is-read .at-tc-m{grid-area:1 / 1 / 2 / 3;flex-wrap:wrap;gap:4px 10px;min-height:30px}
+.player.is-read .at-tc-m b{position:relative;top:3px;order:-1;overflow:visible;font:400 21px/28px var(--f-display);white-space:normal}
+.player.is-read .at-tc .at-st{grid-area:1 / 2 / 2 / 4;place-self:center end}
 .player.is-read .at-tc-post{grid-area:2 / 1;margin-top:3px;font-size:13.5px;line-height:18px;white-space:normal}
 .player.is-read .at-tc-p{grid-area:2 / 2 / 3 / 4;margin-top:3px;font-size:13.5px;line-height:18px}
-.player.is-read .at-tc-rows{display:contents}
+/* ses mesures. La deuxième a sa barre dessous (rangée 4) : ses voisines prennent les deux rangées, la barre reste près de son nombre */
 .player.is-read .at-tc-r{grid-row:3 / 5;display:block;margin-top:11px;font-size:13.5px;line-height:18px}
 .player.is-read .at-tc-r:nth-child(2){grid-row:3}
 .player.is-read .at-tc-r dt{font-size:13px}
-.player.is-read .at-tc-r dd{--coupe:block;font-weight:400;color:var(--text-2)}
+.player.is-read .at-tc-r dd{--coupe:block;font-weight:400;color:var(--text-2);text-wrap:balance}
 .player.is-read .at-tc-r dd :is(b,.at-nb){display:block;font-size:20px;font-weight:500;line-height:26px;color:var(--text)}
-.player.is-read .at-tc-r dd:not(:has(b,.at-nb)){padding-top:3px;font-weight:500;color:var(--text)}
+.player.is-read .at-tc-r dd:not(:has(b,.at-nb)){padding-top:5px;font-weight:500;line-height:20px;color:var(--text)}
 .player.is-read .at-tc--sur .at-tc-r .is-warn{color:var(--at-sur)}
-/* sa barre : la fiche ou le catalogue, et le réel par-dessus */
+/* la barre : le prévu et le réel, l'un sur l'autre. Au-delà du prévu, le trait blanc puis l'orange, comme pour les 2 h 14 */
 .player.is-read .at-tc-bars{grid-area:4 / 2;align-self:start;gap:0;margin:8px 0 0}
 .player.is-read .at-tc-bars .at-cmp{grid-area:1 / 1;display:block;font-size:0}
 .player.is-read .at-tc-bars .at-cmp>:not(.at-cmp-t){display:none}
@@ -92,49 +98,84 @@
 .player.is-read .at-tc:has(.is-over) .at-cmp-t i.is-ref{box-shadow:2px 0 0 #fff;border-radius:999px 0 0 999px;background:var(--at-enc)}
 .player.is-read .at-tc-flag{grid-column:1 / -1;margin-top:10px;padding:0;border-radius:0;background:none;font-size:14px;line-height:20px;text-wrap:balance}
 .player.is-read .at-tc-flag .i{margin-top:2px}
-.player.is-read .at-tc-foot{display:contents}
-/* téléphone */
-.player.is-read[data-read="s"] .at-tc{grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:0 12px}
-.player.is-read[data-read="s"] .at-tc-m{grid-area:1 / 1 / 2 / -1}
-.player.is-read[data-read="s"] .at-tc-h{grid-area:2 / 1 / 3 / -1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
-.player.is-read[data-read="s"] .at-tc-post{margin:0}
-.player.is-read[data-read="s"] .at-tc-p{grid-area:3 / 1 / 4 / -1}
-.player.is-read[data-read="s"] .at-tc-r{grid-row:4 / 6}
-.player.is-read[data-read="s"] .at-tc-r:nth-child(2){grid-row:4}
-.player.is-read[data-read="s"] .at-tc-bars{grid-area:5 / 2}
-.player.is-read[data-read="s"] .at-tc-r:nth-child(3){grid-area:6 / 1 / 7 / -1;margin-top:9px}
-.player.is-read[data-read="s"] .at-tc-flag{grid-row:7}
 
-/* ---------- La Giulia ---------- */
+/* ---------- La Giulia : l'alerte et son bouton, puis les détails ---------- */
 .player.is-read #at-giulia{border-color:color-mix(in srgb,var(--at-sur) 42%,transparent)}
 .player.is-read #at-giulia .at-tc-flag{grid-area:3 / 1 / 4 / -1;align-self:end;margin-top:8px;padding-right:236px}
 .player.is-read #at-giulia .at-tc-hint{grid-area:4 / 1 / 5 / 3;align-self:start;margin-left:23px;font-size:13px;line-height:18px}
 .player.is-read #at-giulia .btn{grid-area:3 / 2 / 5 / 4;place-self:center end;width:max-content;margin-top:8px}
 .player.is-read #at-giulia .at-tc-r{grid-row:5}
-.player.is-read[data-read="s"] #at-giulia .at-tc-flag{grid-area:3 / 1 / 4 / -1;margin-top:7px;padding:0}
-.player.is-read[data-read="s"] #at-giulia .btn{grid-area:4 / 1 / 5 / -1;place-self:auto;width:auto;margin-top:9px}
-.player.is-read[data-read="s"] #at-giulia .at-tc-hint{grid-area:5 / 1 / 6 / -1;justify-self:center;margin:6px 0 0}
-.player.is-read[data-read="s"] #at-giulia .at-tc-p{grid-area:6 / 1 / 7 / -1;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r{grid-area:7 / 1 / 8 / -1;display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;margin-top:6px}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r:nth-child(2){grid-row:8}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r:nth-child(3){grid-row:9}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r dd{--coupe:inline;padding:0;font-weight:500;color:var(--text)}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r dd b{display:inline;font-size:inherit;line-height:inherit}
-/* close avec son motif : la carte entière passe au vert */
-.player.is-read #at-giulia:has(.is-ok){border-color:color-mix(in srgb,var(--ok) 50%,transparent);background-color:color-mix(in srgb,var(--ok) 7%,var(--at-glass))}
+.player.is-read #at-giulia:has(.is-ok){--c:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent);background-color:color-mix(in srgb,var(--ok) 7%,var(--at-glass))}
 .player.is-read #at-giulia .at-tc-flag.is-ok{padding-right:0}
 /* la fenêtre du motif : pas de séparateur au bout d'une ligne, pas de mot seul */
 .player.is-read #at-modal-5 .at-modal-p{text-wrap:pretty}
 @media (max-width:479px){.player.is-read #at-modal-5 .at-sep:last-of-type{--coupe:block}}
 
+/* ---------- Moins de 540 px de largeur utile : le téléphone debout ---------- */
+@container at (max-width:539px){
+  .player.is-read .at-head:has(+.at-track) .at-title{max-width:12.2em;text-wrap:wrap}
+  /* les deux mesures : l'explication sous le nombre, sur deux lignes des deux côtés, et les deux barres à la même hauteur */
+  .player.is-read .at-ref{padding:12px 8px 13px var(--at-pad)}
+  .player.is-read .at-ref:nth-child(1){padding-inline:12px var(--at-pad)}
+  .player.is-read .at-ref .eyebrow{--coupe:block;max-width:150px;min-height:32px;text-wrap:balance}
+  .player.is-read .at-ref-v{display:block}
+  .player.is-read :is(.at-ref-v,.at-ref-list){margin-top:4px}
+  .player.is-read :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:38px}
+  .player.is-read .at-ref-v span{display:block;min-height:36px;padding:0;font-size:13.5px}
+  .player.is-read .at-ref-list li.is-warn{grid-template:"v" auto "n" auto "s" auto "barre" auto / minmax(0,1fr);margin-bottom:5px}
+  .player.is-read .at-ref-list li.is-warn span{font-size:14px}
+  .player.is-read .at-ref-list li.is-warn small{padding:0;font-size:13.5px}
+  .player.is-read .at-ref-list li:not(.is-warn){align-items:baseline;gap:5px;padding:0;font-size:13px;line-height:18px}
+  .player.is-read .at-ref-list li:not(.is-warn) b{min-width:37px;text-align:left}
+  .player.is-read .at-ref-s{margin-top:9px;font-size:13px;line-height:18px}
+  .player.is-read .at-ref-s span{padding:0}
+  .player.is-read :is(.at-ref-list li:not(.is-warn),.at-ref-s span:first-child)::before{display:none}
+  /* une voiture : le nom et la plaque, le poste et l'état, la prestation, deux mesures, les deux durées */
+  .player.is-read .at-tc{grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:0 12px}
+  .player.is-read .at-tc-m{grid-area:1 / 1 / 2 / -1}
+  .player.is-read .at-tc-h{grid-area:2 / 1 / 3 / -1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
+  .player.is-read .at-tc-post{margin:0}
+  .player.is-read .at-tc-p{grid-area:3 / 1 / 4 / -1}
+  .player.is-read .at-tc-r{grid-row:4 / 6}
+  .player.is-read .at-tc-r:nth-child(2){grid-row:4}
+  .player.is-read .at-tc-bars{grid-area:5 / 2}
+  .player.is-read .at-tc-r:nth-child(3){grid-area:6 / 1 / 7 / -1;margin-top:9px}
+  .player.is-read .at-tc-r dd:not(:has(b,.at-nb)){padding-top:2px;line-height:18px}
+  .player.is-read .at-tc-flag{grid-row:7}
+  /* la Giulia : l'alerte, le bouton, puis seulement les détails, une ligne chacun */
+  .player.is-read #at-giulia .at-tc-flag{margin-top:7px;padding:0}
+  .player.is-read #at-giulia .btn{grid-area:4 / 1 / 5 / -1;place-self:auto;width:auto;margin-top:9px}
+  .player.is-read #at-giulia .at-tc-hint{grid-area:5 / 1 / 6 / -1;justify-self:center;margin:6px 0 0}
+  .player.is-read #at-giulia .at-tc-p{grid-area:6 / 1 / 7 / -1;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .player.is-read #at-giulia .at-tc-r{grid-area:7 / 1 / 8 / -1;display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;margin-top:6px}
+  .player.is-read #at-giulia .at-tc-r:nth-child(2){grid-row:8}
+  .player.is-read #at-giulia .at-tc-r:nth-child(3){grid-row:9}
+  .player.is-read #at-giulia .at-tc-r dd{--coupe:inline;padding:0;font-weight:500;color:var(--text)}
+  .player.is-read #at-giulia .at-tc-r dd b{display:inline;font-size:inherit;line-height:inherit}
+}
+/* moins de 360 px de fenêtre : les intitulés sur deux lignes finissent à la même hauteur, juste au-dessus de leurs nombres */
+@container at (max-width:335px){
+  .player.is-read .at-ref .eyebrow{letter-spacing:.02em}
+  .player.is-read .at-tc:not([id]) .at-tc-r:not(:nth-child(3)) dt{display:grid;align-content:end;min-height:36px}
+  .player.is-read #at-giulia .at-tc-r{grid-template-columns:112px minmax(0,1fr);gap:7px}
+}
+@container at (max-width:311px){
+  .player.is-read .at-head:has(+.at-track) .eyebrow{--coupe:block}
+  .player.is-read .at-ref:nth-child(2){padding-right:6px}
+  .player.is-read .at-ref-list li.is-warn small{font-size:12.5px}
+  .player.is-read :is(#at-giulia,.at-track-l>:nth-child(3)) .at-tc-p .at-sep:last-of-type{--coupe:block}
+}
+
 /* ---------- Téléphone couché : les deux mesures tiennent au-dessus du fondu ---------- */
 @media (max-height:479px){
-  .player.is-read[data-read]:not([data-read="s"]) .at-ref{padding-block:10px 11px}
-  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-v,.at-ref-list){margin-top:2px}
-  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:36px}
-  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-bar,.at-ref-s){margin-top:7px}
-  .player.is-read[data-read]:not([data-read="s"]) .at-ref-list li.is-warn{margin-bottom:5px}
-  .player.is-read[data-read]:not([data-read="s"]) .at-ref-list li.is-warn::before{margin-top:7px}
-  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-s,.at-ref-list){gap:2px}
-  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-s,.at-ref-list li){line-height:18px}
+  @container at (min-width:540px){
+    .player.is-read .at-ref{padding-block:10px 11px}
+    .player.is-read :is(.at-ref-v,.at-ref-list){margin-top:2px}
+    .player.is-read :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:36px}
+    .player.is-read :is(.at-ref-bar,.at-ref-s),.player.is-read .at-ref-list li.is-warn::before{margin-top:7px}
+    .player.is-read .at-ref-list li.is-warn{margin-bottom:5px}
+    .player.is-read .at-ref-list li:not(.is-warn){padding-left:37px}
+    .player.is-read :is(.at-ref-s,.at-ref-list){gap:2px}
+    .player.is-read :is(.at-ref-s,.at-ref-list li){line-height:18px}
+  }
 }
