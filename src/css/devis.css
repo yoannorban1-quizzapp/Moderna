@@ -373,8 +373,11 @@
    L'écran devient un conteneur nommé dv ; chaque palier se décide sur sa hauteur à lui, pas sur celle de la fenêtre :
      moins de 716 px   un rien trop court : on rend les quelques pixels que le fondu mangeait, rien d'autre ne bouge
      670 px au plus    serré : rythme vertical resserré, l'image à gauche et les faits à droite
-     590 px au plus    petit téléphone : ce qui se dit deux fois ne prend plus de ligne
-     590 px au plus et 420 px de large au moins   couché : rangées et deux colonnes, les deux boutons du pied côte à côte
+     616 px au plus    petit téléphone : en-tête et pied plus fins, ce qui se dit deux fois ne prend plus de ligne
+     560 px au plus et 420 px de large au moins   couché : rangées et deux colonnes, les deux boutons du pied côte à côte
+     477 px au plus, couché toujours : la barre du navigateur a pris vingt pixels de plus
+   Les espaces écrits sont des minimums. La place qui reste va aux cartes de l'écran 1, au viseur de l'écran 4 et entre les blocs des écrans
+   2, 3 et 5 : d'un palier à l'autre l'écran reste plein, sans une dizaine de pixels à défiler cachés sous le fondu.
    En taille w (ordinateur) le conteneur n'existe pas : aucune des règles qui suivent n'y vaut.
    ============================================================================= */
 :where(#app:not([data-size="w"])) .screen[data-product="devis"]{container:dv/size}
@@ -407,22 +410,28 @@
   /* rien sous 12 px, 11 px pour un surtitre */
   .dv-stepn,.dv-zdir{font-size:11px}
   .dv-spec dt,.dv-cam-cap b,.dv-thumb-l,.dv-mini-n,.dv-sum-list .dv-num,.dv-day,.dv-field>span,.dv-ppf-slot,.dv-ticket-car p,.dv-ticket-opts .chip,.dv-ticket .plate--s{font-size:12px}
+  .dv-refnote,.dv-err,.dv-todo span{text-wrap:pretty}
 
   .m-top{min-height:50px;padding-top:6px;padding-bottom:6px}
   .m-cta{padding-top:8px;padding-bottom:12px}
   .m-cta .btn--lg{height:52px}
   .m-body{gap:12px;padding-top:2px;padding-bottom:12px}
+  .dv-s2 .m-body,.dv-s3 .m-body,.dv-s5 .m-body{justify-content:space-between}
   .m-title{font-size:25px;line-height:1.2}
   .m-lead{font-size:14px;line-height:1.4}
   .dv-head{gap:2px}
   /* fondu plus court : ce qui dépasse se lit comme une carte coupée, pas comme une carte pâle */
   .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:22px}
 
-  /* 1 · le titre tient sur une ligne, les trois modes de vente se lisent en entier */
+  /* 1 · le titre tient sur une ligne ; les trois modes de vente se partagent la hauteur qui reste, chacun lisible en entier */
   .dv-headline{gap:3px}
   .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
+  .dv-site .m-body{gap:10px;padding-bottom:10px}
+  .screen[data-product="devis"] .m-body>.dv-hero{flex:0 1 96px;height:auto;min-height:64px} /* là où la photo se montre encore, elle cède la première */
   .dv-modes{gap:8px}
-  .dv-mode{padding:10px 14px 11px}
+  .screen[data-product="devis"] .m-body>.dv-modes{flex:1 0 auto}
+  .dv-modes>li{flex:1 0 auto;display:flex;flex-direction:column}
+  .dv-mode{flex:1 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;padding:6px 14px 8px}
   .dv-mode-s{text-wrap:pretty}
   .dv-addr{padding:10px 14px}
   #dv-ppf-go{height:44px}
@@ -431,17 +440,19 @@
   .dv-platebox{gap:8px}
   .dv-plate{height:56px}
   .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
-  .dv-idcard>.dv-studio{width:min(156px,40cqw);height:clamp(74px,calc(100cqh - 500px),124px);aspect-ratio:auto}
+  .dv-idcard>.dv-studio{width:min(156px,40cqw);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto}
   .dv-studio-car{left:7%;width:86%}
   .dv-specs,.dv-paint{grid-column:1/-1}
   .dv-s2 .m-cta{gap:2px;padding-bottom:6px}
   #dv-replate{height:44px}
 
-  /* 3 · les quatre types de dégât sur deux rangées régulières, à hauteur de doigt */
+  /* 3 · les quatre types de dégât sur deux rangées régulières, à hauteur de doigt ; plus de largeur n'agrandit pas le schéma */
   .dv-zones{gap:8px;padding:10px}
-  .dv-zmap{padding:16px 20px}
+  .dv-zmap{padding:16px max(20px,50cqw - 175px)}
   .dv-zdir--t{top:3px}
   .dv-zdir--b{bottom:3px}
+  .dv-zdir--l{left:max(7px,50cqw - 188px)}
+  .dv-zdir--r{right:max(7px,50cqw - 188px)}
   .dv-zsel{gap:6px}
   .dv-zlist{gap:12px 6px}
   .dv-types{gap:6px}
@@ -450,11 +461,13 @@
 
   /* 4 · la phrase tient sur une ligne, même à 360 px de large ; le viseur prend la hauteur qui reste */
   .dv-s4 .m-lead{font-size:min(14px,3.640cqw)}
-  .dv-cam{aspect-ratio:auto;height:clamp(200px,calc(100cqh - 337px),278px)}
+  .dv-cam{max-height:280px;aspect-ratio:auto}
+  .screen[data-product="devis"] .m-body>.dv-cam{flex:1 0 200px}
 
   /* 5 · la fourchette, tout le résumé et les deux cartes qui le suivent tiennent sur le pliable debout */
-  .dv-s5 .m-body{gap:8px;padding-bottom:8px}
-  .dv-price-in{gap:3px;padding:9px 16px 10px}
+  .dv-s5 .m-body{gap:7px;padding-bottom:8px}
+  .dv-price-in{gap:3px;padding:9px 14px 10px}
+  .dv-firm{font-size:12.500px}
   .dv-range{font-size:34px}
   .dv-sum{gap:6px;padding:8px 14px 9px}
   .dv-sum-paint{padding-top:7px}
@@ -477,25 +490,42 @@
   .dv-ticket-rows div{padding:4px 0 5px}
   .dv-ticket-cd{flex:none;padding:6px 11px}
   .dv-ticket-opts{display:contents} /* le lieu et les options prennent la place qui reste à côté du délai */
-  .dv-refnote,.dv-err{text-wrap:pretty}
 }
 
 /* ---------- petit téléphone ---------- */
-@container dv (max-height:590px){
+@container dv (max-height:616px){
+  .m-top{min-height:46px;padding-top:4px;padding-bottom:4px}
+  .m-cta{padding-top:6px;padding-bottom:10px}
+  .m-cta .btn--lg{height:50px}
+
+  /* 1 · l'adresse sur quatre lignes au plus : tout le site tient, même à 360 px de large */
+  .dv-site .m-body{gap:8px;padding-bottom:8px}
+  .dv-modes{gap:6px}
+  .dv-mode{padding:5px 14px 6px}
+  .dv-addr{gap:8px;padding:7px 12px 8px;font-size:12px;line-height:1.4}
+
+  /* 2 */
+  .dv-idcard>.dv-studio{height:clamp(50px,100cqh - 480px,124px)}
+
   /* 3 · le nombre de zones se lit déjà sur le bouton et dans les pastilles : il ne reste que pour les lecteurs d'écran */
   .dv-zcount{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .dv-s3 .m-body{gap:9px;padding-bottom:4px}
   .dv-zones{gap:7px;padding:8px}
-  .dv-zmap{padding:14px 20px}
+  .dv-zmap{padding-top:14px;padding-bottom:14px}
   .dv-zdir--t{top:2px}
   .dv-zdir--b{bottom:2px}
+  .dv-zdir--t,.dv-zdir--b{left:47%} /* les repères s'écartent des rétroviseurs */
   .dv-zsel{padding-bottom:0}
   .dv-types{gap:5px}
-  /* les repères s'écartent des rétroviseurs */
-  .dv-zdir--t,.dv-zdir--b{left:47%}
 
-  /* 5 · la carte « Vous préférez montrer la voiture ? » est franchement coupée : le détail du chiffrage suit */
-  .dv-s5 .m-body{gap:11px}
+  /* 5 · tout tient, jusqu'au détail du chiffrage */
+  .dv-s5 .m-body{gap:6px;padding-bottom:6px}
+  .dv-price-in{padding:7px 14px 8px}
+  .dv-sum{gap:5px;padding:6px 14px 7px}
+  .dv-mini{width:min(44%,141px)}
+  .dv-sum-list{gap:5px}
+  .dv-visit{padding:4px 14px 5px}
+  .dv-detail summary{padding:11px 14px}
 
   /* 7 · « Et maintenant ? » reste au-dessus du fondu, la première étape s'annonce */
   .dv-s7 .m-body{gap:9px}
@@ -503,23 +533,31 @@
   .dv-ticket-rows div{padding:3px 0 4px}
   .dv-after{gap:7px}
 }
+/* 5 · à 360 px de large, la phrase tient sur deux lignes sans son pictogramme */
+@container dv (max-height:616px) and (max-width:379px){
+  .dv-firm{font-size:12px}
+  .dv-firm .i{display:none}
+}
+/* 5 · plus bas, tout ne tient pas : l'espace est réglé pour que la carte « Vous préférez montrer la voiture ? » soit coupée sous son titre */
+@container dv (max-height:560px){
+  .dv-s5 .m-body{gap:max(6px,(100cqh - 465px)/3)}
+  .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:16px}
+}
 
 /* ---------- couché ---------- */
-@container dv (max-height:590px) and (min-width:420px){
-  .m-top{min-height:46px;padding-top:4px;padding-bottom:4px}
-  .m-cta{flex-direction:row-reverse;padding-top:6px;padding-bottom:10px}
+@container dv (max-height:560px) and (min-width:420px){
+  .m-top{min-height:44px;padding-top:3px;padding-bottom:3px}
+  .m-cta{flex-direction:row-reverse}
   .m-cta .btn--lg{height:48px}
   .m-body{gap:9px;padding-bottom:8px}
   .m-title{font-size:24px}
 
   /* 1 · chaque mode sur deux lignes, l'adresse dessous : tout le site tient sur l'écran */
   .dv-site .m-body{gap:7px;padding-bottom:6px}
-  .dv-modes{gap:6px}
-  .dv-mode{gap:10px;padding:5px 12px 7px}
+  .dv-mode{gap:10px;padding:4px 12px 6px}
   .dv-mode .ico{width:32px;height:32px}
   .dv-mode-main{gap:1px}
   .dv-mode-s{font-size:12.500px}
-  .dv-addr{gap:8px;padding:7px 12px 8px;font-size:12px;line-height:1.4}
 
   /* 2 · la plaque et son état sur une rangée, puis la fiche */
   .dv-platebox{flex-direction:row;gap:14px}
@@ -527,17 +565,18 @@
   .dv-plate-band{width:24px}
   .dv-plate-txt{font-size:25px}
   .dv-plate-state{flex:0 0 124px} /* largeur fixe : la plaque ne bouge pas quand le message change */
-  .dv-idcard>.dv-studio{width:156px;height:clamp(80px,calc(100cqh - 400px),124px)}
+  .dv-idcard>.dv-studio{width:156px;height:clamp(52px,100cqh - 394px,124px)}
   .dv-paint p>span{text-wrap:balance}
   .dv-s2 .m-cta{gap:8px;padding-bottom:10px}
   #dv-replate{width:auto;height:48px;flex:none}
 
-  /* 3 · le schéma garde 300 px de long (en dessous, une zone passe sous 44 px) ; les quatre types sur une seule rangée, la note à côté du surtitre */
+  /* 3 · le schéma garde 300 px de long (en dessous, une zone passe sous 44 px) et profite de la hauteur s'il y en a ;
+         les quatre types sur une seule rangée, la note à côté du surtitre */
   .dv-s3 .m-body{gap:7px}
   .dv-zones{gap:6px;padding:7px}
-  .dv-zmap{padding:12px 43px}
-  .dv-zdir--l{left:12px}
-  .dv-zdir--r{right:12px}
+  .dv-zmap{--b:clamp(22px,43px - (100cqh - 480px)*.4,43px);padding:12px var(--b)}
+  .dv-zdir--l{left:calc(var(--b)*.280)}
+  .dv-zdir--r{right:calc(var(--b)*.280)}
   /* pastilles un peu plus courtes : trois zones courantes tiennent sur une rangée, les types de dégât ne descendent pas */
   .dv-zlist{column-gap:5px}
   .dv-zlist li{gap:1px;padding:0 2px 0 9px}
@@ -549,9 +588,9 @@
   .dv-pick.on .i{display:none}
 
   /* 4 · le viseur à gauche, les quatre prises en colonne à droite */
-  .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-content:start;gap:9px 14px}
+  .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-content:space-between;gap:9px 14px}
   .dv-s4 .dv-head,.dv-phstate{grid-column:1/-1}
-  .dv-cam{--h:clamp(200px,calc(100cqh - 244px),300px);height:var(--h)}
+  .dv-cam{--h:clamp(200px,100cqh - 238px,300px);height:var(--h);max-height:none}
   /* le cadre se loge entre les deux boutons du haut (40 px) et le déclencheur du bas (63 px), quelle que soit la hauteur du viseur */
   .dv-guide{top:calc(50% - 12px);height:calc((var(--h) - 113px)*1.590);transform:translateY(-50%)}
   .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px)} /* au-dessus des deux coins du bas */
@@ -568,17 +607,17 @@
   .dv-cam-redo{left:10px;right:auto;top:10px;bottom:auto}
 
   /* 5 · le schéma à gauche ; à droite, les éléments à reprendre sous leur titre */
-  .dv-s5 .m-body{gap:12px}
-  .dv-price-in{gap:5px;padding:12px 16px 13px}
-  .dv-range{font-size:36px}
-  .dv-sum{display:grid;grid-template-columns:156px minmax(0,1fr);gap:3px 14px}
+  .dv-s5 .m-body{gap:max(6px,(100cqh - 459px)/3)}
+  .dv-s5 .dv-head{gap:0}
+  .dv-price-in{padding:8px 14px 9px}
+  .dv-sum{display:grid;grid-template-columns:156px minmax(0,1fr);gap:3px 14px;padding:6px 14px}
   .dv-sum-top{display:contents}
   .dv-mini{grid-row:1/3;align-self:center;width:auto}
   .dv-sum-title{align-self:end}
-  .dv-sum-list{gap:5px}
+  .dv-sum-list{gap:4px}
   .dv-sum-paint,.dv-sum .dv-refnote{grid-column:1/-1}
   .dv-sum .dv-refnote{grid-row:3;margin-top:4px} /* la note de démonstration se lit sans défiler, avant la teinte */
-  .dv-sum-paint{grid-row:4;margin-top:5px;padding-top:7px}
+  .dv-sum-paint{grid-row:4;margin-top:2px;padding-top:6px}
 
   /* 6 · le créneau à gauche, la date qu'il donne à droite */
   .dv-s6 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 152px;align-content:start;gap:13px 12px}
@@ -602,4 +641,18 @@
   .dv-ticket-rows div:nth-child(n+3){border-top:1px solid var(--line)}
   .dv-ticket-rows dd{text-align:left}
   .dv-s7 .m-cta .btn--ghost{width:136px;height:48px;flex:none;padding:0 10px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
+}
+/* couché, barre du navigateur affichée : les écrans 1 à 4 tiennent encore une vingtaine de pixels plus bas */
+@container dv (max-height:477px) and (min-width:420px){
+  .m-top{min-height:42px;padding-top:2px;padding-bottom:2px}
+  .m-cta,.dv-s2 .m-cta{padding-top:5px;padding-bottom:7px}
+  .dv-site .m-body{gap:5px;padding-bottom:4px}
+  .dv-modes{gap:5px}
+  .dv-mode{padding:3px 12px 5px}
+  .dv-s3 .m-body{gap:5px}
+  .dv-zones{gap:5px;padding:6px}
+  .dv-zmap{padding-top:11px;padding-bottom:11px}
+  .dv-zdir--t{top:1px}
+  .dv-zdir--b{bottom:1px}
+  .dv-cam{--h:clamp(200px,100cqh - 230px,300px)}
 }
