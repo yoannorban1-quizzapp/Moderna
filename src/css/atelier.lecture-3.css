@@ -8,9 +8,9 @@
               carte de gauche et ne garde que ses quatre points ; le ::before de .at-login est le fond de la carte de droite.
               Zones nommées : hi (bonjour), rot (rotation des postes), h3 et ta (tâches), no (note), out (changer de compagnon).
    Compositions
-              s     une colonne : le pavé, puis la phrase en légende, sans carte ; tout tient dans l'écran dès 681 px de zone. Code
-                    reconnu : Yanis et sa rotation, ses tâches, la note, le bouton, et la mention de la tête en dernière ligne
-                    (elle dit la même chose que la phrase : les deux ne sont jamais affichées ensemble).
+              s     une colonne : le pavé, puis la phrase en légende, sans carte ; dès 360 px de large et 680 px de zone en
+                    hauteur, tout est là sans défiler. Code reconnu : Yanis et sa rotation, ses tâches, la note, le bouton, et
+                    la mention de la tête en dernière ligne (elle dit la même chose que la phrase : jamais les deux ensemble).
               m, l  deux colonnes dès 600 px utiles, à toutes les hauteurs de pliable ; l'écran entier tient dans la zone à
                     690 × 700 et à 829 × 560, dans les deux états. Dès 768 px utiles l'heure des tâches a sa colonne.
               haut  tablette debout (930 px de haut et plus) : une colonne, le pavé au centre ; puis le bonjour en grand.
@@ -24,16 +24,16 @@
 /* ---------- La tête ---------- */
 .player.is-read .at-head:has(+.at-login) .at-head-t{gap:5px}
 .player.is-read .at-head:has(+.at-login) .at-title{line-height:1.15}
-.player.is-read .at-head:has(+.at-login) .at-tag{align-items:flex-start;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:12.5px;line-height:17px}
-@container at (max-width:639px){
+.player.is-read .at-head:has(+.at-login) .at-tag{align-items:flex-start;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:12.5px;line-height:17px;text-wrap:balance}
+@container at (max-width:599px){
   .player.is-read .at-head:has(+.at-login){display:contents}
   .player.is-read .at-head:has(+.at-login) .at-head-t{flex:none}
   .player.is-read .at-head:has(+.at-login) .at-head-r{order:1;justify-content:center;margin-top:2px}
   .player.is-read .at-main:has(>.at-login>.at-lock:not(.is-ok)) .at-head-r{display:none}
 }
-@container at (min-width:640px){
+@container at (min-width:600px){
   .player.is-read .at-head:has(+.at-login){flex-wrap:nowrap;gap:12px}
-  .player.is-read .at-head:has(+.at-login) .at-tag{width:190px;margin-bottom:3px}
+  .player.is-read .at-head:has(+.at-login) .at-tag{width:clamp(150px,calc(100cqi - 450px),190px);margin-bottom:3px}
 }
 
 /* ---------- Le cadre ---------- */
@@ -50,7 +50,12 @@
 .player.is-read .at-pad{grid-area:p;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(var(--key),1fr);gap:8px}
 .player.is-read .at-key{height:auto;border-radius:16px;font-size:28px}
 .player.is-read .at-key--fn{font-size:15px}
-.player.is-read .at-pad-hint{grid-area:n;margin:0;font-size:13px;line-height:17px}
+.player.is-read .at-pad-hint{grid-area:n;margin:0;font-size:13px;line-height:17px;text-wrap:balance}
+
+/* moins de 354 px de zone : le cadenas, déjà dans la barre, laisse sa place à la consigne */
+@container at (max-width:329px){
+  .player.is-read .at-lock-ic{display:none}
+}
 
 /* ---------- La réponse, avant le code : une phrase sous le pavé ---------- */
 .player.is-read .at-hello{justify-content:center;padding:4px 0;border:0;background:none;box-shadow:none}
@@ -65,7 +70,7 @@
 .player.is-read .at-lock.is-ok{display:block;grid-area:hi-start / hi-start / rot-end / hi-end;padding:0}
 .player.is-read .at-lock.is-ok>:is(.at-pad,.at-pad-hint){display:none}
 .player.is-read .at-lock.is-ok .at-lock-h{position:absolute;top:0;left:0;visibility:hidden}
-.player.is-read .at-lock.is-ok .at-dots{position:absolute;top:calc(var(--at-pad) + 4px);right:var(--at-pad);gap:6px}
+.player.is-read .at-lock.is-ok .at-dots{position:absolute;top:calc(var(--at-pad) + 3px);right:var(--at-pad);gap:6px}
 .player.is-read .at-lock.is-ok .at-dots i{width:9px;height:9px}
 .player.is-read .is-ok~.at-hello,.player.is-read .is-ok~.at-hello .at-hello-on{display:contents}
 .player.is-read :is(.at-hi-h,.at-rot,.at-h3,.at-tasks,.at-note,.at-logout){position:relative}
@@ -74,10 +79,11 @@
 .player.is-read .at-hi-h .eyebrow{grid-area:e;margin-bottom:calc(10px + var(--air));color:var(--ok);line-height:17px}
 .player.is-read .at-hi-h .at-av{grid-area:a;align-self:center;width:48px;height:48px;font-size:16px}
 .player.is-read .at-hi{grid-area:t;align-self:center;margin:8px 0 0;font-size:32px;line-height:36px}
-.player.is-read .at-hi-s{grid-area:s;margin-top:calc(8px + var(--air)/2);font-size:13px;line-height:18px}
+/* sur deux lignes, le point qui sépare passe devant « connecté », dans une marge rognée (.338em : le point et son espace) : aucune ligne ne finit ni ne commence par un point */
+.player.is-read .at-hi-s{grid-area:s;margin:calc(8px + var(--air)/2) 0 0 -.338em;font-size:13px;line-height:18px;text-indent:.338em;clip-path:inset(0 0 0 .338em)}
 .player.is-read .at-rot{grid-area:rot;align-self:start;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin:14px var(--at-pad) var(--at-pad);padding:0;border:0;background:none}
 .player.is-read .at-rot-i{padding:6px 11px}
-.player.is-read .at-rot-n{grid-column:1 / -1;min-width:0;font-size:13px;line-height:18px;text-wrap:pretty}
+.player.is-read .at-rot-n{grid-column:1 / -1;min-width:0;font-size:13px;line-height:18px;text-wrap:balance}
 .player.is-read .at-h3{grid-area:h3;margin:var(--at-pad) var(--at-pad) 0;font-size:12.5px;line-height:17px}
 .player.is-read .at-tasks{grid-area:ta;gap:0;margin:8px calc(var(--at-pad) - 10px) 0}
 .player.is-read .at-tasks li{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-content:center;padding:7px 10px;border-color:transparent;border-radius:14px;background:none}
@@ -105,8 +111,8 @@
   .player.is-read .at-hello{padding:var(--at-pad);border:1px solid var(--edge);background:var(--at-glass);box-shadow:var(--rim),var(--shadow-s)}
   .player.is-read .at-hello-off{gap:10px}
   .player.is-read .at-hello-ic{display:grid;width:56px;height:56px;margin-bottom:6px}
-  .player.is-read .at-hello-big{font-size:25px}
-  .player.is-read .at-hello-p{font-size:14px;line-height:20px}
+  .player.is-read .at-hello-big{max-width:11.5em;font-size:25px}
+  .player.is-read .at-hello-p{line-height:19px}
   .player.is-read .at-login:has(>.is-ok){grid-template:"hi h3" auto "hi ta" auto "rot ta" minmax(max-content,1fr) "rot no" auto / minmax(0,.9fr) minmax(0,1fr);gap:0 12px}
   .player.is-read .at-login:has(>.is-ok)::before{grid-area:1 / 2 / 5 / 3}
   .player.is-read .at-lock.is-ok{grid-area:1 / 1 / 5 / 2}
@@ -114,15 +120,25 @@
   .player.is-read .at-rot-i{padding-block:calc(6px + var(--air)/2)}
   .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:rot;margin:0 var(--at-pad) var(--at-pad)}
 }
+/* de 632 à 671 px de zone : mêmes lignes qu'à 690 px, un cran plus serré */
+@container at (min-width:600px) and (max-width:639px){
+  .player.is-read .at-hello-p{font-size:13px}
+  .player.is-read .at-hi{font-size:30px}
+  .player.is-read .at-rot-i{padding-inline:9px}
+  .player.is-read .at-rot-i b{font-size:14.5px}
+  .player.is-read .at-tasks li{padding-block:5px}
+}
 @container at (min-width:768px){
   .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 458px)/12),14px)}
-  .player.is-read .at-login,.player.is-read .at-login:has(>.is-ok){grid-template-columns:minmax(0,1fr) minmax(438px,1.32fr)}
+  .player.is-read .at-login,.player.is-read .at-login:has(>.is-ok){grid-template-columns:minmax(0,1fr) minmax(432px,1.32fr)}
   .player.is-read .at-lock{grid-template:"t d" auto "p p" minmax(max-content,1fr) "n n" auto / minmax(0,1fr) auto;gap:10px 8px;padding-block:14px}
-  .player.is-read .at-lock-h{justify-content:flex-start}
-  .player.is-read .at-dots{gap:8px}
+  .player.is-read .at-lock-h{justify-content:flex-start;gap:9px}
+  .player.is-read .at-lock-ic{width:34px;height:34px}
+  .player.is-read .at-dots{gap:7px}
   .player.is-read .at-dots i{width:14px;height:14px}
+  .player.is-read .at-hello-p{font-size:14px;line-height:20px}
   .player.is-read .at-hi-h,.player.is-read .at-h3{margin-top:14px}
-  .player.is-read .at-lock.is-ok .at-dots{top:18px}
+  .player.is-read .at-lock.is-ok .at-dots{top:17px}
   .player.is-read .at-rot{margin-bottom:74px}
   .player.is-read .at-tasks li{grid-template-columns:54px minmax(0,1fr) auto;gap:1px 9px;padding-block:6px}
   .player.is-read .at-task-t{line-height:25px;font-size:13px}
@@ -206,6 +222,10 @@
 .player.is-read .is-ok~.at-hello .at-tasks li:nth-child(3){animation-delay:260ms}
 .player.is-read .is-ok~.at-hello .at-note{animation-delay:320ms}
 .player.is-read .screen[data-product="atelier"] .at-logout{animation:at-late .3s var(--ease) .45s backwards}
+
+/* « Changer de compagnon » touché deux fois : le pavé revient sous le doigt, le second appui ne tape pas un chiffre */
+@keyframes at-soon{from,to{pointer-events:none}}
+.player.is-read .at-lock:not(.is-ok) .at-pad{animation:at-soon .35s}
 
 /* ---------- Le message « Tablette verrouillée » reste en haut, sur la barre : en bas il couvrirait le pavé ---------- */
 .player.is-read .artboard:has(.screen.is-active .at-login)>.toast[style*="bottom"]{top:calc(var(--view-y,0px) + 12px);bottom:auto!important}
