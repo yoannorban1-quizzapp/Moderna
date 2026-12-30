@@ -614,7 +614,7 @@
       for (;;) {
         const o = list.find((b) => b.top < foot + GAP && b.bottom > foot - h - GAP && b.left < r.right && b.right > r.left);
         if (!o) return foot;
-        foot = o.top - 10 * k;
+        foot = o.top - Math.max(10 * k, GAP + 1); // toujours au-delà de GAP : réduit sous 0,8, le message retomberait sans fin sur le même bouton
         if (foot - h < top) return null;
       }
     };
