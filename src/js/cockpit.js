@@ -1416,8 +1416,11 @@
       if (reading() && here(5)) { const n = span(); de = n >= 3 ? 2 : 5 - n; }
       win();
     }
-    /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. */
+    /* Le planning est reconstruit à chaque entrée : la 911 peut avoir changé de créneau dans Devis Express. Et quand la fenêtre
+       entre dans le mode lecture ou en sort (« lu ») : les espaces insécables de tight() n'y sont pas les mêmes. */
+    let lu = false;
     function build() {
+      lu = reading();
       F = fil(); week = weekOf(F);
       let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
         DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
@@ -1550,7 +1553,7 @@
       const j = e.target.closest('[data-jour]');
       if (j) win(+j.dataset.jour);
     });
-    onWidth(5, () => win());
+    onWidth(5, () => { if (lu !== reading()) { build(); apply(thuOf(), false); } win(); });
     build();
     apply(thuOf(), false);
     plan.dataset.de = de;
