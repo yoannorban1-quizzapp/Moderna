@@ -3,8 +3,8 @@
    L'idée     le trajet d'une voiture dans le garage : ce qui entre, l'atelier, ce qui sort. Une seule carte est teintée, celle
               de la voiture qui attend déjà ; elle ouvre la lecture à toutes les largeurs.
    Blocs      la tête (la date, le titre, la mention, le filtre) ; le sommaire .at-som, sur téléphone ; le tableau, trois .at-trk :
-              1 Sur place, Attendus, Hors du garage ; 2 En cours ; 3 Départs prévus, Terminés, Rendus. C'est atelier.js qui range
-              ainsi les groupes en mode lecture (TRACKS_READ) et tient le sommaire (summary1) : le HTML, l'affichage et le clavier
+              1 Sur place, Attendus, Hors du garage, la cour (sous En cours en l) ; 2 En cours ; 3 Départs prévus, Terminés, Rendus. C'est
+              atelier.js qui range ainsi les groupes en mode lecture (TRACKS_READ) et tient le sommaire (summary1) : le HTML, l'affichage et le clavier
               ont le même ordre. Un groupe n'a pas de boîte : un titre, un filet à la couleur de l'état, un nombre.
    Ordre      s   le titre, le sommaire (sept nombres : en toucher un amène son groupe en haut de la zone et allume son titre un
                   instant), le filtre, puis les groupes l'un sous l'autre.
@@ -113,6 +113,15 @@
 /* terminée, rendue : le nom, la plaque, l'heure */
 .player.is-read .at-card:is(.at-card--ter,.at-card--ren){grid-template:"nom" auto "plaque" auto "date" auto / minmax(0,1fr)}
 .player.is-read .at-card--ren .at-card-i{grid-area:date}
+
+/* ---------- la cour : la même carte ; le plan à gauche, la manœuvre à droite, le lien au pied ---------- */
+.player.is-read .at-cour{grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:11px;border:1px solid var(--edge);border-radius:14px;background:var(--at-glass);box-shadow:var(--rim)}
+.player.is-read[data-read="m"] .at-cour{padding-inline:10px;column-gap:10px}
+.player.is-read .at-cour-p{width:82px;height:76px}
+.player.is-read .at-cour-t{font-size:13px;line-height:1.3}
+.player.is-read .at-cour-t b{text-wrap:balance}
+.player.is-read .at-cour-t strong{font-size:13.5px}
+.player.is-read .at-cour-v{grid-column:1/-1;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px}
 
 /* ---------- la carte large : trois lignes, la plaque, l'étape et l'échéance rangées à droite ----------
    98 px : la plaque ; 98 + 31 : la plus longue échéance, « prête mar. 22, 17 h 30 », et de l'aise pour Safari, qui compose un peu plus large */

@@ -116,6 +116,7 @@
 .at-col--hors{--c:var(--at-hors)}
 .at-col--ter{--c:var(--at-ter)}
 .at-col--ren{--c:var(--at-ren)}
+.at-col--cour{--c:var(--text)}
 .at-col-h{display:flex;align-items:flex-start;gap:7px;min-height:44px;padding:3px 4px 7px 5px;border-bottom:2px solid color-mix(in srgb,var(--c) 70%,transparent)}
 .at-col-h .i{width:18px;height:18px;margin-top:1px;color:var(--c);stroke-width:2}
 .at-col-h h2{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.22;color:var(--text);text-wrap:balance}
@@ -157,6 +158,23 @@
 .at-card-bar i.now{background:color-mix(in srgb,var(--c) 42%,transparent)}
 .at-board.is-filtered .at-card[hidden]{display:none}
 /* départs du jour, en dernière colonne : l'heure, puis la voiture et son état sur deux lignes */
+/* la cour, sous « En cours » : la prochaine manœuvre, en petit ; tout le bloc mène à l'écran 8 */
+.at-trk>.at-col--enc{flex:1}
+.at-trk>.at-col--cour{flex:none}
+.at-col--cour .at-col-h{min-height:30px;padding:1px 4px 5px 5px}
+.at-cour{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:2px 5px;border-radius:11px;text-align:left;transition:background .15s}
+.at-cour:hover{background:rgba(255,255,255,.06)}
+.at-cour-p{width:73px;height:68px;fill:rgba(255,255,255,.2)}
+.at-cour-p .is-out{fill:var(--warn)}
+.at-cour-p .is-la{fill:#fff}
+.at-cour-p .at-cour-b{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.3);stroke-width:1.2}
+.at-cour-p .at-cour-b.is-la{stroke:#fff}
+.at-cour-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;line-height:1.25;color:var(--text-2)}
+.at-cour-t b{font-size:15px;font-weight:600;color:var(--text)}
+.at-cour-t strong{font-weight:600;color:var(--warn)}
+.at-cour-v{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.at-cour-v .i{width:16px;height:16px}
+
 .at-dep{display:flex;flex-direction:column;gap:7px;padding:8px 7px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-dep-hd{display:flex;align-items:flex-start;gap:7px;min-height:44px;padding:3px 4px 7px 5px;border-bottom:2px solid var(--line-2)}
 .at-dep-hd .i{width:18px;height:18px;margin-top:1px;color:var(--text);stroke-width:2}

@@ -396,12 +396,34 @@
   }
   /* quatre colonnes : les arrivées (attendus, sur place), les voitures en cours sur deux files,
      hors du garage et terminés, puis les départs du jour et les rendus */
-  const TRACKS = [['att', 'sur'], ['enc'], ['hors', 'ter'], ['dep', 'ren']];
+  const TRACKS = [['att', 'sur'], ['enc', 'cour'], ['hors', 'ter'], ['dep', 'ren']];
   /* mode lecture : trois colonnes, le trajet d'une voiture dans le garage. Ce qui entre, l'atelier, ce qui sort ; en tête de la
      première, celle qui attend déjà. Sur téléphone les colonnes se suivent : l'ordre du HTML, de l'affichage et du clavier est le même */
-  const TRACKS_READ = [['sur', 'att', 'hors'], ['enc'], ['dep', 'ter', 'ren']];
-  const tracks = () => readVp() ? TRACKS_READ : TRACKS;
+  const TRACKS_READ = [['sur', 'att', 'hors', 'cour'], ['enc'], ['dep', 'ter', 'ren']];
+  /* zone large : la cour passe sous l'atelier, dans la colonne qui a de la place */
+  const TRACKS_READ_L = [['sur', 'att', 'hors'], ['enc', 'cour'], ['dep', 'ter', 'ren']];
+  const tracks = () => !readVp() ? TRACKS : $('#player').dataset.read === 'l' ? TRACKS_READ_L : TRACKS_READ;
   const group1 = (el, id) => $(id === 'dep' ? '.at-dep' : '.at-col--' + id, el);
+  /* La cour, rappelée à l'entrée : les voitures garées pour un autre jour, qu'aucun groupe ne montre, et la première manœuvre de l'après-midi.
+     Tout vient du calcul de l'écran 8 (atelier.parc-1-calcul.js), chargé après ce fichier : il est lu au moment d'afficher.
+     Le plan : huit files de trois places, la rue à gauche, les quatre pôles à droite ; en blanc la voiture attendue, en orange celles à sortir */
+  function yardHtml(n) {
+    const Y = MO.parc;
+    if (!Y) return '';
+    const names = CARS.map((c) => carName(c).replace(/\u00A0/g, ' '));
+    const others = Object.values(Y.V).filter((v) => !v.arr && !names.includes(v.n)).length;
+    const day = Y.derouler('fil'), s = day.suite[0], out = s.bouge.map((b) => b[0]), nb = out.length;
+    const box = (x, y, w, h, c) => '<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h > 12 ? 4 : 3) + '"/>';
+    const plan = '<svg class="at-cour-p" viewBox="0 0 112 104" aria-hidden="true">' +
+      day.debut.map((f, i) => f.map((id, k) => box(3 + (2 - k) * 26, 13 * i + 2, 23, 9, id === s.id ? 'is-la' : out.includes(id) ? 'is-out' : '')).join('')).join('') +
+      Y.POLES.map((p, i) => box(84, 26 * i + 1, 27, 24, 'at-cour-b' + (i === s.pole ? ' is-la' : ''))).join('') + '</svg>';
+    const who = Y.V[s.id].n, when = said(s.t), what = nb + (nb > 1 ? ' voitures' : ' voiture') + ' à sortir d\'abord', post = Y.POLES[s.pole].toLowerCase();
+    return '<section class="at-col at-col--cour" aria-labelledby="at-col-cour">' +
+      '<header class="at-col-h">' + ico('car') + '<h2 id="at-col-cour">' + t('Dans la cour, pour un\u00A0autre\u00A0jour') + '</h2><b class="at-col-n">' + others + '</b></header>' +
+      '<div class="at-col-b"><button type="button" class="at-cour at-in" style="--i:' + n + '" data-go="atelier-8" aria-label="' + esc('Prochaine manœuvre : ' + who + ', attendue au pôle ' + post + ' à ' + when.replace(/\u00A0/g, ' ') + ', ' + what + '. Voir la cour') + '">' + plan +
+      '<span class="at-cour-t"><span>' + t('À ' + when + ', au' + NB + post) + '</span><b>' + t(who) + '</b><strong>' + t(what) + '</strong></span>' +
+      '<span class="at-cour-v">Voir la cour' + ico('arrow-r') + '</span></button></div></section>';
+  }
   function board(el) {
     const host = $('#at-board', el);
     let n = 0;
@@ -411,7 +433,8 @@
         '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1].replace(', pas ', ', pas\u00A0')) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
     };
-    host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
+    host.dataset.rang = tracks().join('|'); // quels groupes dans quelles colonnes : voir place1
+    host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : id === 'cour' ? yardHtml(n++) : col(ST[id])).join('') + '</div>').join('');
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.length;
   }
@@ -426,16 +449,17 @@
       nav = document.createElement('nav');
       nav.className = 'at-som';
       nav.setAttribute('aria-label', 'Aller à un groupe de voitures');
-      nav.innerHTML = [].concat(...TRACKS_READ).map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
+      nav.innerHTML = [].concat(...TRACKS_READ).filter((id) => id !== 'cour').map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
       $('.at-head-r', el).before(nav); // sous le titre, avant le filtre : à l'écran comme au clavier
     }
     /* un groupe vidé par le filtre n'a rien à montrer : son bouton reste, éteint, avec son zéro */
     $$('[data-go]', nav).forEach((b) => { b.firstChild.textContent = b.dataset.nb = $('.at-col-n', group1(el, b.dataset.go)).textContent; b.disabled = b.dataset.nb === '0'; });
   }
-  /* le lecteur entre en mode lecture, ou en sort, sans changer d'écran : les groupes changent de colonne ; le filtre et le focus restent */
+  /* le lecteur entre en mode lecture, en sort ou change de largeur, sans changer d'écran : des groupes changent de colonne ; le filtre et le focus restent */
   function place1(el) {
     const host = $('#at-board', el), want = tracks(), had = document.activeElement;
-    if (host.children.length && host.children.length !== want.length) {
+    if (host.children.length && host.dataset.rang !== want.join('|')) {
+      host.dataset.rang = want.join('|');
       const groups = want.map((tr) => tr.map((id) => group1(el, id)));
       host.replaceChildren(...groups.map((g) => { const d = document.createElement('div'); d.className = 'at-trk'; d.append(...g); return d; }));
       if (host.contains(had)) had.focus({ preventScroll: true });
@@ -450,7 +474,7 @@
       b.tabIndex = on ? 0 : -1;
     });
     $('#at-board', el).classList.toggle('is-filtered', fam !== 'all');
-    $$('.at-col', el).forEach((col) => {
+    $$('.at-col:not(.at-col--cour)', el).forEach((col) => {
       const cards = $$('.at-card', col);
       let shown = 0;
       cards.forEach((c) => { const ok = fam === 'all' || c.dataset.fam === fam; c.hidden = !ok; if (ok) shown++; });
