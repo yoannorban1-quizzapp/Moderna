@@ -1066,10 +1066,10 @@ svg{display:block}
   .dv-ticket-rows div{padding:3px 0 4px}
   .dv-after{gap:7px}
 }
-@container dv (min-height:612px) and (max-height:676px) and (min-width:380px){
-  .dv-idcard{grid-template-columns:minmax(0,1fr);gap:7px}
-  .dv-idcard>.dv-studio{width:100%;height:clamp(84px,100cqh - 528px,106px)}
-  .dv-studio-car{left:14%;width:72%}
+@container dv (min-height:612px) and (max-height:706px) and (min-width:380px){
+  .dv-idcard{--bande:clamp(84px,100cqh - 528px,106px);grid-template-columns:minmax(0,1fr);gap:7px}
+  .dv-idcard>.dv-studio{width:100%;height:var(--bande)}
+  .dv-studio-car{left:0;right:0;width:min(72%,var(--bande)*2.650);margin-inline:auto} 
 }
 @container dv (max-width:359px){
   .dv-addr{gap:6px;padding-inline:10px}
@@ -1977,7 +1977,20 @@ svg{display:block}
 .player.is-read .ck-main--today .ck-head-r:not(:has(>*)){display:none}
 .player.is-read .ck-notif-host{top:calc(var(--view-y) + var(--ck-g))}
 .player.is-read .ck-notif{min-height:46px;padding:4px 16px 4px 8px;box-shadow:var(--shadow-s)}
-.player.is-read[data-read="s"] .ck-notif{width:100%;justify-content:center;padding-right:12px;font-size:min(13.500px,calc((var(--view-w) - 92px)/18.200))}
+.player.is-read:not([data-read="s"]) .ck-notif-host{justify-content:flex-start;width:calc(var(--view-w) - 2*var(--ck-g) - var(--ck-roles) - 16px)}
+.player.is-read:not([data-read="s"]) .ck-main--today .eyebrow{transition:opacity .25s}
+.player.is-read:not([data-read="s"]) .screen:has(.ck-notif:not(.out)) .ck-main--today .eyebrow{opacity:0}
+@media (max-width:683px){ 
+  .player.is-read:not([data-read="s"]) .ck-notif{display:grid;grid-template-columns:30px auto;gap:0 9px}
+  .player.is-read:not([data-read="s"]) .ck-notif .ck-fi{grid-row:1/3}
+  .player.is-read:not([data-read="s"]) .ck-notif>*{justify-self:start}
+}
+.player.is-read[data-read="s"] .ck-notif-host{top:auto;bottom:calc(100% - var(--view-y) - var(--view-h) + 12px)}
+.player.is-read[data-read="s"] .ck-notif{width:100%;justify-content:center;padding-right:12px;font-size:min(13.500px,calc((var(--view-w) - 92px)/18.200));animation-name:ck-monte}
+.player.is-read[data-read="s"] .viewport.is-cut-bot:has(.ck-notif:not(.out)){-webkit-mask-image:none;mask-image:none}
+.player.is-read[data-read="s"] .ck-notif-host::before{content:"";position:absolute;z-index:-1;inset:-30px calc(-1*var(--ck-g)) -13px;background:linear-gradient(transparent,var(--bg) 34px);transition:opacity .3s}
+.player.is-read[data-read="s"] .ck-notif-host:not(:has(.ck-notif:not(.out)))::before{opacity:0}
+@keyframes ck-monte{from{opacity:0;transform:translateY(10px)}}
 .player.is-read .ck-pdj{padding:14px}
 .player.is-read :is(.ck-pdj,.ck-dec) .ck-card-h{margin-bottom:8px}
 .player.is-read :is(.ck-pdj-h,.ck-pdj-r){display:contents}
@@ -6366,7 +6379,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       </ul>
       <div class="glass dv-addr">
         <svg class="i"><use href="#i-pin"/></svg>
-        <p><b>Modena Courbevoie</b><br>17&nbsp;rue Pierre&nbsp;Curie, 92400 Courbevoie, aux portes de La Défense.<br>Du lundi au samedi, de 9&nbsp;h à 19&nbsp;h · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</p>
+        <p><b>Modena Courbevoie</b><br>17&nbsp;rue Pierre&nbsp;Curie, 92400 Courbevoie, aux portes de La&nbsp;Défense.<br>Du lundi au samedi, de 9&nbsp;h à 19&nbsp;h · 01&nbsp;46&nbsp;98&nbsp;00&nbsp;00</p>
       </div>
     </div>
     <div class="m-cta">
@@ -6979,7 +6992,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       </header>
       <div class="ck-kpis ck-kpis--4">
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">129&nbsp;700&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Attente du devis, en ligne<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span tabindex="0" data-tv="1&nbsp;h&nbsp;52 pour confirmer la fourchette" data-tl="Affichée en 3&nbsp;minutes, puis confirmée par l'atelier. Le site pèse 13&nbsp;% des devis&nbsp;; tous canaux&nbsp;: 1,2&nbsp;j, comme dans Goulots">1&nbsp;h&nbsp;52</span></b><span class="ck-kpi-s">WhatsApp, e-mail, <span class="ck-nb">téléphone&nbsp;: <b>1,4&nbsp;j</b></span></span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Fourchette en ligne confirmée en<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span tabindex="0" data-tv="1&nbsp;h&nbsp;52 pour confirmer la fourchette" data-tl="Affichée en 3&nbsp;minutes, puis confirmée par l'atelier. Le site pèse 13&nbsp;% des devis&nbsp;; tous canaux&nbsp;: 1,2&nbsp;j, comme dans Goulots">1&nbsp;h&nbsp;52</span></b><span class="ck-kpi-s">WhatsApp, e-mail, <span class="ck-nb">téléphone&nbsp;: <b>1,4&nbsp;j</b></span></span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis acceptés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Devis relancés<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
@@ -7454,7 +7467,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       <div class="at-cab">
         <section class="at-panel at-subs" aria-label="Sous-étapes de la peinture">
           <ol class="at-sub" id="at-sub">
-            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Code teinte M9A, vérifié sur le véhicule</b><span>Proposé d'après la plaque à la réception, jeudi&nbsp;17</span></div><span class="at-st at-st--ter">Fait</span></li>
+            <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Code teinte M9A, vérifié sur le véhicule</b><span>Proposé à la réception, jeudi&nbsp;17, d'après la plaque</span></div><span class="at-st at-st--ter">Fait</span></li>
             <li class="is-done"><span class="at-sub-m" aria-hidden="true"></span><div><b>Plaquette d'essai, ajustée à la voiture</b><span>Tirée samedi&nbsp;19, pendant la préparation</span></div><span class="at-st at-st--ter">Faite</span></li>
             <li class="is-wait"><span class="at-sub-m" aria-hidden="true"></span><div><b>Teinte vue par la cliente, à l'atelier</b><span id="at-sub-val">La plaquette se juge à la lumière, sur place</span></div><span class="at-st at-st--sur">En attente</span></li>
             <li><span class="at-sub-m" aria-hidden="true"></span><div><b>Base, en cabine&nbsp;1</b><span>Cabine réservée à 14&nbsp;h, une&nbsp;fois la teinte vue par la cliente</span></div></li>
@@ -9091,7 +9104,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     });
     MO.onLeave('devis', 5, done);
     $('#dv-visit', s5).addEventListener('click', () => MO.toast(
-      icon('phone', 'i--s') + '<span class="dv-toast">Par téléphone : 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
+      icon('phone', 'i--s') + '<span class="dv-toast">Par téléphone' + NB + ': 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
 
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
@@ -9994,7 +10007,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     function doing(c) {
       const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
       if (S && S[0] === 'wait') return 'pas commencé';
-      const what = c[9] ? 'étape arrêtée' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'voiture prête à rendre'
+      const what = c[9] ? 'étape arrêtée' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'voiture prête'
         : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
         : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
@@ -10634,7 +10647,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         kpis: [['Garages partenaires actifs', '9', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'bad', '', 'refresh'], ["Délai d'ouverture moyen", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, stop: "de l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
+        jam: 3, stop: 'agenda', jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
@@ -10657,7 +10670,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         kpis: [['Comptes pros actifs', '14', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'warn', '', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, stop: 'du portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
+        jam: 4, stop: 'portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
