@@ -616,6 +616,8 @@
     if (live) live.textContent = 'Code reconnu. Bonjour Yanis.';
     /* mode lecture : le code s'est tapé seul et la page vient de s'allonger ; le lecteur remesure son fondu du bas sans attendre un geste */
     if (readVp()) readVp().dispatchEvent(new Event('scroll'));
+    /* et « Tablette verrouillée » n'est plus vrai : le message s'efface avec le verrou */
+    if (readVp()) $$('.toast').forEach((o) => { if (o.textContent.includes('verrouillée')) o.classList.add('out'); });
     /* au clavier, la confirmation (« Code reconnu », le bonjour et les points) revient dans la partie visible du lecteur compact ;
        au pointeur, la vue ne bouge pas. En mode lecture elle y revient aussi au doigt : le pavé peut être plus haut que la
        zone, et la dernière touche tapée laisse alors le bonjour au-dessus de la vue */
