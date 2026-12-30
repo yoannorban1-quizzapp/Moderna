@@ -24,6 +24,16 @@ L'Atelier, écran par écran :
 7. La photo d'étape part au client : une photo et un mot à la fin d'une étape ; pour la teinte, une invitation à venir voir à l'atelier la plaquette ajustée à la voiture.
 8. Faire entrer une voiture sans en sortir cinq : quatre pôles et une cour pleine, collée aux portes. Un après-midi déroulé deux fois, les mêmes voitures garées au fil de leur arrivée, puis par ordre de sortie ; à chaque passage, les voitures à sortir pour rien et les personnes arrêtées : 27 sorties d'un côté, 9 de l'autre ; et le lendemain matin, dans la cour laissée à 18 h, 9 contre 3. La cour, les voitures et l'équipe sont un exemple, à remplacer par un relevé ; le compte, lui, est calculé (garées au hasard, les mêmes voitures en demandent 26 en moyenne).
 
+## Ce qui passe d'un produit à l'autre
+
+Un seul dossier, celui de la 911 : ce que l'on choisit sur un écran se retrouve sur les suivants, jusqu'au retour à l'accueil, qui remet tout à zéro.
+
+- **Devis Express → Cockpit** : les coordonnées, les zones et les types de dégât, les options et le créneau de dépôt arrivent dans le dossier de l'écran 4 ; la 911 prend sa place dans le planning de l'écran 5.
+- **Les dégâts du scénario** : l'estimation, l'Atelier et l'Espace Client gardent l'aile arrière droite et le pare-chocs arrière. Si d'autres zones ou d'autres dégâts sont choisis, une phrase le dit au Devis Express (écrans 5 et 7) et dans le dossier du Cockpit.
+- **Cockpit → Atelier** : le jeudi 17 en surcharge se règle au Cockpit (écrans 1 et 5). Avec un passage du soir, seule la MC20 attend encore sa cabine le lundi, sur le tableau de l'entrée et dans la cour ; sinon la G63 l'attend aussi.
+- **À l'Atelier** : 2719 ouvre la session de Yanis T. ; un autre code ouvre celle d'Inès B., avec ses tâches et sa rotation.
+- **Dans l'Espace Client** : la venue confirmée, le supplément accepté, le créneau de restitution (mercredi 23 compris), le moyen de paiement et la signature suivent d'un écran à l'autre.
+
 ## Revue après le rendez-vous
 
 Ce que le rendez-vous a changé :
