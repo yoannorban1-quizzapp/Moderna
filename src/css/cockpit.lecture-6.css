@@ -21,14 +21,14 @@
 /* ---------- Tête ----------
    Rien ne bouge sous le doigt quand on passe d'un segment à l'autre : le sur-titre tient en deux lignes dans les deux. */
 .player.is-read .screen[data-step="6"] .ck-head .eyebrow{max-width:43ch}
-/* s : l'invitation à droite du titre, en un mot ; le segment dessous, sur toute la largeur. Le libellé entier du bouton ne prend
-   plus de place mais reste son nom pour un lecteur d'écran. */
+/* s : l'invitation à droite du titre, en un mot ; le segment dessous, sur toute la largeur. Le libellé entier du bouton passe en
+   .ck-sr (cockpit.js) : il ne se voit plus mais reste son nom. */
 .player.is-read[data-read="s"] .screen[data-step="6"] .ck-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
 .player.is-read[data-read="s"] .screen[data-step="6"] .ck-head>div{display:contents}
 .player.is-read[data-read="s"] .screen[data-step="6"] .ck-head .eyebrow{grid-column:1/-1}
 .player.is-read[data-read="s"] .screen[data-step="6"] .d-title{grid-area:2/1;font-size:clamp(20px,calc((100vw - 123px)*.104),23px)}
-.player.is-read[data-read="s"] #ck-invite{grid-area:2/2;gap:0;font-size:0}
-.player.is-read[data-read="s"] #ck-invite::after{content:"Inviter";content:"Inviter" / "";margin-left:8px;font-size:13.500px}
+.player.is-read[data-read="s"] #ck-invite{grid-area:2/2}
+.player.is-read[data-read="s"] #ck-invite:has(>.ck-sr)::after{content:"Inviter";content:"Inviter" / ""}
 .player.is-read[data-read="s"] #ck-acc-seg{grid-area:3/1/4/3;margin-top:8px}
 /* m : dessous, le segment à gauche et l'invitation à droite. De 616 à 645 px, le sur-titre des garages (35 signes sur sa deuxième
    ligne) n'a pas sa place entière à côté du choix de la vue : son interlettrage se resserre de ce qui manque, pas plus. */
@@ -164,7 +164,7 @@
 /* l'icône de la pastille tombe à l'aplomb de la marche */
 .player.is-read:not([data-read="s"]) .ck-op>.ck-eta:not(.ck-eta--n){margin-left:-7px}
 /* s : le nom et depuis quand ; le type et la marche ; l'action, qui la fait, et le bouton à leur droite */
-.player.is-read[data-read="s"] .ck-op{grid-template-columns:auto minmax(0,1fr) 104px;grid-template-areas:"nom nom nom" "typ mar mar" "act act btn" "qui qui btn";column-gap:8px}
+.player.is-read[data-read="s"] .ck-op{grid-template-columns:auto minmax(0,1fr) 100px;grid-template-areas:"nom nom nom" "typ mar mar" "act act btn" "qui qui btn";column-gap:8px}
 .player.is-read[data-read="s"] :is(.ck-op-n,.ck-op-a){display:contents}
 .player.is-read[data-read="s"] .ck-op-n b{grid-area:nom;align-self:start;margin-right:76px}
 .player.is-read[data-read="s"] .ck-op:has(.ck-eta:not(.ck-eta--n)) .ck-op-n b{margin-right:136px}
