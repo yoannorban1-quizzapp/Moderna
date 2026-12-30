@@ -174,17 +174,22 @@
 /* ---------- 4 · photos guidées ---------- */
 /* Le viseur n'affiche aucun faux flux d'appareil : c'est un emplacement de photo qui se dit tel (trait pointillé,
    appareil photo, légende de ce que la photo montrera), comme la photo d'étape de l'Atelier avant la prise de vue.
-   Le gabarit de cadrage reste : les coins, la silhouette pour la vue d'ensemble, le repère pour les vues de près. */
+   Le gabarit de cadrage reste : les coins, la silhouette pour la vue d'ensemble, le repère pour les vues de près.
+   Il suit les zones choisies : la silhouette se tourne vers la gauche pour le côté gauche ; vue de l'avant ou de l'arrière,
+   la voiture n'a plus de profil, un cadre nu prend sa place. */
 .dv-cam{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r-xl);aspect-ratio:350/236;background:#0A0B0D;box-shadow:var(--shadow)}
 .dv-cam-empty{position:absolute;inset:0;border-radius:inherit;border:1.500px dashed var(--line-2)}
-.dv-cam-what{position:absolute;left:0;right:0;top:66%;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;line-height:1.3;color:var(--text-2)}
-.dv-cam-what .i{width:16px;height:16px}
+.dv-cam-what{position:absolute;left:0;right:0;top:66%;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;height:1.3em;font-size:13px;font-weight:500;line-height:1.3;color:var(--text-2)}
+.dv-cam-what .i{flex:none;width:16px;height:16px}
+.dv-cam-what span{white-space:pre-line} /* une ligne ; deux quand la légende en a plus à dire (devis.js), centrées au même endroit */
 .dv-guide{position:absolute;inset:-1.500px;z-index:2;width:calc(100% + 3px);height:calc(100% + 3px);pointer-events:none}
 .dv-guide-c{fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
 .dv-guide-car{color:rgba(255,255,255,.85);display:none}
-.dv-guide-ret{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.400;stroke-dasharray:5 5;display:none}
+.dv-guide-ret,.dv-guide-face{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.400;stroke-dasharray:5 5;display:none}
 .dv-cam[data-k="0"] .dv-guide-car{display:block}
-.dv-cam:not([data-k="0"]) .dv-guide-ret{display:block}
+.dv-cam[data-vue="gauche"] .dv-guide-car g{transform:translate(6.800px)}
+.dv-cam[data-k="0"][data-vue^="a"] .dv-guide-car{display:none}
+.dv-cam:not([data-k="0"]) .dv-guide-ret,.dv-cam[data-k="0"][data-vue^="a"] .dv-guide-face{display:block}
 .dv-cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 .dv-cam.flash .dv-cam-flash{animation:dv-flash .38s ease-out both}
 .dv-cam-cap{left:10px;top:auto;bottom:10px;z-index:4;gap:8px;height:28px;font-size:12.500px}
@@ -211,6 +216,7 @@
 .dv-thumb.done .dv-thumb-ok{display:grid}
 .dv-thumb-l{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
 .dv-thumb.sel .dv-thumb-l{color:var(--text)}
+.dv-thumbs li:last-child .dv-thumb-l{text-wrap:balance} /* « Aile et / pare-chocs », jamais coupé au trait d'union */
 .dv-phstate{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--surface-3);color:var(--text-2);font-size:13px;font-weight:500}
 .dv-phstate.is-ok{background:var(--raised);color:var(--ok);font-weight:600} /* pièce claire posée : le vert reste lisible sur l'ambiance grise */
 
@@ -661,7 +667,7 @@
   .dv-cam{--h:clamp(200px,100cqh - 238px,300px);height:var(--h);max-height:none}
   /* le cadre se loge entre les deux boutons du haut (40 px) et le déclencheur du bas (63 px), quelle que soit la hauteur du viseur */
   .dv-guide{top:calc(50% - 12px);height:calc((var(--h) - 113px)*1.590);transform:translateY(-50%)}
-  .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px)} /* au-dessus des deux coins du bas */
+  .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px);height:auto} /* au-dessus des deux coins du bas ; la seconde ligne descend entre eux */
   /* ici rien ne gêne le nez de la voiture : la silhouette remplit mieux le cadre */
   .dv-guide-car{overflow:visible}
   .dv-guide-car use{transform:scale(1.2);transform-origin:196.600px 119.500px}
@@ -725,5 +731,8 @@
   .dv-zdir--t{top:1px}
   .dv-zdir--b{bottom:1px}
   .dv-cam{--h:clamp(200px,100cqh - 230px,300px)}
+  /* le cadre a rétréci : sans son pictogramme, la légende de deux lignes tient entre les coins */
+  .dv-cam.is-two .dv-cam-what{text-align:center}
+  .dv-cam.is-two .dv-cam-what .i{display:none}
   .dv-lines div{padding:7px 0} /* 5 · le détail ouvert tient d'un seul tenant, du titre au total */
 }

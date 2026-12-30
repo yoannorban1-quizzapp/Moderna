@@ -41,7 +41,7 @@
      que l'Arcep réserve aux œuvres audiovisuelles, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
   /* Zones et dégâts du scénario, ceux que l'écran 3 présélectionne et que l'estimation décrit (écran 5) : si la personne en montre
-     d'autres, une note dit ce qui reste au scénario */
+     d'autres, les photos de l'écran 4 la suivent, et une note dit ce qui reste au scénario */
   const CASE = { zones: ['Aile arrière droite', 'Pare-chocs arrière'], types: ['Rayure', 'Choc ou bosse'] };
   const strayed = () => ['zones', 'types'].some((k) => !!S[k] && S[k].join() !== CASE[k].join());
   /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
@@ -220,7 +220,7 @@
       const b = e.target.closest('.dv-pick');
       if (b) { press(b, !b.classList.contains('on')); typed(); }
     });
-    // zones et types déclarés, repris par le Cockpit : la présélection avant tout clic
+    // zones et types déclarés, repris par l'écran 4 et par le Cockpit : la présélection avant tout clic
     S.zones = picked(zones).map((z) => z.dataset.zone);
     typed();
     // remise à zéro : les deux zones et les deux types du scénario, tels que la page les présélectionne
@@ -237,13 +237,58 @@
   const s4 = screen(4);
   if (s4) {
     const cam = $('#dv-cam', s4), thumbs = $$('.dv-thumb', s4);
-    const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4);
-    const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Pare-chocs arrière'];
-    /* Ni flux d'appareil ni photo fabriquée : le viseur et les vignettes sont des emplacements vides.
-       La légende du viseur dit ce que la photo montrera ; les dégâts sont ceux du scénario, sur le côté droit. */
-    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le pare-chocs arrière, de près'];
+    const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4), lead = $('.m-lead', s4), LEAD = lead.textContent;
+    /* Ni flux d'appareil ni photo fabriquée : le viseur et les vignettes sont des emplacements vides, la légende du viseur dit ce que
+       la photo montrera. Toujours quatre photos, et elles suivent l'écran 3 : la voiture entière, vue du côté touché ; la première
+       zone, de près ; le dégât, en gros plan ; l'autre zone, de près. Une seule zone : la même, de biais, pour que la lumière y montre
+       la déformation. Trois zones : la dernière photo réunit les deux autres, si elles se voient ensemble. Ce qui n'y tient pas,
+       l'atelier le vérifie sur la voiture, et la phrase du haut le dit.
+       Une zone : son article, et les coins de la voiture d'où on la voit (1 avant gauche, 2 avant droit, 4 arrière gauche, 8 arrière
+       droit) ; deux zones qui partagent un coin tiennent dans la même photo. */
+    const ZONE = {
+      'Pare-chocs avant': ['le ', 3], 'Capot avant': ['le ', 3], 'Aile avant gauche': ["l'", 1], 'Aile avant droite': ["l'", 2],
+      'Porte gauche': ['la ', 5], 'Porte droite': ['la ', 10], 'Toit': ['le ', 15], 'Aile arrière gauche': ["l'", 4],
+      'Aile arrière droite': ["l'", 8], 'Capot moteur': ['le ', 12], 'Pare-chocs arrière': ['le ', 12],
+    };
+    const the = (z) => ZONE[z][0] + low(z);
+    const VIEW = { droit: 'côté droit', gauche: 'côté gauche', avant: "vue de l'avant", arriere: "vue de l'arrière", profil: 'de profil' };
+    /* une photo : le nom sous la vignette, l'étiquette et la légende du viseur */
+    const TYPE = {
+      'Rayure': ['Rayure', 'Détail de la rayure', 'La rayure, en gros plan'],
+      'Choc ou bosse': ['Choc ou bosse', 'Détail du choc', 'Le choc ou la bosse, en gros plan'],
+      'Impact de gravillon': ['Impact', "Détail de l'impact", "L'impact de gravillon, en gros plan"],
+      'Vernis écaillé': ['Vernis écaillé', 'Détail du vernis', 'Le vernis écaillé, en gros plan'],
+    };
     const run = sequence();
-    let cur = 1, playing = false;
+    let cur = 1, playing = false, shots = [];
+
+    /* aucune zone (le bouton de l'écran 3 l'interdit, la barre du lecteur non) : celles du scénario, comme dans le Cockpit */
+    const brief = () => {
+      const same = !strayed(), Z = S.zones && S.zones.length ? S.zones : CASE.zones, T = S.types || CASE.types;
+      const has = (re) => Z.some((z) => re.test(z)), g = has(/gauche/), d = has(/droite/), av = has(/avant/), ar = has(/arrière|moteur/), p = has(/Porte/);
+      const view = d && !g ? 'droit' : g && !d ? 'gauche' : av && !ar && !p ? 'avant' : ar && !av && !p ? 'arriere' : 'profil';
+      const near = [], left = [];
+      let seen = 15;
+      Z.slice(1).forEach((z) => { const k = seen & ZONE[z][1]; if (k && near.length < 2) { near.push(z); seen = k; } else left.push(z); });
+      const close = (z) => [z, z, cap(the(z)) + ', de près'];
+      const both = near.length > 1 && near[0].split(' ')[0] + ' et ' + low(near[1].split(' ')[0]);
+      shots = [
+        ['Ensemble', "Vue d'ensemble", 'La voiture entière, ' + VIEW[view]],
+        close(Z[0]),
+        // plusieurs types : celui que la personne a ajouté passe avant ceux que la page présélectionne
+        TYPE[T.find((t) => CASE.types.indexOf(t) < 0) || T[0]] || ['Détail', 'Détail du dégât', 'Le dégât, en gros plan'],
+        both ? [both, both, cap(the(near[0])) + '\net ' + the(near[1])]
+          : near.length ? close(near[0])
+          : ['De biais', 'Vue de biais', cap(the(Z[0])) + ',\nde biais, à la lumière'],
+      ];
+      if (same) { shots[1][0] = shots[1][1] = 'Zone du choc'; shots[3][0] = 'Pare-chocs'; } // le scénario garde ses mots
+      thumbs.forEach((t, k) => {
+        $('.dv-thumb-l', t).textContent = shots[k][0];
+        t.setAttribute('aria-label', 'Photo ' + (k + 1) + NB + ': ' + low(shots[k][1]));
+      });
+      cam.dataset.vue = view;
+      lead.textContent = left.length ? "Suivez le gabarit. L'atelier verra " + (left.length > 1 ? 'les ' + left.length + ' autres zones' : the(left[0])) + '.' : LEAD;
+    };
 
     const sync = () => {
       const n = thumbs.filter((t) => t.classList.contains('done')).length;
@@ -259,8 +304,9 @@
       cam.dataset.k = k;
       thumbs.forEach((t, i) => t.classList.toggle('sel', i === k));
       $('#dv-cam-n', s4).textContent = (k + 1) + '/4';
-      $('#dv-cam-l', s4).textContent = LABELS[k];
-      $('#dv-cam-what', s4).textContent = WHAT[k];
+      $('#dv-cam-l', s4).textContent = shots[k][1];
+      $('#dv-cam-what', s4).textContent = shots[k][2];
+      cam.classList.toggle('is-two', shots[k][2].indexOf('\n') > 0); // légende sur deux lignes
       sync();
     };
     const shoot = (k) => {
@@ -305,7 +351,7 @@
       /* photo prise, le déclencheur disparaît : au clavier, le focus passe à « Reprendre » */
       if (e.detail === 0 && cam.classList.contains('is-done')) $('#dv-redo', s4).focus({ preventScroll: true });
     });
-    MO.onEnter('devis', 4, play);
+    MO.onEnter('devis', 4, () => { brief(); play(); });
     MO.onLeave('devis', 4, finish);
   }
 
