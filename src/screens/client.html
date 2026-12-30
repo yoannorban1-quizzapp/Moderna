@@ -111,8 +111,8 @@
       <li class="row ec-doc-go" data-go="client-4" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-pen"/></svg></span><div class="row-main"><p class="row-title">Supplément</p><p class="row-sub">Support de pare-chocs · <span class="ec-nb">186,00&nbsp;€ TTC</span></p></div><span class="chip chip--warn">À valider</span></li>
       <li class="row ec-doc-go" data-go="client-3" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#ec-plaq"/></svg></span><div class="row-main"><p class="row-title">Validation de la teinte</p><p class="row-sub">À signer à l'atelier, devant la plaquette</p></div><span class="chip">À venir</span></li>
       <li class="row ec-doc-go" data-ec-ins data-ec-toast="Dossier assureur prêt&nbsp;: devis détaillé et 14 photos" role="button" tabindex="0"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><div class="row-main"><p class="row-title">Préparer un dossier pour mon assureur</p><p class="row-sub">Devis détaillé et 14 photos</p></div><svg class="i dim"><use href="#i-plus"/></svg></li>
-      <li class="row"><span class="ico"><svg class="i"><use href="#i-euro"/></svg></span><div class="row-main"><p class="row-title">Facture</p><p class="row-sub">Disponible dès le paiement</p></div><span class="chip">À venir</span></li>
-      <li class="row"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title">PV de restitution</p><p class="row-sub">À signer à la remise des clés</p></div><span class="chip">À venir</span></li>
+      <li class="row" data-ec-doc="facture"><span class="ico"><svg class="i"><use href="#i-euro"/></svg></span><div class="row-main"><p class="row-title">Facture</p><p class="row-sub">Disponible dès le paiement</p></div><span class="chip">À venir</span></li>
+      <li class="row" data-ec-doc="pv"><span class="ico"><svg class="i"><use href="#i-key"/></svg></span><div class="row-main"><p class="row-title">PV de restitution</p><p class="row-sub">À signer à la remise des clés</p></div><span class="chip">À venir</span></li>
     </ul>
   </div>
 
@@ -461,7 +461,8 @@
 </section>
 
 <!-- 6 · Remise des clés. Le jour et l'heure ci-dessous sont ceux du parcours de référence ; ici et sur l'écran 7, client.js les remplace
-     par ceux du créneau choisi sur l'écran 5 (barre d'état, pastilles, étiquette « Après », heure de signature). -->
+     par ceux du créneau choisi sur l'écran 5 (barre d'état, pastilles, étiquette « Après », heure de signature). « À régler à l'accueil »
+     vaut tant que rien n'a été réglé sur l'écran 5 : client.js écrit sinon ce qui l'a été. -->
 <section class="screen" data-product="client" data-step="6" data-clock="17:32" data-verdict="a-valider" data-verdict-note="Proposition, non abordée en rendez-vous&nbsp;: le PV de restitution peut-il se signer sur le téléphone du client, ou reste-t-il sur papier&#8239;?" data-title="Remise des clés&nbsp;: avant, après, signé" data-goulot="Un PV papier, des photos éparpillées&nbsp;: difficiles à retrouver en cas de litige." data-effet="L'avant, l'après et le PV signé restent au dossier, consultables à tout moment.">
 <div class="m ec-remise">
   <header class="m-top">
@@ -516,7 +517,7 @@
         <span class="row-title">Contrôle qualité&nbsp;: 12&nbsp;points&nbsp;sur&nbsp;12</span>
         <span class="row-sub">Validé par Karim&nbsp;B. · mar.&nbsp;22,&nbsp;12&nbsp;h&nbsp;50</span>
         <span class="ec-qc-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="ec-qc-incl"><svg class="i i--s"><use href="#i-sparkle"/></svg>Nettoyage du véhicule avant restitution&nbsp;: inclus</span>
+        <span class="ec-qc-incl"><svg class="i i--s"><use href="#i-sparkle"/></svg>Nettoyage du véhicule&nbsp;: inclus</span>
       </span>
       <svg class="i dim"><use href="#i-chev-r"/></svg>
     </button>
@@ -527,7 +528,7 @@
         <button class="ec-sign-clear" id="ec-sign-clear">Effacer</button>
         <span class="chip chip--ok ec-pv-ok" data-ec-at="pv"><svg class="i"><use href="#i-check"/></svg>Signé · 17&nbsp;h&nbsp;32</span>
       </div>
-      <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte validée sur place.</p>
+      <p class="row-sub ec-pv-txt">Je récupère mon véhicule, conforme au devis, au supplément et à la teinte validée sur place. <b id="ec-pv-pay">À régler à l'accueil&nbsp;: 2&#8239;151,00&nbsp;€</b></p>
       <div class="ec-sign-box" id="ec-sign-box">
         <canvas class="ec-sign" id="ec-sign" role="button" tabindex="0" aria-label="Zone de signature. Tracez votre signature au doigt ou à la souris&nbsp;; au clavier, la touche Entrée l'appose."></canvas>
         <p class="ec-sign-hint"><svg class="i i--s"><use href="#i-pen"/></svg>Signez ici, au doigt ou à la souris</p>

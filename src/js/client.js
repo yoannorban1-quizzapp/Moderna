@@ -7,7 +7,10 @@
    - supplement : l'accord donné sur l'écran 4, que l'accueil et l'écran 4 reprennent (carte, notifications, documents,
      réponse de Sarah). L'écran 5, le lendemain, tient l'accord pour donné et le dit (« accepté lundi 21 ») ;
    - assureur : le dossier pour l'assureur, préparé depuis les documents ; l'option du Devis Express (MO.state.devis) vaut autant ;
-   - retour : le créneau de restitution choisi sur l'écran 5, que les écrans 6 et 7 reprennent (jour, heure des clés). */
+   - retour : le créneau de restitution choisi sur l'écran 5, que les écrans 6 et 7 reprennent (jour, heure des clés) ;
+   - reglement : le moyen confirmé sur l'écran 5 (mobile, carte, x3, place). L'écran 6 dit ce qui est réglé ou ce qui reste à
+     régler là où l'on signe, la ligne « Facture » du dossier suit. L'écran 5 rejoue le paiement, donc l'oublie en s'ouvrant ;
+   - pv : le procès-verbal signé sur l'écran 6, pour sa ligne du dossier ; oublié de même quand l'écran 6 se rouvre. */
 (function () {
   'use strict';
   var MO = window.MO;
@@ -310,9 +313,22 @@
     $('.dim use', ins).setAttribute('href', yes ? '#i-send' : '#i-plus');
   }
   on(ins, 'click', function () { if (!insAsked()) { book.assureur = true; paintIns(); } });
+  /* « dans vos documents », disent les écrans 5 et 6 : la facture réglée et le PV signé s'y trouvent, sans date (cet écran se
+     lit lundi 21). Sinon, le texte de la page */
+  var DOCS0 = {};
+  function paintDoc(id, sub, chip) {
+    var li = $('[data-ec-doc="' + id + '"]', scr(1)), n = [$('.row-sub', li), $('.chip', li)];
+    var was = DOCS0[id] = DOCS0[id] || n.map(function (x) { return x.textContent; });
+    n[0].textContent = sub || was[0];
+    n[1].textContent = chip || was[1];
+    n[1].classList.toggle('chip--ok', !!chip);
+  }
   MO.onEnter(P, 1, function () {
+    var p = SETTLED[book.reglement] || {};
     paintSup();
     paintIns();
+    paintDoc('facture', p.doc, p.chip);
+    paintDoc('pv', book.pv && 'Signé à la remise des clés', book.pv && 'Signé');
     chat.innerHTML = CHAT0;
     chat.classList.remove('is-open');
     $$('button', quick).forEach(function (b) { b.disabled = false; });
@@ -639,6 +655,11 @@
       sub: 'Vous réglez à l\'atelier, à la remise des clés',
       note: 'Rien à régler maintenant. Vous payez à l\'atelier, à la remise des clés.' })
   };
+  /* Une fois le paiement reçu, ce qu'en disent le PV de l'écran 6 et la ligne « Facture » du dossier.
+     « Sur place » n'y est pas : rien n'est réglé avant l'accueil */
+  var FULL = { pv: 'Réglé en ligne' + NB + ': ' + TOTAL, doc: TOTAL + ' TTC', chip: 'Réglée' };
+  var SETTLED = { mobile: FULL, carte: FULL,
+    x3: { pv: '1re échéance sur 3 réglée' + NB + ': 717,00' + NB + '€', doc: '1re échéance réglée' + NB + ': 717,00' + NB + '€', chip: '1 sur 3' } };
   /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
   /* Le créneau retenu suit le dossier (MO.state.client.retour = { day, h }). Les écrans 6 et 7 en tirent leur jour et leur heure :
@@ -715,6 +736,7 @@
       $('#ec-paid-t').textContent = p.t;
       $('#ec-paid-sub').textContent = p.sub;
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
+      book.reglement = st5.method;
       paid.classList.add('on');
       paid.scrollTop = 0;
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
@@ -725,7 +747,8 @@
     }, PAY[st5.method].wait);
   });
   MO.onEnter(P, 5, function () {
-    /* le paiement se rejoue ; le créneau choisi reste choisi */
+    /* le paiement se rejoue, il est donc à faire ; le créneau choisi reste choisi */
+    delete book.reglement;
     var r = book.retour || REF5;
     st5 = { mode: 'atelier', day: r.day, slot: slotOf(r), method: 'mobile', busy: false };
     paid.classList.remove('on');
@@ -941,7 +964,7 @@
   }
   function finalize(t0) {
     if (signed) return;
-    signed = true;
+    signed = book.pv = true;
     sigBusy = false;
     pv.classList.add('is-signed');
     pvCtaL.textContent = 'Continuer';
@@ -1052,7 +1075,13 @@
     MO.toast(icon('i-pen') + 'Signez d\'abord dans le cadre.');
     if (e.detail === 0) cv.focus({ preventScroll: true });
   });
+  /* on signe en sachant où en est le règlement ; écran 5 sauté ou « Sur place » : tout se règle à l'accueil (texte de la page) */
+  var pvPay = $('#ec-pv-pay'), DUE0 = pvPay.textContent;
   MO.onEnter(P, 6, function () {
+    var p = SETTLED[book.reglement];
+    pvPay.textContent = p ? p.pv : DUE0;
+    pvPay.classList.toggle('is-ok', !!p);
+    delete book.pv;
     baStop();
     baPt = null;
     baHeld = false;
