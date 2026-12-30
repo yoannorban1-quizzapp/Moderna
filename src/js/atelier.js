@@ -1261,7 +1261,7 @@
   });
   /* mode lecture : un seul bouton, collé au bas de la zone, change de rôle sous le doigt (atelier.lecture-7.css) */
   safe('photo, mode lecture', () => {
-    const el = scr(7);
+    const el = scr(7), frame = $('#at-photo', el);
     let shotAt = -Infinity;
     /* ce que le bouton change est sur la carte : si la page a défilé plus bas, elle y remonte */
     const card = () => {
@@ -1269,12 +1269,23 @@
       if (vp && ph && ph.getBoundingClientRect().top < vp.getBoundingClientRect().top) vp.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
     };
     el.addEventListener('click', (e) => {
-      const b = readVp() && e.target.closest('#at-shoot,#at-send');
-      if (!b) return;
-      if (b.id === 'at-shoot') shotAt = e.timeStamp;
-      /* « Envoyer » vient de prendre la place de « Photo d'étape » : le second appui d'un double clic (detail vaut 2) ou d'un double toucher
-         n'envoie rien. Au clavier, detail vaut 0 */
-      else if (e.detail > 1 || (e.detail && e.pointerType !== 'mouse' && e.timeStamp - shotAt < 500)) { e.stopPropagation(); return; }
+      if (!readVp()) return;
+      const b = e.target.closest('#at-shoot,#at-send');
+      if (!b) {
+        /* le cadre vide, avec son appareil photo, appelle le doigt : le toucher prend la photo, comme le bouton */
+        if (!s7.shot && frame.contains(e.target)) $('#at-shoot', el).click();
+        return;
+      }
+      if (b.id === 'at-shoot') {
+        shotAt = e.timeStamp;
+        /* l'éclair : à la prise seulement, pas quand une tablette tourne et retrouve le mode lecture */
+        if (!s7.shot) { frame.classList.add('is-flash'); setTimeout(() => frame.classList.remove('is-flash'), 600); }
+      } else if (e.detail > 1 || (e.detail && e.pointerType !== 'mouse' && e.timeStamp - shotAt < 500)) {
+        /* « Envoyer » vient de prendre la place de « Photo d'étape » : le second appui d'un double clic (detail vaut 2) ou d'un double toucher
+           n'envoie rien. Au clavier, detail vaut 0 */
+        e.stopPropagation();
+        return;
+      }
       requestAnimationFrame(card); // après les écouteurs des deux boutons
     }, true);
   });
