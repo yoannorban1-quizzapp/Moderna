@@ -19,7 +19,8 @@
    Filtre     un groupe vidé garde sa place et s'éteint ; sur téléphone il disparaît, le sommaire dit son zéro.
    Tiroir     une feuille posée au bas de la zone ; dès 600 px, deux pages côte à côte, sans défiler (le téléphone couché défile).
    Seuils     largeur utile (at) : 476 px deux colonnes sur grand téléphone ; 768 px (zone de 800) les titres tiennent sur une ligne,
-              l'heure passe à gauche de ses voitures ; 824 px la rendue tient sur deux lignes ; 974 px la quatrième colonne.
+              l'heure passe à gauche de ses voitures, terminées et rendues tiennent sur deux lignes ; 824 px la plaque de la rendue
+              monte à côté de son nom ; 974 px la quatrième colonne.
    Tient      de 320 à 1047 px de fenêtre, au doigt, à la souris et au clavier : aucun texte sous 12 px, aucun nom, aucune attente ni
               échéance coupés. La voiture qui attend se voit dès l'arrivée ; sur un téléphone plus petit que 360 × 640, ou de moins de
               390 px de haut une fois couché, on voit au moins son nombre orange.
@@ -128,10 +129,15 @@
   .player.is-read .at-card:is(.at-card--ter,.at-card--ren){grid-template:"nom plaque" auto "date date" auto / minmax(0,1fr) auto}
   .player.is-read .at-card:is(.at-card--ter,.at-card--ren) .at-card-d{justify-self:start}
 }
-/* la plaque passe à droite du nom quand le plus long nom du groupe tient à côté d'elle : « Lamborghini Urus », « Mercedes-AMG C 63 » */
+/* la plaque passe à droite du nom quand le plus long nom du groupe tient à côté d'elle : « Lamborghini Urus », puis « Mercedes-AMG C 63 » ;
+   en attendant, celle de la rendue reste sous le nom, l'heure à sa droite */
 @container at (min-width:768px) and (max-width:973px){
   .player.is-read .at-card.at-card--ter{grid-template:"nom plaque" auto "date date" auto / minmax(0,1fr) auto}
   .player.is-read .at-card.at-card--ter .at-plate{margin:0 0 1px}
+}
+@container at (min-width:768px) and (max-width:823px){
+  .player.is-read .at-card.at-card--ren{grid-template:"nom nom" auto "plaque date" auto / auto minmax(0,1fr)}
+  .player.is-read .at-card.at-card--ren .at-card-i{justify-self:end}
 }
 @container at (min-width:824px) and (max-width:973px){
   .player.is-read .at-card.at-card--ren{grid-template:"nom plaque" auto "date date" auto / minmax(0,1fr) auto}
