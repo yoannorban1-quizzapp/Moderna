@@ -857,11 +857,12 @@
   }
   safe('fiche', () => {
     const el = scr(4);
-    let mark = null; // l'appui qui a démarré la fiche, ou qui l'a finie
+    let mark = null; // l'appui qui a démarré la fiche, qui l'a finie ou qui la rejoue
     $('#at-go', el).addEventListener('click', (e) => {
-      /* un double appui démarre la fiche sans terminer aussitôt l'étape 1 (l'histoire sauterait à 9 h 36) ; sur la dernière étape, il ne la rejoue pas */
+      /* un double appui démarre la fiche sans terminer aussitôt l'étape 1 (l'histoire sauterait à 9 h 36) ; sur la dernière étape, il ne la rejoue pas ;
+         sur « Rejouer la fiche », il ne la redémarre pas */
       if (twice(e, mark)) return;
-      if (s4.cur >= SHEET.length) { start4(el); return; } // « Rejouer la fiche »
+      if (s4.cur >= SHEET.length) { mark = tap(e); start4(el); return; } // « Rejouer la fiche »
       if (!s4.run) {
         s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
