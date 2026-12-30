@@ -163,6 +163,8 @@
   .at-pc-now :is(span,em){font-size:13.5px;line-height:1.28}
   .at-pc-eq{padding:9px 13px}
   .at-pc-temps{height:56px}
+  #at-pc-cols u{height:5.5px}
+  #at-pc-cols>i{gap:1.5px}
   .screen[data-product="atelier"] .at-pc-go{height:46px}
 }
 @media (prefers-reduced-motion:reduce){.at-pc *{transition:none!important;animation:none!important}}
