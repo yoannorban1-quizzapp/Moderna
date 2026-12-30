@@ -473,15 +473,15 @@
 
   <div class="m-body">
     <div class="ec-ba" id="ec-ba">
-      <!-- schéma de la zone reprise (pas une photo) : la silhouette commune et la zone cerclée ; avant, les marques du dégât ;
-           après, la même zone cerclée en vert et deux éclats.
-           Les marques restent au milieu de la zone, loin du contour de la caisse. -->
+      <!-- schéma de la zone reprise (pas une photo) : la silhouette commune et le tour de la zone, de l'aile au pare-chocs, entre
+           l'arche de roue et les feux qu'il ne touche pas ; avant, les marques du dégât (l'enfoncement sur l'aile, les rayures) ;
+           après, le même tour en vert et deux éclats. -->
       <div class="ec-ba-layer ec-ba-before ec-car">
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <ellipse class="ec-zone" cx="348" cy="77" rx="30" ry="21"/>
-            <g class="ec-zone-marks"><circle cx="352" cy="80" r="8"/><path d="M332 70l24 6M334 78l20 6M340 87l18 4"/></g>
+            <path class="ec-zone" d="M350 62H373C380 62 383.500 65 383.500 71.500C383.500 78 379 81.500 372 81.500H345C339 81.500 337 79.500 336 75.500A38 38 0 0 0 290 50.500A5 5 0 0 1 287.500 41A48 48 0 0 1 318.500 43.500C323.500 45.700 327 50 329.500 55C331.500 59.500 335 62 342 62Z"/>
+            <g class="ec-zone-marks"><circle cx="307" cy="45.500" r="3.500"/><path d="M315 47l8 4M353 66.500l22 1.500M350 71.500l27 2M356 77l17 1"/></g>
           </g>
         </svg>
       </div>
@@ -489,9 +489,9 @@
         <svg viewBox="0 26 172 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g transform="translate(400 0) scale(-1 1)">
             <use href="#car-paint" width="400" height="128"/>
-            <ellipse class="ec-zone ec-zone--ok" cx="348" cy="77" rx="30" ry="21"/>
-            <path class="ec-glint" d="M342 71l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
-            <path class="ec-glint ec-glint--s" d="M358 82l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
+            <path class="ec-zone ec-zone--ok" d="M350 62H373C380 62 383.500 65 383.500 71.500C383.500 78 379 81.500 372 81.500H345C339 81.500 337 79.500 336 75.500A38 38 0 0 0 290 50.500A5 5 0 0 1 287.500 41A48 48 0 0 1 318.500 43.500C323.500 45.700 327 50 329.500 55C331.500 59.500 335 62 342 62Z"/>
+            <path class="ec-glint" d="M357 63.500l1.500 6.500 6.500 1.500-6.500 1.500-1.500 6.500-1.500-6.500-6.500-1.500 6.500-1.500z"/>
+            <path class="ec-glint ec-glint--s" d="M308 41l.9 3.600 3.600.9-3.600.9-.9 3.600-.9-3.600-3.600-.9 3.600-.9z"/>
           </g>
         </svg>
       </div>
