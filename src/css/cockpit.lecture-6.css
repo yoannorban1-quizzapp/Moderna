@@ -18,37 +18,54 @@
 .player.is-read:not([data-read="s"]) #ck-acc-chart{grid-column:1/3}
 .player.is-read:not([data-read="s"]) .ck-sites{grid-column:3}
 
-/* ---------- Tête ---------- */
-/* m : le titre et le choix de la vue ; dessous, le segment à gauche et l'invitation à droite */
-.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head{grid-template-columns:minmax(0,1fr);gap:10px}
-.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head>div:first-child{margin-right:calc(var(--ck-roles) + 16px)}
-.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head-r{align-self:auto;justify-content:space-between;padding-top:0}
-/* l : le sur-titre en face du choix de la vue, le titre en face des commandes. Deux rangées de 46 px, quel que soit le segment :
-   le sur-titre des garages prend deux lignes sans que rien ne bouge sous le doigt */
-.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head{grid-template-columns:auto minmax(0,1fr);grid-template-rows:46px 46px;gap:6px 10px;align-items:center}
-.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head>div:first-child{display:contents}
-.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head .eyebrow{grid-area:1/1/2/3;align-self:end;margin:0 calc(var(--ck-roles) + 16px) 0 0}
-.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head .d-title{grid-area:2/1;white-space:nowrap}
-.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head-r{grid-area:2/2;flex-wrap:nowrap;justify-content:flex-end;gap:10px}
+/* ---------- Tête ----------
+   Rien ne bouge sous le doigt quand on passe d'un segment à l'autre : le sur-titre tient en deux lignes dans les deux. */
+.player.is-read .screen[data-step="6"] .ck-head .eyebrow{max-width:43ch}
+/* s : l'invitation à droite du titre, en un mot ; le segment dessous, sur toute la largeur. Le libellé entier du bouton ne prend
+   plus de place mais reste son nom pour un lecteur d'écran. */
+.player.is-read[data-read="s"] .screen[data-step="6"] .ck-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
+.player.is-read[data-read="s"] .screen[data-step="6"] .ck-head>div{display:contents}
+.player.is-read[data-read="s"] .screen[data-step="6"] .ck-head .eyebrow{grid-column:1/-1}
+.player.is-read[data-read="s"] .screen[data-step="6"] .d-title{grid-area:2/1;font-size:clamp(20px,calc((100vw - 123px)*.104),23px)}
+.player.is-read[data-read="s"] #ck-invite{grid-area:2/2;gap:0;font-size:0}
+.player.is-read[data-read="s"] #ck-invite::after{content:"Inviter";content:"Inviter" / "";margin-left:8px;font-size:13.500px}
+.player.is-read[data-read="s"] #ck-acc-seg{grid-area:3/1/4/3;margin-top:8px}
+/* m : dessous, le segment à gauche et l'invitation à droite. De 616 à 645 px, le sur-titre des garages (35 signes sur sa deuxième
+   ligne) n'a pas sa place entière à côté du choix de la vue : son interlettrage se resserre de ce qui manque, pas plus. */
+.player.is-read[data-read="m"] .screen[data-step="6"] .ck-head{grid-template-columns:minmax(0,1fr);gap:10px}
+.player.is-read[data-read="m"] .screen[data-step="6"] .ck-head>div:first-child{margin-right:calc(var(--ck-roles) + 16px)}
+.player.is-read[data-read="m"] .screen[data-step="6"] .ck-head .eyebrow{letter-spacing:min(.12em,calc((100vw - 366px)/35.5 - 6.600px))}
+.player.is-read[data-read="m"] .screen[data-step="6"] .ck-head-r{align-self:auto;justify-content:space-between;padding-top:0}
+/* l : tout tient sous le choix de la vue, à droite du titre ; le sur-titre passe au-dessus des deux colonnes. Le bouton garde la
+   largeur de son plus long libellé (« Inviter un partenaire ») : le segment, calé contre lui, ne se décale pas. */
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head{grid-template-columns:auto minmax(0,1fr);gap:0 8px}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head>div:first-child{width:240px;white-space:nowrap}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head .eyebrow{width:43ch}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head-r{flex-wrap:nowrap;gap:8px}
+.player.is-read[data-read="l"] #ck-invite{min-width:176px}
 
 /* ---------- Chiffres clés ----------
    Celui de l'écran, les ouvertures en cours, passe devant. Les trois autres sont un relevé : le libellé et sa précision à
    gauche, le chiffre à droite. */
 .player.is-read #ck-acc-kpis .ck-kpi{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:1px 8px;padding:6px 14px;border:0;border-radius:0;background:none;box-shadow:none}
-.player.is-read #ck-acc-kpis .ck-kpi-l{font-size:12.500px}
+.player.is-read #ck-acc-kpis .ck-kpi-l{font-size:12.500px;color:var(--text)}
 .player.is-read #ck-acc-kpis .ck-kpi-l .i{display:none}
 .player.is-read #ck-acc-kpis .ck-kpi-v{font-size:19px;letter-spacing:-.01em}
-.player.is-read #ck-acc-kpis .ck-kpi>:last-child{grid-column:1/-1;font-size:12px;text-wrap:balance}
+.player.is-read #ck-acc-kpis .ck-kpi>:last-child{grid-column:1/-1;font-size:12px;line-height:17px;text-wrap:balance}
 .player.is-read #ck-acc-kpis .ck-kpi:nth-child(2){order:-1}
-.player.is-read #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-l{font-size:14px;font-weight:600;color:var(--text)}
+.player.is-read #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-l{font-size:14px;font-weight:600}
 /* vue du responsable : « Vue direction » se lit comme une précision, une icône et son texte, sous les deux autres lignes */
 .player.is-read #ck-acc-kpis .ck-fin-m{height:auto;min-height:0;padding:0;border:0;border-radius:0;font-weight:400;line-height:17px}
 .player.is-read #ck-acc-kpis .ck-fin-m .i{width:13px;height:13px}
-.player.is-read:not([data-read="s"]) .screen[data-ck-role="garage"] #ck-acc-kpis .ck-kpi:has(.ck-fin-m) .ck-kpi-v{grid-area:3/1/4/3;line-height:17px}
+.player.is-read:not([data-read="s"]) .screen[data-ck-role="garage"] #ck-acc-kpis .ck-kpi:has(.ck-fin-m) .ck-kpi-v{grid-area:3/1/4/3;font-size:12px;line-height:17px;letter-spacing:0}
 /* l : une colonne à côté de l'escalier */
 .player.is-read[data-read="l"] #ck-acc-kpis{grid-column:1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(3,minmax(min-content,1fr));gap:0;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read[data-read="l"] .screen[data-ck-role="garage"] #ck-acc-kpis:has(.ck-fin-m){grid-template-rows:none}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){padding-top:5px;padding-bottom:5px}
+.player.is-read[data-read="l"] .screen[data-ck-role="garage"] #ck-acc-kpis .ck-kpi:has(.ck-fin-m){row-gap:0}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(4){padding-bottom:10px}
 .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2))::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
-.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(2){grid-template-columns:minmax(0,1fr);padding:14px 14px 12px}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(2){grid-template-columns:minmax(0,1fr);padding:14px 14px 10px}
 .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-v{font-size:42px;line-height:1.1;letter-spacing:-.03em}
 /* s, m : le chiffre de l'écran coiffe la carte des marches, d'un seul tenant avec elle ; les trois autres suivent les comptes,
    d'un seul tenant eux aussi (l'écart de la grille est repris par une marge négative) */
@@ -59,7 +76,7 @@
 .player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-l{grid-area:1/2}
 .player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2)>:last-child{grid-area:2/2;font-size:12.500px}
 .player.is-read:not([data-read="l"]) #ck-acc-steps{border-top-color:var(--line);border-radius:0 0 var(--r-l) var(--r-l);box-shadow:var(--shadow-s)}
-.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){margin:0 -8px;padding:11px 14px;border-width:1px 0 1px 1px}
+.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){align-content:start;margin:0 -8px;padding:11px 14px;border-width:1px 0 1px 1px}
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-left:0;border-radius:var(--r-l) 0 0 var(--r-l)}
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(4){margin-right:0;border-width:1px;border-radius:0 var(--r-l) var(--r-l) 0}
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(1)):not(:nth-child(2)){border-left-color:var(--line)}
@@ -67,7 +84,7 @@
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-top:0;border-top-width:1px;border-radius:var(--r-l) var(--r-l) 0 0}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(4){border-bottom-width:1px;border-radius:0 0 var(--r-l) var(--r-l)}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(n+3)::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
-.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:13px;color:var(--text)}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:13px}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-v{grid-area:1/2/3/3;align-self:center;font-size:22px}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2))>:last-child{grid-area:2/1;font-size:12.500px}
 
@@ -120,24 +137,42 @@
 .player.is-read[data-read="s"] .ck-stp.is-jam{padding:5px 8px;background:color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill)}
 .player.is-read[data-read="s"] .ck-stp.is-jam .ck-stp-t{justify-self:end;margin-right:-4px;padding:0 7px;border-radius:999px;background:var(--bad-fill);line-height:22px;color:#fff}
 
-/* ---------- Comptes en cours ----------
-   Quatre colonnes, deux lignes de base : le compte et son type ; la marche et depuis quand ; l'action et qui la fait ; le bouton. */
+/* ---------- Comptes en cours ---------- */
 .player.is-read .ck-op{grid-template-rows:none;align-content:center;gap:1px 10px;padding:9px 0;font-size:12.500px;line-height:17px;transition:background .3s,box-shadow .3s}
-.player.is-read :is(.ck-op-n,.ck-op-a){display:contents}
-.player.is-read .ck-op-n b{grid-area:nom;align-self:start;font-size:14px;line-height:18px;white-space:normal}
-.player.is-read .ck-op-n span{grid-area:typ;margin:0;font-size:12.500px;white-space:normal}
-.player.is-read .screen[data-product="cockpit"] .ck-op-a .chip{grid-area:mar;align-self:start;height:auto;padding:0;border:0;border-radius:0;background:none;font-size:13px;font-weight:400;line-height:18px;color:var(--text)}
-.player.is-read .ck-op-a b{grid-area:act;align-self:start;font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-wrap:balance}
-.player.is-read .ck-op-a .ck-av{grid-area:qui;justify-self:start}
-.player.is-read .ck-op-a>span:last-child{grid-area:qui;margin-left:26px;white-space:nowrap}
+.player.is-read .ck-op-n b{font-size:14px;line-height:18px;white-space:normal}
+.player.is-read .ck-op-n span{margin:0;font-size:12.500px;white-space:normal}
+.player.is-read .screen[data-product="cockpit"] .ck-op-a .chip{align-self:start;height:auto;padding:0;border:0;border-radius:0;background:none;font-size:13px;font-weight:400;line-height:18px;color:var(--text)}
+.player.is-read .ck-op-a b{font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-wrap:balance}
+.player.is-read .ck-op-a .ck-av{justify-self:start}
+.player.is-read .ck-op-a>span:last-child{margin-left:26px;white-space:nowrap}
 .player.is-read .ck-op>.btn{grid-area:btn;align-self:center;padding:0 8px}
-/* une pastille ne grandit pas la ligne qui la porte */
-.player.is-read .ck-op>:is(.ck-eta,.chip){grid-area:eta;justify-self:start;margin:-2px 0}
+/* depuis quand : une pastille quand le compte est bloqué, qui ne grandit pas sa ligne ; un simple texte sinon */
+.player.is-read .ck-op>:is(.ck-eta,.chip){justify-self:start;margin:-2px 0}
 .player.is-read .ck-op>.ck-eta--n{height:auto;margin:0;padding:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;color:var(--text-2)}
-.player.is-read:not([data-read="s"]) .ck-op{grid-template-columns:minmax(154px,1fr) minmax(123px,.800fr) minmax(190px,1.600fr) 104px;grid-template-areas:"nom mar act btn" "typ eta qui btn"}
-/* m, l : l'icône de la pastille tombe à l'aplomb de la marche */
+/* m, l : quatre colonnes de deux lignes : le compte et son type ; la marche et depuis quand ; l'action et qui la fait ; le bouton.
+   Chaque colonne tient seule : une action sur deux lignes n'écarte pas le nom de son type. */
+.player.is-read:not([data-read="s"]) .ck-op{grid-template-columns:minmax(154px,1fr) minmax(123px,.800fr) minmax(190px,1.600fr) 104px;grid-template-areas:"nom mar act btn";column-gap:16px;align-items:start}
+.player.is-read[data-read="m"] .ck-op{grid-template-columns:150px 123px minmax(0,1fr) 100px;column-gap:13px}
+.player.is-read:not([data-read="s"]) .ck-op-n{display:grid;grid-area:nom;gap:3px}
+.player.is-read[data-read="m"] .ck-op-n b{font-size:13.500px}
+.player.is-read:not([data-read="s"]) .ck-op-a{display:grid;grid-area:1/2/2/4;grid-template-columns:subgrid;row-gap:3px}
+.player.is-read:not([data-read="s"]) .ck-op-a .chip{grid-area:1/1}
+.player.is-read:not([data-read="s"]) .ck-op-a b{grid-area:1/2}
+.player.is-read:not([data-read="s"]) .ck-op-a :is(.ck-av,.ck-av+span){grid-area:2/2}
+.player.is-read:not([data-read="s"]) .ck-op>:is(.ck-eta,.chip){grid-area:mar;margin-top:19px}
+.player.is-read:not([data-read="s"]) .ck-op>.ck-eta--n{margin-top:21px}
+/* l'icône de la pastille tombe à l'aplomb de la marche */
 .player.is-read:not([data-read="s"]) .ck-op>.ck-eta:not(.ck-eta--n){margin-left:-7px}
+/* s : le nom et depuis quand ; le type et la marche ; l'action, qui la fait, et le bouton à leur droite */
 .player.is-read[data-read="s"] .ck-op{grid-template-columns:auto minmax(0,1fr) 104px;grid-template-areas:"nom nom nom" "typ mar mar" "act act btn" "qui qui btn";column-gap:8px}
+.player.is-read[data-read="s"] :is(.ck-op-n,.ck-op-a){display:contents}
+.player.is-read[data-read="s"] .ck-op-n b{grid-area:nom;align-self:start;margin-right:76px}
+.player.is-read[data-read="s"] .ck-op:has(.ck-eta:not(.ck-eta--n)) .ck-op-n b{margin-right:136px}
+.player.is-read[data-read="s"] .ck-op-n span{grid-area:typ}
+.player.is-read[data-read="s"] .ck-op-n span::after{content:"\00a0\00a0·";content:"\00a0\00a0·" / ""}
+.player.is-read[data-read="s"] .ck-op-a .chip{grid-area:mar}
+.player.is-read[data-read="s"] .ck-op-a b{grid-area:act;align-self:start}
+.player.is-read[data-read="s"] .ck-op-a :is(.ck-av,.ck-av+span){grid-area:qui}
 .player.is-read[data-read="s"] .ck-op>:is(.ck-eta,.chip){grid-area:1/2/2/4;justify-self:end}
 /* Le premier compte bloqué ressort, son geste aussi ; une fois le geste fait, le suivant prend sa place */
 .player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op){margin:0 -7px;padding-left:7px;padding-right:7px;border-top-color:transparent;border-radius:var(--r-m);background:color-mix(in srgb,var(--bad-fill) 14%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad-fill) 70%,transparent)}
@@ -146,6 +181,7 @@
 
 /* ---------- Par semaine ---------- */
 .player.is-read #ck-acc-cols{--ck-chart-h:120}
+.player.is-read[data-read="m"] #ck-acc-cols{--ck-chart-h:150}
 .player.is-read .ck-chart text,.player.is-read .ck-chart .ck-ref-t{font-size:12px}
 
 /* ---------- Vos sites ---------- */
@@ -158,10 +194,58 @@
 .player.is-read .ck-sites-i+.ck-sites-i{padding-left:0;border-left:0}
 .player.is-read:not([data-read="s"]) .ck-sites-i b{display:block}
 
+/* ---------- La fenêtre d'invitation ---------- */
+.player.is-read #ck-modal-6 .ck-modal-ok p{font-size:13.500px;text-wrap:balance}
+
 /* ---------- l étroit : tablette debout, téléphone couché ---------- */
 @media (max-width:799px){
-  .player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:190px minmax(0,1fr) 262px}
   .player.is-read[data-read="l"] #ck-acc-steps{column-gap:8px}
   .player.is-read[data-read="l"] .ck-stp{font-size:12.500px}
-  .player.is-read[data-read="l"] .ck-steps-h>span{font-size:11.500px}
+  .player.is-read[data-read="l"] .ck-steps-h>span{font-size:11px}
+  .player.is-read[data-read="l"] .ck-stp-note{margin-right:-6px}
+  .player.is-read[data-read="l"] .ck-stp.is-jam::before{margin:0 -4px -5px}
+}
+@media (max-width:759px){
+  .player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:200px minmax(0,1fr) 262px}
+  .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){column-gap:5px}
+  .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:12px}
+  .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-v{font-size:18px}
+  .player.is-read[data-read="l"] .ck-stp{font-size:12px}
+}
+/* ---------- Téléphone couché ---------- */
+@media (max-height:479px){
+  .player.is-read .screen[data-product="cockpit"][data-step="6"]{--ck-g:10px}
+  /* la fenêtre s'étale. l : les trois champs de front, puis ce que l'invitation contient et les boutons ; rien ne défile.
+     m : deux champs, puis le troisième et les boutons ; seul ce que l'invitation contient peut passer sous le bord. */
+  .player.is-read[data-read="l"] #ck-modal-6:has(.ck-fields){display:grid;grid-template-columns:193px minmax(0,1fr) 290px;gap:12px 10px;width:min(700px,calc(var(--view-w) - 16px));padding:16px}
+  .player.is-read[data-read="l"] #ck-modal-6>.ck-dr-h{grid-column:1/-1}
+  .player.is-read[data-read="l"] #ck-modal-6>.ck-fields{grid-column:2/-1;grid-template-columns:subgrid}
+  .player.is-read[data-read="l"] #ck-modal-6>.ck-incl{grid-column:1/3}
+  .player.is-read[data-read="l"] #ck-modal-6>.ck-dr-f{flex-flow:column-reverse;margin:0}
+  .player.is-read[data-read="l"] #ck-modal-6>.ck-dr-f .btn{flex:1 1 40px;height:auto}
+  .player.is-read[data-read="m"] #ck-modal-6:has(.ck-fields){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:calc(var(--view-w) - 16px);padding:14px 16px}
+  .player.is-read[data-read="m"] #ck-modal-6>:is(.ck-dr-h,.ck-incl){grid-column:1/-1}
+  .player.is-read[data-read="m"] #ck-modal-6>.ck-fields{display:contents}
+  .player.is-read[data-read="m"] #ck-modal-6>.ck-incl{order:1}
+  .player.is-read[data-read="m"] #ck-modal-6>.ck-dr-f{flex-wrap:nowrap;margin:0;align-self:end}
+  .player.is-read[data-read="m"] #ck-modal-6>.ck-dr-f .btn{flex:1 1 auto}
+}
+
+/* ---------- Petit téléphone : la marche qui bloque reste dans la première vue ---------- */
+@media (max-width:379px){
+  .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(2){padding:8px 14px 6px}
+  .player.is-read[data-read="s"] #ck-acc-steps{padding-top:10px}
+  .player.is-read[data-read="s"] .ck-stp-note{margin-bottom:6px;padding-left:18px;font-size:12px}
+  .player.is-read[data-read="s"] .ck-stp-note .i{width:13px;height:13px;top:2px}
+  .player.is-read[data-read="s"] .ck-stp{min-height:29px;padding:3px 0}
+  .player.is-read[data-read="s"] .ck-stp.is-jam{padding:3px 8px}
+}
+/* Très petit téléphone : la barre n'a plus la place de se lire à côté de son nombre ; elle suit le bas de la ligne, sur toute sa largeur */
+@media (max-width:349px){
+  .player.is-read[data-read="s"] .ck-steps-h,.player.is-read[data-read="s"] .ck-stp{grid-template-columns:117px minmax(0,1fr) 42px 38px}
+  .player.is-read[data-read="s"] .ck-stp{position:relative;font-size:12.500px}
+  .player.is-read[data-read="s"] .ck-stp .ck-hbar{position:static}
+  .player.is-read[data-read="s"] .ck-stp .ck-hbar>i{position:absolute;left:0;bottom:-1px;width:calc(100%*var(--k,0));height:3px;border-radius:0 2px 2px 0}
+  .player.is-read[data-read="s"] .ck-stp.is-jam .ck-hbar>i{left:8px;bottom:1px;width:calc((100% - 16px)*var(--k,0));border-radius:2px}
+  .player.is-read[data-read="s"] .ck-op-n b{font-size:13.500px}
 }
