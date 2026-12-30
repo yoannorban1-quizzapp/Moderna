@@ -28,13 +28,15 @@
    Largeurs     trois paliers du lecteur (s, m, l), puis deux requêtes de conteneur posées en mode lecture seulement :
                   at      sur .at-main : sa largeur utile, soit la zone moins deux gouttières (zone − 24 en s, − 32 en m et l).
                           Seuil commun : @container at (min-width:848px), soit une zone d'au moins 880 px : les lignes à
-                          deux niveaux (tâches, produit, sous-étapes) reviennent sur un niveau.
+                          deux niveaux (tâches, produit, sous-étapes) reviennent sur un niveau. L'écran 4 a les siens :
+                          debout, une étape tient sur une ligne dès 592 px de zone ; couché, elle reste à deux niveaux.
                   at-bar  sur .at-bar : même largeur utile. @container at-bar (min-width:748px), zone d'au moins 780 px :
                           la barre tient sur une ligne.
-                Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants.
+                Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants
+                (.at-platein, la grande plaque, est un conteneur à elle seule : elle ne contient aucun panneau).
    Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
-   Ordre        celui du HTML, sauf deux écrans sur téléphone où l'action passe devant la liste (order:-1, écrans 4 et 7) :
-                les blocs déplacés ne contiennent aucune commande, l'ordre de tabulation reste celui de l'affichage.
+   Ordre        celui du HTML, sauf l'écran 7 sur téléphone, où l'action passe devant la liste (order:-1) : les blocs déplacés
+                ne contiennent aucune commande, l'ordre de tabulation reste celui de l'affichage.
    Fichiers     atelier.lecture-0.css : ce fichier, commun. atelier.lecture-1.css à -7.css : un par écran.
    ============================================================================= */
 .device--tablet{--lecture:1}
