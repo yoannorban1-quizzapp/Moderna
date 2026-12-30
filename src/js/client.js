@@ -6,6 +6,7 @@
    - rdv : l'heure de venue confirmée sur l'écran 3, que l'écran 4 reprend (« Le voir à 13 h 00 ») ;
    - supplement : l'accord donné sur l'écran 4, que l'accueil et l'écran 4 reprennent (carte, notifications, documents,
      réponse de Sarah). L'écran 5, le lendemain, tient l'accord pour donné et le dit (« accepté lundi 21 ») ;
+   - assureur : le dossier pour l'assureur, préparé depuis les documents ; l'option du Devis Express (MO.state.devis) vaut autant ;
    - retour : le créneau de restitution choisi sur l'écran 5, que les écrans 6 et 7 reprennent (jour, heure des clés). */
 (function () {
   'use strict';
@@ -267,8 +268,20 @@
     supDoc.className = yes ? 'chip chip--ok' : 'chip chip--warn';
     supDoc.textContent = yes ? 'Accepté' : DOC0;
   }
+  /* le dossier pour l'assureur n'est prêt que s'il a été demandé, dans le Devis Express ou ici ; sinon la ligne le propose,
+     et l'appui le prépare */
+  var ins = $('[data-ec-ins]', scr(1)), INS0 = $$('.row-title, .row-sub', ins).map(function (n) { return n.textContent; });
+  function insAsked() { var d = MO.state.devis; return !!(book.assureur || (d && d.opts && d.opts.assureur)); }
+  function paintIns() {
+    var yes = insAsked();
+    $('.row-title', ins).textContent = yes ? 'Dossier pour mon assureur' : INS0[0];
+    $('.row-sub', ins).textContent = yes ? 'Devis détaillé et photos prêts à transmettre' : INS0[1];
+    $('.dim use', ins).setAttribute('href', yes ? '#i-send' : '#i-plus');
+  }
+  on(ins, 'click', function () { if (!insAsked()) { book.assureur = true; paintIns(); } });
   MO.onEnter(P, 1, function () {
     paintSup();
+    paintIns();
     chat.innerHTML = CHAT0;
     chat.classList.remove('is-open');
     $$('button', quick).forEach(function (b) { b.disabled = false; });
