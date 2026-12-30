@@ -209,6 +209,7 @@
    le pied restent en place et le focus ne passe pas dessous. */
 .player.is-read[data-read="s"] #ck-drawer-4{scroll-padding:76px 0}
 .player.is-read[data-read="s"] #ck-drawer-4 .car{flex-shrink:1;min-height:56px}
+.player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{padding:0 10px}
 /* plaque, nom et véhicule sur une ligne quand elle suffit */
 .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-id--wrap>span:last-child{flex:0 1 auto}
 @media (min-height:820px){
@@ -238,7 +239,6 @@
 }
 /* téléphone étroit : le sur-titre et la date de restitution tiennent chacun sur une ligne à 360 px */
 @media (max-width:379px){
-  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{padding:0 10px}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-h .eyebrow{letter-spacing:.06em}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-box{padding-left:11px;padding-right:11px}
@@ -274,8 +274,11 @@
 .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
 @media (max-width:679px){
   .player.is-read[data-read="m"] #ck-drawer-4{column-gap:16px}
-  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:15px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:14px}
   .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn{font-size:12.500px}
+}
+@media (max-width:779px){
+  .player.is-read[data-read="l"] #ck-drawer-4 .ck-dr-f .btn{padding:0 8px}
 }
 /* fenêtre couchée : rangées serrées, la voiture monte dans l'en-tête, à côté de Fermer */
 @media (max-height:479px){
