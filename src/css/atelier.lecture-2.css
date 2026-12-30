@@ -223,14 +223,8 @@
    prend le focus) : un masque plein, qui ne cache rien ; sans masque du tout, Chrome laisse des pixels vides aux coins arrondis du
    téléphone */
 .player.is-read .viewport:has(.screen.is-active .at-arr){scroll-padding-bottom:0;-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
-/* quand le lecteur cale ses messages éphémères en bas de la zone (style en ligne), le nôtre se pose au-dessus de la barre : il dit ce
-   qu'elle vient de montrer, il ne la couvre pas */
-.player.is-read .artboard:has(.screen.is-active .at-arr){--pose:82px}
-.player.is-read[data-read="s"] .artboard:has(.screen.is-active .at-arr){--pose:132px}
-.player.is-read .artboard:has(.screen.is-active .at-arr)>.toast[style*="bottom"]{bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + var(--pose))!important}
 /* téléphone court : les trois états reprennent leur place dans la page, juste au-dessus du bouton */
 @media (max-height:619px){
-  .player.is-read[data-read="s"] .artboard:has(.screen.is-active .at-arr){--pose:76px}
   .player.is-read[data-read="s"] .at-main:has(>.at-arr){--act:66px}
   .player.is-read[data-read="s"] .at-flow{grid-area:etats;position:static;margin:calc(var(--gap) + 4px) 0 0}
 }
