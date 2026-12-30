@@ -39,8 +39,8 @@
 .player.is-read[data-read="m"] .at-step{grid-template-columns:18px 32px minmax(0,1fr) auto;column-gap:8px;padding-right:8px}
 .player.is-read[data-read="m"] .at-step .at-picto{width:32px;height:32px}
 .player.is-read .at-step-n,.player.is-read .at-step .at-picto,.player.is-read .at-step-d{grid-row:1 / 3}
-.player.is-read .at-step-name{grid-area:1 / 3;overflow:visible;white-space:normal;line-height:1.3;align-self:end}
-.player.is-read .at-step-pr{grid-area:2 / 3;white-space:normal;line-height:1.3;align-self:start}
+.player.is-read .at-step-name{grid-area:1 / 3;overflow:visible;white-space:normal;line-height:1.3;text-wrap:balance;align-self:end}
+.player.is-read .at-step-pr{grid-area:2 / 3;white-space:normal;line-height:1.3;text-wrap:balance;align-self:start}
 .player.is-read .at-step-pr>span{overflow:visible}
 .player.is-read .at-step-d{grid-column:4;text-align:right}
 /* « Ensuite » suit la douzième étape : tant que l'étape suivante est une ligne de la fiche, il ne la répète pas */
@@ -70,9 +70,13 @@
 /* ---------- debout : posée au bas de la zone, bord à bord, opaque (--solid : la fiche passe dessous) ---------- */
 .player.is-read .viewport:has(.screen[data-product="atelier"][data-step="4"].is-active){-webkit-mask-image:none;mask-image:none}
 .player.is-read .at-now{--at-pose:bas;position:sticky;bottom:0;z-index:2;margin:0 calc(var(--at-g)*-1) -16px;border-width:1px 0 0;border-radius:var(--r-l) var(--r-l) 0 0;background:linear-gradient(var(--surface),var(--surface)),var(--solid);box-shadow:var(--rim),0 -18px 34px -14px rgba(0,0,0,.7)}
-/* moins de 344 px de zone : le bouton garde son libellé, pas son icône */
+/* moins de 344 px de zone : le bouton garde son libellé, pas son icône ; les colonnes de la fiche se serrent */
 @container at (max-width:319px){
   .player.is-read .screen[data-product="atelier"] .at-now>#at-go .i{display:none}
+  .player.is-read .at-steps-p .at-step{grid-template-columns:18px 32px minmax(0,1fr) auto;column-gap:7px;padding-right:8px}
+  .player.is-read .at-steps-p .at-step .at-picto{width:32px;height:32px}
+  .player.is-read .at-steps-p .at-step-name{font-size:14.5px}
+  .player.is-read .at-steps-p .at-step-pr{font-size:13px}
 }
 /* petit téléphone : tout se resserre un peu, deux étapes entières restent visibles à l'arrivée */
 @media (max-height:679px) and (max-width:539px){
@@ -85,7 +89,7 @@
 @media not all and (min-aspect-ratio:4/5){
   @container at (min-width:560px){
     .player.is-read .at-steps-h{display:grid;grid-template-columns:minmax(0,1fr) 72px 176px;gap:12px;padding:2px 8px 6px 80px}
-    .player.is-read .at-steps-p .at-step{grid-template-columns:20px 34px minmax(0,1fr) 72px 176px;gap:12px;min-height:40px;padding:3px 8px 3px 2px}
+    .player.is-read .at-steps-p .at-step{flex:1 1 auto;grid-template-columns:20px 34px minmax(0,1fr) 72px 176px;gap:12px;min-height:40px;max-height:56px;padding:3px 8px 3px 2px}
     .player.is-read .at-step .at-picto{width:32px;height:32px}
     .player.is-read .at-step-n,.player.is-read .at-step .at-picto,.player.is-read .at-step-d,.player.is-read .at-step-name,.player.is-read .at-step-pr{grid-row:1;align-self:center}
     .player.is-read .at-step-d{text-align:left}
@@ -96,6 +100,7 @@
     .player.is-read .at-now-name{font-size:25px}
     .player.is-read .at-now-t .at-picto--l{width:64px;height:64px}
     .player.is-read .at-chrono{flex-direction:row;align-items:baseline;justify-content:space-between;margin-top:0}
+    .player.is-read .screen[data-product="atelier"] .at-now.is-fin>#at-go{grid-area:h / c / g / c;align-self:center;margin-top:0}
   }
 }
 /* écran partagé : pas assez de hauteur pour les deux, le panneau redevient une carte, avant la fiche */
@@ -112,20 +117,29 @@
   .player.is-read .at-now-name{font-size:24px}
   .player.is-read .at-now-t .at-picto--l{width:56px;height:56px}
 }
-/* assez de hauteur : le chronomètre en grand, le bouton sur toute la largeur */
+/* assez de hauteur : l'état à côté du pictogramme, puis le nom, le chronomètre en grand et le bouton, chacun sur toute la largeur */
 @media (min-aspect-ratio:4/5) and (min-width:680px) and (max-width:819px) and (min-height:560px),(min-aspect-ratio:4/5) and (min-width:820px) and (min-height:620px){
-  .player.is-read .at-now{grid-template-areas:"h h" "t t" "c c" "b b" "g g" "f f"}
+  .player.is-read .at-now{grid-template-areas:"i h" "t t" "c c" "b b" "g g" "f f";column-gap:14px}
   .player.is-read .at-chrono{flex-direction:row;align-items:baseline;justify-content:space-between}
   .player.is-read .at-chrono-v{font-size:54px}
   .player.is-read .at-chrono-r{font-size:14px}
-}
-/* colonne étroite (le pliable debout) : l'état à côté du pictogramme, le nom de l'étape sur toute la largeur */
-@media (min-aspect-ratio:4/5) and (min-width:680px) and (max-width:819px) and (min-height:560px){
-  .player.is-read .at-now{grid-template-areas:"i h" "t t" "c c" "b b" "g g" "f f";column-gap:14px}
   .player.is-read .at-now-t{display:contents}
   .player.is-read .at-now-t>.at-picto--l{grid-area:i;margin:0}
   .player.is-read .at-now-t>div{grid-area:t;margin-top:12px}
   .player.is-read .at-now-h{flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}
+  .player.is-read[data-read="m"] .at-now-name{font-size:23px}
+}
+/* plus haut encore : le panneau respire, il ne laisse pas un trou à côté de la fiche */
+@media (min-aspect-ratio:4/5) and (min-width:680px) and (min-height:740px){
+  .player.is-read .at-now{padding:18px}
+  .player.is-read .at-now>*+*,.player.is-read .at-now-t>div{margin-top:18px}
+  .player.is-read .at-now-t .at-picto--l{width:74px;height:74px}
+  .player.is-read .at-now-prod{margin-top:3px;font-size:15px}
+  .player.is-read .screen[data-product="atelier"] .at-now>#at-go{min-height:64px}
+  .player.is-read .at-now-f{gap:10px;padding-top:16px}
+}
+@media (min-aspect-ratio:4/5) and (min-width:740px) and (min-height:740px){
+  .player.is-read .at-chrono-v{font-size:60px}
 }
 /* téléphone couché, 280 à 310 px de zone : le bouton reste visible à l'arrivée */
 @media (max-height:479px) and (min-width:540px){
