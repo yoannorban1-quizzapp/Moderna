@@ -1135,7 +1135,8 @@
       log.appendChild(li);
       log.removeAttribute('style');
       follow6(li, btn);
-      MO.toast(t('Quantités dictées pour la fiche Lavage intégral : exemple à relire avec vous.'), 3600);
+      /* mode lecture : la dernière ligne du journal dit déjà tout, là même où le message se poserait */
+      if (!readVp()) MO.toast(t('Quantités dictées pour la fiche Lavage intégral : exemple à relire avec vous.'), 3600);
     }, 300 + DICT.length * step + 200));
   }
   safe('produits', () => {
@@ -1158,10 +1159,12 @@
         if (c) { c.tabIndex = -1; }
         /* mode lecture : la dictée est au bas de la page, loin du geste ; le focus reste sur la carte, où se lisent la confirmation et le stock */
         const d = $(readVp() ? '#at-pl1' : '#at-dict-go', el);
-        if (d && readVp()) d.tabIndex = -1;
+        const msg = 'Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + '.';
+        /* la carte passe au vert et le stock est à côté : un message se poserait dessus pour le redire. Sa phrase nomme la carte, un lecteur d'écran la dit */
+        if (d && readVp()) { d.tabIndex = -1; d.setAttribute('role', 'group'); d.setAttribute('aria-label', fr(msg)); }
         /* lecteur compact, au clavier : le bouton qui prend le focus remonte au-dessus du bas fondu ; à la souris, la vue ne bouge pas */
         if (d) { d.focus({ preventScroll: true }); if (d.matches(':focus-visible')) reveal(d, 8); }
-        MO.toast(t('Mousse active pH neutre : ' + s6.q + ' ml confirmés. Stock à ' + litres(STOCK0 - s6.q / 1000).replace(/\u00A0/g, ' ') + '.'), 3600);
+        if (!readVp()) MO.toast(t(msg), 3600);
         return;
       }
       if (e.target.closest('#at-dict-go')) dict6(el);
