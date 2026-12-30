@@ -517,40 +517,69 @@ svg{display:block}
 .sheet-tabs .dock-fs{display:grid;margin-right:-8px}
 .sheet-tabs .btn.on{background:var(--raised);border-color:transparent;color:var(--text)}
 
-/* ---------- Accueil sur écran étroit ---------- */
+/* ---------- Accueil sur écran étroit : la voiture, les quatre produits et l'annonce de la méthode dès le premier regard ---------- */
 @media (max-width:899px){
+  .home-in{padding:14px 16px 20px;gap:14px}
+  .home-top{position:relative;z-index:1;flex-wrap:nowrap}
+  .logo-full{flex:none;width:82px;height:44px}
+  .home-top .demo-flag{white-space:normal;text-align:center;text-wrap:balance}
   .home-tools .icon-btn{position:relative}
   .home-tools .icon-btn::after{content:"";position:absolute;inset:-5px} /* 36 px à l'œil, plus de 40 sous le doigt */
-  .home-in{padding:20px 20px 32px;gap:28px}
-  .home-top{justify-content:center;gap:12px}
-  .home-top .demo-flag{max-width:100%;white-space:normal;text-align:center;font-size:10px}
-  .hero{flex:none;min-height:150px;container-type:normal}
+  /* la voiture remonte sous l'en-tête : le vide au-dessus du toit passe derrière le logo et la mention */
+  .hero{min-height:150px;margin-top:-26px}
+  /* verre un peu fumé : les cartes sont plus haut que sur un ordinateur, là où l'ambiance est claire */
+  .pcard{display:grid;align-content:start;border-radius:24px;background:linear-gradient(140deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 40%,rgba(255,255,255,.075)),rgba(16,16,18,.3)}
+  .pcard-list{display:none}
+  .pcard-name{font-size:21px}
+  .pcard-promise{font-size:13px;line-height:1.38}
+  .pcard-go{margin:0;padding:0;font-size:13px}
+  .plan{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:14px}
+  .plan-steps{text-wrap:pretty}
+}
+/* téléphone : quatre rangées, toutes visibles sans défiler, et le titre de la méthode qui dépasse */
+@media (max-width:599px){
+  .home-top{gap:8px}
+  .home-top .demo-flag{padding:7px 10px;letter-spacing:0}
+  .demo-for{display:none}
+  .hero{flex:none;margin-bottom:-12px;container-type:normal}
   .hero-car{width:100%}
-  .products{grid-template-columns:minmax(0,1fr)}
-  .plan{grid-template-columns:minmax(0,1fr);gap:12px}
+  .products{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pcard{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:2px 9px;padding:11px 14px 12px 15px}
+  .pcard-head{display:contents}
+  .pcard-n,.pcard-name{align-self:baseline}
+  .pcard-name{grid-area:1/2}
+  .pcard-head .chip{grid-area:1/3;height:22px;padding:0 8px;font-size:11px}
+  .pcard-go{grid-area:1/4}
+  .pcard-count{display:none}
+  .pcard-promise{grid-area:2/2/auto/-1}
   .plan-steps{grid-template-columns:minmax(0,1fr);gap:16px}
 }
+@media (max-width:379px){.home-top .demo-flag{padding:7px 8px;font-size:10.500px}.pcard{padding-top:10px;padding-bottom:10px}}
+@media (max-width:349px){.pcard-more{display:none}}
 /* téléphone, en portrait comme en paysage : l'ambiance est claire en haut de l'écran et la page défile dessus.
    Les cartes passent en verre fumé, les textes de la méthode en blanc : ils restent lisibles (AA) à toute hauteur */
 @media (max-width:599px),(max-height:479px){
   .pcard{background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 40%,rgba(255,255,255,.05)),rgba(16,16,18,.72)}
   .plan-head .eyebrow,.plan-rev,.plan-steps{color:var(--text)}
 }
-/* pliable déplié, tablette : la voiture et les quatre produits, deux par deux, tiennent sur un seul écran */
+/* pliable déplié, tablette : les produits deux par deux, la méthode sur trois colonnes ; la voiture prend la hauteur qui reste */
 @media (min-width:600px) and (max-width:899px){
-  .home-in{padding:16px 16px 24px;gap:16px}
-  .home-top{justify-content:space-between}
-  .logo-full{width:82px;height:44px}
-  .hero{flex:1 1 0;min-height:130px;container-type:size}
   .hero-car{width:min(100%,calc(100cqh*400/164))}
   .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .pcard{padding:16px 16px 14px;gap:7px;border-radius:24px}
-  .pcard-list{display:none}
-  .pcard-name{font-size:21px}
-  .pcard-promise{font-size:13px;line-height:1.4}
-  .pcard-go{padding-top:4px;font-size:13px}
-  .plan-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:12.500px}
-  .plan-steps b{font-size:20px}
+  .pcard{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:14px 16px}
+  .pcard-head,.pcard-promise{grid-column:1/-1}
+  .pcard-go{grid-area:2/2}
+  .plan-head{flex-direction:row;align-items:baseline;justify-content:space-between}
+  .plan-steps{gap:14px;font-size:12.500px;line-height:1.42}
+  .plan-steps b{margin-bottom:2px;font-size:20px}
+}
+/* pliable couché : les quatre produits sur une rangée */
+@media (min-width:760px) and (max-width:899px) and (max-height:639px){
+  .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .pcard{padding:12px 13px 13px}
+  .pcard-name{font-size:20px;white-space:nowrap}
+  .pcard-more,.pcard-count{display:none}
+  .pcard-promise{font-size:12.500px}
 }
 /* portable étroit, tablette en paysage : quatre cartes plus étroites, la promesse suffit */
 @media (min-width:900px) and (max-width:1099px){
@@ -579,7 +608,7 @@ svg{display:block}
   .plan-steps{gap:24px;font-size:13px;line-height:1.45}
   .plan-steps b{margin-bottom:3px;font-size:20px}
 }
-@media (min-width:600px){.home.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}}
+.home.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
 
 /* ---------- Téléphone à taille réelle, sans cadre : quand le cadre complet serait trop réduit ---------- */
 .player.is-fluid .viewport{display:flex;align-items:center;justify-content:center}
