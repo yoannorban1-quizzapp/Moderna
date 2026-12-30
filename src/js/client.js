@@ -637,6 +637,7 @@
   var DAY_S = { mar: 'mar. 22', mer: 'mer. 23' };
   var slotOf = function (r) { return $('.ec-slot[data-day="' + r.day + '"][data-h="' + r.h + '"]', slots); };
   function tail(k, txt) { $('[data-ec-at="' + k + '"]').lastChild.nodeValue = txt; }   // le texte seul : l'icône de la pastille reste
+  var READY0 = $('[data-ec-at="prete"]').lastChild.nodeValue;
   function paintSlot() {
     var r = book.retour || REF5, d = DAY_S[r.day];
     var at = function (min) { var m = +r.h.slice(0, 2) * 60 + +r.h.slice(2) + min; return [Math.floor(m / 60), ('0' + m % 60).slice(-2)]; };
@@ -661,6 +662,8 @@
     payL.textContent = payLabel();
     payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
+    /* « À partir de 17 h 30 aujourd'hui » ne se lit pas sous un créneau du mercredi */
+    tail('prete', st5.day === 'mer' ? 'Prête comme annoncé, elle vous attend mercredi.' : READY0);
     book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') };
     paintSlot();
   }
