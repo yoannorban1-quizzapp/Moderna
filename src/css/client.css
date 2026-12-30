@@ -728,10 +728,14 @@
     .ec-resti .m-body{gap:7px;padding-bottom:5px}
     .ec-pay{gap:6px;padding:9px 14px 11px}
   }
-  @container ec ((max-width:423px) and ((max-height:545px) or ((min-height:579px) and (max-height:595px)))) or ((min-width:424px) and (max-height:550px)){
-    /* l'adresse passe après le paiement : son nom dépasse et annonce la suite. À 561 px (petit téléphone) il ne dépasserait pas : elle
-       garde sa place, et la carte du paiement est coupée net après ce qui se choisit */
+  @container ec ((max-width:423px) and (max-height:595px)) or ((min-width:424px) and (max-height:550px)){
+    /* l'adresse passe après le paiement : la phrase du moyen choisi (« 3 échéances de 717,00 € ») se lit avant elle, et le nom du
+       garage dépasse en bas quand il a la place */
     .ec-place{order:1}
+  }
+  @container ec (max-width:423px) and (min-height:559px) and (max-height:578px){
+    /* petit téléphone (561 px) : le bord de l'écran couperait ce nom en deux. Il commence juste dessous, sous une carte entière */
+    .ec-place{margin-top:calc(100cqh - 558px)}
   }
   @container ec (max-height:590px){
     .ec-resti .m-body{gap:6px}
