@@ -704,9 +704,9 @@
   .ec-sign{height:60px}
   /* 7 : la question et ses étoiles sur une rangée, la mention choisie dessous ; au certificat, le geste suit la voiture.
      Le rappel d'entretien dépasse assez pour s'annoncer */
-  .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+  .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
   .ec-rate>*{grid-column:1/-1}
-  .ec-rate .m-title{grid-column:1;font-size:20px}
+  .ec-rate .m-title{grid-column:1;font-size:19.500px}
   .ec-stars{position:relative;grid-area:1/2;margin-right:-4px}
   .ec-stars-l{position:absolute;top:100%;right:4px;margin:3px 0 0;line-height:16px}
   .ec-cert{position:relative;padding:9px 16px 10px}
