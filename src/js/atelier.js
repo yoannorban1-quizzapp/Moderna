@@ -999,7 +999,7 @@
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
-          row('Démarrage prévu', t('vers 15 h avec Inès B., quand le poste films se libère')) +
+          row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 10 h, sur deux jours · annoncée : mer. 23 à 12 h')) +
         '</dl>' +
         '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque.') + '</span></p>' +
