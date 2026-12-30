@@ -9151,6 +9151,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     t.className = 'toast';
     t.setAttribute('role', 'status');
     t.innerHTML = html;
+    const words = Array.from(t.childNodes).filter((n) => n.nodeName !== 'svg');
+    if (words.length > 1) { const say = document.createElement('span'); say.append(...words); t.append(say); }
     $$('.toast').forEach((o) => o.remove());
     host.appendChild(t);
     seatToast();
