@@ -446,7 +446,7 @@
 
   /* 4 · la phrase tient sur une ligne, même à 360 px de large ; le viseur prend la hauteur qui reste */
   .dv-s4 .m-lead{font-size:min(14px,3.640cqw)}
-  .dv-cam{aspect-ratio:auto;height:clamp(200px,calc(100cqh - 344px),280px)}
+  .dv-cam{aspect-ratio:auto;height:clamp(200px,calc(100cqh - 337px),278px)}
 
   /* 5 · la fourchette, tout le résumé et les deux cartes qui le suivent tiennent sur le pliable debout */
   .dv-s5 .m-body{gap:8px;padding-bottom:8px}
@@ -472,6 +472,8 @@
   .dv-ticket-rows{flex:1 0 100%}
   .dv-ticket-rows div{padding:4px 0 5px}
   .dv-ticket-cd{flex:none;padding:6px 11px}
+  .dv-ticket-opts{display:contents} /* le lieu et les options prennent la place qui reste à côté du délai */
+  .dv-refnote{text-wrap:pretty}
 }
 
 /* ---------- petit téléphone ---------- */
@@ -520,7 +522,7 @@
   .dv-plate{flex:1;height:48px}
   .dv-plate-band{width:24px}
   .dv-plate-txt{font-size:25px}
-  .dv-plate-state{flex:none}
+  .dv-plate-state{flex:0 0 124px} /* largeur fixe : la plaque ne bouge pas quand le message change */
   .dv-idcard>.dv-studio{width:156px;height:clamp(80px,calc(100cqh - 400px),124px)}
   .dv-paint p>span{text-wrap:balance}
   .dv-s2 .m-cta{gap:8px;padding-bottom:10px}
@@ -532,6 +534,11 @@
   .dv-zmap{padding:12px 43px}
   .dv-zdir--l{left:12px}
   .dv-zdir--r{right:12px}
+  /* pastilles un peu plus courtes : trois zones courantes tiennent sur une rangée, les types de dégât ne descendent pas */
+  .dv-zlist{column-gap:5px}
+  .dv-zlist li{gap:1px;padding:0 2px 0 9px}
+  .dv-zlist button{width:20px}
+  .dv-zlist button::after{inset:-10px -2px -10px -22px}
   .dv-types{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px}
   .dv-chips{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .dv-pick{padding:0 5px;border-radius:var(--r-m);font-size:12.500px;line-height:1.15;text-align:center;white-space:normal}
@@ -540,12 +547,18 @@
   /* 4 · le viseur à gauche, les quatre prises en colonne à droite */
   .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-content:start;gap:9px 14px}
   .dv-s4 .dv-head,.dv-phstate{grid-column:1/-1}
-  .dv-cam{height:clamp(200px,calc(100cqh - 244px),300px)}
-  .dv-cam-what{top:60%}
+  .dv-cam{--h:clamp(200px,calc(100cqh - 244px),300px);height:var(--h)}
+  /* le cadre se loge entre les deux boutons du haut (40 px) et le déclencheur du bas (63 px), quelle que soit la hauteur du viseur */
+  .dv-guide{top:calc(50% - 12px);height:calc((var(--h) - 113px)*1.590);transform:translateY(-50%)}
+  .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px)} /* au-dessus des deux coins du bas */
+  .dv-cam[data-k="3"] .dv-cam-what{top:calc(50% - 12px)}
   .dv-thumbs{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}
   .dv-thumb{flex-direction:row;align-items:center;gap:9px;min-height:48px}
   .dv-thumb-img{flex:none;width:64px}
+  /* le viseur n'a plus la largeur d'une étiquette et d'un bouton côte à côte : le déclencheur descend dans le coin libre, « Reprendre » monte
+     dans l'autre, loin de lui, si bien qu'un double appui sur le déclencheur ne reprend pas la photo qu'il vient de faire */
   .dv-shutter{top:auto;right:14px;bottom:14px;margin:0}
+  .dv-cam-redo{left:10px;right:auto;top:10px;bottom:auto}
 
   /* 5 · le schéma à gauche ; à droite, les éléments à reprendre sous leur titre */
   .dv-s5 .m-body{gap:12px}
@@ -557,7 +570,8 @@
   .dv-sum-title{align-self:end}
   .dv-sum-list{gap:5px}
   .dv-sum-paint,.dv-sum .dv-refnote{grid-column:1/-1}
-  .dv-sum-paint{margin-top:5px;padding-top:7px}
+  .dv-sum .dv-refnote{grid-row:3;margin-top:4px} /* la note de démonstration se lit sans défiler, avant la teinte */
+  .dv-sum-paint{grid-row:4;margin-top:5px;padding-top:7px}
 
   /* 6 · le créneau à gauche, la date qu'il donne à droite */
   .dv-s6 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 152px;align-content:start;gap:13px 12px}
