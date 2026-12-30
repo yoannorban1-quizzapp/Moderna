@@ -13,12 +13,12 @@
 .screen[data-product="devis"] .m-body>*{flex:none}
 .steps i.dv-half{background:linear-gradient(90deg,var(--text) 50%,var(--line-2) 50%)}
 /* compteur d'étape en noir : l'ambiance assombrit le haut de l'écran, un gris y passerait sous 4,5:1 ; le libellé se distingue par le gras */
-.dv-stepn{flex:none;min-width:74px;text-align:right;font:500 10.500px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);white-space:nowrap}
+.dv-stepn{flex:none;min-width:74px;text-align:right;font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text);white-space:nowrap}
 .dv-stepn b{font-weight:600;color:var(--text)}
 .dv-head{display:flex;flex-direction:column;gap:4px}
 /* message éphémère : deux lignes nettes au lieu d'un retour à la ligne subi */
 .dv-toast{display:block;width:max-content;max-width:262px;line-height:1.35}
-.dv-num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
+.dv-num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-ui);font-variant-numeric:tabular-nums}
 .dv-spin{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--text);animation:dv-spin .7s linear infinite}
 /* champs de saisie (rendez-vous de l'écran 1, coordonnées de l'écran 6) : une pièce claire au liseré net, pour qu'on voie
    qu'elle se modifie ; 16 px dans le champ, sinon le téléphone zoome à la prise de focus */
@@ -67,7 +67,7 @@
 .dv-mode .ico{width:34px;height:34px;margin-top:2px}
 .dv-mode-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .dv-mode-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
-.dv-mode-k{font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-2)}
+.dv-mode-k{font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-2)}
 .dv-mode-act{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
 .dv-mode-t{font-size:15px;font-weight:600;line-height:1.3}
 .dv-mode-s{font-size:13px;line-height:1.35;color:var(--text-2)}
@@ -150,7 +150,7 @@
 .dv-outline{fill:none;stroke:var(--text);stroke-width:1.600;opacity:.5;pointer-events:none}
 .dv-lamp{fill:none;stroke:var(--text-3);stroke-width:2.200;stroke-linecap:round;pointer-events:none}
 /* repères du schéma : assez grands et foncés pour rester lisibles dans le téléphone réduit du lecteur */
-.dv-zdir{position:absolute;pointer-events:none;font:500 10.500px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
+.dv-zdir{position:absolute;pointer-events:none;font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-2);white-space:nowrap}
 .dv-zdir--t{top:6px;left:50%;transform:translateX(-50%)}
 .dv-zdir--b{bottom:6px;left:50%;transform:translateX(-50%)}
 .dv-zdir--l{left:7px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}
@@ -188,7 +188,7 @@
 .dv-cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 .dv-cam.flash .dv-cam-flash{animation:dv-flash .38s ease-out both}
 .dv-cam-cap{left:10px;top:auto;bottom:10px;z-index:4;gap:8px;height:28px;font-size:12.500px}
-.dv-cam-cap b{font:500 11px/1 var(--f-mono);opacity:.75}
+.dv-cam-cap b{font:500 11px/1 var(--f-ui);opacity:.75;font-variant-numeric:tabular-nums}
 .dv-cam-ok{position:absolute;right:10px;top:10px;z-index:4;display:none;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:var(--ok);color:var(--on-accent);font-size:12px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .dv-cam-ok .i{width:14px;height:14px;stroke-width:2.400}
 .dv-cam.is-done .dv-cam-ok{display:inline-flex}
@@ -241,7 +241,7 @@
 .dv-mz{fill:var(--raised);stroke:var(--surface-3);stroke-width:3;transition:fill .35s ease}
 .dv-mz.on{fill:var(--text)}
 .dv-mini .dv-outline{stroke-width:3}
-.dv-mini-n{position:absolute;z-index:1;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-mono);box-shadow:0 0 0 2px var(--surface-3);transition:opacity .3s ease,transform .35s var(--ease)}
+.dv-mini-n{position:absolute;z-index:1;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 10.500px/1 var(--f-ui);box-shadow:0 0 0 2px var(--surface-3);transition:opacity .3s ease,transform .35s var(--ease);font-variant-numeric:tabular-nums}
 .dv-mini-n--1{left:23%;top:83%}
 .dv-mini-n--2{left:6.500%;top:50%}
 .dv-sum-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -358,7 +358,7 @@
 .dv-after{display:flex;flex-direction:column;gap:10px}
 .dv-todo{display:flex;flex-direction:column;gap:10px}
 .dv-todo li{position:relative;display:flex;gap:12px;align-items:flex-start}
-.dv-todo li>b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-mono)}
+.dv-todo li>b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:500 12px/1 var(--f-ui);font-variant-numeric:tabular-nums}
 .dv-todo li+li::before{content:"";position:absolute;left:11.500px;top:-10px;width:1px;height:10px;background:var(--line-2)}
 .dv-todo p{display:flex;flex-direction:column;min-width:0;padding-top:2px;font-size:13.500px;line-height:1.3}
 .dv-todo strong{font-weight:600;text-wrap:balance} /* à 360 px de large, un intitulé qui passe sur deux lignes se coupe en deux moitiés, pas en laissant un mot seul */

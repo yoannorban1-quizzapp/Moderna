@@ -166,7 +166,6 @@
 }
 /* moins de 360 px de fenêtre : les intitulés sur deux lignes finissent à la même hauteur, juste au-dessus de leurs nombres */
 @container at (max-width:335px){
-  .player.is-read .at-ref .eyebrow{letter-spacing:.02em}
   .player.is-read .at-tc:not([id]) .at-tc-r:not(:nth-child(3)) dt{display:grid;align-content:end;min-height:36px}
   .player.is-read #at-giulia .at-tc-r{grid-template-columns:112px minmax(0,1fr);gap:7px}
 }

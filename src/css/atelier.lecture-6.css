@@ -152,7 +152,7 @@
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-prod) .at-tag,.player.is-read #at-dict .at-dict-log{--coupe:block}
 @container at (max-width:600px){.player.is-read[data-read="m"] #at-dict .at-dict-ex{--coupe:block}}
 @container at (max-width:593px){.player.is-read .at-pl.is-wip{--coupe:block}}
-@container at (max-width:428px){.player.is-read .at-head:has(+.at-prod) .eyebrow{--coupe:block}}
+@container at (max-width:337px){.player.is-read .at-head:has(+.at-prod) .eyebrow{--coupe:block}}
 @container at (max-width:355px){.player.is-read .at-head:has(+.at-prod) .at-tag{--coupe:block}}
 @container at (max-width:307px){.player.is-read #at-dict .at-dict-ex{--coupe:block}}
 @container at (min-width:452px){.player.is-read[data-read="s"] #at-dict .at-dict-log{--coupe:inline}}

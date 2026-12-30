@@ -389,7 +389,7 @@
      sans cadre (.is-fluid) ; le Cockpit perd sa barre latérale et la tablette de l'Atelier son cadre,
      pour prendre la largeur (.is-compact). Si le compact les réduisait encore sous 0,9, ils passent en mode lecture
      (.is-read, contrat en tête de fichier) : taille réelle, mise en page étroite du produit, défilement vertical. */
-  const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 780 }, DESK_COMPACT = { w: 1028, h: 744 };
+  const PHONE = { w: 414, h: 804 }, DESK = { w: 1240, h: 744 }, DESK_COMPACT = { w: 1028, h: 744 };
   const TABLET = { w: 1172, h: 812 }, TABLET_COMPACT = { w: 1144, h: 784 }; // tablette de l'atelier : écran 1144 × 784 dans un cadre de 14 px
   const ARTBOARD_H = 716; // hauteur utile d'un écran mobile dans son cadre
   function sizeOf() {

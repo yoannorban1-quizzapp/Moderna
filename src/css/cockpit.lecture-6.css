@@ -56,11 +56,9 @@
 .player.is-read[data-read="s"] #ck-invite{grid-area:2/2}
 .player.is-read[data-read="s"] #ck-invite:has(>.ck-sr)::after{content:"Inviter";content:"Inviter" / ""}
 .player.is-read[data-read="s"] #ck-acc-seg{grid-area:3/1/4/3;margin-top:8px}
-/* m : dessous, le segment à gauche et l'invitation à droite. De 616 à 645 px, le sur-titre des garages (35 signes sur sa deuxième
-   ligne) n'a pas sa place entière à côté du choix de la vue : son interlettrage se resserre de ce qui manque, pas plus. */
+/* m : dessous, le segment à gauche et l'invitation à droite */
 .player.is-read[data-read="m"] .screen[data-step="6"] .ck-head{grid-template-columns:minmax(0,1fr);gap:10px}
 .player.is-read[data-read="m"] .screen[data-step="6"] .ck-head>div:first-child{margin-right:calc(var(--ck-roles) + 16px)}
-.player.is-read[data-read="m"] .screen[data-step="6"] .ck-head .eyebrow{letter-spacing:min(.12em,calc((100vw - 366px)/35.5 - 6.600px))}
 .player.is-read[data-read="m"] .screen[data-step="6"] .ck-head-r{align-self:auto;justify-content:space-between;padding-top:0}
 /* l : tout tient sous le choix de la vue, à droite du titre ; le sur-titre passe au-dessus des deux colonnes. Le bouton garde la
    largeur de son plus long libellé (« Inviter un partenaire ») : le segment, calé contre lui, ne se décale pas. */

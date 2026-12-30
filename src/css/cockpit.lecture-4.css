@@ -266,7 +266,6 @@
 /* téléphone étroit : le sur-titre et la date de restitution tiennent chacun sur une ligne à 360 px */
 @media (max-width:379px){
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
-  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-h .eyebrow{letter-spacing:.06em}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-box{padding-left:11px;padding-right:11px}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{gap:6px;font-size:12px}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:13px}

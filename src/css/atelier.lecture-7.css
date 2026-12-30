@@ -59,10 +59,8 @@
 /* ---------- La tête ---------- */
 .player.is-read .at-head:has(+.at-cab)>.at-head-t{grid-area:tete;gap:5px;margin-bottom:9px}
 .player.is-read .at-head:has(+.at-cab) .at-title{line-height:1.15}
-/* le surtitre se resserre plutôt que de passer à la ligne pour quelques lettres : deux lignes au téléphone (43 signes jusqu'au modèle), une
-   au pliable (74 signes) */
-.player.is-read .at-head:has(+.at-cab) .eyebrow{letter-spacing:clamp(0px,calc((100cqi - 1px)/43 - 1ch),.1em)}
-.player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-cab) .eyebrow{letter-spacing:clamp(0px,calc((100cqi - 1px)/74 - 1ch),.1em)}
+/* sur le plus étroit des téléphones, le surtitre se resserre plutôt que de prendre une troisième ligne */
+@container at (max-width:335px){.player.is-read .at-head:has(+.at-cab) .eyebrow{letter-spacing:.03em}}
 .player.is-read .at-head:has(+.at-cab)>.at-head-r{grid-area:mention;margin-top:4px}
 .player.is-read .at-head:has(+.at-cab) .at-tag{min-height:0;padding:0;border:0;background:none}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-cab)>.at-head-t{grid-column:1 / -1}

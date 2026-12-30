@@ -13,7 +13,6 @@
    le cadre qui touchent une alerte prennent son ton : le plein près d'une pastille, l'encre près d'un texte. */
 .device--desk>.amb{opacity:.42}
 .device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad:#FF9494;--bad-fill:#CE2C31}
-.device--desk .desk-chrome{color:var(--text-2)}
 .screen[data-product="cockpit"]{
   /* Sur le verre, les marques de données restent opaques (franches quel que soit le fond) ;
      le rail est translucide, il s'efface. --ck-mask : aplat qui masque (anneau, pastille sur un trait). */
@@ -31,7 +30,7 @@
 .screen[data-product="cockpit"] .chip--bad{background:var(--bad-fill);color:#fff}
 .screen[data-product="cockpit"] .chip .i{width:13px;height:13px;stroke-width:2}
 .screen[data-product="cockpit"] .seg button{height:26px;padding:0 11px;font-size:12px}
-.screen[data-product="cockpit"] .seg button b{margin-left:4px;font:500 11px/1 var(--f-mono);color:var(--text)}
+.screen[data-product="cockpit"] .seg button b{margin-left:4px;font:500 11px/1 var(--f-ui);color:var(--text);font-variant-numeric:tabular-nums}
 /* Sur-titres en capitales : les symboles d'unité (h, min) restent en minuscules */
 .screen[data-product="cockpit"] .eyebrow .nocaps{text-transform:none}
 .ck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -58,7 +57,7 @@
 .ck-side nav{display:flex;flex-direction:column;gap:2px}
 .ck-side .d-nav{height:34px;font-size:13px}
 .ck-side .d-nav .i{width:17px;height:17px}
-.ck-nav-n{margin-left:auto;font:500 11px/1 var(--f-mono);color:var(--text-2)}
+.ck-nav-n{margin-left:auto;font:500 11px/1 var(--f-ui);color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-nav-n--hot{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:var(--text);color:var(--bg)}
 .ck-side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .ck-layer{display:flex;gap:8px;padding:9px 10px;border-radius:var(--r-m);background:var(--surface-2);font-size:11px;line-height:1.4;color:var(--text-2)}
@@ -66,7 +65,7 @@
 .ck-layer b{display:block;font-weight:500;color:var(--text)}
 /* Vue du Cockpit : qui regarde (direction ou responsable du garage) */
 .ck-who{display:flex;flex-direction:column;gap:5px;padding-top:10px;border-top:1px solid var(--line)}
-.ck-who-l{padding:0 6px;font:500 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.ck-who-l{padding:0 6px;font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-2)}
 .ck-roles{display:flex;flex-direction:column;gap:2px}
 .ck-role{display:flex;align-items:center;gap:9px;width:100%;padding:5px 6px;border-radius:11px;border:1px solid transparent;text-align:left;color:var(--text-2);transition:background .15s,border-color .15s}
 .ck-role:hover{background:var(--surface-2)}
@@ -82,7 +81,7 @@
 .ck-nav-lock .i{width:13px;height:13px}
 /* Le même choix en mode compact (barre latérale masquée), en haut à droite, au-dessus des boutons de l'en-tête */
 .ck-roles-c{display:none}
-.player.is-compact .ck-roles-c{position:absolute;top:5px;right:20px;z-index:31;display:flex;align-items:center;gap:7px;font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.player.is-compact .ck-roles-c{position:absolute;top:5px;right:20px;z-index:31;display:flex;align-items:center;gap:7px;font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-2)}
 .player.is-compact .ck-roles-c .seg{padding:2px}
 .player.is-compact .ck-roles-c .seg button{height:24px;padding:0 10px;font:500 11.500px/1 var(--f-ui);letter-spacing:0;text-transform:none}
 /* Un tiroir ou une modale ouverts couvrent l'écran : le choix de la vue ne reste pas posé dessus */
@@ -102,6 +101,7 @@
 .ck-h{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap}
 .ck-hs{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-hs b{font-weight:600;color:var(--text)}
+.ck-hs .live{margin-right:2px}
 .ck-col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .ck-st{display:inline-flex;align-items:center;gap:4px;font-size:11.500px;font-weight:500;white-space:nowrap}
 .ck-st .i{width:13px;height:13px;stroke-width:2}
@@ -253,7 +253,7 @@
 .ck-pdj-b{height:112px}
 .ck-pdj-g{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr)) 248px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:14px;row-gap:5px;align-items:start;height:100%}
 .ck-pdj-l{font-size:12px;color:var(--text-2);white-space:nowrap}
-.ck-pdj-k{align-self:center;font:500 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
+.ck-pdj-k{align-self:center;font:var(--k);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-2);white-space:nowrap}
 .ck-pdj-v{display:flex;flex-direction:column;gap:1px;min-width:0}
 .ck-pdj-v>b{font:500 25px/1.1 var(--f-ui);letter-spacing:-.02em;white-space:nowrap}
 .ck-pdj-v>span{font-size:11.500px;color:var(--text-2);white-space:nowrap}
@@ -360,14 +360,14 @@
 .ck-tabs{display:flex;gap:6px}
 .ck-tab{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim);font-size:12.500px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background .15s,color .15s}
 .ck-tab:hover{border-color:var(--line-2);color:var(--text)}
-.ck-tab b{font:500 11px/1 var(--f-mono);color:var(--text-2)}
+.ck-tab b{font:500 11px/1 var(--f-ui);color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-tab.on{background:var(--text);border-color:transparent;box-shadow:none;color:var(--bg)}
 .ck-tab.on b{color:inherit;opacity:.6}
 .ck-board{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .ck-colm{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;padding:5px;border-radius:var(--r-m);border:1px solid var(--edge);background:var(--surface);box-shadow:var(--rim)}
 .ck-colm-h{flex:none;padding:3px 3px 3px}
 .ck-colm-t{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.500px;font-weight:600;line-height:1.3;white-space:nowrap}
-.ck-colm-c{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 11px/1 var(--f-mono);color:var(--text-2)}
+.ck-colm-c{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 11px/1 var(--f-ui);color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-colm-c .meter{flex:1;height:3px}
 .ck-colm-c .meter>i{background:var(--ck-ink-2)}
 .ck-colm--jam{border-color:var(--bad-fill);background:color-mix(in srgb,var(--bad-fill) 13%,var(--surface))}

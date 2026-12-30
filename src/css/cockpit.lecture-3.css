@@ -75,18 +75,15 @@
 .player.is-read:not([data-read="s"]) .ck-g-dur{grid-row:10}
 
 /* ---------- Tête ----------
-   Le titre fait 16,4 fois son corps : il tient sur une ligne dès 346 px, en deux moitiés en dessous. Le sur-titre, 52 signes, tient
-   sur une ligne dès 382 px : son interlettrage suit la largeur. m, l : à hauteur du choix de la vue. */
+   Le titre fait 16,4 fois son corps : il tient sur une ligne dès 346 px, en deux moitiés en dessous. Le sur-titre tient
+   sur une ligne dès 375 px. m, l : à hauteur du choix de la vue. */
 .player.is-read[data-read="s"] .ck-main--goul .ck-head .d-title{font-size:min(23px,calc((var(--view-w) - 24px)/16.500))}
 .player.is-read:not([data-read="s"]) .ck-main--goul .ck-head .eyebrow{min-height:46px;margin-right:calc(var(--ck-roles) + 16px);align-content:center}
-@media (min-width:382px){
-  .player.is-read[data-read="s"] .ck-main--goul .ck-head .eyebrow{letter-spacing:clamp(.400px,calc((var(--view-w) - 26px)/52 - 6.600px),1.320px)}
-}
 @media (max-width:345px){
   .player.is-read[data-read="s"] .ck-main--goul .ck-head .d-title{font-size:21px}
 }
 /* le sur-titre en deux lignes se coupe à son second point médian (.ck-sep, posé par cockpit.js), qui disparaît */
-@media (max-width:381px),(min-width:617px) and (max-width:777px){
+@media (max-width:374px),(min-width:617px) and (max-width:722px){
   .player.is-read .ck-main--goul .ck-sep{display:block;height:0;visibility:hidden}
 }
 

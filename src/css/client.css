@@ -10,7 +10,7 @@
 [data-product="client"] i,[data-product="client"] em{font-style:normal}
 
 /* ---------- Communs ---------- */
-.ec-k{font:500 11px/1.3 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.ec-k{font:500 11px/1.3 var(--f-ui);letter-spacing:var(--k-ls);text-transform:uppercase;color:var(--text-3)}
 /* chaque écran mesure sa propre boîte : les petites hauteurs, en fin de fichier, sont des requêtes sur ce conteneur */
 [data-product="client"]>.m{container:ec / size}
 /* zones sensibles : 44 px au moins sous le doigt, même quand le dessin est plus petit (38 px pour « Retour », 34 px pour les

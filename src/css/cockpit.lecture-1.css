@@ -27,14 +27,10 @@
 
 /* ---------- Tête ---------- */
 .player.is-read .ck-main--today .ck-head>div:first-child{grid-column:1/-1}
-/* Le sur-titre tient sur une ligne, ou sur deux moitiés dont la seconde est la date : jamais plus, et jamais sous « Vue ».
-   s : ses 50 signes tiennent sur une ligne dès 382 px, l'interlettrage suit la largeur. */
+/* Le sur-titre tient sur une ligne, ou sur deux moitiés dont la seconde est la date : jamais plus, et jamais sous « Vue » */
 .player.is-read .ck-main--today .ck-head .eyebrow{max-width:408px;text-wrap:balance}
 .player.is-read:not([data-read="s"]) .ck-main--today .ck-head .eyebrow{min-height:46px;margin-right:calc(var(--ck-roles) + 16px);align-content:center}
 .player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{margin-bottom:8px}
-@media (min-width:382px){
-  .player.is-read[data-read="s"] .ck-main--today .ck-head .eyebrow{letter-spacing:clamp(.500px,calc((var(--view-w) - 26px)/50 - 6.620px),1.320px)}
-}
 /* s : l'annonce fait 14,7 fois le corps, elle tient sur une ligne dès 320 px */
 .player.is-read[data-read="s"] .ck-main--today .ck-head .d-title{font-size:min(23px,calc((var(--view-w) - 24px)/15.250))}
 .player.is-read[data-read="s"] .ck-main--today .ck-head .d-title>span[data-only]{display:block}

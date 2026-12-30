@@ -52,13 +52,6 @@
 .player.is-read .screen[data-step="7"] .ck-head{gap:6px}
 .player.is-read:not([data-read="s"]) .screen[data-step="7"] .ck-head{grid-template-columns:minmax(0,1fr)}
 .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{min-height:46px;margin:0 calc(var(--ck-roles) + 16px) 4px 0;align-content:center}
-/* le surtitre tient sur une ligne : ses blancs se resserrent plutôt que de finir la première sur un point */
-@media (min-width:327px) and (max-width:380px){
-  .player.is-read[data-read="s"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.05em,calc((100vw - 303px)/44),.12em)}
-}
-@media (min-width:669px) and (max-width:722px){
-  .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.05em,calc((100vw - 645px)/44),.12em)}
-}
 .player.is-read[data-read="l"] .screen[data-step="7"] .d-title{font-size:min(25px,calc((100vw - 364px)/16.300))}
 .player.is-read .screen[data-step="7"] .ck-head-r{align-self:auto;justify-content:flex-start;padding-top:0}
 .player.is-read .screen[data-product="cockpit"][data-step="7"] .ck-head-r .chip{min-height:0;gap:7px;padding:0;border:0;border-radius:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;text-wrap:balance}
