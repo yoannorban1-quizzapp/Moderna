@@ -667,6 +667,7 @@
     }, true);
     $('#at-logout', el).addEventListener('click', () => {
       lock3(el);
+      MO.hush();   // le pavé vient sous le doigt : le second appui d'un double toucher ne tape pas de chiffre
       /* mode lecture : la page raccourcit et repart du haut, barre et titre compris ; le pavé revient ensuite en entier s'il dépasse */
       if (readVp()) readVp().scrollTop = 0;
       const first = $('#at-pad [data-k="1"]', el);

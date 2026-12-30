@@ -238,6 +238,3 @@
 .player.is-read .is-ok~.at-hello .at-note{animation-delay:320ms}
 .player.is-read .screen[data-product="atelier"] .at-logout{animation:at-late .3s var(--ease) .45s backwards}
 
-/* « Changer de compagnon » touché deux fois : le pavé revient sous le doigt, le second appui ne tape pas un chiffre */
-@keyframes at-soon{from,to{pointer-events:none}}
-.player.is-read .at-lock:not(.is-ok) .at-pad{animation:at-soon .35s}

@@ -177,7 +177,10 @@
       show(el.dataset.tv, el.dataset.tl, p[0], p[1], fromClient(0, q.bottom)[1]);
     });
     root.addEventListener('focusout', hide);
-    return { show: show, hide: hide, fromClient: fromClient, scale: scale };
+    /* mode lecture, au doigt : un second toucher referme l'infobulle, le suivant la rouvre ; tourner l'appareil la referme */
+    const away = () => { const m = document.activeElement; hide(); if (m && root.contains(m) && m.matches('[data-tv]')) m.blur(); };
+    root.addEventListener('click', (e) => { if (reading() && e.target.closest('[data-tv]') && !tip.classList.contains('on')) away(); });
+    return { show: show, hide: hide, away: away, fromClient: fromClient, scale: scale };
   }
   const TIPS = {};
   for (let n = 1; n <= 7; n++) safe('tip ' + n, () => { TIPS[n] = tipper(screen(n)); });
@@ -195,6 +198,7 @@
       const k = reading() ? dev.clientWidth : 0;
       if (k === key) return;
       key = k;
+      Object.values(TIPS).forEach((t) => t.away());
       wide.forEach((h) => { if (here(h[0])) safe('largeur ' + h[0], h[1]); });
     }).observe(dev);
   });
@@ -1766,10 +1770,6 @@
       mark('facture|' + p[0]);
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
-    /* mode lecture, au doigt : un second toucher referme l'infobulle d'une marge, le suivant la rouvre ; tourner l'appareil la referme */
-    const away = () => { const m = document.activeElement; TIPS[7].hide(); if (m && m.matches('.ck-rt-m')) m.blur(); };
-    root.addEventListener('click', (e) => { if (reading() && e.target.closest('.ck-rt-m') && !$('.ck-tip.on', root)) away(); });
-    onWidth(7, away);
     payers();
     watch(() => still($('#ck-pay'), payers));
     MO.onEnter('cockpit', 7, payers);
