@@ -769,13 +769,12 @@ svg{display:block}
 .dv-cam-empty{position:absolute;inset:0;border-radius:inherit;border:1.500px dashed var(--line-2)}
 .dv-cam-what{position:absolute;left:0;right:0;top:66%;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;line-height:1.3;color:var(--text-2)}
 .dv-cam-what .i{width:16px;height:16px}
-.dv-cam[data-k="3"] .dv-cam-what{top:50%;transform:translateY(-50%)} 
 .dv-guide{position:absolute;inset:-1.500px;z-index:2;width:calc(100% + 3px);height:calc(100% + 3px);pointer-events:none}
 .dv-guide-c{fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
 .dv-guide-car{color:rgba(255,255,255,.85);display:none}
 .dv-guide-ret{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.400;stroke-dasharray:5 5;display:none}
 .dv-cam[data-k="0"] .dv-guide-car{display:block}
-.dv-cam[data-k="1"] .dv-guide-ret,.dv-cam[data-k="2"] .dv-guide-ret{display:block}
+.dv-cam:not([data-k="0"]) .dv-guide-ret{display:block}
 .dv-cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
 .dv-cam.flash .dv-cam-flash{animation:dv-flash .38s ease-out both}
 .dv-cam-cap{left:10px;top:auto;bottom:10px;z-index:4;gap:8px;height:28px;font-size:12.500px}
@@ -1136,7 +1135,6 @@ svg{display:block}
   .dv-cam{--h:clamp(200px,100cqh - 238px,300px);height:var(--h);max-height:none}
   .dv-guide{top:calc(50% - 12px);height:calc((var(--h) - 113px)*1.590);transform:translateY(-50%)}
   .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px)} 
-  .dv-cam[data-k="3"] .dv-cam-what{top:calc(50% - 12px)}
   .dv-guide-car{overflow:visible}
   .dv-guide-car use{transform:scale(1.2);transform-origin:196.600px 119.500px}
   .dv-thumbs{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}
@@ -6255,16 +6253,16 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         <li><button class="dv-thumb done" type="button" data-k="0" aria-label="Photo 1&nbsp;: vue d'ensemble"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Ensemble</span></button></li>
         <li><button class="dv-thumb done sel" type="button" data-k="1" aria-label="Photo 2&nbsp;: zone du choc"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Zone du choc</span></button></li>
         <li><button class="dv-thumb done" type="button" data-k="2" aria-label="Photo 3&nbsp;: détail de la rayure"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Détail rayure</span></button></li>
-        <li><button class="dv-thumb done" type="button" data-k="3" aria-label="Photo 4&nbsp;: compteur kilométrique"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Compteur</span></button></li>
+        <li><button class="dv-thumb done" type="button" data-k="3" aria-label="Photo 4&nbsp;: pare-chocs arrière"><span class="dv-thumb-img"><svg class="i dv-thumb-cam"><use href="#i-camera"/></svg><i class="dv-thumb-ok"><svg class="i"><use href="#i-check"/></svg></i></span><span class="dv-thumb-l">Pare-chocs</span></button></li>
       </ol>
       <p class="dv-phstate is-ok" id="dv-phstate"><svg class="i i--s"><use href="#i-check-circle"/></svg><span>4 photos sur 4 · netteté validée</span></p>
     </div>
     <div class="m-cta">
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next" id="dv-phnext"><svg class="i"><use href="#i-sparkle"/></svg>Analyser mes photos</button>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-go="next" id="dv-phnext">Voir mon estimation</button>
     </div>
   </div>
 </section>
-<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette sur photos, confirmée par l'atelier dans la journée. Le&nbsp;devis ferme se fait à l'état des lieux, voiture devant nous&nbsp;: rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran&nbsp;; la teinte se juge à l'atelier, à la lumière.">
+<section class="screen" data-product="devis" data-step="5" data-clock="8:09" data-title="Une fourchette tout de suite, le devis ferme ensuite" data-goulot="Le prix arrive en dernier&nbsp;: après la photo sur WhatsApp, quand vous recontactez le client." data-effet="Une fourchette à votre tarif, confirmée sur photos par l'atelier dans la journée. Le&nbsp;devis ferme se fait à l'état des lieux, voiture devant nous&nbsp;: rien n'est promis sur image." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de rendu «&nbsp;après&nbsp;» à l'écran. À caler avec vous&nbsp;: vos temps par élément et votre taux horaire, pour que la fourchette soit la vôtre.">
   <div class="m dv-s5">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -6274,15 +6272,15 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Votre estimation</h1>
-        <p class="m-lead">Établie sur vos 4 photos et les zones signalées.</p>
+        <p class="m-lead">Au tarif de l'atelier, sur les zones signalées.</p>
       </div>
       <div class="glass--dark dv-price" data-skin="ink">
         <div class="dv-price-in">
-          <p class="eyebrow">Fourchette sur photos</p>
+          <p class="eyebrow">Fourchette indicative</p>
           <p class="dv-range"><span id="dv-lo">1&nbsp;850</span><i>–</i><span id="dv-hi">2&nbsp;150</span><small>€&nbsp;TTC</small></p>
-          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span><b>Fourchette confirmée par l'atelier dans la journée</b>&nbsp;; devis ferme à l'état des lieux, voiture devant nous.</span></p>
+          <p class="dv-firm"><svg class="i i--s"><use href="#i-shield"/></svg><span><b>Confirmée sur vos photos par l'atelier, dans la journée</b>&nbsp;; devis ferme à l'état des lieux, voiture devant nous.</span></p>
         </div>
-        <p class="dv-price-wait" aria-hidden="true"><span class="dv-spin"></span>Analyse de vos 4 photos…</p>
+        <p class="dv-price-wait" aria-hidden="true"><span class="dv-spin"></span>Calcul de votre fourchette…</p>
       </div>
       <div class="card dv-sum">
         <p class="dv-sum-title">2 éléments à reprendre</p>
@@ -6344,7 +6342,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div><dt>TVA 20&nbsp;%</dt><dd class="num">327,50&nbsp;€</dd></div>
           <div class="dv-lines-tot"><dt>Total TTC indicatif</dt><dd class="num">1&nbsp;965,00&nbsp;€</dd></div>
         </dl>
-        <p class="dv-lines-note">Polissage de finition et nettoyage du véhicule inclus. Montant indicatif, établi sur vos photos.</p>
+        <p class="dv-lines-note">Polissage de finition et nettoyage du véhicule inclus. Montant indicatif, aux temps et au taux horaire de l'atelier.</p>
       </details>
     </div>
     <div class="m-cta">
@@ -6352,7 +6350,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </div>
   </div>
 </section>
-<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant sa fourchette de prix et une date de restitution prudente. Le&nbsp;créneau rejoindrait votre planning, si votre outil peut le recevoir." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant&nbsp;; au client, vous annoncez une date large, par précaution.">
+<section class="screen" data-product="devis" data-step="6" data-clock="8:10" data-title="Un créneau de dépôt, une date de restitution prudente" data-goulot="Réserver sans connaître ni son prix ni sa date de restitution&nbsp;: la décision attend." data-effet="Le client réserve en connaissant sa fourchette de prix et une date de restitution prudente. Le&nbsp;créneau rejoindrait votre planning, si votre outil peut le recevoir." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: pas de jockey pour l'instant, une date large. À valider&nbsp;: un acompte ou une empreinte pour réserver&nbsp;? Une voiture à prêter&nbsp;?">
   <div class="m dv-s6">
     <header class="m-top">
       <button class="back" type="button" data-go="prev" aria-label="Étape précédente"><svg class="i"><use href="#i-chev-l"/></svg></button>
@@ -6387,7 +6385,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       </div>
       <div class="row dv-place dv-pay">
         <svg class="i"><use href="#i-card"/></svg>
-        <p><b>Empreinte bancaire</b><span>Aucun débit avant la restitution.</span></p>
+        <p><b>Aucun paiement aujourd'hui</b><span>Vous réglez à la restitution.</span></p>
       </div>
       <form class="dv-id" id="dv-id" novalidate aria-labelledby="dv-id-t">
         <div class="dv-id-top">
@@ -6868,7 +6866,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div class="artboard">
             <i class="amb" aria-hidden="true"></i>
 
-<section class="screen" data-product="atelier" data-step="1" data-at-time="8:30" data-title="L'écran de l'entrée&nbsp;: chaque voiture, son état" data-goulot="Quand vous n'êtes pas là, l'équipe n'a pas l'information&nbsp;: quelle voiture arrive, laquelle attend, laquelle part." data-effet="Vos états, sur le grand écran de l'entrée, avec l'attente de chaque voiture. Aucun chiffre financier." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous prévoyez déjà un grand écran à l'entrée, pour que l'équipe ait l'information quand vous n'êtes pas là.">
+<section class="screen" data-product="atelier" data-step="1" data-at-time="8:30" data-title="L'écran de l'entrée&nbsp;: chaque voiture, son état" data-goulot="Quand vous n'êtes pas là, l'équipe n'a pas l'information&nbsp;: quelle voiture arrive, laquelle attend, laquelle part." data-effet="Vos états, sur le grand écran de l'entrée, avec l'attente de chaque voiture. Ni coût ni marge." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous prévoyez déjà un grand écran à l'entrée, pour que l'équipe ait l'information quand vous n'êtes pas là.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -6947,7 +6945,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div class="at-photos" id="at-photos"></div>
           <p class="at-edl" id="at-edl"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>État des lieux&nbsp;: rayure légère sur le pare-chocs arrière, déjà présente, notée avec le client.</span></p>
           <ol class="at-flow" id="at-flow" aria-label="État de la Mini">
-            <li class="is-on" data-flow="att"><b>Attendu</b><span>vers 8&nbsp;h&nbsp;45</span></li>
+            <li class="is-on" data-flow="att"><b>Attendu</b><span>à 9&nbsp;h&nbsp;00</span></li>
             <li data-flow="sur"><b>Sur place, pas commencé</b><span id="at-flow-sur">à l'enregistrement</span></li>
             <li data-flow="enc"><b>En cours</b><span>au démarrage</span></li>
           </ol>
@@ -7032,7 +7030,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes (ici, un exemple)&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches d'étapes existent déjà dans votre outil&nbsp;; celle du Lavage essentiel est remplie.">
+<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes (ici, un exemple)&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches d'étapes existent déjà dans votre outil. À régler avec l'équipe&nbsp;: un appui par étape, ou un seul en fin de fiche&nbsp;?">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -7082,14 +7080,14 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien saisir" data-goulot="Combien de temps une voiture attend avant d'être démarrée, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="À chaque démarrage et fin d'étape, l'heure se note seule&nbsp;: l'attente et la durée réelle se lisent face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
+<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien écrire" data-goulot="Combien de temps une voiture attend avant d'être démarrée, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="À chaque démarrage et fin d'étape, l'heure se note seule&nbsp;: l'attente et la durée réelle se lisent face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
       <div class="at-head">
         <div class="at-head-t">
           <p class="eyebrow">Espace esthétique&nbsp;· suivi des postes</p>
-          <h1 class="at-title">L'attente et la durée réelle, sans rien saisir</h1>
+          <h1 class="at-title">L'attente et la durée réelle, sans rien écrire</h1>
         </div>
         <div class="at-head-r">
           <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>L'heure se note à chaque début et fin d'étape</span>
@@ -7130,7 +7128,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <h1 class="at-title">Pré-rempli par la fiche, confirmé d'un geste</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Aucun euro sur la tablette&nbsp;· coût calculé côté direction</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Coût et marge restent côté direction</span>
         </div>
       </div>
       <div class="at-prod">
@@ -7191,7 +7189,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
             <ul>
               <li><b>M9A</b><span>Craie&nbsp;· formule constructeur du logiciel de teinte, ajustée à la voiture</span></li>
             </ul>
-            <p class="at-plaq-n">À montrer sous la lampe lumière du jour, puis dehors.</p>
+            <p class="at-plaq-n">À montrer contre une pièce d'origine&nbsp;: lampe lumière du jour, puis dehors.</p>
           </div>
         </section>
         <section class="at-panel at-send" aria-label="Photo d'étape et message à la cliente">
@@ -8734,9 +8732,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   if (s4) {
     const cam = $('#dv-cam', s4), thumbs = $$('.dv-thumb', s4);
     const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4);
-    const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Compteur'];
+    const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Pare-chocs arrière'];
 
-    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le compteur kilométrique'];
+    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le pare-chocs arrière, de près'];
     const run = sequence();
     let cur = 1, playing = false;
     const sync = () => {
@@ -10744,9 +10742,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
-      w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
+      w: 'Poste lavage', i: ['clock', 'attendue à 9 h 00'], due: 'prête à 18 h', k: [0, 12],
       cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', 'attendue vers 8 h 45, pour un créneau de 9 h 00 réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
+      arr: [['Arrivée', 'attendue à 9 h 00, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
@@ -10761,7 +10759,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       now: 'À faire : décontamination avec Inès B., puis polissage et application demain avec Yanis T.', next: 'Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
-      cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
+      cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'devis ferme signé à l\'état des lieux, jeudi 17 déc.', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
       arr: [['Arrivée', 'jeudi 17 déc. à 9 h 00, déposée par la cliente'], ['Faites', 'réception, démontage, tôlerie']],
       now: 'En cours : préparation avec Mehdi K., montage à blanc du pare-chocs puis masquage', next: 'Ensuite : peinture, en cabine 1 à 14 h, une fois la teinte vue par la cliente' },
     { id: 'db11', st: 'enc', fam: 'car', mk: 'Aston Martin', md: 'DB11', pl: 'FT-914-QA', pr: 'Carrosserie-peinture',
@@ -10791,8 +10789,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       now: 'Reste ouverte : étape 12, contrôle final', next: 'Étape 11 validée samedi à 11 h 27, par Yanis T.' },
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
-      cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', '8 h 02'], ['Partie chez le partenaire', '8 h 22, retour vers 15 h']],
+      cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, deux jours chez le partenaire', annonce: "aujourd'hui à 18 h",
+      arr: [['Arrivée', 'vendredi 18 déc. à 8 h 02'], ['Partie chez le partenaire', 'vendredi à 8 h 22, retour aujourd\'hui vers 15 h']],
       now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : contrôle, puis lavage avant restitution avec Yanis T.' },
     { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
@@ -10825,7 +10823,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
     ['17 h 30', 'rr', "terminée · clés à l'accueil"],
     ['18 h', 'm4', 'de retour vers 15 h'],
-    ['18 h', 'mini', 'attendue vers 8 h 45'],
+    ['18 h', 'mini', 'attendue à 9 h 00'],
   ];
   const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
@@ -10972,7 +10970,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     const done = c.k[1] ? 'Étapes : ' + c.k[0] + (c.k[0] > 1 ? ' faites' : ' faite') + ' sur ' + c.k[1] : 'Avancement : ' + (c.k[0] ? c.k[0] + ' étapes faites' : 'pas commencé');
 
     const foot = c.pr === 'Lavage essentiel' ? 'Exemple d\'état, d\'étapes et de durées.' : 'Exemple d\'état.';
-    const noEuro = ' Aucun\u00A0chiffre\u00A0financier\u00A0côté\u00A0équipe.';
+    const noEuro = ' Ni\u00A0coût\u00A0ni\u00A0marge\u00A0côté\u00A0équipe.';
     return '<div class="at-dr-h">' + stChip(c.st) + '<button type="button" class="at-x" data-close aria-label="Fermer le détail">' + ico('x') + '</button></div>' +
       '<div><h2 class="at-dr-t" id="at-dr-t">' + esc(carName(c)) + '</h2>' +
       '<p class="at-dr-id">' + plate(c.pl, true) + '<span>' + t(c.pr) + '</span></p>' +
