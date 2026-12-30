@@ -2801,12 +2801,10 @@ svg{display:block}
 .at-trk>:last-child{flex:1}
 .at-col--enc .at-col-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 .at-col--enc .at-col-none{grid-column:1 / -1}
-/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte, la plaque et le libellé se resserrent de quelques pixels */
+/* « Étape 12 sur 12 » tient à côté de la plaque dans les cartes à deux files, y compris quand le zoom du lecteur arrondit les bords : la carte et le libellé se resserrent de quelques pixels, la plaque reste celle des autres colonnes */
 .at-col--enc .at-card{padding-inline:7px}
 .at-col--enc .at-card-top{gap:5px}
 .at-col--enc .at-card-k{font-size:12px}
-.at-col--enc .at-plate{letter-spacing:.03em}
-.at-col--enc .at-plate>span{padding:0 4px}
 .at-col{--c:var(--text-2);min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:8px 7px 8px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-col--att{--c:var(--at-att)}
 .at-col--sur{--c:var(--at-sur)}
@@ -2871,12 +2869,13 @@ svg{display:block}
 .at-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--c)}
 .at-dep-s{grid-column:2;padding-left:16px;font-size:13.5px;line-height:1.25;color:var(--text-2)}
 .at-dep-s--warn{color:var(--warn)}
-/* plaque d'immatriculation de l'atelier : lisible à 12 px et plus */
-.at-plate{display:inline-flex;align-items:stretch;flex:none;height:23px;border-radius:4px;overflow:hidden;border:1px solid #15171A;background:#fff;color:#15171A;font:600 12.5px/1 var(--f-mono);letter-spacing:.05em;white-space:nowrap}
-.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:11px;padding-bottom:3px;background:#1D4FB8;color:#fff;font:600 7px/1 var(--f-ui);letter-spacing:0}
-.at-plate>span{display:flex;align-items:center;padding:0 6px}
-.at-plate--l{height:30px;border-radius:5px;font-size:15px}
-.at-plate--l::before{width:14px;font-size:8px}
+/* plaque d'immatriculation : une seule famille, celle de l'Espace Client (.plate--s, .plate dans base.css). Sur les cartes, les proportions
+   de la petite, au corps de 12 px (lisible sur la tablette) ; dans les tiroirs, la grande à l'identique */
+.at-plate{display:inline-flex;align-items:stretch;flex:none;height:23px;border-radius:4px;overflow:hidden;border:1px solid #15171A;background:#fff;color:#15171A;font:600 12px/1 var(--f-mono);white-space:nowrap}
+.at-plate::before{content:"F";display:flex;align-items:flex-end;justify-content:center;width:10.5px;padding-bottom:2px;background:#1D4FB8;color:#fff;font:600 6.5px/1 var(--f-ui);letter-spacing:0}
+.at-plate>span{display:flex;align-items:center;padding:0 6px;letter-spacing:.08em}
+.at-plate--l{height:30px;border-radius:5px;border-width:1.5px;font-size:15px}
+.at-plate--l::before{width:15px;padding-bottom:3px;font-size:8px}
 .at-plate--l>span{padding:0 9px}
 
 /* tiroir du véhicule */
@@ -2913,13 +2912,20 @@ svg{display:block}
 .at-arr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px}
 .at-arr-l,.at-arr-r{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;min-height:0}
 .at-plate-row{display:flex;align-items:center;gap:12px}
-.at-platein{position:relative;flex:1;display:flex;align-items:center;height:70px;border-radius:12px;overflow:hidden;border:2px solid #15171A;background:#fff;color:#15171A;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 14px 30px -18px rgba(0,0,0,.8)}
-.at-platein-eu{align-self:stretch;width:34px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;background:#1D4FB8;color:#fff;font:600 15px/1 var(--f-ui)}
-.at-platein-v{padding-left:20px;font:600 38px/1 var(--f-mono);letter-spacing:.09em;white-space:nowrap}
-.at-caret{width:3px;height:40px;margin-left:3px;border-radius:2px;background:#1D4FB8;animation:at-blink 1s steps(1) infinite}
-.at-platein.is-done .at-caret{display:none}
-.at-platein-ph{position:absolute;left:58px;top:50%;transform:translateY(-50%);font:500 24px/1 var(--f-ui);color:#6B6E75;pointer-events:none}
+/* la plaque tapée à l'arrivée : celle de Devis Express (.dv-plate, 316 × 68), étoiles et « F » à gauche, blason et département à droite,
+   numéro centré. Tout se mesure sur sa largeur (cqw) : le dessin garde ses proportions à 364 px, numéro de 38 px, comme à 306 px sur téléphone.
+   Elle est donc un conteneur, sans nom et sans panneau flottant dedans : la règle 9 du mode lecture (atelier.lecture-0.css) reste tenue */
+.at-platein{position:relative;flex:1;min-width:0;max-width:364px;aspect-ratio:316 / 68;container-type:inline-size;display:flex;align-items:center;border-radius:12px;overflow:hidden;border:3px solid #15171A;background:#fff;color:#15171A;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 14px 30px -18px rgba(0,0,0,.8)}
+.at-platein-eu,.at-platein-dep{align-self:stretch;flex:none;width:10.6cqw;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3.15cqw;background:#1D4FB8 center/contain no-repeat;color:#fff;font:600 4.65cqw/1 var(--f-ui)}
+.at-platein-eu{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 70'%3E%3Ccircle cx='17' cy='20' r='8' fill='none' stroke='%23fff' stroke-opacity='.9' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='.001 4.1878'/%3E%3C/svg%3E")}
+.at-platein-dep{margin-left:auto;font-size:4.35cqw;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 70'%3E%3Cpath d='M17 11l7.5 3.5v7c0 5-3.2 8.5-7.5 10.5-4.3-2-7.5-5.5-7.5-10.5v-7z' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#at-platein .at-platein-v{margin-left:auto;padding:0;font:600 10.6cqw/1 var(--f-mono);letter-spacing:.06em;white-space:nowrap}
+/* le curseur ne compte pas dans la largeur : le numéro reste centré pendant la frappe, et ne bouge pas quand il s'éteint */
+.at-caret{flex:none;width:2px;height:10.3cqw;margin:0 -5px 0 3px;background:#15171A;animation:at-blink 1s steps(1) infinite}
+.at-platein.is-done .at-caret,.at-platein:not(.has-v) .at-caret{display:none}
+.at-platein-ph{position:absolute;inset:0;display:grid;place-items:center;font:500 6.7cqw/1 var(--f-ui);color:#6B6E75;pointer-events:none}
 .at-platein.has-v .at-platein-ph{display:none}
+#at-pl-replay{margin-left:auto}
 .at-pl-state{display:flex;align-items:center;gap:8px;min-height:22px;font-size:15px;color:var(--text-2)}
 .at-pl-state .i{width:17px;height:17px;color:var(--ok)}
 .at-pl-state.is-ok{color:var(--text)}
@@ -3104,7 +3110,7 @@ svg{display:block}
 .at-tc-rows{display:grid;gap:5px}
 .at-tc-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.35}
 .at-tc-r dt{color:var(--text-2)}
-.at-tc-r dd{font-weight:500}
+.at-tc-r dd{font-weight:500;text-wrap:pretty}
 .at-tc-r dd b{font-weight:600}
 .at-tc-r .is-warn{color:var(--at-sur)}
 .at-tc-r .is-over{color:var(--at-sur)}
@@ -3216,7 +3222,7 @@ svg{display:block}
 .at-stock-s .i{width:14px;height:14px}
 /* le branchement sur son application de stock reste à faire : une mention, pas un envoi réussi (pas d'état vert).
    Le filet pointillé est un contour, pas une bordure : il ne prend pas de place, la ligne garde sa place et sa taille à tous les zooms du lecteur */
-.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;outline:1px dashed var(--line-2);outline-offset:-1px;font-size:13.5px;color:var(--text-2)}
+.at-stock-app{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;outline:1px dashed var(--line-2);outline-offset:-1px;font-size:13.5px;color:var(--text-2);text-wrap:balance}
 .at-stock-app .i{width:16px;height:16px;flex:none}
 .at-dict{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:14px 16px}
 .at-lockchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
@@ -4355,17 +4361,6 @@ svg{display:block}
   </g>
 </symbol>
 
-<!-- Effets pour les vignettes .shot : <svg class="fx"><use href="#fx-scratch"/></svg> -->
-<symbol id="fx-scratch" viewBox="0 0 200 150" preserveAspectRatio="none">
-  <g fill="none" stroke-linecap="round">
-    <g stroke="rgba(20,20,22,.45)" stroke-width="1.400"><path d="M36 95C70 82 112 75 170 67"/><path d="M48 103C86 91 122 86 162 82"/><path d="M62 87C82 81 98 78 120 76"/></g>
-    <g stroke="rgba(255,255,255,.92)" stroke-width=".9"><path d="M36 94C70 81 112 74 170 66"/><path d="M48 102C86 90 122 85 162 81"/><path d="M62 86C82 80 98 77 120 75"/><path d="M90 96c14-3 26-5 40-6" stroke-width=".5"/></g>
-  </g>
-</symbol>
-<symbol id="fx-dent" viewBox="0 0 200 150" preserveAspectRatio="none">
-  <defs><radialGradient id="fx-dent-g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(0,0,0,.42)"/><stop offset=".55" stop-color="rgba(0,0,0,.16)"/><stop offset=".8" stop-color="rgba(255,255,255,.3)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient></defs>
-  <ellipse cx="112" cy="84" rx="46" ry="30" fill="url(#fx-dent-g)" transform="rotate(-8 112 84)"/>
-</symbol>
 <!-- Logo Modena, tracés repris du site (couleur = currentColor). #logo-modena : complet, viewBox 0 0 454 245 ; #logo-emblem : emblème seul, 151.9×140.5 ; #logo-word : mot MODENA seul, 455×71.8.
      Exemple : <svg class="logo-emblem"><use href="#logo-emblem"/></svg> avec largeur et hauteur fixées en CSS. -->
 <symbol id="logo-modena" viewBox="0 0 454 245"><g fill="currentColor"><path d="M210.889 139.371H223.111V74.0966C223.111 54.2532 206.245 35.5967 206.245 35.5967H183.627L190.498 39.1967C196.298 39.1967 193.78 39.1334 199.572 39.1334C201.287 40.8028 203.688 43.6986 206.513 47.7179C220.002 66.8887 219.428 76.8737 219.428 98.9483C219.428 108.166 217.602 125.382 215.878 135.755H208.835L210.889 139.371Z"/><path d="M192.149 46.4594C192.149 46.4594 190.969 46.4594 195.84 46.4594C199.216 49.0783 206.583 60.3767 208.07 64.4593C208.07 72.49 206.244 130.09 206.244 130.09C206.244 130.09 192.85 103.157 192.149 46.4674V46.4594Z"/><path d="M188.828 118.143C187.916 117.558 167.509 103.735 151.887 29.3781C151.887 29.3781 177.575 7.72291 206.245 0.871094V28.2309L192.15 28.1518L192.268 17.1699C192.268 17.1699 174.647 27.5663 171.239 31.2295C171.239 35.597 177.968 95.8154 188.844 118.127C188.844 118.135 188.844 118.151 188.828 118.143Z"/><path d="M244.786 135.755H237.742C236.018 125.382 234.193 108.166 234.193 98.9483C234.193 76.8737 233.618 66.8888 247.107 47.7179C249.932 43.6986 252.333 40.8028 254.048 39.1334C259.841 39.1334 257.322 39.1967 263.122 39.1967L269.993 35.5967H247.375C247.375 35.5967 230.51 54.2533 230.51 74.0966V139.371H242.732L244.786 135.755Z"/><path d="M261.477 46.4607C261.477 46.4607 262.658 46.4607 257.786 46.4607C254.41 49.0796 247.044 60.378 245.556 64.4606C245.556 72.4913 247.382 130.091 247.382 130.091C247.382 130.091 260.777 103.158 261.477 46.4687V46.4607Z"/><path d="M264.797 118.143C265.71 117.558 286.116 103.735 301.738 29.3781C301.738 29.3781 276.051 7.72291 247.381 0.871094V28.2309L261.476 28.1518L261.358 17.1699C261.358 17.1699 278.978 27.5663 282.386 31.2295C282.386 35.597 275.657 95.8154 264.781 118.127C264.781 118.135 264.781 118.151 264.797 118.143Z"/><path d="M56.0507 242.591V238.789C63.7628 237.958 64.2604 237.253 64.2604 228.011L64.1609 187.945C56.8468 205.623 48.8361 225.14 41.522 242.617H38.1635C31.5708 225.87 24.3563 206.756 17.0422 188.776C15.7236 221.035 15.7236 227.406 15.7236 231.108C15.8231 236.648 17.8631 238.084 25.4758 238.814V242.617H0.324219V238.814C6.12077 238.31 8.75782 237.177 9.55392 231.007C9.95196 227.935 10.3749 222.067 12.6885 188.171C12.9871 183.236 12.2905 180.465 3.55834 179.634V175.807H25.4758L45.0795 221.111L64.7828 175.807H86.2027V179.609C78.0925 180.44 77.172 181.246 77.371 189.481L78.192 228.011C78.2915 237.253 78.6896 237.681 86.9241 238.789V242.591H56.0507Z"/><path d="M130.758 174.371C149.541 174.371 164.866 188.247 164.866 208.494C164.866 230.377 149.442 244.152 130.261 244.152C109.96 244.152 95.2327 229.144 95.2327 209.325C95.2327 191.747 107.622 174.396 130.758 174.396V174.371ZM129.241 178.904C118.892 178.904 111.279 189.178 111.279 207.36C111.279 225.542 118.071 239.62 131.778 239.62C141.431 239.62 148.944 230.176 148.944 211.364C148.944 191.017 141.033 178.904 129.241 178.904Z"/><path d="M204.872 175.807C217.858 175.807 227.411 178.577 233.904 184.747C239.079 189.582 243.034 196.759 243.034 207.159C243.034 218.97 238.158 228.011 230.347 233.979C222.833 239.721 213.181 242.617 201.613 242.617H173.7V238.814C181.412 238.21 182.332 237.278 182.332 228.741V189.682C182.332 181.045 181.213 180.239 173.7 179.609V175.807H204.872ZM196.438 228.011C196.438 235.314 198.254 237.782 205.668 237.782C219.375 237.782 227.287 228.111 227.287 208.695C227.287 198.924 224.649 190.413 219.972 185.98C215.718 181.674 210.419 180.239 203.628 180.239C199.871 180.239 198.155 181.07 197.533 181.674C196.612 182.606 196.413 184.344 196.413 187.315V228.011H196.438Z"/><path d="M307.618 225.141C307.12 227.911 304.259 239.722 303.363 242.618H250.672V238.916C259.902 237.984 260.524 237.481 260.524 228.843V189.583C260.524 180.844 259.305 180.24 252.414 179.61V175.808H285.402C296.049 175.808 299.607 175.707 301.025 175.606C301.125 177.445 301.647 185.881 302.045 192.252L298.089 192.756C297.169 189.255 295.452 185.05 293.736 183.212C291.92 181.147 290.601 180.542 285.402 180.542H278.809C274.953 180.542 274.555 180.744 274.555 184.244V205.725H284.506C290.203 205.725 291.198 204.189 292.716 196.886H296.671V219.802H292.716C291.099 212.197 290.278 210.963 284.382 210.963H274.53V228.641C274.53 235.718 274.729 237.884 281.023 237.984H288.238C293.935 237.984 295.452 237.254 297.666 234.484C300.204 231.512 302.244 227.71 303.861 224.209L307.618 225.141Z"/><path d="M384.34 179.609C378.145 180.44 376.23 181.775 375.906 186.383C375.608 190.387 375.284 193.888 375.284 202.828V243.725H369.612L327.295 192.352V215.57C327.295 224.51 327.494 228.514 327.792 231.486C328.19 236.019 330.33 238.361 337.843 238.789V242.591H312.667V238.789C318.463 238.285 321.001 236.724 321.598 231.914C321.996 228.212 322.22 224.51 322.22 215.57V191.219C322.22 187.819 322.021 185.578 320.08 182.883C318.264 180.314 315.826 180.012 311.547 179.584V175.807H331.35L370.035 221.337V202.853C370.035 193.913 369.935 190.513 369.637 186.711C369.338 182.304 367.696 180.138 359.288 179.609V175.807H384.365V179.609H384.34Z"/><path d="M423.846 242.591V238.789C430.24 237.857 430.24 236.724 428.822 232.317C427.802 229.244 426.185 224.611 424.667 220.506H404.864C403.745 223.679 402.327 227.607 401.307 230.78C399.167 237.252 401.605 238.083 409.641 238.789V242.591H384.564V238.789C390.958 237.958 392.575 237.051 396.033 228.413L417.154 175.303L422.03 174.371C428.523 192.251 435.439 210.533 442.032 227.708C445.789 237.252 446.709 237.983 453.302 238.814V242.616H423.871L423.846 242.591ZM414.915 193.485C411.979 200.888 409.119 207.763 406.581 215.268H422.727L414.915 193.485Z"/></g></symbol>
@@ -5454,8 +5449,8 @@ svg{display:block}
             <i class="amb" aria-hidden="true"></i>
 <!-- =============================================================================
      ATELIER · produit 03, côté équipe, sur tablette (plan de travail 1144 × 784, habillage ink).
-     Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie. L'heure de départ de chaque
-     écran est dans data-at-time ; l'horloge de la barre la fait avancer (atelier.js, MO.every).
+     Lundi 21 décembre 2026, de 8 h 30 à 9 h 41, chez Modena Courbevoie. L'heure de chaque écran est dans
+     data-at-time : c'est celle de la scène, elle ne tourne pas pendant que l'on parle (atelier.js, setTime).
      La barre, les listes de véhicules, d'étapes et de produits sont rendues par atelier.js.
      Aucun chiffre financier côté équipe, sauf le prix public d'une réservation (écran 2).
      ============================================================================= -->
@@ -5508,6 +5503,7 @@ svg{display:block}
               <span class="at-platein-eu" aria-hidden="true">F</span>
               <span class="at-platein-v" id="at-pl-v" aria-live="polite" aria-atomic="true"></span><i class="at-caret" aria-hidden="true"></i>
               <span class="at-platein-ph" id="at-pl-ph">Plaque</span>
+              <span class="at-platein-dep" aria-hidden="true">92</span>
             </div>
             <button type="button" class="btn at-btn at-btn--ghost" id="at-pl-replay"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Rejouer</button>
           </div>
@@ -5600,7 +5596,7 @@ svg{display:block}
           <div class="at-hello-off" id="at-hello-off">
             <span class="at-hello-ic"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span>
             <p class="at-hello-big">La tablette reconnaît la personne, pas le poste.</p>
-            <p class="at-hello-p">Exemple de planning&nbsp;: au poste lavage aujourd'hui, Yanis&nbsp;T.</p>
+            <p class="at-hello-p">Exemple de planning&nbsp;: Yanis&nbsp;T. au poste lavage, Inès&nbsp;B. au poste films.</p>
           </div>
           <div class="at-hello-on" id="at-hello-on" hidden>
             <div class="at-hi-h">
@@ -5614,8 +5610,8 @@ svg{display:block}
             <div class="at-rot" aria-label="Rotation des postes">
               <span class="at-rot-i is-on"><small>Aujourd'hui</small><b>Poste lavage</b></span>
               <svg class="i at-rot-a" aria-hidden="true"><use href="#i-arrow-r"/></svg>
-              <span class="at-rot-i"><small>Mercredi</small><b>Poste films</b></span>
-              <span class="at-rot-n">Vos étapes vous suivent d'un poste à l'autre.</span>
+              <span class="at-rot-i"><small>Demain</small><b>Poste films</b></span>
+              <span class="at-rot-n">Demain, la céramique de la Volvo XC90&nbsp;: vos étapes vous suivent d'un poste à l'autre.</span>
             </div>
             <h3 class="at-h3">Vos tâches du jour</h3>
             <ol class="at-tasks">
@@ -5690,7 +5686,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== ATELIER · 5/7 · L'attente et la durée réelle, sans rien saisir ===================== -->
-<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien saisir" data-goulot="Combien de temps une voiture attend avant d'être démarrée, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="Chaque démarrage et chaque fin d'étape sont horodatés&nbsp;: l'attente et la durée réelle se lisent seules, face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
+<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien saisir" data-goulot="Combien de temps une voiture attend avant d'être démarrée, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="À chaque démarrage et fin d'étape, l'heure se note seule&nbsp;: l'attente et la durée réelle se lisent face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -5700,7 +5696,7 @@ svg{display:block}
           <h1 class="at-title">L'attente et la durée réelle, sans rien saisir</h1>
         </div>
         <div class="at-head-r">
-          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Horodaté à chaque démarrage et fin d'étape</span>
+          <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>L'heure se note à chaque démarrage et fin d'étape</span>
         </div>
       </div>
 
@@ -5731,7 +5727,7 @@ svg{display:block}
 </section>
 
 <!-- ===================== ATELIER · 6/7 · Les produits de chaque étape, confirmés d'un geste ===================== -->
-<section class="screen" data-product="atelier" data-step="6" data-at-time="9:38" data-title="Les produits de chaque étape, confirmés d'un geste" data-goulot="Saisir chaque consommation prend trop de temps&nbsp;: une seule fiche est remplie, et le coût réel d'une prestation reste inconnu." data-effet="Les quantités de la fiche sont proposées&nbsp;: on confirme d'un geste, on ajuste si besoin. Le stock suit tout seul." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: saisir chaque consommation prend trop de temps, et vous connaissez les quantités. Vous les dictez une fois, l'équipe confirme.">
+<section class="screen" data-product="atelier" data-step="6" data-at-time="9:38" data-title="Les produits de chaque étape, confirmés d'un geste" data-goulot="Saisir chaque consommation prend trop de temps&nbsp;: une seule fiche est remplie, et le coût réel d'une prestation reste inconnu." data-effet="Les quantités de la fiche sont proposées&nbsp;: on confirme d'un geste, on ajuste si besoin. Le stock suit, une fois branché." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: saisir chaque consommation prend trop de temps, et vous connaissez les quantités. Vous les dictez une fois, l'équipe confirme.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -5759,7 +5755,7 @@ svg{display:block}
             <p class="at-stock-v"><b id="at-stock-a">4,20&nbsp;L</b><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg><b id="at-stock-b">4,08&nbsp;L</b></p>
             <div class="at-gauge" aria-hidden="true"><i class="at-gauge-v" id="at-gauge"></i><i class="at-gauge-th"></i></div>
             <p class="at-stock-s"><span><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Commande à 2&nbsp;L</span><span id="at-stock-left">environ 17&nbsp;lavages avant la commande</span></p>
-            <p class="at-stock-app" id="at-stock-app"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>À brancher sur votre application de stock, si elle accepte un import.</span></p>
+            <p class="at-stock-app" id="at-stock-app"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>À brancher sur votre application de stock, si elle le permet.</span></p>
           </section>
 
           <section class="at-panel at-dict" id="at-dict" aria-label="Dicter les quantités">
@@ -9199,14 +9195,22 @@ svg{display:block}
     return h + NB + 'h' + (r ? NB + pad(r) : '');
   };
   const toMin = (s) => { const m = /^(\d+):(\d+)$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 0; };
-  const clock = { base: 0, t0: 0 };
-  const nowF = () => clock.base + (Date.now() - clock.t0) / 60000; // minutes depuis minuit, avec les secondes
-  const now = () => Math.floor(nowF());
-  function tick(el) {
-    const h = hm(now());
-    $$('[data-at-clock]', el).forEach((n) => { if (n.textContent !== h) n.textContent = h; });
-    $$('[data-at-wait]', el).forEach((n) => { const v = dur(now() - +n.dataset.atWait); if (n.textContent !== v) n.textContent = v; });
+  /* L'heure est celle de la scène : chaque écran a la sienne (data-at-time) et elle ne tourne pas pendant que l'on parle.
+     Aucune heure, aucune attente écrite ne dépend donc du temps passé devant l'écran. Un seul geste fait avancer l'histoire :
+     sur l'écran 4, une étape terminée prend l'heure de la fiche. */
+  let scene = 0; // minutes depuis minuit
+  const now = () => scene;
+  function setTime(el, m) {
+    scene = m;
+    $$('[data-at-clock]', el).forEach((n) => { n.textContent = hm(m); });
+    $$('[data-at-wait]', el).forEach((n) => { n.textContent = dur(m - +n.dataset.atWait); });
   }
+  /* La Mini, une seule histoire pour les écrans 2, 4, 5 et 6 : arrivée à 8 h 52, démarrée à 9 h 04, soit 12 min d'attente.
+     L'étape 1 a pris 32 min pour 30 min de fiche (faite à 9 h 36) ; les suivantes prennent la durée de la fiche, jusqu'à 11 h 06.
+     miniEnd(k) : l'heure de fin de l'étape de rang k dans SHEET (0 pour la première). */
+  const MINI_ARR = toMin('8:52'), MINI_GO = toMin('9:04'), MINI_REAL1 = 32;
+  const miniEnd = (k) => SHEET.slice(1, k + 1).reduce((a, s) => a + s[2], MINI_GO + MINI_REAL1);
+  const said = (m) => hm(m).replace(/\u00A0/g, ' '); // une heure dans une phrase, que fr() mettra en forme
 
   /* ---------- barre de l'application ---------- */
   const BARS = {
@@ -9235,7 +9239,7 @@ svg{display:block}
       '</nav>' +
       '<div class="at-ctx"><span class="at-dev">' + ico(b.ic) + esc(b.dev) + '</span>' +
         '<span class="at-who-h" data-at-who>' + whoHtml(b.lock ? null : b.who) + '</span>' +
-        '<span class="at-clock"><span class="at-sr">Il est </span><b data-at-clock>' + hm(clock.base) + '</b></span></div>';
+        '<span class="at-clock"><span class="at-sr">Il est </span><b data-at-clock>' + hm(now()) + '</b></span></div>';
   }
   function setWho(el, w) {
     const h = $('[data-at-who]', el);
@@ -9281,17 +9285,21 @@ svg{display:block}
     });
   }
 
+  /* le second appui d'un double toucher ou d'un double clic : moins de 350 ms après le premier, d'après l'heure des deux appuis (timeStamp)
+     et non celle de leur traitement, qu'un téléphone lent retarde. Au clavier, detail vaut 0 */
+  const twice = (e, since) => e.detail !== 0 && e.timeStamp - since < 350;
+
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
   function overlay(step, veil, panel, first) {
     /* back : le défilement de la vue avant l'ouverture, rétabli à la fermeture */
-    let opener = null, back = null, moved = false;
+    let opener = null, back = null, moved = false, openedAt = -Infinity;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
-      open: (html, from) => {
-        opener = from || null; moved = false;
+      open: (html, from, e) => {
+        opener = from || null; moved = false; openedAt = e.timeStamp;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -9317,8 +9325,11 @@ svg{display:block}
       reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
-    veil.addEventListener('click', o.close);
-    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
+    /* un double appui sur la carte ouvre le panneau sans le refermer : son second appui tombe sur le voile, ou sur « Fermer ».
+       Le voile ne retire pas le focus au panneau */
+    veil.addEventListener('mousedown', (e) => e.preventDefault());
+    veil.addEventListener('click', (e) => { if (!twice(e, openedAt)) o.close(); });
+    panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]') && !twice(e, openedAt)) o.close(); });
     /* Tab boucle dans le panneau ouvert : le focus ne passe pas sous le voile */
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
@@ -9380,6 +9391,11 @@ svg{display:block}
      6 pour le PPF et la céramique, 5 pour les jantes. Le déchromage n'a pas d'étapes : k sans total.
      Les voitures du Cockpit gardent ses plaques, ses échéances et ses heures ; le planning de la semaine 51 dit
      qui a peint quoi : la M3 en cabine 1 samedi matin, l'Urus et la Taycan 4S en cabine 2 vendredi, la F8 et le Range Rover en cabine 1 vendredi. */
+  /* Le poste films, du lundi 21 au mercredi 23, aux durées du catalogue (celles du Cockpit), équipe de 8 h à 18 h :
+     Taycan GTS, PPF face avant, 7 h : lundi de 8 h 08 à 15 h, avec Inès B., poseuse de films. Annoncée mardi à 12 h.
+     Volvo XC90, céramique, 10 h : lundi de 15 h à 18 h, puis mardi de 8 h à 15 h. Annoncée mercredi à 12 h.
+     Classe G, déchromage, 4 h 30 : mardi de 15 h à 18 h, puis mercredi de 8 h à 9 h 30. Annoncée mercredi à 18 h.
+     Chaque date promise garde une demi-journée d'avance au moins, même en ajoutant la pause de midi. */
   const CARS = [
     { id: 'mini', st: 'att', fam: 'est', mk: 'Mini', md: 'Cooper\u00A0S', pl: 'GF-736-NP', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['clock', 'attendue vers 8 h 45'], due: 'prête à 18 h', k: [0, 12],
@@ -9388,16 +9404,16 @@ svg{display:block}
       now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
-      cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '7 h', annonce: 'mercredi 23 déc. à 18 h',
+      cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '4 h 30', annonce: 'mercredi 23 déc. à 18 h',
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi après-midi, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
+      now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi vers 15 h, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
     /* la céramique déposée à 8 h 05 pour un poste pris jusqu'à 15 h : ce n'est pas un raté de l'écran, c'est l'attente qu'il met au jour
        (au Cockpit : « Sur place avant démarrage », arrivée sans créneau planifié) */
     { id: 'xc90', st: 'sur', fam: 'est', mk: 'Volvo', md: 'XC90', pl: 'GL-472-SX', pr: 'Céramique',
-      w: 'Poste films · occupé', since: 485, due: 'prête mar. 22, 18 h', k: [0, 6],
-      cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '8 h, sur deux jours', annonce: 'mardi 22 déc. à 18 h',
+      w: 'Poste films · occupé', since: 485, due: 'prête mer. 23, 12 h', k: [0, 6],
+      cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '10 h, sur deux jours', annonce: 'mercredi 23 déc. à 12 h, la céramique sèche une nuit',
       arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la plaque' },
+      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
@@ -9419,10 +9435,10 @@ svg{display:block}
       arr: [['Arrivée', 'lundi 14 déc. à 17 h 40'], ['Faites', 'réception, démontage, tôlerie, préparation'], ['Peinture', 'vendredi 18 déc. après-midi, en cabine 2']],
       now: 'À faire : remontage, avec Thomas R., vers 14 h, après la M3', next: 'Ensuite : finition et contrôle, demain matin' },
     { id: 'taycan', st: 'enc', fam: 'est', mk: 'Porsche', md: 'Taycan\u00A0GTS', pl: 'GK-596-RF', pr: 'PPF face avant',
-      w: 'Poste films', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
+      w: 'Poste films · Inès B.', due: 'prête mar. 22, 12 h', k: [1, 6, 2],
       cl: 'Client : M. Rossi', sale: 'vente sur rendez-vous, film vu et touché sur place', atelier: '7 h', annonce: 'mardi 22 déc. à 12 h, le film repose une nuit',
       arr: [['Arrivée', '8 h 00'], ['Démarrage', '8 h 08, après 8 min d\'attente']],
-      now: 'En cours : décontamination, au poste films', next: 'Ensuite : découpe des films' },
+      now: 'En cours : décontamination, avec Inès B., poseuse de films (PPF)', next: 'Ensuite : découpe des films' },
     { id: 'giulia', st: 'enc', fam: 'est', mk: 'Alfa Romeo', md: 'Giulia', pl: 'GE-829-HM', pr: 'Lavage essentiel',
       w: 'Poste lavage', i: ['alert', 'ouverte depuis samedi', 'warn'], due: 'prête à 12 h', k: [11, 12, 12],
       cl: 'Client : M. Carvalho', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 12 h",
@@ -9593,7 +9609,7 @@ svg{display:block}
         if (!c) return;
         $$('[data-car].is-open', el).forEach((x) => x.classList.remove('is-open'));
         card.classList.add('is-open');
-        drawer1.open(drawerHtml(c), card);
+        drawer1.open(drawerHtml(c), card, e);
         return;
       }
       const f = e.target.closest('#at-fam [role="radio"]');
@@ -9610,7 +9626,6 @@ svg{display:block}
      2 · Une plaque, et la voiture est reconnue
      ===================================================================== */
   const MINI_PLATE = 'GF-736-NP';
-  const MINI_ARR = toMin('8:52');
   /* Les quatre photos de réception : quatre emplacements nommés, pas quatre images. La maquette n'a pas de cliché de la Mini :
      chaque cadre dit la vue attendue, puis l'heure de la prise ; l'arrière porte la rayure notée à l'état des lieux. [vue, note] */
   const SHOTS = [
@@ -9662,7 +9677,7 @@ svg{display:block}
       box.classList.add('is-done', 'has-v');
       v.textContent = MINI_PLATE;
       s.classList.add('is-ok');
-      s.innerHTML = ico('check-circle') + t('Plaque reconnue · arrivée horodatée à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
+      s.innerHTML = ico('check-circle') + t('Plaque reconnue · arrivée notée à ' + hm(MINI_ARR).replace(/\u00A0/g, ' '));
       $('#at-veh', el).classList.remove('is-off');
     };
     if (reduced()) {
@@ -9845,7 +9860,7 @@ svg{display:block}
     ['spark', 'Finition carrosserie', 5, 'Cire rapide'],
     ['check', 'Contrôle final', 5, ''],
   ];
-  const s4 = { cur: 0, run: false, t0: 0, start: 0, doneAt: [] };
+  const s4 = { cur: 0, run: false, t0: 0, start: false };
   const mmss = (sec) => pad(Math.floor(sec / 60)) + ':' + pad(Math.floor(sec % 60));
   const nSteps = (n) => n + (n > 1 ? ' étapes' : ' étape') + ' sur 12';
   function steps4(el) {
@@ -9869,12 +9884,12 @@ svg{display:block}
       li.classList.toggle('is-next', k === cur + 1 && !fin);
       if (k === cur) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       const d = $('[data-done-at]', li);
-      if (d) d.textContent = k < cur ? fr('faite · ' + hm(s4.doneAt[k] || now()).replace(/\u00A0/g, ' ')) : '';
+      if (d) d.textContent = k < cur ? fr('faite · ' + said(miniEnd(k))) : '';
     });
     $$('#at-segs i', el).forEach((i, k) => { i.className = k < cur ? 'on' : (k === cur && s4.run ? 'now' : ''); });
     $('#at-prog-t', el).textContent = fr(nSteps(cur));
     const left = SHEET.slice(cur).reduce((a, s) => a + s[2], 0);
-    $('#at-prog-s', el).textContent = fin ? fr('Fiche terminée à ' + hm(s4.doneAt[11] || now()).replace(/\u00A0/g, ' ')) : fr(cur ? 'reste ' + dur(left).replace(/\u00A0/g, ' ') + ' sur la fiche' : '2 h prévues à l\'atelier');
+    $('#at-prog-s', el).textContent = fin ? fr('Fiche terminée à ' + said(miniEnd(11))) : fr(cur ? 'reste ' + dur(left).replace(/\u00A0/g, ' ') + ' sur la fiche' : '2 h prévues à l\'atelier');
     const now4 = $('#at-now', el), stc = $('#at-now-st', el), go = $('#at-go', el), nx = $('#at-next', el);
     now4.classList.toggle('is-run', s4.run);
     now4.classList.toggle('is-fin', fin);
@@ -9917,30 +9932,31 @@ svg{display:block}
   function wait4(el) {
     const dd = $('#at-now-wait', el);
     if (!dd) return;
-    if (s4.start) {
-      dd.classList.add('is-ok');
-      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b><span class="at-wait-s">' + t('de ' + hm(MINI_ARR) + ' à ' + hm(s4.start)) + '</span>';
-    } else {
-      dd.classList.remove('is-ok');
-      dd.innerHTML = '<b data-at-wait="' + MINI_ARR + '">' + dur(now() - MINI_ARR) + '</b><span class="at-wait-s">' + t('depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
-    }
+    dd.classList.toggle('is-ok', s4.start);
+    dd.innerHTML = '<b>' + dur(MINI_GO - MINI_ARR) + '</b><span class="at-wait-s">' +
+      t(s4.start ? 'de ' + hm(MINI_ARR) + ' à ' + hm(MINI_GO) : 'depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
   }
   safe('fiche', () => {
     const el = scr(4);
-    $('#at-go', el).addEventListener('click', () => {
+    let goAt = -Infinity;
+    $('#at-go', el).addEventListener('click', (e) => {
+      /* un double appui démarre la fiche sans terminer aussitôt l'étape 1 (l'histoire sauterait à 9 h 36) ; sur la dernière étape, il ne la rejoue pas */
+      if (twice(e, goAt)) return;
       if (s4.cur >= SHEET.length) { start4(el); return; } // « Rejouer la fiche »
       if (!s4.run) {
-        s4.run = true; s4.t0 = Date.now();
+        s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
-          s4.start = now();
+          s4.start = true; goAt = e.timeStamp;
           wait4(el);
-          MO.toast(t('Mini Cooper S : en cours depuis ' + hm(s4.start).replace(/\u00A0/g, ' ') + '. Attente avant démarrage : ' + dur(s4.start - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
+          MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
       } else {
-        s4.doneAt[s4.cur] = now();
+        /* l'histoire passe à l'heure de l'étape terminée, barre comprise ; le message de la première dit la durée réelle, celle des écrans 5 et 6 */
+        setTime(el, miniEnd(s4.cur));
         s4.run = false;
         s4.cur++;
-        if (s4.cur >= SHEET.length) MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée.'), 3000);
+        if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
+        else if (s4.cur >= SHEET.length) { goAt = e.timeStamp; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -9950,7 +9966,8 @@ svg{display:block}
     });
   });
   function start4(el) {
-    s4.cur = 0; s4.run = false; s4.t0 = 0; s4.start = 0; s4.doneAt = [];
+    s4.cur = 0; s4.run = false; s4.t0 = 0; s4.start = false;
+    setTime(el, MINI_GO); // « Rejouer la fiche » ramène aussi l'heure
     steps4(el);
     wait4(el);
     paint4(el);
@@ -9975,20 +9992,20 @@ svg{display:block}
       '<section class="at-panel at-tc at-in" style="--i:0" aria-label="Mini Cooper S, poste lavage">' +
         '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + t('Poste lavage · Yanis T.') + '</span>' + stChip('enc', 'Étape 2 sur 12') + '</div>' +
         '<div class="at-tc-m">' + plate('GF-736-NP') + '<b>' + t('Mini Cooper S') + '</b></div>' +
-        '<p class="at-tc-p">' + t('Lavage essentiel · jantes et passages de roue depuis 9 h 36') + '</p>' +
+        '<p class="at-tc-p">' + t('Lavage essentiel · jantes depuis ' + said(miniEnd(0))) + '</p>' +
         '<dl class="at-tc-rows">' +
-          row('Attente avant démarrage', '<b class="is-warn">12' + NB + 'min</b>' + t(' · arrivée 8 h 52, démarrage 9 h 04')) +
-          row('Étape 1, pré-lavage', '<b class="is-over">' + t('32 min réelles') + '</b>' + t(' pour 30 min de fiche')) +
-          row('Deux durées', t('atelier 2 h, fin vers 11 h 06 · annoncée : 18 h')) +
+          row('Attente avant démarrage', '<b class="is-warn">' + dur(MINI_GO - MINI_ARR) + '</b>' + t(' · arrivée ' + said(MINI_ARR) + ', démarrage ' + said(MINI_GO))) +
+          row('Étape 1, pré-lavage', '<b class="is-over">' + t(MINI_REAL1 + ' min réelles') + '</b>' + t(' pour ' + SHEET[0][2] + ' min de fiche')) +
+          row('Deux durées', t('atelier 2 h, fin vers ' + said(miniEnd(11)) + ' · annoncée : 18 h')) +
         '</dl>' +
-        '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30, 'réel', 'fiche') + '</div>' +
+        '<div class="at-tc-bars" aria-hidden="true">' + ref(MINI_REAL1, SHEET[0][2], 'réel', 'fiche') + '</div>' +
       '</section>' +
       /* la Giulia : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
       '<section class="at-panel at-tc at-in" id="at-giulia" style="--i:1" aria-label="Alfa Romeo Giulia, poste lavage">' + giulia5(false) + '</section>' +
       /* la Taycan GTS, au poste films : pas de fiche pour le PPF, la référence est la durée du catalogue.
-         Pas de nom au poste films : le Cockpit n'a qu'un préparateur esthétique, Yanis T., et il est au lavage ce matin */
+         Inès B., poseuse de films (PPF), a sa ligne au Planning du Cockpit ; Yanis T. est au lavage ce matin */
       '<section class="at-panel at-tc at-in" style="--i:2" aria-label="Porsche Taycan GTS, poste films">' +
-        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
+        '<div class="at-tc-h"><span class="at-tc-post">' + ico('layers') + t('Poste films · Inès B.') + '</span>' + stChip('enc', 'Étape 3 sur 6') + '</div>' +
         '<div class="at-tc-m">' + plate('GK-596-RF') + '<b>' + t('Porsche Taycan GTS') + '</b></div>' +
         '<p class="at-tc-p">' + t('PPF face avant · découpe des films depuis 9 h 12') + '</p>' +
         '<dl class="at-tc-rows">' +
@@ -10006,9 +10023,9 @@ svg{display:block}
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
-          row('Deux durées', t('atelier 8 h, sur deux jours · annoncée : mar. 22 à 18 h')) +
+          row('Deux durées', t('atelier 10 h, sur deux jours · annoncée : mer. 23 à 12 h')) +
         '</dl>' +
-        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer : cette attente, l\'écran la fait voir.') + '</span></p>' +
+        '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque.') + '</span></p>' +
       '</section>';
   }
   function giulia5(closed) {
@@ -10049,7 +10066,7 @@ svg{display:block}
     const el = scr(5);
     modal5 = overlay(5, $('#at-veil-5', el), $('#at-modal-5', el), '.at-motif');
     el.addEventListener('click', (e) => {
-      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force')); return; }
+      if (e.target.closest('#at-force')) { motif5 = ''; modal5.open(modal5Html(), e.target.closest('#at-force'), e); return; }
       const m = e.target.closest('.at-motif');
       if (m) {
         motif5 = MOTIFS[+m.dataset.m];
@@ -10124,7 +10141,7 @@ svg{display:block}
   function pnow6(el) {
     $('#at-pnow', el).innerHTML =
       '<div class="at-pl' + (s6.ok ? ' is-ok' : '') + '" id="at-pl1">' +
-        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Pré-lavage en 3 phases') + '</b><span>' + t('faite à 9 h 36 par Yanis T. · 32 min') + '</span></div>' +
+        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Pré-lavage en 3 phases') + '</b><span>' + t('faite à ' + said(miniEnd(0)) + ' par Yanis T. · ' + MINI_REAL1 + ' min') + '</span></div>' +
           (s6.ok ? stChip('ter', 'Confirmé') : stChip('sur', 'À confirmer')) + '</div>' +
         '<div class="at-pl-line">' +
           '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + ', retiré du stock' : 'quantité de la fiche : 120 ml') + '</span></div>' +
@@ -10135,7 +10152,7 @@ svg{display:block}
           '<button type="button" class="btn ' + (s6.ok ? 'at-btn--ghost' : 'btn--primary') + ' at-btn" id="at-conf"' + (s6.ok ? ' disabled' : '') + '>' + ico('check') + (s6.ok ? 'Confirmé' : 'Conforme') + '</button>' +
         '</div></div>' +
       '<div class="at-pl is-wip">' +
-        '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis 9 h 36 · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
+        '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis ' + said(miniEnd(0)) + ' · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
           '<span class="at-pl-wip">' + ico('clock') + t('à confirmer en fin d\'étape') + '</span></div></div>';
   }
   function plist6(el) {
@@ -10305,16 +10322,14 @@ svg{display:block}
     MO.onEnter(P, 7, () => reset7(el));
   });
 
-  /* ---------- toutes les barres, puis l'horloge de chaque écran ---------- */
+  /* ---------- toutes les barres, puis l'heure de chaque écran (cet appel passe avant ceux des écrans : ils lisent now()) ---------- */
   safe('barres', () => { $$('.screen[data-product="atelier"] [data-at-bar]').forEach(bar); });
   MO.onEnter(P, '*', (el) => {
-    clock.base = toMin(el.dataset.atTime); clock.t0 = Date.now();
     const b = $('[data-at-bar]', el);
     if (b && b.dataset.atBar !== 'lavage') setWho(el, (BARS[b.dataset.atBar] || {}).who || null);
     $$('[data-at-who]', el).forEach((h) => h.classList.remove('is-new'));
     plates(el);
-    tick(el);
-    MO.every(() => tick(el), 1000);
+    setTime(el, toMin(el.dataset.atTime));
   });
   /* après le calcul du lecteur (d'où l'image suivante) : la fenêtre a pu faire entrer la tablette en mode lecture, ou l'en sortir */
   window.addEventListener('resize', () => requestAnimationFrame(() => { const c = MO.current; if (c.view === 'player' && c.product === P) plates(scr(c.step)); }));
