@@ -120,7 +120,7 @@
 
   let cle = '', buts = []; const ou = {}; // buts : les places montrées ; ou : la position de chaque voiture à cet instant
   const nomsDesPlaces = () => buts.forEach((q, i) => met(cibles[i].firstChild, 'opacity', ids.some((id) => ou[id] && Math.abs(ou[id][0] - M.place(q[2])) < M.KL * .8 && Math.abs(ou[id][1] - M.file(q[1])) < .8) ? '0' : '1')); // le prénom d'une place se lit quand rien n'est dessus
-  const larg = {}, demi = (id) => { const e = mot[id], k = G.o + G.u + e.textContent; if (!larg[k]) larg[k] = e.offsetWidth / 2 + 3; return larg[k] || 0; }; // demi-largeur d'une étiquette, mesurée une fois par mot
+  const larg = {}, demi = (id) => { const e = mot[id], k = G.o + G.u + e.textContent; if (!larg[k] && e.offsetWidth) larg[k] = e.offsetWidth / 2 + 3; return larg[k] || 0; }; // demi-largeur d'une étiquette, mesurée une fois par mot, jamais pendant qu'elle est masquée
   function image() {
     if (!mesure()) return;
     const S = suite(), s = S[n] && prepare(S[n]), e = s ? s.avant : S[S.length - 1], [f, x] = s ? phase(s) : [0, -1], hh = !s ? D1 : f || joue || tau ? Math.round(e.t + (s.t - e.t) * (f ? 1 : Math.min(1, tau / 420))) : e.t;
