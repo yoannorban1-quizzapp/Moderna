@@ -401,7 +401,11 @@
 
 /* ---------- un rien trop court (téléphone courant, 390 × 681) ---------- */
 @container dv (max-height:715px){
-  .dv-s2 .m-body{gap:11px;padding-bottom:10px}
+  /* le corps s'arrête au ras du pied et coupait d'un trait l'ombre de la dernière carte : elle s'éteint dans l'espace laissé dessous,
+     sans toucher la carte. Un écran qui défile encore garde le fondu du socle, plus long */
+  .m-body{--fb:8px}
+  .dv-idcard{box-shadow:var(--rim),var(--shadow-s)}
+  .dv-s2 .m-body{--fb:10px;gap:11px;padding-bottom:10px}
   .dv-s5 .m-body{gap:9px;padding-bottom:12px}
   .dv-price-in{gap:5px;padding:12px 16px 13px}
   .dv-sum{gap:8px;padding:10px 14px 11px}
@@ -501,6 +505,7 @@
 
 /* ---------- petit téléphone ---------- */
 @container dv (max-height:616px){
+  .m-body{--fb:6px}
   .m-top{min-height:46px;padding-top:4px;padding-bottom:4px}
   .m-cta{padding-top:6px;padding-bottom:10px}
   .m-cta .btn--lg{height:50px}
@@ -516,7 +521,7 @@
 
   /* 3 · le nombre de zones se lit déjà sur le bouton et dans les pastilles : il ne reste que pour les lecteurs d'écran */
   .dv-zcount{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .dv-s3 .m-body{gap:9px;padding-bottom:4px}
+  .dv-s3 .m-body{--fb:4px;gap:9px;padding-bottom:4px}
   .dv-zones{gap:7px;padding:8px}
   .dv-zmap{padding-top:14px;padding-bottom:14px}
   .dv-zdir--t{top:2px}
@@ -660,6 +665,7 @@
 }
 /* couché, barre du navigateur affichée : les écrans 1 à 4 tiennent encore une vingtaine de pixels plus bas */
 @container dv (max-height:477px) and (min-width:420px){
+  .m-body{--fb:4px}
   .m-top{min-height:42px;padding-top:2px;padding-bottom:2px}
   .back::after,.dv-iconbtn::after{inset:-3px -4px -6px}
   .m-cta,.dv-s2 .m-cta{padding-top:5px;padding-bottom:7px}
