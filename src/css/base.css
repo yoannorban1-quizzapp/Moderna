@@ -399,12 +399,13 @@ svg{display:block}
 .note-b{grid-column:3;grid-row:1;justify-self:start;max-width:320px}
 .note-step{display:flex;flex:none;align-items:baseline;gap:8px;font-family:var(--f-display);white-space:nowrap}
 .note-step b{font-size:70px;line-height:1;font-weight:400;color:var(--text)}
-.note-step span{font-size:20px;color:var(--text-3)}
+.note-step span{margin-right:auto;font-size:20px;color:var(--text-3)}
 /* le jour de la scène : une étiquette au bout du numéro, sous lui dans le bandeau du Cockpit et de l'Atelier. Elle s'allume quand ce jour
    n'est plus celui de l'écran d'avant : six jours passent entre le Cockpit et l'Atelier, un de plus avant la restitution */
 .note-day{flex:none;padding:3px 0;border-radius:9px;font:500 12px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}
 .note-day.is-new{padding:3px 9px;background:var(--surface-3);color:var(--text)}
-.note-step .note-day{margin-left:auto}
+/* au bout de la ligne du numéro ; sur deux lignes plutôt que d'élargir une colonne étroite (fenêtre de 900 à 1000 px) */
+.note-step .note-day{flex:0 1 auto;text-align:right;white-space:normal}
 /* la mention : dans la barre en grand, au bout de « Ce que ça change » quand la barre n'est pas là, en tête de la fiche */
 .flag-s{font:400 11.500px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}
 .note-b .flag-s{display:none}
@@ -643,6 +644,7 @@ svg{display:block}
 #app[data-size="m"] .note-b{position:relative}
 #app[data-size="m"] .note-b .flag-s{display:block;position:absolute;right:0;top:0}
 #app[data-size="m"] .player[data-kind="phone"] .note-b .flag-s{top:14px}
+@media (max-width:659px){#app[data-size="m"] .player[data-kind="phone"] .note-b .flag-s{position:static}} /* colonne trop étroite pour les deux : la mention suit le texte */
 /* notes posées sur l'ambiance, plus claire à cette taille : « / 07 », le produit et « Hypothèse de goulot » passent en --text-2 */
 #app[data-size="m"] #note-of,#app[data-size="m"] #note-product,#app[data-size="m"] .note-a .note-k{color:var(--text-2)}
 /* téléphone : l'écran à gauche, les notes à droite en une colonne qui défile si elle dépasse, le bord fondu pour le dire */
@@ -663,6 +665,8 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="phone"] .note-kline{gap:6px 8px}
 #app[data-size="m"] .player[data-kind="phone"] .note-step b{font-size:56px}
 #app[data-size="m"] .player[data-kind="phone"] .note-step span{font-size:17px}
+#app[data-size="m"] .player[data-kind="phone"] .note-step{flex-wrap:wrap;gap:4px 8px} /* colonne de moins de 215 px (fenêtre de 600 à 650 px) : le jour passe dessous */
+#app[data-size="m"] .player[data-kind="phone"] .note-day{font-size:13px}
 #app[data-size="m"] .player[data-kind="phone"] .note-title{font-size:23px}
 #app[data-size="m"] .player[data-kind="phone"] .note-v{font-size:14px}
 #app[data-size="m"] .player[data-kind="phone"] .note-b .note-v{font-size:16.500px}
