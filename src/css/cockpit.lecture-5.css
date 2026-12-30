@@ -218,6 +218,7 @@
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.ck-cell{grid-template:repeat(2,minmax(30px,auto))/repeat(3,minmax(0,1fr))}
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.is-moved{grid-template-rows:minmax(30px,auto)}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3}
+.player.is-read[data-read="s"] .ck-eve br{display:none}
 .player.is-read[data-read="s"] .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:2/1/auto/-1}
 
 /* petits téléphones : les demi-journées de l'équipe l'une sous l'autre ; à 320 px, la ligne du jour et les trois dates au plus juste */

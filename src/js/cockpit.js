@@ -1349,21 +1349,22 @@
     let F = fil(), week = weekOf(F);
     const lane = (i) => {
       const l = lanes(i);
-      const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
+      const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + tight(x[1]) + '</span></li>');
       /* Le dépôt de la 911, le jour choisi dans Devis Express */
       if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S, ' + caller().name + ' : dépôt à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
       return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
 
-    /* Dans une précision, « X5 M » et « à 11 h 00 » restent entiers : elle passe à la ligne en mode lecture */
-    const tight = (s) => t(s).replace(/([^,;:]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N);
+    /* En mode lecture, les cases et la proposition passent à la ligne : « cabine 1 », « à 11 h 00 », « X5 M », « Range Rover » et
+       « 6 restitutions » restent entiers. Ailleurs, rien ne change : l'espace insécable n'a pas tout à fait la chasse de l'espace */
+    const tight = (s) => !reading() ? t(s) : t(s).replace(/([^,;:·]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N).replace(/\b(Range|RS6|F8|\d) (?=[A-Z]|restitution)/g, '$1' + N);
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
       const x = s.split('@'), p = x[0].split('|');
-      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' +
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + tight(p[0]) + '</span>' +
         (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + (x[1] ? '<small class="ck-b-d">' + tight(x[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
@@ -1493,7 +1494,7 @@
           }
         } else {
           e.slot.classList.remove('is-open');
-          e.slot.innerHTML = 'Soir<br>fermé';
+          e.slot.innerHTML = 'Soir<br> fermé';   // l'espace sert au téléphone, où les deux mots tiennent sur une ligne
           e.over.style.transform = '';
           /* Sans décision : le véhicule n'a pas de passage, en rouge. Décision prise : il est reporté, l'alerte redevient neutre. */
           e.over.className = 'ck-b ' + (v ? 'ck-b--gone' : 'ck-b--over');
@@ -1524,9 +1525,9 @@
       sug.classList.toggle('is-done', !!v);
       $('use', sug).setAttribute('href', '#i-' + T[4]);
       $('#ck-sug-t').innerHTML = v === 'soir'
-        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
-        : v ? '<b>' + t('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
-        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
+        ? '<b>' + tight(THU_ASK + '.') + '</b> ' + tight("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
+        : v ? '<b>' + tight('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + tight('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + tight('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + tight("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
       btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
