@@ -1680,6 +1680,10 @@ svg{display:block}
 .ck-b{display:flex;align-items:center;gap:3px;min-width:0;padding:0 5px;border-radius:7px;background:var(--ck-ghost);font-size:11px;line-height:1;white-space:nowrap;overflow:hidden}
 .ck-b small{font-size:11px;letter-spacing:-.01em;color:var(--text-2)}
 .ck-b .i{width:11px;height:11px;stroke-width:2.200;flex:none}
+.player:not(.is-read) .ck-b-d{display:none}
+.player.is-read .ck-b:has(>.ck-b-d){align-content:center}
+.ck-b-d{text-wrap:pretty}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .ck-tip{display:none}
 .ck-b--full{grid-row:1/3;flex-wrap:wrap;align-content:center;row-gap:3px}
 .ck-b--hot{background:var(--text);color:var(--bg);font-weight:600}
 .ck-b--hot small{color:inherit;opacity:.7}
@@ -1703,7 +1707,7 @@ svg{display:block}
 .ck-plan.is-eve .ck-b--ask{display:flex}
 .ck-lane-l{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 9px;border-radius:10px;background:var(--surface);font-size:12.500px;font-weight:600;line-height:1.3}
 .ck-lane-l small{font-size:11px;font-weight:400;color:var(--text-2)}
-.ck-plan-n{display:flex;align-items:flex-start;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;font-weight:400;line-height:1.250;color:var(--text-2)}
+.ck-plan-n{display:flex;align-items:flex-start;gap:5px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:11px;font-weight:400;line-height:1.250;color:var(--text-2)}
 .ck-plan-n .i{width:12px;height:12px;flex:none;margin-top:1px}
 .ck-plan-n span{text-wrap:balance}
 .ck-lane{display:flex;flex-direction:column;gap:3px;min-width:0;padding:5px 8px;border-radius:10px;background:var(--surface);font-size:11px;line-height:1.3;color:var(--text-2)}
@@ -5545,7 +5549,7 @@ svg{display:block}
       </header>
       <div class="ck-kpis ck-kpis--4">
         <article class="ck-kpi rise" style="--i:0"><span class="ck-kpi-l">Devis en attente de réponse<svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><b class="ck-kpi-v" data-count="38">38</b><span class="ck-kpi-s"><span data-only="direction">129&nbsp;700&nbsp;€ en jeu</span><span class="ck-fin-m" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Montant en jeu&nbsp;: vue direction</span></span></article>
-        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Réponse à une demande en ligne<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span tabindex="0" data-tv="1&nbsp;h&nbsp;52" data-tl="Demandes en ligne (Devis Express), 13&nbsp;% des devis. Tous canaux&nbsp;: 1,2&nbsp;j, comme dans Goulots">1&nbsp;h&nbsp;52</span></b><span class="ck-kpi-s">WhatsApp, e-mail, <span class="ck-nb">téléphone&nbsp;: <b>1,4&nbsp;j</b></span></span></article>
+        <article class="ck-kpi rise" style="--i:1"><span class="ck-kpi-l">Fourchette en ligne confirmée<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><b class="ck-kpi-v"><span tabindex="0" data-tv="1&nbsp;h&nbsp;52 pour confirmer la fourchette" data-tl="Affichée en 3&nbsp;minutes, puis confirmée par l'atelier. Le site pèse 13&nbsp;% des devis&nbsp;; tous canaux&nbsp;: 1,2&nbsp;j, comme dans Goulots">1&nbsp;h&nbsp;52</span></b><span class="ck-kpi-s">WhatsApp, e-mail, <span class="ck-nb">téléphone&nbsp;: <b>1,4&nbsp;j</b></span></span></article>
         <article class="ck-kpi rise" style="--i:2"><span class="ck-kpi-l">Devis transformés<svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b class="ck-kpi-v"><span data-count="41">41</span>&nbsp;%</b><span class="ck-st ck-st--ok"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg>+3&nbsp;points sur novembre</span></article>
         <article class="ck-kpi rise" style="--i:3"><span class="ck-kpi-l">Devis relancés<svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span><b class="ck-kpi-v" data-count="96">96</b><span class="ck-kpi-s">ce mois-ci, sans action de l'équipe</span></article>
       </div>
@@ -7827,10 +7831,11 @@ svg{display:block}
       const b = e.target.closest(sel);
       if (!b || !e.detail) return;
       const g = group ? b.closest(group) : b;
-      if (g === last && Date.now() - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
-      at = Date.now(); last = g;
+      if (g === last && e.timeStamp - at < 500) { e.preventDefault(); e.stopPropagation(); return; }
+      at = e.timeStamp; last = g;
     }, true);
   }
+  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
 
   function count(el, to, o) {
     o = o || {};
@@ -7927,6 +7932,7 @@ svg{display:block}
   });
   function overlay(step, veil, panel) {
     let opener = null;
+    let now = null, last = null;
 
     const fit = () => {
       ['top', 'bottom', 'max-height'].forEach((p) => panel.style.removeProperty(p));
@@ -7947,7 +7953,7 @@ svg{display:block}
       fit: fit,
       isOpen: () => !panel.hidden,
       open: (html, from) => {
-        opener = from || null;
+        opener = from || null; last = now;
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         fit();
@@ -7956,12 +7962,20 @@ svg{display:block}
       },
       close: (quiet) => {
         if (panel.hidden) return;
+        last = now;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         const back = typeof opener === 'function' ? opener() : opener;
         if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
         opener = null;
       },
     };
+
+    const root = screen(step);
+    root.addEventListener('mousedown', (e) => { if (twice(e, last)) e.preventDefault(); }, true);
+    root.addEventListener('click', (e) => {
+      if (twice(e, last)) { e.preventDefault(); e.stopPropagation(); return; }
+      now = e.detail ? { at: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+    }, true);
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });
 
@@ -8159,7 +8173,7 @@ svg{display:block}
       slot: ['Accord à recueillir', THU_ASK + '. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.', THU_SENT, 'n', 'send'],
       shift: ['Clients prévenus', 'G63 rendue mardi 22, MC20 mercredi 23. M. Ruiz et M. Darmon ont leur nouvelle date.', 'G63 reportée à mardi 22, MC20 à mercredi 23. M. Ruiz et M. Darmon sont prévenus par SMS.'],
       invite: ['Invitation envoyée', "M. Delacroix reçoit trois créneaux pour venir voir et toucher les films à l'atelier.", 'Invitation envoyée à M. Delacroix : trois créneaux pour venir voir les films.'],
-      call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 9 h 30, fiche du devis ouverte.', 'Appel planifié à 9 h 30 pour Sarah D.'],
+      call: ['Appel confié', 'Sarah D. appelle M. Delacroix à 10 h, fiche du devis ouverte.', 'Appel planifié à 10 h pour Sarah D.'],
       sign: ['Contrat signé', 'LuxDrive Location reçoit ses accès au portail et sa grille de tarifs.', 'Contrat signé. LuxDrive Location reçoit ses accès.'],
       relay: ['Transmis à la direction', 'Mathieu reçoit le contrat LuxDrive à signer, avec la grille de tarifs.', 'Contrat transmis à Mathieu pour signature.'],
     };
@@ -8279,7 +8293,7 @@ svg{display:block}
       cars: [
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
-        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
+        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, 26, 2, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
         [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'LM', 'J-6', 'ok', 'lun. 21', '', 1243],
         [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
@@ -8335,11 +8349,11 @@ svg{display:block}
   const MOVED = {
     1235: {
       soir: ['J-3', 'warn', 'ven. 18', "À risque tant qu'aucun peintre n'a répondu : passage du soir proposé jeudi, de 18 h à 21 h 30."],
-      report: ['J-7', 'ok', 'mar. 22', 'Reportée à mardi 22, M. Ruiz a sa nouvelle date : cabine lundi matin, remontage lundi après-midi.'],
+      report: ['J-7', 'ok', 'mar. 22', 'Restitution reportée à mardi 22 : M. Ruiz a sa nouvelle date. Cabine lundi matin, remontage lundi après-midi.'],
     },
     1238: {
-      soir: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
-      report: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      soir: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      report: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
     },
   };
   const live = (c) => {
@@ -8375,7 +8389,7 @@ svg{display:block}
         '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       band.innerHTML = [
         ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, rénovation des jantes, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
-        ['clock', 'Sur place, pas commencés', st.wait, here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
+        ['clock', 'Sur place, pas commencés', st.wait, 'la 1re ' + here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
         ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
         ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
         ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
@@ -8451,7 +8465,7 @@ svg{display:block}
       if (S && S[0] === 'wait') return 'pas commencé';
       const what = c[9] ? 'bloqué' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'prête à rendre'
         : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
-        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
+        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
     }
     function sheet(c, from) {
@@ -8547,7 +8561,7 @@ svg{display:block}
 
     const WAITS = [
       { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
-      { k: 'Sur place', name: 'Attente sur place', why: 'Arrivée sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Arrivée', name: "Attente à l'arrivée", why: 'Dépôt sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
       { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", mesure: 1.1, lever: 'Passages mieux répartis', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', mesure: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
       { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
@@ -8679,7 +8693,7 @@ svg{display:block}
           '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
-            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 9 h 30') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 9 h 30' : 'sur rendez-vous') + '</span></div>'
+            ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 10 h') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 10 h' : 'sur rendez-vous') + '</span></div>'
             : '<div class="ck-seq" title="Relances J+1, J+3, J+6">' + dots(q[6] + (sent ? 1 : 0)) + '<span>' + t(sent ? "à l'instant" : q[7]) + '</span></div>') + '</div>' +
           (lead ? '<button type="button" class="btn ck-btn btn--primary" data-lead>Ouvrir' + ico('arrow-r') + '</button>'
             : rdv ? btn('data-invite', 'calendar', 'Inviter', 'Invité') : btn('data-nudge', 'send', 'Relancer', 'Envoyée')) + '</div>';
@@ -8763,18 +8777,18 @@ svg{display:block}
       ['Cabine 2', 'Peinture', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
       ['Marbre', 'Redressage', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre'], 'fine'],
       ['Thomas R.', 'Carrossier', 'TR'],
-      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
+      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/Urus|démontage', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
       ['Mehdi K.', 'Préparateur peinture', 'MK'],
       ['Sofiane A.', 'Peintre, cabine du jour', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre, cabine du jour', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
-      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@Examen de la DB11 pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@Roma toute la journée ; en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS|remontage', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
-      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', "=Purosangue, DBX|application@Purosangue le matin, DBX l'après-midi ; BMW M4, lavage essentiel", 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
-      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@Range Rover Sport, décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@Range Rover Sport, finitions/-Repos']],
-      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@Dépôts : DB11 à 9 h 00, BMW M3, Urus, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@Dépôts : Range Rover Velar à 9 h 30, Porsche Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
+      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@DB11, examen pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS, Vantage|remontage@Vantage, contrôle avant 17 h', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
+      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', '=Purosangue, DBX|application@une par demi-journée ; BMW M4, lavage essentiel', 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
+      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@finitions/-Repos']],
+      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@dépôts : DB11 et BMW M3 à 9 h 00, Urus à 10 h 00, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@dépôts : Velar à 9 h 30, Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
 
     const BASE = {
-      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
+      TR: [['BMW M3|démontage', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
       MK: [['Roma', 'Bentayga'], ['911 Turbo S', 'Model S'], ['~MC20|accord client', 'RS Q8'], ['G63', 'MC20'], ['Range Rover', 'BMW M3'], ['-Libre', '-Repos']],
     };
 
@@ -8861,13 +8875,15 @@ svg{display:block}
       if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S, ' + caller().name + ' : dépôt à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
       return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
+    const tight = (s) => t(s).replace(/([^,;:]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N);
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
       const x = s.split('@'), p = x[0].split('|');
-      return '<span class="ck-b' + cls + '"' + (x[1] ? ' title="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' +
+        (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + (x[1] ? '<small class="ck-b-d">' + tight(x[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
 
@@ -8875,6 +8891,7 @@ svg{display:block}
     const span = () => $$('.ck-day', plan).filter((d) => d.offsetWidth).length || 1;
     function win(want) {
       plan.dataset.de = de;
+      $$('.ck-b[data-tv]', plan).forEach((b) => { b.tabIndex = reading() ? -1 : 0; });
       if (!reading() || !here(5)) {
         if (strip && !reading()) { strip.remove(); strip = null; }
         return;
@@ -8921,10 +8938,12 @@ svg{display:block}
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
+
       h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
-        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
+        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler avec vous. Seuls les remontages longs ont une case.') + '</span></span></div>' +
         DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i) + '</div>').join('');
       plan.innerHTML = h;
+      names(plan);
       eves = $$('[data-eve]', plan).map((cell) => {
         const slot = document.createElement('div'), over = document.createElement('span');
         slot.className = 'ck-eve';
@@ -9174,10 +9193,8 @@ svg{display:block}
         const faits = Object.assign({}, ck().faits);
         delete faits['compte|' + key + '|+' + name];
         set({ invite: { key: key, row: row }, faits: faits });
-        $('#ck-modal-6').innerHTML = '<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
-          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>';
-        const x = $('[data-close]', $('#ck-modal-6'));
-        if (x) x.focus({ preventScroll: true });
+        ov.open('<div class="ck-modal-ok">' + state('ok', 'Invitation envoyée') + '<h2 class="ck-dr-t">' + esc(name) + '</h2><p>' + t(v.ok) + '</p>' +
+          '<button type="button" class="btn ck-btn btn--primary" data-close>Fermer</button></div>', $('#ck-invite'));
         return;
       }
       const go = e.target.closest('[data-op-go]');
