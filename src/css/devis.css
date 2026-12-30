@@ -106,8 +106,6 @@
 .dv-idcard{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r-xl);box-shadow:var(--rim),var(--shadow);transition:opacity .45s ease,transform .45s var(--ease)}
 /* silhouette au trait, sans teinte : un rendu à l'écran n'est jamais fidèle à la peinture réelle */
 .dv-car-line{color:rgba(0,0,0,.74)}
-/* petit téléphone (360 × 640, 375 × 667) : la silhouette s'efface pour que la mise en circulation, la génération et la teinte proposée restent sous les yeux */
-@media (max-height:680px){#app[data-size="n"] .dv-s2 .dv-studio{display:none}}
 .dv-id-main{display:flex;flex-direction:column}
 .dv-id-name{font:400 25px/1.2 var(--f-display)}
 /* fiche : mise en circulation et génération mises en avant (l'année exacte manque aux outils gratuits), la valeur au-dessus de son libellé */
@@ -168,16 +166,6 @@
 .dv-pick .i{display:none;width:15px;height:15px;stroke-width:2.200}
 .dv-pick.on,.dv-day.on,.dv-slot.on,.dv-civ-b.on{border-color:transparent;background:var(--cta-fill);color:var(--on-cta);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(0,0,0,.6)}
 .dv-pick.on .i{display:block}
-
-/* petit téléphone (360 × 640, 375 × 667) : schéma resserré, les deux rangées « Type de dégât » restent au-dessus du bouton */
-@media (max-height:680px){
-  #app[data-size="n"] .dv-s3 .m-body{gap:12px}
-  #app[data-size="n"] .dv-s3 .dv-zones{gap:10px;padding:10px}
-  #app[data-size="n"] .dv-s3 .dv-zmap{padding-top:13px;padding-bottom:13px}
-  /* « Côté gauche » et « Côté droit » se rapprochent du bord pour ne pas toucher les rétroviseurs */
-  #app[data-size="n"] .dv-s3 .dv-zdir--t{top:4px}
-  #app[data-size="n"] .dv-s3 .dv-zdir--b{bottom:4px}
-}
 
 /* ---------- 4 · photos guidées ---------- */
 /* Le viseur n'affiche aucun faux flux d'appareil : c'est un emplacement de photo qui se dit tel (trait pointillé,
@@ -373,3 +361,224 @@
 .dv-todo strong{font-weight:600;text-wrap:balance} /* à 360 px de large, un intitulé qui passe sur deux lignes se coupe en deux moitiés, pas en laissant un mot seul */
 .dv-todo span{color:var(--text-2);font-size:12.500px}
 .dv-s6 .m-title{margin-bottom:-4px}
+
+/* =============================================================================
+   PETITES HAUTEURS · pliable et téléphones (tailles n et m du lecteur)
+   Le téléphone y est à taille réelle, sur un écran moins haut que les 716 px pour lesquels les gabarits sont dessinés :
+   440 × 480 sur le pliable couché, 390 × 620 sur le pliable debout, 360 × 561 sur un petit téléphone, 390 × 681 sur un téléphone courant.
+   L'écran devient un conteneur nommé dv ; chaque palier se décide sur sa hauteur à lui, pas sur celle de la fenêtre :
+     moins de 716 px   un rien trop court : on rend les quelques pixels que le fondu mangeait, rien d'autre ne bouge
+     670 px au plus    serré : rythme vertical resserré, l'image à gauche et les faits à droite
+     590 px au plus    petit téléphone : ce qui se dit deux fois ne prend plus de ligne
+     590 px au plus et 420 px de large au moins   couché : rangées et deux colonnes, les deux boutons du pied côte à côte
+   En taille w (ordinateur) le conteneur n'existe pas : aucune des règles qui suivent n'y vaut.
+   ============================================================================= */
+:where(#app:not([data-size="w"])) .screen[data-product="devis"]{container:dv/size}
+
+/* ---------- 44 px au moins sous le doigt : la zone sensible déborde du dessin, qui ne bouge pas ---------- */
+@container dv (min-height:1px){
+  .back,.dv-iconbtn,.dv-pick,.dv-slot,#dv-replate,#dv-ppf-go,.dv-zlist button{position:relative}
+  .back::after,.dv-iconbtn::after,.dv-cam-redo::after,.dv-pick::after,.dv-slot::after,#dv-replate::after,#dv-ppf-go::after,.dv-zlist button::after,.dv-s6 .switch::before{content:"";position:absolute;border-radius:inherit}
+  .back::after,.dv-iconbtn::after{inset:-4px}
+  .dv-cam-redo::after{inset:-8px -5px}
+  .dv-pick::after{inset:-3px 0}
+  .dv-slot::after{inset:-2px 0}
+  #dv-replate::after,#dv-ppf-go::after{inset:-5px 0}
+  .dv-s6 .switch::before{inset:-8px -4px}
+  .dv-zlist button::after{inset:-10px -4px -10px -16px}
+}
+
+/* ---------- un rien trop court (téléphone courant, 390 × 681) ---------- */
+@container dv (max-height:715px){
+  .dv-s2 .m-body{gap:11px;padding-bottom:10px}
+  .dv-s5 .m-body{gap:9px;padding-bottom:12px}
+  .dv-price-in{gap:5px;padding:12px 16px 13px}
+  .dv-sum{gap:8px;padding:10px 14px 11px}
+  .dv-visit{padding:8px 14px 9px}
+  .dv-detail summary{padding:12px 14px}
+}
+
+/* ---------- serré ---------- */
+@container dv (max-height:670px){
+  /* rien sous 12 px, 11 px pour un surtitre */
+  .dv-stepn,.dv-zdir{font-size:11px}
+  .dv-spec dt,.dv-cam-cap b,.dv-thumb-l,.dv-mini-n,.dv-sum-list .dv-num,.dv-day,.dv-field>span,.dv-ppf-slot,.dv-ticket-car p,.dv-ticket-opts .chip,.dv-ticket .plate--s{font-size:12px}
+
+  .m-top{min-height:50px;padding-top:6px;padding-bottom:6px}
+  .m-cta{padding-top:8px;padding-bottom:12px}
+  .m-cta .btn--lg{height:52px}
+  .m-body{gap:12px;padding-top:2px;padding-bottom:12px}
+  .m-title{font-size:25px;line-height:1.2}
+  .m-lead{font-size:14px;line-height:1.4}
+  .dv-head{gap:2px}
+  /* fondu plus court : ce qui dépasse se lit comme une carte coupée, pas comme une carte pâle */
+  .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:22px}
+
+  /* 1 · le titre tient sur une ligne, les trois modes de vente se lisent en entier */
+  .dv-headline{gap:3px}
+  .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
+  .dv-modes{gap:8px}
+  .dv-mode{padding:10px 14px 11px}
+  .dv-mode-s{text-wrap:pretty}
+  .dv-addr{padding:10px 14px}
+  #dv-ppf-go{height:44px}
+
+  /* 2 · la silhouette à gauche, le modèle à droite ; les faits et la teinte dessous. La cabine prend la hauteur qui reste */
+  .dv-platebox{gap:8px}
+  .dv-plate{height:56px}
+  .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
+  .dv-idcard>.dv-studio{width:min(156px,40cqw);height:clamp(74px,calc(100cqh - 500px),124px);aspect-ratio:auto}
+  .dv-studio-car{left:7%;width:86%}
+  .dv-specs,.dv-paint{grid-column:1/-1}
+  .dv-s2 .m-cta{gap:2px;padding-bottom:6px}
+  #dv-replate{height:44px}
+
+  /* 3 · les quatre types de dégât sur deux rangées régulières, à hauteur de doigt */
+  .dv-zones{gap:8px;padding:10px}
+  .dv-zmap{padding:16px 20px}
+  .dv-zdir--t{top:3px}
+  .dv-zdir--b{bottom:3px}
+  .dv-zsel{gap:6px}
+  .dv-zlist{gap:12px 6px}
+  .dv-types{gap:6px}
+  .dv-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+  .dv-pick{justify-content:center;height:44px}
+
+  /* 4 · la phrase tient sur une ligne, même à 360 px de large ; le viseur prend la hauteur qui reste */
+  .dv-s4 .m-lead{font-size:min(14px,3.640cqw)}
+  .dv-cam{aspect-ratio:auto;height:clamp(200px,calc(100cqh - 344px),280px)}
+
+  /* 5 · la fourchette, tout le résumé et les deux cartes qui le suivent tiennent sur le pliable debout */
+  .dv-s5 .m-body{gap:8px;padding-bottom:8px}
+  .dv-price-in{gap:3px;padding:9px 16px 10px}
+  .dv-range{font-size:34px}
+  .dv-sum{gap:6px;padding:8px 14px 9px}
+  .dv-sum-paint{padding-top:7px}
+  .dv-sum-list{gap:7px}
+  .dv-visit{padding:6px 14px 7px}
+
+  /* 6 */
+  .dv-s6 .m-body{gap:10px}
+  .dv-when{gap:7px}
+  .dv-day{padding:4px 0 5px}
+  .dv-slot{height:44px}
+  .dv-etabox{gap:5px;padding:11px 16px 12px}
+
+  /* 7 · le délai et le lieu sur une même rangée quand la largeur le permet */
+  .dv-s7 .m-body{gap:11px}
+  .dv-tick{width:44px;height:44px}
+  .dv-ticket-top{padding:10px 16px 9px}
+  .dv-ticket-body{flex-flow:row wrap;align-items:center;gap:7px 8px;padding:3px 16px 10px}
+  .dv-ticket-rows{flex:1 0 100%}
+  .dv-ticket-rows div{padding:4px 0 5px}
+  .dv-ticket-cd{flex:none;padding:6px 11px}
+}
+
+/* ---------- petit téléphone ---------- */
+@container dv (max-height:590px){
+  /* 3 · le nombre de zones se lit déjà sur le bouton et dans les pastilles : il ne reste que pour les lecteurs d'écran */
+  .dv-zcount{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .dv-s3 .m-body{gap:9px;padding-bottom:4px}
+  .dv-zones{gap:7px;padding:8px}
+  .dv-zmap{padding:14px 20px}
+  .dv-zdir--t{top:2px}
+  .dv-zdir--b{bottom:2px}
+  .dv-zsel{padding-bottom:0}
+  .dv-types{gap:5px}
+  /* les repères s'écartent des rétroviseurs */
+  .dv-zdir--t,.dv-zdir--b{left:47%}
+
+  /* 5 · la carte « Vous préférez montrer la voiture ? » est franchement coupée : le détail du chiffrage suit */
+  .dv-s5 .m-body{gap:11px}
+
+  /* 7 · « Et maintenant ? » reste au-dessus du fondu, la première étape s'annonce */
+  .dv-s7 .m-body{gap:9px}
+  .dv-tick{width:42px;height:42px}
+  .dv-ticket-rows div{padding:3px 0 4px}
+  .dv-after{gap:7px}
+}
+
+/* ---------- couché ---------- */
+@container dv (max-height:590px) and (min-width:420px){
+  .m-top{min-height:46px;padding-top:4px;padding-bottom:4px}
+  .m-cta{flex-direction:row-reverse;padding-top:6px;padding-bottom:10px}
+  .m-cta .btn--lg{height:48px}
+  .m-body{gap:9px;padding-bottom:8px}
+  .m-title{font-size:24px}
+
+  /* 1 · chaque mode sur deux lignes, l'adresse dessous : tout le site tient sur l'écran */
+  .dv-site .m-body{gap:7px;padding-bottom:6px}
+  .dv-modes{gap:6px}
+  .dv-mode{gap:10px;padding:5px 12px 7px}
+  .dv-mode .ico{width:32px;height:32px}
+  .dv-mode-main{gap:1px}
+  .dv-mode-s{font-size:12.500px}
+  .dv-addr{gap:8px;padding:7px 12px 8px;font-size:12px;line-height:1.4}
+
+  /* 2 · la plaque et son état sur une rangée, puis la fiche */
+  .dv-platebox{flex-direction:row;gap:14px}
+  .dv-plate{flex:1;height:48px}
+  .dv-plate-band{width:24px}
+  .dv-plate-txt{font-size:25px}
+  .dv-plate-state{flex:none}
+  .dv-idcard>.dv-studio{width:156px;height:clamp(80px,calc(100cqh - 400px),124px)}
+  .dv-paint p>span{text-wrap:balance}
+  .dv-s2 .m-cta{gap:8px;padding-bottom:10px}
+  #dv-replate{width:auto;height:48px;flex:none}
+
+  /* 3 · le schéma garde 300 px de long (en dessous, une zone passe sous 44 px) ; les quatre types sur une seule rangée, la note à côté du surtitre */
+  .dv-s3 .m-body{gap:7px}
+  .dv-zones{gap:6px;padding:7px}
+  .dv-zmap{padding:12px 43px}
+  .dv-zdir--l{left:12px}
+  .dv-zdir--r{right:12px}
+  .dv-types{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px}
+  .dv-chips{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .dv-pick{padding:0 5px;border-radius:var(--r-m);font-size:12.500px;line-height:1.15;text-align:center;white-space:normal}
+  .dv-pick.on .i{display:none}
+
+  /* 4 · le viseur à gauche, les quatre prises en colonne à droite */
+  .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-content:start;gap:9px 14px}
+  .dv-s4 .dv-head,.dv-phstate{grid-column:1/-1}
+  .dv-cam{height:clamp(200px,calc(100cqh - 244px),300px)}
+  .dv-cam-what{top:60%}
+  .dv-thumbs{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}
+  .dv-thumb{flex-direction:row;align-items:center;gap:9px;min-height:48px}
+  .dv-thumb-img{flex:none;width:64px}
+  .dv-shutter{top:auto;right:14px;bottom:14px;margin:0}
+
+  /* 5 · le schéma à gauche ; à droite, les éléments à reprendre sous leur titre */
+  .dv-s5 .m-body{gap:12px}
+  .dv-price-in{gap:5px;padding:12px 16px 13px}
+  .dv-range{font-size:36px}
+  .dv-sum{display:grid;grid-template-columns:156px minmax(0,1fr);gap:3px 14px}
+  .dv-sum-top{display:contents}
+  .dv-mini{grid-row:1/3;align-self:center;width:auto}
+  .dv-sum-title{align-self:end}
+  .dv-sum-list{gap:5px}
+  .dv-sum-paint,.dv-sum .dv-refnote{grid-column:1/-1}
+  .dv-sum-paint{margin-top:5px;padding-top:7px}
+
+  /* 6 · le créneau à gauche, la date qu'il donne à droite */
+  .dv-s6 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 152px;align-content:start;gap:13px 12px}
+  .dv-s6 .m-title,.dv-pay,.dv-id,.dv-optsbox{grid-column:1/-1}
+  .dv-when{gap:10px}
+  .dv-when .dv-place{font-size:12.500px}
+  .dv-days,.dv-slots{gap:4px}
+  .dv-day{padding:7px 0 8px}
+  .dv-slot{height:46px;font-size:13.500px}
+  .dv-etabox{padding:13px 11px 13px 12px}
+  .dv-etabox .eyebrow{letter-spacing:.03em;white-space:nowrap}
+  .dv-out b{font-size:21px;white-space:normal}
+  .dv-out span{font-size:13.500px}
+  .dv-ready{margin-top:auto;font-size:12.500px;text-wrap:balance}
+  .dv-ready .i{display:none}
+
+  /* 7 · les faits du dossier deux par deux, les deux boutons côte à côte */
+  .dv-ticket-rows{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:0 16px}
+  .dv-ticket-rows div{flex-direction:column;gap:0;padding:4px 0 5px}
+  .dv-ticket-rows div+div{border-top:0}
+  .dv-ticket-rows div:nth-child(n+3){border-top:1px solid var(--line)}
+  .dv-ticket-rows dd{text-align:left}
+  .dv-s7 .m-cta .btn--ghost{width:136px;height:48px;flex:none;padding:0 10px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
+}
