@@ -150,6 +150,27 @@
   .player.is-read:not([data-read="s"]) .ck-board{margin-top:-2px}
 }
 
+/* ---------- s : le mur vu de loin (.ck-map, créé par cockpit.js) ----------
+   Une colonne par étape, un trait par véhicule à la couleur de son état, un trait éteint par place libre : le goulot dépasse
+   ses voisines, rouge, et se nomme au-dessus d'elles. Un appui mène à la bande de l'étape. */
+.player.is-read .ck-map{display:none}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0;border-radius:0;background:none}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button{position:relative;display:flex;flex-direction:column-reverse;gap:2px;height:auto;padding:5px 4px 4px;border-radius:9px;color:var(--text-2)}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button b{margin:3px 0 0;font:600 12px/14px var(--f-ui);color:inherit;text-align:center;transition:opacity .2s}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button:is(:hover,:active):not(:disabled){background:color-mix(in srgb,var(--text) 8%,transparent)}
+.player.is-read[data-read="s"] .ck-map i{height:5px;border-radius:2px;background:color-mix(in srgb,var(--text) 11%,transparent);transition:opacity .2s}
+.player.is-read[data-read="s"] .ck-map .is-ok{background:color-mix(in srgb,var(--text) 42%,transparent)}
+.player.is-read[data-read="s"] .ck-map .is-warn{background:var(--warn)}
+.player.is-read[data-read="s"] .ck-map .is-bad{background:var(--bad-fill)}
+.player.is-read[data-read="s"] .ck-map u{height:1px;margin:1px -4px;background:var(--bad-fill)}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map .is-jam{background:color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill);color:var(--text)}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map .is-jam:is(:hover,:active):not(:disabled){background:color-mix(in srgb,var(--bad-fill) 38%,transparent)}
+.player.is-read[data-read="s"] .ck-map .is-jam>span{position:absolute;top:0;right:calc(100% + 7px);display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+/* le filtre y éteint ce qu'il retire des bandes */
+.player.is-read[data-read="s"] .ck-map .is-dim{opacity:.3}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map button:disabled b{opacity:.5}
+@media (max-width:343px){.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-map{margin:0 calc(-1*var(--ck-g))}}   /* huit cibles de 40 px prennent toute la largeur */
+
 /* ---------- s : une bande par étape ---------- */
 .player.is-read[data-read="s"] .ck-board{display:flex;flex-direction:column;gap:14px}
 .player.is-read[data-read="s"] .ck-colm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
