@@ -832,12 +832,14 @@
   safe('fiche, mode lecture', () => {
     const el = scr(4), list = $('.at-steps-p', el), now4 = $('#at-now', el), go = $('#at-go', el);
     const head = $('.at-head', el), prog = $('.at-prog-l', el), next = $('#at-next', el), facts = $('.at-now-f', el);
-    /* la pose du panneau, dite par la feuille : bas ou cote (il reste en vue), carte (il défile avec la page) ; pied : l'attente et l'heure au pied de la fiche */
+    /* la pose du panneau, dite par la feuille : bas ou cote (il reste en vue), carte (il défile avec la page) ;
+       pied : l'attente et l'heure au pied de la fiche ; suite : « Ensuite » reste dans le panneau */
     const pose = (mot) => !!readVp() && getComputedStyle(now4).getPropertyValue('--at-pose').split(' ').includes(mot);
     let last = 0, endAt = 0, wide = 0;
     const place = () => {
-      const read = !!readVp(), foot = pose('pied');
-      if (read !== list.contains(prog)) { if (read) { list.prepend(prog); $('#at-steps', el).after(next); } else go.after(prog, next); }
+      const read = !!readVp(), foot = pose('pied'), end = read && !pose('suite');
+      if (read !== list.contains(prog)) { if (read) list.prepend(prog); else go.after(prog); }
+      if (end !== list.contains(next)) (end ? $('#at-steps', el) : read ? go : prog).after(next);
       if (foot !== list.contains(facts)) (foot ? list : now4).append(facts);
     };
     /* la fiche suit : la ligne de l'étape en cours, et la suivante si les deux tiennent, reviennent dans la partie visible.
