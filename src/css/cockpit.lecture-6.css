@@ -1,6 +1,32 @@
 /* =============================================================================
    COCKPIT · MODE LECTURE · 6 · Comptes : les ouvertures, marche par marche.
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
+
+   Les blocs
+     tête        sur-titre, titre, « Clients pros » ou « Garages partenaires » (#ck-acc-seg), l'invitation (#ck-invite)
+     chiffres    #ck-acc-kpis : quatre tuiles ; la deuxième, les ouvertures en cours, est le chiffre de l'écran
+     marches     #ck-acc-steps : six marches (.ck-stp), une seule bloque (.is-jam) ; .ck-stp-note dit laquelle et pourquoi
+     comptes     #ck-acc-open : huit lignes (.ck-op), neuf après une invitation ; depuis quand (.ck-eta), l'action, qui la fait
+     semaines    #ck-acc-chart : seize semaines et leur objectif, redessinées à la largeur de la carte (cockpit.js)
+     sites       .ck-sites : trois points à reprendre de l'outil du client
+     fenêtre     #ck-modal-6 : l'invitation, puis sa confirmation
+
+   Ordre de lecture voulu : combien d'ouvertures et combien sont arrêtées, à quelle marche, chez qui et que faire ; puis le reste.
+     s   une colonne. Le chiffre de l'écran coiffe la carte des marches, une marche par ligne. Un compte tient sur quatre
+         lignes (qui et depuis quand, l'étape, l'action, qui la fait), le bouton à droite ; à partir de 500 px, sur deux
+         colonnes de trois lignes. Les trois autres chiffres suivent les comptes, puis les semaines et les sites.
+     m   la même suite ; les marches font un escalier sur toute la largeur, un compte tient sur deux lignes et quatre
+         colonnes, les trois autres chiffres sur une rangée, les semaines et les sites côte à côte.
+     l   les quatre chiffres en une colonne à gauche de l'escalier : on lit combien et où d'un seul regard à 829 × 560.
+
+   Partis pris
+     Le rouge désigne, il ne décore pas : la marche qui bloque a son socle rouge, le premier compte arrêté sa ligne rouge et le
+     seul bouton blanc de la liste. Une fois le geste fait, la ligne rouge passe au compte arrêté suivant.
+     La raison est écrite dans le creux de l'escalier, reliée à la marche par un filet : pas de légende à chercher.
+     Chaque colonne d'une ligne tient seule : une action sur deux lignes n'écarte pas le nom de son type.
+     Rien ne bouge sous le doigt : ni le segment d'un onglet à l'autre, ni le bouton d'un compte quand son geste est fait.
+     Deux retouches du document viennent de cockpit.js : l'histogramme suit les comptes, et au téléphone le bouton dit
+     « Inviter » (son libellé entier reste son nom pour un lecteur d'écran).
    ============================================================================= */
 
 /* ---------- La page : une seule grille, l'ordre de lecture ----------
@@ -80,6 +106,8 @@
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-left:0;border-radius:var(--r-l) 0 0 var(--r-l)}
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(4){margin-right:0;border-width:1px;border-radius:0 var(--r-l) var(--r-l) 0}
 .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(1)):not(:nth-child(2)){border-left-color:var(--line)}
+/* m, vue du responsable : les libellés sans chiffre restent à la hauteur de celui qui a gardé le sien */
+.player.is-read[data-read="m"] .screen[data-ck-role="garage"] #ck-acc-kpis .ck-kpi:has(.ck-fin-m){row-gap:2.500px;padding-top:15px;padding-bottom:9px}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){margin-top:calc(var(--ck-g)*-1);padding:9px 14px;border-width:0 1px}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-top:0;border-top-width:1px;border-radius:var(--r-l) var(--r-l) 0 0}
 .player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(4){border-bottom-width:1px;border-radius:0 0 var(--r-l) var(--r-l)}
@@ -144,7 +172,8 @@
 .player.is-read .ck-op-a b{font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-wrap:balance}
 .player.is-read .ck-op-a .ck-av{justify-self:start}
 .player.is-read .ck-op-a>span:last-child{margin:-1px 0 0 26px;font-size:12.500px;white-space:nowrap}
-.player.is-read .ck-op>.btn{grid-area:btn;align-self:center;padding:0 8px}
+/* le bouton est calé en haut : si l'action passe sur deux lignes une fois le geste fait, il ne descend pas sous le doigt */
+.player.is-read .ck-op>.btn{grid-area:btn;align-self:start;padding:0 8px}
 /* depuis quand : une pastille quand le compte est bloqué, qui ne grandit pas sa ligne ; un simple texte sinon */
 .player.is-read .ck-op>:is(.ck-eta,.chip){justify-self:start;margin:-2px 0}
 .player.is-read .ck-op>.ck-eta--n{height:auto;margin:0;padding:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;color:var(--text-2)}
@@ -172,6 +201,7 @@
   .player.is-read[data-read="s"] .ck-op-n span::after{content:"·";content:"·" / "";margin-left:5px}
   .player.is-read[data-read="s"] .ck-op-a .chip{grid-area:mar;margin-left:-3px}
   .player.is-read[data-read="s"] .ck-op-a b{grid-area:act;align-self:start;margin-top:3px}
+  .player.is-read[data-read="s"] .ck-op>.btn{margin-top:1px}
   .player.is-read[data-read="s"] .ck-op-a :is(.ck-av,.ck-av+span){grid-area:qui}
   .player.is-read[data-read="s"] .ck-op>:is(.ck-eta,.chip){grid-area:1/2/2/4;justify-self:end;margin:-2px 0 -4px}
   .player.is-read[data-read="s"] .ck-op>.ck-eta--n{margin:1px 0 0}
@@ -184,6 +214,7 @@
   .player.is-read[data-read="s"] .ck-op-a{grid-area:act}
   .player.is-read[data-read="s"] .ck-op-n span{line-height:18px}
   .player.is-read[data-read="s"] .ck-op-a b{margin-bottom:3px}
+  .player.is-read[data-read="s"] .ck-op>.btn{margin-top:10px}
   .player.is-read[data-read="s"] .ck-op-a :is(.ck-av,.ck-av+span){grid-area:3/1}
   .player.is-read[data-read="s"] .ck-op>:is(.ck-eta,.chip){grid-area:nom;margin-top:39px}
   .player.is-read[data-read="s"] .ck-op>.ck-eta--n{margin-top:42px}
@@ -226,6 +257,13 @@
   .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:12px}
   .player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-v{font-size:18px}
   .player.is-read[data-read="l"] .ck-stp{font-size:12px}
+}
+/* m étroit : chaque chiffre du relevé garde son libellé sur une ligne */
+@media (max-width:689px){
+  .player.is-read[data-read="m"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:minmax(0,1fr) minmax(0,1.062fr) minmax(0,1.040fr)}
+  .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){column-gap:5px}
+  .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:12px}
+  .player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-v{font-size:18px}
 }
 /* ---------- Téléphone couché ---------- */
 @media (max-height:479px){
