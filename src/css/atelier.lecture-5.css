@@ -115,5 +115,26 @@
 .player.is-read[data-read="s"] #at-giulia .btn{grid-area:4 / 1 / 5 / -1;place-self:auto;width:auto;margin-top:9px}
 .player.is-read[data-read="s"] #at-giulia .at-tc-hint{grid-area:5 / 1 / 6 / -1;justify-self:center;margin:6px 0 0}
 .player.is-read[data-read="s"] #at-giulia .at-tc-p{grid-area:6 / 1 / 7 / -1;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r{grid-area:auto / 1 / auto / -1;display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;margin-top:6px}
-.player.is-read[data-read="s"] #at-giulia .at-tc-r dd{padding:0}
+.player.is-read[data-read="s"] #at-giulia .at-tc-r{grid-area:7 / 1 / 8 / -1;display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;margin-top:6px}
+.player.is-read[data-read="s"] #at-giulia .at-tc-r:nth-child(2){grid-row:8}
+.player.is-read[data-read="s"] #at-giulia .at-tc-r:nth-child(3){grid-row:9}
+.player.is-read[data-read="s"] #at-giulia .at-tc-r dd{--coupe:inline;padding:0;font-weight:500;color:var(--text)}
+.player.is-read[data-read="s"] #at-giulia .at-tc-r dd b{display:inline;font-size:inherit;line-height:inherit}
+/* close avec son motif : la carte entière passe au vert */
+.player.is-read #at-giulia:has(.is-ok){border-color:color-mix(in srgb,var(--ok) 50%,transparent);background-color:color-mix(in srgb,var(--ok) 7%,var(--at-glass))}
+.player.is-read #at-giulia .at-tc-flag.is-ok{padding-right:0}
+/* la fenêtre du motif : pas de séparateur au bout d'une ligne, pas de mot seul */
+.player.is-read #at-modal-5 .at-modal-p{text-wrap:pretty}
+@media (max-width:479px){.player.is-read #at-modal-5 .at-sep:last-of-type{--coupe:block}}
+
+/* ---------- Téléphone couché : les deux mesures tiennent au-dessus du fondu ---------- */
+@media (max-height:479px){
+  .player.is-read[data-read]:not([data-read="s"]) .at-ref{padding-block:10px 11px}
+  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-v,.at-ref-list){margin-top:2px}
+  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:36px}
+  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-bar,.at-ref-s){margin-top:7px}
+  .player.is-read[data-read]:not([data-read="s"]) .at-ref-list li.is-warn{margin-bottom:5px}
+  .player.is-read[data-read]:not([data-read="s"]) .at-ref-list li.is-warn::before{margin-top:7px}
+  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-s,.at-ref-list){gap:2px}
+  .player.is-read[data-read]:not([data-read="s"]) :is(.at-ref-s,.at-ref-list li){line-height:18px}
+}
