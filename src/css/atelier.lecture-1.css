@@ -173,7 +173,8 @@
 /* ---------- le tiroir : une feuille posée au bas de la zone, en double page au pliable ---------- */
 @keyframes at-lire-page{from{opacity:0;transform:translateY(24px)}}
 .player.is-read #at-drawer-1{top:calc(var(--view-y) + var(--view-h) - 8px);left:calc(var(--view-x) + 8px);width:calc(var(--view-w) - 16px);max-height:calc(var(--view-h) - 16px);translate:0 -100%;background:rgba(38,38,44,.94);animation-name:at-lire-page}
-.player.is-read #at-drawer-1 p{text-wrap:balance}
+/* le pied garde sa coupe : une phrase par ligne */
+.player.is-read #at-drawer-1 :is(p:not(.at-dr-foot),dd){text-wrap:balance}
 .player.is-read[data-read="s"] #at-drawer-1{gap:8px}
 .player.is-read[data-read="s"] #at-drawer-1 .at-dr-s{gap:6px;padding-block:10px}
 /* à gauche la voiture, les deux durées et la mention ; à droite l'arrivée et les étapes. La cinquième rangée est vide : la page la
