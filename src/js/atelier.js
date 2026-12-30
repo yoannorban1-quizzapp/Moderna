@@ -300,8 +300,8 @@
     { id: 'm4', st: 'hors', fam: 'car', mk: 'BMW', md: 'M4', pl: 'GG-153-DZ', pr: 'Rénovation des jantes',
       w: 'Chez le partenaire', i: ['truck', 'retour vers 15 h'], due: 'prête à 18 h', k: [2, 5],
       cl: 'Client : M. Lambert', sale: 'estimation sur photos, acceptée', atelier: '1 h 30 chez nous, la journée chez le partenaire', annonce: "aujourd'hui à 18 h",
-      arr: [['Arrivée', '8 h 02'], ['Jantes parties', '8 h 22, retour vers 15 h']],
-      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : remontage, contrôle, puis lavage avant restitution avec Yanis T.' },
+      arr: [['Arrivée', '8 h 02'], ['Partie chez le partenaire', '8 h 22, retour vers 15 h']],
+      now: 'Chez le partenaire : réparation et peinture des jantes', next: 'Ensuite : contrôle, puis lavage avant restitution avec Yanis T.' },
     { id: 'urus', st: 'ter', fam: 'car', mk: 'Lamborghini', md: 'Urus', pl: 'GD-038-XP', pr: 'Carrosserie-peinture',
       w: 'Contrôle : Karim B.', i: ['check', 'terminée samedi'], due: 'restitution à 17 h 30', k: [7, 8],
       cl: 'Cliente : Mme Vidal · dossier MP-26-1243', sale: 'devis accepté', atelier: '16,5 h de main-d\'œuvre', annonce: 'lundi 21 déc., à partir de 17 h 30',
@@ -336,7 +336,7 @@
     ['17 h 30', 'urus', "terminée · clés à l'accueil"],
     ['17 h 30', 'f8', "terminée · clés à l'accueil"],
     ['17 h 30', 'rr', "terminée · clés à l'accueil"],
-    ['18 h', 'm4', 'jantes de retour vers 15 h'],
+    ['18 h', 'm4', 'de retour vers 15 h'],
     ['18 h', 'mini', 'attendue vers 8 h 45'],
   ];
   const carById = (id) => CARS.find((x) => x.id === id);
