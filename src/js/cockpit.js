@@ -371,7 +371,7 @@
      Le parcours n'a plus de jockey : un ancien libellé « par jockey » se lit comme un dépôt à l'atelier.
      La restitution s'annonce « à partir de » 17 h 30, jamais à heure ferme. */
   const devisArr = () => ((MO.state.devis || {}).arrivee || "Jeudi 17 déc., 9 h 00, dépôt à l'atelier").replace(/,\s*par jockey\s*$/, ", dépôt à l'atelier");
-  const devisRes = () => ((MO.state.devis || {}).livraison || 'Mardi 22 déc., 17 h 30').replace(/,\s*(?:à partir de\s*)?(\d{1,2}\s*h\s*\d{2})\s*$/, ', à partir de $1');
+  const devisRes = () => ((MO.state.devis || {}).livraison || 'Mardi 22 déc., 17 h 30').replace(/,\s*(?:à partir de\s*)?(\d{1,2}\s*h\s*\d{2})\s*$/, ', à\u00a0partir de $1');
 
   /* =====================================================================
      Barre latérale (injectée dans chaque écran), choix de la vue et prénom du dirigeant
@@ -1098,7 +1098,7 @@
       const ok = e.target.closest('[data-ok]');
       if (ok) {
         set({ fourchette: true });
-        $('[data-unok]', root).focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir, sur « Annuler »
+        $('[data-unok]', root).focus();   // le bouton devient inactif : le focus reste dans le tiroir, sur « Annuler », ramené en vue au téléphone
         MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. ' + caller().name + ' reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }

@@ -110,6 +110,8 @@
 .player.is-read .screen[data-product="cockpit"] .seg{padding:3px}
 .player.is-read .screen[data-product="cockpit"] .seg button{height:var(--ck-tap);padding:0 13px;font-size:13px}
 .player.is-read .screen[data-product="cockpit"] .seg button b{font-size:11.500px}
+/* segment choisi posé sur une carte de verre : teinte resserrée, le libellé reste au-dessus de 4,5:1 */
+.player.is-read .screen[data-product="cockpit"] .ck-card .seg button.on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg{display:flex}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg button{flex:1 1 auto;padding:0 8px;text-align:center}
 .player.is-read .ck-x{width:var(--ck-tap);height:var(--ck-tap)}
@@ -165,7 +167,7 @@
 /* Tiroir : à droite de la zone, sur toute sa hauteur moins 8 px ; sur téléphone il en prend la largeur.
    Son en-tête (avec Fermer) et son pied restent en place, le corps défile entre les deux (règles du compact). */
 .player.is-read .ck-drawer{position:fixed;top:calc(var(--view-y) + 8px);right:auto;bottom:auto;left:calc(var(--view-x) + var(--view-w) - 8px - min(400px,var(--view-w) - 16px));width:min(400px,calc(var(--view-w) - 16px));height:calc(var(--view-h) - 16px)}
-.player.is-read .ck-dr-f{flex-wrap:wrap}
+.player.is-read .ck-drawer .ck-dr-f{flex-wrap:wrap;margin-top:auto}   /* tiroir plus haut que son contenu : les boutons restent au pied */
 .player.is-read .ck-dr-f .btn{flex:1 1 150px;height:44px}
 /* Fenêtre : centrée dans la zone, jamais plus haute qu'elle */
 .player.is-read .ck-modal{position:fixed;left:calc(var(--view-x) + var(--view-w)/2);top:calc(var(--view-y) + var(--view-h)/2);width:min(480px,calc(var(--view-w) - 16px));max-height:calc(var(--view-h) - 16px)}

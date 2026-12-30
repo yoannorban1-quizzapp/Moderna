@@ -6,8 +6,8 @@
      tête        sur-titre, titre, la carte du fil rouge (#ck-fil : les trois dates de la 911), l'alerte du jeudi (#ck-plan-chip)
      créneau     .ck-sug : le créneau du soir proposé pour la G63, et son bouton (« Proposer aux peintres », puis « Annuler »)
      jours       .ck-days : les six jours de la semaine, ceux qu'on voit sont allumés (créé par cockpit.js, en mode lecture seulement)
-     planning    #ck-plan : une grille de 7 colonnes (les postes, puis lundi à samedi) et 13 rangées
-                 (têtes des jours, onze postes, restitutions). 91 enfants directs, sept par rangée.
+     planning    #ck-plan : une grille de 7 colonnes (les postes, puis lundi à samedi) et 14 rangées
+                 (têtes des jours, douze postes, restitutions). 98 enfants directs, sept par rangée.
 
    Ordre de lecture voulu : tête et alerte, le créneau proposé, les jours, puis le planning, poste par poste.
 
@@ -23,7 +23,7 @@
    « Proposer aux peintres » ramène le jeudi dans la fenêtre avant de déplacer la G63.
 
    Reste à finir (agent de l'écran 5) : la bande des jours (dessin de l'état « vu », rappel de l'alerte du jeudi),
-   la hauteur des rangées sur téléphone (onze postes : la page est longue), la colonne des postes à 320 px,
+   la hauteur des rangées sur téléphone (douze postes : la page est longue), la colonne des postes à 320 px,
    la case du soir des cabines le jeudi, le premier regard à 829 × 560 (la première rangée du planning s'y voit à peine).
    ============================================================================= */
 
@@ -64,7 +64,7 @@
 
 /* ---------- Le planning ---------- */
 .player.is-read .ck-plan{flex:none;grid-template-rows:none;grid-auto-rows:auto;gap:4px}
-.player.is-read[data-read="s"] .ck-plan{grid-template-columns:116px minmax(0,1fr)}
+.player.is-read[data-read="s"] .ck-plan{grid-template-columns:118px minmax(0,1fr)}
 .player.is-read[data-read="m"] .ck-plan{grid-template-columns:132px repeat(3,minmax(0,1fr))}
 .player.is-read[data-read="l"] .ck-plan{grid-template-columns:146px repeat(4,minmax(0,1fr))}
 /* La fenêtre de jours. Enfant 7n+1 : le poste ; 7n+2 lundi … 7n+6 vendredi ; 7n samedi. */

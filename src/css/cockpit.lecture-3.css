@@ -6,8 +6,8 @@
      tête        sur-titre, titre, « Scénario » et ses trois préréglages (#ck-presets)
      temps       .ck-g-time : le délai moyen (7,2 j), sa phrase, la barre décomposée (#ck-seg) et sa légende
      résultat    .ck-simc : délai simulé (#ck-sim-d), gain en toutes lettres, jauge, véhicules en plus, plafond des cabines
-     leviers     .ck-lev : six rangées (attente mesurée, valeur avant et après, interrupteur du levier, gain)
-     durées      .ck-g-dur : tableau de cinq prestations (référence, réel, écart, attente avant démarrage), moyenne, source
+     leviers     .ck-lev : six rangées (attente mesurée, valeur mesurée et simulée, interrupteur du levier, gain)
+     durées      .ck-g-dur : tableau de cinq prestations (référence, réel, écart, attente sur place), moyenne, source
 
    Ordre de lecture voulu : tête et scénario, le temps, le résultat, les leviers, les durées.
      s   une colonne ; un levier tient sur deux lignes (l'attente et sa valeur, puis l'interrupteur et le gain) ;
@@ -89,6 +89,6 @@
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(2)::before{content:"Référence"}
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(3)::before{content:"Réel"}
 .player.is-read[data-read="s"] .ck-dur tbody td:nth-child(4)::before{content:"Écart"}
-.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Avant démarrage"}
+.player.is-read[data-read="s"] .ck-dur tbody td:nth-child(5)::before{content:"Attente sur place"}
 .player.is-read[data-read="s"] .ck-dur tfoot tr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .player.is-read[data-read="s"] .ck-dur tfoot th,.player.is-read[data-read="s"] .ck-dur tfoot td{padding:10px 0 0;white-space:normal}
