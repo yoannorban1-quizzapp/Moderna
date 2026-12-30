@@ -215,7 +215,7 @@
 @keyframes at-ok{from{border-color:var(--ok)}}
 @keyframes at-late{from,1%{opacity:0;visibility:hidden}}
 .player.is-read .at-lock.is-ok{animation:at-ok 1.2s var(--ease)}
-.player.is-read .is-ok~.at-hello :is(.at-hi-h,.at-rot,.at-h3,.at-tasks li,.at-note){animation:rise .42s var(--ease) backwards}
+.player.is-read .is-ok~.at-hello :is(.at-hi-h,.at-rot,.at-h3,.at-tasks>*,.at-note){animation:rise .42s var(--ease) backwards}
 .player.is-read .is-ok~.at-hello .at-rot{animation-delay:80ms}
 .player.is-read .is-ok~.at-hello :is(.at-h3,.at-tasks li:nth-child(1)){animation-delay:140ms}
 .player.is-read .is-ok~.at-hello .at-tasks li:nth-child(2){animation-delay:200ms}
