@@ -116,8 +116,8 @@
 .at-pc-axe::before{content:"";position:absolute;left:0;right:0;bottom:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.18)}
 #at-pc-av{position:absolute;left:0;bottom:18px;height:2px;border-radius:2px;background:#fff;width:0}
 #at-pc-av::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(12,12,14,.9)}
-#at-pc-cols>i{position:absolute;bottom:18px;width:16px;margin-left:-8px;height:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding-bottom:5px}
-#at-pc-cols u{width:14px;height:6.5px;border-radius:2.5px;background:var(--warn);opacity:.55;transition:opacity .2s}
+#at-pc-cols>i{position:absolute;bottom:18px;width:var(--pile,16px);margin-left:calc(var(--pile,16px)/-2);height:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding-bottom:5px}
+#at-pc-cols u{width:calc(var(--pile,16px) - 2px);height:6.5px;border-radius:2.5px;background:var(--warn);opacity:.55;transition:opacity .2s}
 #at-pc-cols s{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6}
 #at-pc-cols .is-ici :is(u,s){opacity:1}
 #at-pc-cols .is-ici u{box-shadow:0 0 0 1.5px rgba(255,184,107,.3)}
@@ -126,4 +126,43 @@
 #at-pc-heures em:last-of-type{transform:translateX(-72%)}
 .at-pc-cle{position:absolute;right:14px;top:0;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:14px;color:var(--text-3)}
 .at-pc-cle i{width:14px;height:7px;border-radius:2.5px;background:var(--warn)}
+/* ---------- Fenêtre d'ordinateur basse (un portable : 460 à 620 px de tablette visibles) ----------
+   L'appareil prend la hauteur que l'on voit (data-souple, core.js) et la cour toute cette hauteur : elle passe à gauche, le titre, le choix,
+   le passage, l'équipe et la frise à droite. Rien ne défile. .at-main est le conteneur : aucun panneau flottant sur cet écran */
+.player.is-compact:not(.is-read) .at-main:has(>.at-pc){container:cour / size}
+@container cour (max-height:595px){
+  .at-pc{gap:9px 14px;grid-template:auto auto minmax(0,1fr) auto auto / min(calc(100cqh*1.345 - 34px),calc(100% - 554px)) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plan tete tete" "plan mode eq" "plan now eq" "plan go eq" "plan temps temps"}
+  .at-pc-cote{display:contents}
+  .at-pc-tete .at-head-r{align-self:end}
+  .at-pc-tete .eyebrow span{display:none}
+  .at-pc-mode{grid-area:mode;border-radius:21px}
+  .at-pc-mode button{padding-right:6px;border-radius:17px}
+  .at-pc-mode strong{font-size:13px;letter-spacing:-.01em}
+  .at-pc-nom{font-size:14px;letter-spacing:-.01em}
+  .at-pc-now{grid-area:now;min-height:0;align-content:center}
+  .at-pc-eq{grid-area:eq}
+  .at-pc-eq li{padding-left:0} /* le point devant le prénom seulement : le métier a toute la largeur de sa colonne */
+  .at-pc-eq li b{padding-left:14px;font-size:15px}
+  .at-pc-eq li span{font-size:13px}
+  .at-pc-go{grid-area:go}
+  .at-pc-temps{height:60px}
+}
+@container cour (max-height:520px){
+  .at-pc-mode button{gap:4px;padding:9px 6px 10px 10px}
+  .at-pc-mode b{font-size:38px}
+  .screen[data-product="atelier"] .at-pc-go{height:48px;font-size:16px}
+}
+@container cour (max-height:440px){
+  .at-pc{gap:7px 14px;margin:-4px 0 -6px}
+  .at-pc-tete{min-height:34px}
+  .at-pc-tete .eyebrow{display:none}
+  .at-pc-mode button{gap:2px;padding:7px 6px 8px 10px}
+  .at-pc-mode b{font-size:34px}
+  .at-pc-now{padding:6px 13px}
+  .at-pc-now :is(time,b){line-height:21px}
+  .at-pc-now :is(span,em){font-size:13.5px;line-height:1.28}
+  .at-pc-eq{padding:9px 13px}
+  .at-pc-temps{height:56px}
+  .screen[data-product="atelier"] .at-pc-go{height:46px}
+}
 @media (prefers-reduced-motion:reduce){.at-pc *{transition:none!important;animation:none!important}}

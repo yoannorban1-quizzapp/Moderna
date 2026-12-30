@@ -172,7 +172,7 @@
   const pc = (t) => (t - D0) / (D1 - D0) * 100; let cols = [];
   function fabrique() {
     const S = suite(), vus = {};
-    $('#at-pc-cols').innerHTML = S.map((s) => { if (s.type === 'arrivee') return '<i class="is-arr" style="left:' + pc(s.t) + '%"></i>'; const d = vus[s.t] = (vus[s.t] || 0) + 1, m = S.filter((x) => x.t === s.t && x.type !== 'arrivee').length; return '<i style="left:calc(' + pc(s.t) + '% + ' + (d - 1 - (m - 1) / 2) * 19 + 'px)">' + (s.bouge.map(() => '<u></u>').join('') || '<s></s>') + '</i>'; }).join('');
+    $('#at-pc-cols').innerHTML = S.map((s) => { if (s.type === 'arrivee') return '<i class="is-arr" style="left:' + pc(s.t) + '%"></i>'; const d = vus[s.t] = (vus[s.t] || 0) + 1, m = S.filter((x) => x.t === s.t && x.type !== 'arrivee').length; return '<i style="left:calc(' + pc(s.t) + '% + var(--pas,19px)*' + (d - 1 - (m - 1) / 2) + ')">' + (s.bouge.map(() => '<u></u>').join('') || '<s></s>') + '</i>'; }).join('');
     cols = Array.from($('#at-pc-cols').children); frise.setAttribute('aria-valuemax', S.length);
   }
   function barres() { cols.forEach((c, i) => met(c, 'cls', (suite()[i].type === 'arrivee' ? 'is-arr ' : '') + (i < n ? 'is-fait' : i === n ? 'is-ici' : ''))); const s = suite()[n], t = s ? (n || tau || joue ? s.t : D0) : D1; $('#at-pc-av').style.width = pc(t) + '%'; }
@@ -211,6 +211,9 @@
   frise.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 3, PageDown: -3 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? suite().length : d ? n + d : null; if (k === null) return; e.preventDefault(); aller(mode, k, true); });
   $('#at-pc-heures').innerHTML = [14, 15, 16, 17, 18].map((h) => '<em style="left:' + pc(h * 60) + '%">' + h + NB + 'h</em>').join('');
 
+  /* deux passages à la même heure se rangent côte à côte, et le quart d'heure d'avant garde sa place : la pile s'amincit avec la frise */
+  const piles = () => { const q = ($('#at-pc-cols').clientWidth || 0) * 15 / (D1 - D0), w = Math.max(7, Math.min(16, Math.floor((q - 3.5) / 1.5))); if (q) { frise.style.setProperty('--pile', w + 'px'); frise.style.setProperty('--pas', w + 3 + 'px'); } };
+  if (window.ResizeObserver) new ResizeObserver(piles).observe(frise);
   if (window.ResizeObserver) new ResizeObserver(() => { if (plan.clientWidth) requestAnimationFrame(() => { plan.classList.remove('is-glisse'); image(); }); }).observe(plan);
   MO.onEnter(P, ECRAN, () => { cle = ''; aller('fil', 0, false); });
   MO.onLeave(P, ECRAN, () => { clearTimeout(glisse); joue = false; if (image0) cancelAnimationFrame(image0); image0 = 0; });

@@ -621,9 +621,9 @@ svg{display:block}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
-.player.is-compact .device--tablet{position:relative;left:auto;top:auto;flex:none;width:1144px;height:784px;margin:auto;padding:0;border-radius:18px;box-shadow:0 0 0 1px var(--line-2);transform:none!important}
+.player.is-compact .device--tablet{position:relative;left:auto;top:auto;flex:none;width:1144px;height:var(--souple,784px);margin:auto;padding:0;border-radius:18px;box-shadow:0 0 0 1px var(--line-2);transform:none!important}
 .player.is-compact .device--tablet::before{display:none}
-.player.is-compact .device--tablet .artboard{border-radius:18px}
+.player.is-compact .device--tablet .artboard{height:var(--souple,784px);border-radius:18px} /* --souple : posée par core.js pour un écran data-souple */
 .player.is-compact .d{grid-template-columns:minmax(0,1fr)}
 .player.is-compact .d-side{display:none}
 

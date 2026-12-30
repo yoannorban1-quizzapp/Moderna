@@ -396,7 +396,7 @@
     // Après la décision de mode : en mode lecture le libellé du dock reste affiché à toutes les hauteurs
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (!dev) return;
-    $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; });
+    $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; d.style.removeProperty('--souple'); });
     // tailles n et m : jamais de cadre réduit. La décision ne dépend pas d'une mesure (la colonne s'ajuste à l'écran).
     player.classList.toggle('is-fluid', phone && size !== 'w');
     player.classList.toggle('is-compact', !phone && size !== 'w');
@@ -429,6 +429,10 @@
       return;
     }
     const sw = Math.min(1, (W - 2) / SMALL.w), sh = (H - 2) / SMALL.h;
+    // un écran qui se lit d'un seul regard (data-souple : la hauteur la plus basse qu'il sache prendre) ne défile pas : l'appareil
+    // prend la hauteur que l'on voit, à pleine largeur, et la feuille de l'écran le recompose (la cour, atelier-8)
+    const bas = +(($('.screen.is-active', dev) || dev).dataset.souple || 0), vu = Math.floor((H - 2) / sw);
+    if (bas && vu < SMALL.h) { dev.style.setProperty('--souple', Math.max(bas, vu) + 'px'); dev.style.zoom = sw.toFixed(4); return; }
     // tout l'écran d'un coup si on y perd moins de 10 % de taille, sinon pleine largeur et défilement vertical
     dev.style.zoom = Math.max(0.2, sh >= sw * 0.9 ? Math.min(sw, sh) : sw).toFixed(4);
   }
