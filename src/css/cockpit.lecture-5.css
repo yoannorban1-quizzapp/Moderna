@@ -36,7 +36,7 @@
 
 /* ---------- La page : une grille d'une colonne, les blocs posés par leur nom ----------
    --j1 à --j6 : les colonnes des jours, partagées par le planning et par la bande ; --ck-pli : un jour replié (une cible) */
-.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--ck-p:112px;--ck-h:44px;--ck-pli:40px;--j1:minmax(0,.900fr);--j2:minmax(116px,1.150fr);--j3:minmax(0,1fr);--j4:minmax(0,1.400fr);--j5:minmax(0,1fr);--j6:minmax(0,.900fr);--ck-cols:var(--ck-p) var(--j1) var(--j2) var(--j3) var(--j4) var(--j5) var(--j6);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "fil" "dec" "plan";gap:0!important;align-content:start}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--ck-p:112px;--ck-h:44px;--ck-pli:40px;--j1:minmax(0,.900fr);--j2:minmax(118px,1.180fr);--j3:minmax(0,1fr);--j4:minmax(0,1.400fr);--j5:minmax(0,1fr);--j6:minmax(0,.900fr);--ck-cols:var(--ck-p) var(--j1) var(--j2) var(--j3) var(--j4) var(--j5) var(--j6);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "fil" "dec" "plan";gap:0!important;align-content:start}
 .player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] .d-main{grid-template-areas:"vue" "tete" "dec" "plan" "fil"}
 .player.is-read .screen[data-step="5"] :is(.ck-head,.ck-head-r){display:contents}
 .player.is-read .screen[data-step="5"] .ck-head>div:first-child{grid-area:tete}
@@ -69,7 +69,7 @@
 .player.is-read #ck-plan{position:relative;margin-top:12px;grid-template-columns:var(--ck-cols);grid-template-rows:var(--ck-h);grid-auto-rows:auto;gap:0;padding:0 10px 36px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass);overflow:clip;reading-flow:grid-order}
 .player.is-read #ck-plan>*{border-top:1px solid var(--line);border-radius:0;background:none}
 .player.is-read #ck-plan>.is-today{background:color-mix(in srgb,var(--text) 6%,transparent)}
-.player.is-read #ck-plan>.is-past{opacity:.8}
+.player.is-read #ck-plan>.is-past{opacity:.9}
 /* les colonnes sont explicites : une tête masquée ne décale pas les autres */
 .player.is-read #ck-plan>:nth-child(7n+1){grid-column:1}
 .player.is-read #ck-plan>:nth-child(7n+2){grid-column:2}
@@ -85,7 +85,7 @@
    ses coins), la bande des jours, qui reçoit les appuis, et les têtes, transparentes */
 .player.is-read #ck-plan::before{content:"";position:sticky;top:0;z-index:1;grid-area:1/1/2/-1;margin:0 -10px;background:linear-gradient(var(--surface-2),var(--surface-2)) var(--solid)}
 .player.is-read #ck-plan>:nth-child(-n+7){position:sticky;top:0;z-index:3;grid-row:1;border-top:0;pointer-events:none}
-.player.is-read .ck-day{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 6px;font-size:13px;line-height:16px;color:var(--text)}
+.player.is-read .ck-day{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 2px 0 8px;font-size:13px;line-height:16px;color:var(--text)}
 .player.is-read #ck-plan>.ck-day.is-today{color:var(--text)}
 .player.is-read .ck-day small{display:block;font-size:12px;line-height:15px;opacity:1!important;color:var(--text-2)}
 .player.is-read #ck-thu small{display:inline}
@@ -108,7 +108,9 @@
 .player.is-read .ck-cell:nth-child(n+29){grid-template-rows:repeat(2,minmax(24px,auto))}
 .player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-flow:row wrap;align-content:center;justify-self:var(--ck-bj,stretch);gap:0 4px;width:var(--ck-bl,auto);padding:var(--ck-bp,3px 6px);border-radius:6px;font-size:12px;line-height:15px;white-space:normal;overflow:visible}
 .player.is-read .ck-b small{flex:1 1 100%;font-size:12px;letter-spacing:-.01em}
-.player.is-read .ck-cell:nth-child(n+29) .ck-b:not(.ck-b--hot,.ck-b--wait,.ck-b--off,.ck-b--if){padding:var(--ck-bp,1px 4px 1px 7px);border-radius:var(--ck-br,0);background:var(--ck-bf,none);box-shadow:var(--ck-bs,inset 2px 0 0 var(--line-2))}
+/* « vernis », « reprise » : le gris de texte ne se détache pas assez sur l'aplat des cabines */
+.player.is-read .ck-cell:nth-child(-n+21) .ck-b:not(.ck-b--over) small{color:color-mix(in srgb,var(--text) 45%,var(--text-2))}
+.player.is-read .ck-cell:nth-child(n+29) .ck-b:not(.ck-b--hot,.ck-b--wait,.ck-b--off,.ck-b--if){padding:var(--ck-bp,1px 4px 1px 6px);border-radius:var(--ck-br,0);background:var(--ck-bf,none);box-shadow:var(--ck-bs,inset 2px 0 0 var(--line-2))}
 /* jeudi en cabine ; la rangée garde sa hauteur quand la G63 passe dans la case du soir */
 .player.is-read .ck-cell--eve{grid-template:repeat(3,minmax(24px,auto))/var(--ck-ev,minmax(0,1fr) 42px);min-height:87px}
 .player.is-read .ck-cell--eve .ck-b{padding-right:var(--ck-bp,2px)}
@@ -118,15 +120,16 @@
 .player.is-read .ck-cell--eve.is-moved{grid-template:repeat(2,minmax(24px,1fr))/var(--ck-ev,minmax(0,1fr) 54px)}
 .player.is-read .ck-cell--eve .ck-eve.is-open{gap:1px;padding:0;box-shadow:none;color:var(--text)}
 .player.is-read .ck-cell--eve .ck-b--moved{flex:1;width:auto;padding-inline:0}
-/* restitutions */
-.player.is-read :is(.ck-lane-l,.ck-lane){padding:9px 0 10px 6px;font-size:12px;line-height:15px}
+/* restitutions ; têtes, noms, comptes et puces d'un même jour partent du même aplomb, à 8 px du bord de la colonne */
+.player.is-read :is(.ck-lane-l,.ck-lane){padding:9px 0 10px var(--ck-bp,8px);font-size:12px;line-height:15px}
 .player.is-read .ck-lane-l{justify-content:flex-start;padding-left:4px;font-size:13px;line-height:17px}
 .player.is-read .ck-lane-l small{font-size:12px;line-height:15px;text-wrap:balance}
 .player.is-read .ck-lane b{font-size:12.500px;line-height:17px;letter-spacing:-.01em}
-.player.is-read .ck-lane li{align-items:flex-start;gap:4px;white-space:normal}
+.player.is-read .ck-lane li{align-items:flex-start;gap:3px;letter-spacing:-.01em;white-space:normal}
 .player.is-read .ck-lane li>span{text-wrap:balance}
 .player.is-read .ck-lane li .i{width:12px;height:12px;margin-top:1.500px}
-.player.is-read .ck-lane li.hot{padding:var(--ck-bp,2px 7px)}
+/* le dépôt de la 911 : une pastille, sur deux lignes si le jour est étroit ; replié, un point blanc */
+.player.is-read .ck-lane li.hot{min-width:12px;min-height:12px;padding:var(--ck-bp,2px 7px);border-radius:10px}
 /* la note, écrite dans la case des restitutions, se pose au pied de la carte */
 .player.is-read .ck-plan-n{position:absolute;inset:auto 14px 10px;margin:0;padding:0;border:0;font-size:12px;line-height:16px}
 .player.is-read .ck-plan-n .i{margin-top:2px}
@@ -142,6 +145,7 @@
 /* un jour replié : une touche dans la tête, et toute la colonne l'ouvre */
 .player.is-read:not([data-read="s"]) .ck-days button:not(.on)::before{content:"";position:absolute;z-index:-1;inset:3px 2px;border-radius:10px;background:var(--surface-3)}
 .player.is-read:not([data-read="s"]) .ck-days button:not(.on)::after{content:"";position:absolute;inset:100% 0 auto;height:200vh}
+@media (hover:hover){.player.is-read:not([data-read="s"]) .ck-days button:not(.on):hover::before{background:var(--raised)}}
 /* jeudi, tant que la décision reste à prendre : une pastille, au coin de la tête repliée ; au téléphone, à côté du jour */
 .player.is-read .ck-days .is-alert:not(.on)>span::after,.player.is-read[data-read="s"] .ck-days .is-alert>span::after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .player.is-read[data-read="s"] .ck-days .is-alert>span::after{top:7px;right:calc(50% - 19px);width:7px;height:7px}
@@ -196,6 +200,7 @@
 .player.is-read[data-read="s"] .ck-plan[data-de="6"]>:nth-child(7n){--ck-jc:grid;--ck-jl:flex}
 .player.is-read[data-read="s"] #ck-plan>:not(:nth-child(7n+1)){grid-column:2;background:none;opacity:1}
 .player.is-read[data-read="s"] #ck-plan>:nth-child(7n+1){padding-left:0}
+.player.is-read[data-read="s"] #ck-plan>.ck-lane{padding-left:6px}
 /* la bande : six jours, celui qu'on voit allumé */
 .player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days{grid-template-columns:repeat(6,minmax(0,1fr));height:50px;padding:5px}
 .player.is-read[data-read="s"] .ck-days button:first-child{grid-column:1}
