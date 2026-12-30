@@ -287,7 +287,7 @@
 .dv-lines .dv-lines-tot dd{font-weight:600}
 .dv-lines-note{padding:6px 14px 14px;font-size:12.500px;line-height:1.4;color:var(--text-3)}
 
-/* ---------- 6 · créneau de dépôt, date de restitution, empreinte, options ---------- */
+/* ---------- 6 · créneau de dépôt, date de restitution, options ---------- */
 .dv-when{display:flex;flex-direction:column;gap:8px}
 .dv-place{align-items:flex-start;gap:8px;padding:2px 2px 2px 4px;font-size:13px;line-height:1.4;color:var(--text-2)}
 .dv-place .i{width:16px;height:16px;margin-top:1px;color:var(--text)}
