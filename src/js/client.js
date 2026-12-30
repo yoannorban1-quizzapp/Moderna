@@ -630,7 +630,7 @@
     mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents',
       note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' }),
     carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents',
-      note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' }),
+      note: 'Carte bancaire. Votre facture arrive aussitôt dans vos documents.' }),
     /* échéances comptées à partir du mardi 22 */
     x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3',
       note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 22 janvier et le 22 février.' }),

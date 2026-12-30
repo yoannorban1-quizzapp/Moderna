@@ -424,7 +424,7 @@
 @keyframes ec-call{50%{border-color:var(--text);box-shadow:inset 0 1px 3px rgba(12,14,20,.06),0 0 0 3px rgba(0,0,0,.16)}}
 
 /* =============================================================================
-   7 · Avis, garantie, parrainage
+   7 · Avis, attestation, parrainage
    ============================================================================= */
 .ec-avis .m-body{gap:12px}
 .ec-rate{display:flex;flex-direction:column;gap:10px}
@@ -815,7 +815,7 @@
     .ec-sign{height:60px}
   }
 
-  /* ---------- 7 · Avis, garantie, parrainage ---------- */
+  /* ---------- 7 · Avis, attestation, parrainage ---------- */
   @container ec (max-height:718px) or ((max-width:383px) and (max-height:746px)){
     .ec-avis .m-body{gap:9px;padding-bottom:10px}
     .ec-rate{gap:7px}
@@ -846,7 +846,7 @@
   @container ec ((min-width:352px) and (max-height:591px))
     or ((min-width:352px) and (max-width:423px) and (max-height:610px))
     or ((min-width:390px) and (max-width:423px) and (max-height:614px)){
-    /* la question et ses étoiles sur une rangée, la mention choisie dessous ; au certificat, le geste suit la voiture.
+    /* la question et ses étoiles sur une rangée, la mention choisie dessous ; sur l'attestation, le geste suit la voiture.
        Le rappel d'entretien dépasse assez pour s'annoncer */
     .ec-rate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
     .ec-rate>*{grid-column:1/-1}
@@ -860,7 +860,7 @@
     .ec-seal svg{width:23px;height:21px}
     .ec-avis .m-body{padding-bottom:3px}
     @container ec (max-width:411px){
-      .ec-seal{top:auto;bottom:10px}   /* le titre du certificat a besoin de toute la ligne : le sceau descend */
+      .ec-seal{top:auto;bottom:10px}   /* le titre de l'attestation a besoin de toute la ligne : le sceau descend */
     }
   }
 
