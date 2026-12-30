@@ -258,7 +258,7 @@
 .ec-accept{gap:15px}
 /* pan-y : un doigt qui part du curseur vers le haut ou le bas fait défiler la page (le navigateur annule le geste, le curseur revient à zéro) */
 .ec-slide{position:relative;height:58px;border-radius:999px;border:1px solid var(--edge);background:var(--surface-3);box-shadow:inset 0 1px 3px rgba(12,14,20,.1),var(--shadow-s);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;--x:0px}
-.ec-slide-fill{position:absolute;left:0;top:0;bottom:0;width:calc(56px + var(--x));border-radius:999px;background:var(--text);opacity:.12}
+.ec-slide-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--kw,56px) + var(--x));border-radius:999px;background:var(--text);opacity:.12}
 /* le geste dit ce qu'il engage : le nouveau total est dans son libellé, jamais sous le pli */
 .ec-slide-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-left:44px;font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;opacity:calc(1 - var(--k,0)*1.7);pointer-events:none}
 .ec-slide-label b{font-weight:600}
@@ -462,8 +462,12 @@
   .m-top{min-height:50px;padding-top:6px;padding-bottom:4px}
   .m-cta{padding-top:8px;padding-bottom:14px}
   .ec-chat-quick{gap:10px 8px}
+  /* fondu court : ce qui continue sous le pli est coupé net, pas délavé */
+  .m .m-body.is-cut-bot,.m:has(>.m-cta) .m-body.is-cut-bot,.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:8px}
   /* 1 : le dessin se tasse, les quatre cartes tiennent sans défiler */
   .ec-hero-car .car{height:54px}
+  /* 2 : la photo de la cabine cède quelques pixels : l'étape suivante se lit en entier au-dessus de la barre */
+  .ec-nowphoto{aspect-ratio:auto;height:118px}
   /* 4 */
   .ec-sup .m-body{gap:9px;padding-bottom:10px}
   .ec-bubble{gap:4px;padding:10px 14px}
@@ -472,7 +476,7 @@
   .ec-bill-why{margin-top:-4px}
   .ec-lines{gap:4px;padding-top:9px}
   .ec-accept{gap:12px;padding-bottom:4px}
-  .ec-slide{height:56px}
+  .ec-slide{--kw:54px;height:56px}
   .ec-slide-knob{width:46px;height:46px}
   .ec-alt .btn--sm{height:44px}
   .ec-alt .btn--sm::before{content:none}
@@ -508,8 +512,6 @@
   .m-cta{padding-top:8px;padding-bottom:12px}
   .btn--lg{height:52px}
   .m-body{padding-top:2px}
-  /* fondu court : ce qui continue sous le pli est coupé net, pas délavé */
-  .m .m-body.is-cut-bot,.m:has(>.m-cta) .m-body.is-cut-bot,.m.ec-home .m-body.is-cut-bot,.m.ec-suivi .m-body.is-cut-bot{--fb:14px}
   .tabbar{bottom:9px;padding:4px}
   .tabbar button{padding:5px 0 4px}
   .m.ec-home:has(>.tabbar) .m-body,.m.ec-suivi:has(>.tabbar) .m-body{margin-bottom:66px;padding-top:2px;padding-bottom:10px}
@@ -530,11 +532,12 @@
   /* 2 */
   .ec-eta{margin-bottom:8px;padding:6px 12px}
   .ec-eta-ico{width:30px;height:30px}
-  .ec-nowphoto{aspect-ratio:auto;height:88px}
+  .ec-nowphoto{height:76px}
   .ec-now .btn--sm{--z:-3px 0;height:40px}
   /* 3 : la plaquette profite de la place qui reste */
   .ec-plaq-card{width:84px;height:112px}
   /* 4 : les montants passent sur une rangée */
+  .ec-sup .m-body{gap:8px}
   .ec-bubble{font-size:13.500px;line-height:1.4}
   .ec-bill{gap:7px;padding:10px 14px 11px}
   .ec-chip-wide{height:26px}
@@ -564,10 +567,13 @@
 
 /* ---------- 3. Moins de 590 px : petit téléphone, pliable couché ---------- */
 @container ec (max-height:590px){
+  /* feuilles : les sept documents du dossier tiennent sans défiler (47 px au moins par ligne) */
+  .ec-sheet{gap:9px;padding-bottom:14px}
+  .ec-docs .row{padding:5.500px 0}
   /* 1 : la carte de la voiture perd son dessin, le supplément à valider et Sarah restent au-dessus de la barre */
   .ec-hero-car{display:none}
   .ec-hero{justify-content:space-between}
-  .ec-nowphoto{height:72px}
+  .ec-nowphoto{height:80px}
   /* 3 : la plaquette à gauche ; à droite, ce qu'elle est et sa réserve */
   .ec-teinte .m-body{gap:10px}
   .ec-essai{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px 18px;padding:24px 16px 12px}
@@ -578,7 +584,13 @@
   .ec-why-t{font-size:18px}
   .ec-why p{font-size:13px;line-height:1.4}
   .ec-visit{gap:8px}
-  /* 4 : l'icône monte sur la ligne du titre, la légende prend toute la largeur */
+  /* 4 : le prix d'abord, en entier ; la photo le suit, son titre dépasse et annonce la suite.
+     Son icône monte sur la ligne du titre, sa légende prend toute la largeur */
+  .ec-sup .m-body{gap:7px}
+  .ec-bubble{gap:3px;padding:8px 14px 9px}
+  .ec-bill{gap:6px;padding:9px 14px 10px}
+  .ec-proof{order:1}
+  .ec-msg-reply{order:2}
   .ec-proof{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding:7px 14px 8px}
   .ec-proof figcaption{display:contents}
   .ec-ph.ec-proof .ec-ph-ic{width:26px;height:26px}
@@ -632,14 +644,17 @@
   .ec-essai{padding:23px 16px 11px}
   .ec-hour-note{min-height:0;line-height:1.35}
   /* 4 */
-  .ec-sup .m-body{gap:7px}
+  .ec-sup .m-body{gap:6px}
   .ec-accept{padding-bottom:2px}
-  .ec-slide{height:54px}
-  .ec-slide-knob{width:44px;height:44px}
-  .ec-bubble{gap:3px;padding:7px 14px 8px;line-height:1.38}
-  .ec-proof{grid-template-columns:26px minmax(0,1fr) auto;padding:6px 14px 7px;line-height:1.35}
+  .ec-slide{--kw:50px;height:52px}
+  .ec-slide-knob{width:42px;height:42px}
+  .ec-bubble{gap:2px;padding:6px 14px 7px;line-height:1.36}
+  .ec-proof{grid-template-columns:22px minmax(0,1fr) auto;padding:6px 14px 7px;line-height:1.35}
+  .ec-ph.ec-proof .ec-ph-ic{width:22px;height:22px}
   .ec-proof .ec-ph-by{grid-area:1/3;align-self:center}
-  .ec-bill{gap:6px;padding:8px 14px 10px}
+  .ec-bill{gap:5px;padding:7px 14px 8px}
+  .ec-chip-wide{height:22px}
+  .ec-lines{padding-top:6px}
   /* 5 : le jour et l'heure sur une rangée ; le montant à gauche, les moyens de payer à droite */
   .ec-resti .m-body{gap:8px}
   .ec-resti .ec-sec{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 10px}
@@ -676,4 +691,12 @@
   .ec-cert{padding:9px 16px 10px}
   .ec-seal{width:52px;height:52px}
   .ec-seal svg{width:29px;height:27px}
+}
+
+/* ---------- 5. Téléphone couché : 440 × 312 ; les feuilles prennent toute la hauteur, les questions à Sarah tiennent sur une rangée qui glisse ---------- */
+@container ec (max-height:400px){
+  .ec-sheet{gap:9px;max-height:calc(100% - 16px);padding:8px 16px 12px}
+  .ec-chat-quick{flex-wrap:nowrap;margin:-6px -16px;padding:6px 16px;overflow-x:auto;scrollbar-width:none}
+  .ec-chat-quick::-webkit-scrollbar{display:none}
+  .ec-chat-quick .chip{flex:none}
 }

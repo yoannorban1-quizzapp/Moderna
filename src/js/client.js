@@ -419,7 +419,9 @@
   var CHIP0 = supChip.innerHTML, LABEL0 = slideL.innerHTML, SEEIT0 = seeit.textContent;
   var accepted = false, drag = null;
 
-  function slideMax() { return Math.max(0, slide.clientWidth - 56); }
+  /* la course : toute la largeur moins le bouton et ses deux marges (le bouton rétrécit sur les écrans bas) */
+  var slideKnob = $('.ec-slide-knob', slide);
+  function slideMax() { return Math.max(0, slide.clientWidth - slideKnob.offsetWidth - 2 * slideKnob.offsetLeft); }
   function setX(x) {
     var m = slideMax();
     slide.style.setProperty('--x', x + 'px');
@@ -613,7 +615,9 @@
   /* Le séparateur ne bouge qu'après BA_START px de mouvement horizontal (px réels, ceux du doigt) : un appui, ou un
      défilement parti de l'image, le laisse où il est. Ensuite il vient sous le doigt et le suit. */
   var BA_START = 6;
-  var baPt = null, baTok = 0;   // geste en cours { id, x0, y0, on }
+  var baPt = null, baTok = 0, baHeld = false;   // geste en cours { id, x0, y0, on } ; baHeld : quelqu'un a déplacé le trait
+  /* au repos, le trait laisse lire les deux étiquettes : au tiers du schéma, près du milieu quand il est étroit (pliable couché) */
+  function baRest() { return ba.clientWidth && ba.clientWidth < 300 ? 47 : 36; }
 
   function setP(p) {
     p = Math.max(4, Math.min(96, p));
@@ -623,6 +627,9 @@
   }
   function getP() { return parseFloat(ba.style.getPropertyValue('--ec-p')) || 36; }
   function baStop() { baTok++; ba.classList.remove('is-auto'); }
+  function baMine() { baHeld = true; baStop(); }
+  /* pliable tourné : le trait au repos suit la largeur du schéma ; celui qu'on a déplacé reste où on l'a mis */
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!baHeld && !ba.classList.contains('is-auto') && ba.clientWidth) setP(baRest()); }).observe(ba);
   function baFrom(e) { var r = ba.getBoundingClientRect(); if (r.width) setP(100 * (e.clientX - r.left) / r.width); }
   on(ba, 'pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -634,7 +641,7 @@
       var dx = Math.abs(e.clientX - baPt.x0), dy = Math.abs(e.clientY - baPt.y0);
       if (dx < BA_START || dx <= dy) return;
       baPt.on = true;
-      baStop();
+      baMine();
       try { ba.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
     }
     baFrom(e);
@@ -648,9 +655,9 @@
   on(ba, 'pointercancel', baEnd);
   on(baHandle, 'keydown', function (e) {
     var d = { ArrowLeft: -6, ArrowDown: -6, ArrowRight: 6, ArrowUp: 6 }[e.key];
-    if (e.key === 'Home') { e.preventDefault(); baStop(); setP(4); }
-    else if (e.key === 'End') { e.preventDefault(); baStop(); setP(96); }
-    else if (d) { e.preventDefault(); baStop(); setP(getP() + d); }
+    if (e.key === 'Home') { e.preventDefault(); baMine(); setP(4); }
+    else if (e.key === 'End') { e.preventDefault(); baMine(); setP(96); }
+    else if (d) { e.preventDefault(); baMine(); setP(getP() + d); }
   });
 
   /* ---------- Signature du PV ----------
@@ -915,13 +922,14 @@
   MO.onEnter(P, 6, function () {
     baStop();
     baPt = null;
-    setP(36);
+    baHeld = false;
+    setP(baRest());
     resetSign();
     if (reduced()) return;
     var tok = baTok;
     ba.classList.add('is-auto');
-    [[600, 12], [1400, 84], [2200, 36]].forEach(function (s) {
-      MO.later(function () { if (tok === baTok) setP(s[1]); }, s[0]);
+    [[600, 12], [1400, 84], [2200, 0]].forEach(function (s) {
+      MO.later(function () { if (tok === baTok) setP(s[1] || baRest()); }, s[0]);
     });
     MO.later(function () { if (tok === baTok) ba.classList.remove('is-auto'); }, 3000);
   });
