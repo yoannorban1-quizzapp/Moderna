@@ -10,9 +10,9 @@
               La vignette du message est retirée : la photo est juste à côté, en grand.
    Ordre      s     la photo, le mot, la règle ; dessous, la frise debout, la teinte et sa plaquette. Le bouton au bas.
               m, l  la photo | le mot ; la frise couchée ; la plaquette. Au bas, la règle à gauche du bouton.
-   Hauteurs   la photo prend ce que la hauteur laisse (--ph) : au pliable, dans les deux sens, la carte, la frise entière et le bouton
-              tiennent dans le premier regard. Une fenêtre plus haute montre aussi la plaquette ; une tablette debout relève la frise, une
-              étape par ligne ; un téléphone couché ne garde rien de collé, le bouton est en tête, à droite du titre.
+   Hauteurs   la photo prend ce que la hauteur laisse, et le mot grandit avec elle : au pliable, dans les deux sens, la carte, la frise
+              entière et le bouton tiennent dans le premier regard ; en plein écran, la plaquette aussi. Une tablette debout relève la
+              frise, une étape par ligne. Un téléphone couché ne garde rien de collé : le bouton est en tête, sur la ligne du titre.
    Envoyé     le bouton devient un cachet vert à côté du nom de la cliente, l'étape dit l'invitation, le bouton suivant prend sa place.
    ============================================================================= */
 
@@ -40,10 +40,10 @@
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){
   --act:64px;--cta-w:290px;--gap:12px;--ph0:188px;--z0:640px;--jusque:etapes-end;--jeu:10px;
   grid-template:"tete mention" auto "bord bord" 10px "vue mot" minmax(calc(var(--ph0)/2),1fr) "legende mot" minmax(calc(var(--ph0)/2),1fr) "bas bas" 10px "etapes etapes" auto "plaq plaq" auto "pied pied" 10px "barre barre" var(--act) / minmax(0,1fr) minmax(min(320px,54%),1fr)}
-@media (max-width:797px) and (min-height:790px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jusque:plaq-end;--z0:720px}}
-@media (max-width:797px) and (max-height:677.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jusque:bas-end;--jeu:79px}}
-@media (max-width:797px) and (max-height:624.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jeu:44px}}
-@media (max-width:797px) and (max-height:589.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jeu:8px}}
+@media (max-width:797.9px) and (min-height:790px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jusque:plaq-end;--z0:720px}}
+@media (max-width:797.9px) and (max-height:677.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jusque:bas-end;--jeu:79px}}
+@media (max-width:797.9px) and (max-height:624.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jeu:44px}}
+@media (max-width:797.9px) and (max-height:589.9px){.player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--jeu:8px}}
 /* sous 644 px de large, les noms de la frise prennent trois lignes */
 @media (max-width:643.9px) and (min-height:625px) and (max-height:739.9px){.player.is-read[data-read="m"] .at-main:has(>.at-cab){--z0:9999px;--jusque:bas-end;--jeu:96px}}
 @media (max-width:643.9px) and (min-height:740px) and (max-height:814.9px){.player.is-read[data-read="m"] .at-main:has(>.at-cab){--z0:690px;--jusque:etapes-end}}
@@ -57,7 +57,7 @@
 @media (min-width:798px) and (max-height:515.9px){.player.is-read[data-read="l"] .at-main:has(>.at-cab){--jeu:44px}}
 
 /* ---------- La tête ---------- */
-.player.is-read .at-head:has(+.at-cab)>.at-head-t{grid-area:tete;gap:4px;margin-bottom:10px}
+.player.is-read .at-head:has(+.at-cab)>.at-head-t{grid-area:tete;gap:5px;margin-bottom:9px}
 .player.is-read .at-head:has(+.at-cab) .at-title{line-height:1.15}
 /* le surtitre se resserre plutôt que de passer à la ligne pour quelques lettres : deux lignes au téléphone (43 signes jusqu'au modèle), une
    au pliable (74 signes) */
@@ -88,7 +88,7 @@
 /* à droite du nom, la place du cachet « Envoyé » est gardée : rien ne bouge quand il arrive. S'il n'en reste pas assez, « dans son Espace
    Client » passe sous le nom */
 .player.is-read .at-msg-h{flex-flow:row wrap;justify-content:flex-start;gap:0 10px;padding-right:128px;line-height:1.3}
-.player.is-read .at-msg-b p{font-size:clamp(var(--mot),calc(var(--mot) + (var(--view-h) - var(--z0))*.02),19px);line-height:1.42;text-wrap:pretty}
+.player.is-read .at-msg-b p{font-size:clamp(var(--mot),calc(var(--mot) + (var(--view-h) - var(--z0))*.03),19px);line-height:1.42;text-wrap:pretty}
 .player.is-read .at-msg-sig{line-height:1.3}
 .player.is-read .at-photo-n{grid-area:note;margin:10px 14px 0;padding:10px 0 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;text-wrap:balance}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-photo::before,.player.is-read:is([data-read="m"],[data-read="l"]) .at-photo-done{margin-right:0}
@@ -115,7 +115,7 @@
 .player.is-read .at-sub li:not(:last-child)::after{content:"";position:absolute;left:12px;top:30px;bottom:4px;width:2px;border-radius:1px;background:var(--line-2)}
 .player.is-read .at-sub li.is-done::after{background:color-mix(in srgb,var(--ok) 45%,transparent)}
 /* couchée : six colonnes, aussi larges que leur texte le demande (deux lignes pour le nom, trois pour la précision) */
-@media (max-width:719.9px) and (max-height:959.9px),(max-width:797px) and (max-height:935.9px),(min-width:798px) and (max-height:869.9px){
+@media (max-width:719.9px) and (max-height:959.9px),(max-width:797.9px) and (max-height:935.9px),(min-width:798px) and (max-height:869.9px){
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub{display:grid;grid-template-columns:1.02fr .9fr 1.02fr .92fr .74fr .74fr;gap:0 8px}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li{grid-template:"m s l" 26px "t t t" auto / 26px auto minmax(0,1fr);gap:6px 0;padding:0}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub-m{grid-area:m}
@@ -137,8 +137,8 @@
 }
 
 /* relevée, sur une tablette debout : une ligne par étape, son nom, sa précision, son état. Les six se partagent la hauteur avec la photo */
-@media (max-width:719.9px) and (min-height:960px),(min-width:720px) and (max-width:797px) and (min-height:936px),(min-width:798px) and (min-height:870px){
-  .player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--act:72px;--cta:52px;--cta-w:300px;--gap:clamp(14px,calc((var(--view-h) - 700px)*.08),20px);--fixe:414px;--mot:16px;--z0:894px;--ph:clamp(196px,calc((var(--view-h) - var(--fixe))*.4),300px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 10px minmax(calc(var(--ph)/2),auto) minmax(calc(var(--ph)/2),auto) 10px minmax(min-content,1fr) auto 10px var(--act)}
+@media (max-width:719.9px) and (min-height:960px),(min-width:720px) and (max-width:797.9px) and (min-height:936px),(min-width:798px) and (min-height:870px){
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-cab){--act:72px;--cta:52px;--cta-w:300px;--gap:clamp(14px,calc((var(--view-h) - 700px)*.08),20px);--fixe:414px;--mot:16px;--z0:910px;--ph:clamp(196px,calc((var(--view-h) - var(--fixe))*.4),300px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 10px minmax(calc(var(--ph)/2),auto) minmax(calc(var(--ph)/2),auto) 10px minmax(min-content,1fr) auto 10px var(--act)}
   .player.is-read .at-cab::before{display:none}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub{display:grid;grid-auto-rows:1fr}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-sub li{grid-template:auto / 26px minmax(0,.92fr) minmax(0,1fr) 74px;align-items:center;padding:4px 0}
@@ -158,7 +158,7 @@
 .player.is-read .at-plaq :is(ul,li){display:contents}
 .player.is-read .at-plaq .eyebrow{grid-area:1 / 1 / 2 / 3;margin-bottom:5px;text-wrap:balance}
 .player.is-read .at-plaq li b{grid-area:2 / 1 / 4 / 2;align-self:center;width:46px;height:46px;padding:0;border-radius:11px}
-.player.is-read .at-plaq li span{grid-area:2 / 2;font-size:13px;line-height:1.3;color:var(--text)}
+.player.is-read .at-plaq li span{grid-area:2 / 2;font-size:13px;line-height:1.3;color:var(--text);text-wrap:pretty}
 .player.is-read .at-plaq-n{grid-area:3 / 2;font-size:13px;line-height:1.3;text-wrap:balance}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq{margin-top:var(--gap)}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-plaq .eyebrow{grid-area:1 / 2;margin-bottom:0}
