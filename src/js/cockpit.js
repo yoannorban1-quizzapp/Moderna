@@ -522,7 +522,7 @@
     function draw() {
       const n = toTake(), v = roleOf(), ok = ck().fourchette;
       decCount.className = 'chip ' + (n ? 'chip--solid' : 'chip--ok');
-      put(decCount, n ? n + ' à prendre' : ico('check-circle') + 'Journée cadrée');
+      put(decCount, n ? n + ' à prendre' : ico('check-circle') + 'Décisions prises');
       Object.keys(TAKEN).forEach((k) => {
         const act = TAKEN[k](), d = DONE[act], row = rowOf(k);
         row.classList.toggle('is-done', !!act);
@@ -880,7 +880,7 @@
     function doing(c) {
       const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
       if (S && S[0] === 'wait') return 'pas commencé';
-      const what = c[9] ? 'bloqué' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'prête à rendre'
+      const what = c[9] ? 'étape arrêtée' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'voiture prête à rendre'
         : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
         : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
@@ -912,10 +912,10 @@
         '<p class="ck-dr-lock" data-only="garage">' + ico('lock') + '<span>' + t('Heures vendues du dossier : vue direction.') + '</span></p>' +
         '<div class="ck-dr-wait" id="ck-dr-wait">' + (B
           ? (sent ? ico('check-circle', 'ck-ic-ok') + '<div><b>Action envoyée</b>' + t(B[4]) + '</div>' : ico('lock') + '<div><b>' + t(B[1]) + '</b>' + t(B[2]) + '</div>')
-          : ico('check-circle', 'ck-ic-ok') + "<div><b>Aucun accord en attente</b>Le client est informé à chaque changement d'étape.</div>") + '</div>' +
+          : ico('check-circle', 'ck-ic-ok') + '<div><b>Aucun accord en attente</b>' + (/^Mme/.test(c[4]) ? 'La cliente est informée' : 'Le client est informé') + " à chaque changement d'étape.</div>") + '</div>' +
         '<div class="ck-dr-f">' + (B
           ? '<button type="button" class="btn ck-btn btn--primary" data-unblock' + (sent ? ' aria-disabled="true"' : '') + '>' + t(B[3]) + '</button>'
-          : '<button type="button" class="btn ck-btn" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir le client</button>' +
+          : '<button type="button" class="btn ck-btn" data-tell' + (sent ? ' aria-disabled="true"' : '') + '>' + ico('msg') + 'Prévenir ' + (/^Mme/.test(c[4]) ? 'la cliente' : 'le client') + '</button>' +
             '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button>') + '</div>', from);
     }
     root.addEventListener('click', (e) => {
@@ -1005,12 +1005,12 @@
        1,4 j : la moyenne de tous les canaux est la mesure, 1,2 j. Les quatre accès client retireraient ensemble 1,6 jour, les six
        leviers 2,6. */
     const WAITS = [
-      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Accès client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
-      { k: 'Arrivée', name: "Attente à l'arrivée", why: 'Dépôt sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Accès client · Devis Express', client: 1, gain: 0.2, veh: 0 },
+      { k: 'Devis', name: 'Attente du devis', why: 'Photo sur WhatsApp, prix plus tard', mesure: 1.2, lever: 'Estimation sur photos', tag: 'Côté client · Devis Express', client: 1, gain: 1.1, veh: 0, simule: '1 h 52' },
+      { k: 'Arrivée', name: "Attente à l'arrivée", why: 'Dépôt sans créneau planifié', mesure: 0.4, lever: 'Dépôt sur créneau libre', tag: 'Côté client · Devis Express', client: 1, gain: 0.2, veh: 0 },
       { k: 'Cabine', name: 'Attente de cabine', why: "Les passages s'entassent le jeudi", mesure: 1.1, lever: 'Passages mieux répartis', tag: 'Interne · Planning', client: 0, gain: 0.5, veh: 2 },
       { k: 'Pièces', name: 'Attente des pièces', why: 'Commandées après le démontage', mesure: 1.0, lever: "Commande dès l'accord", tag: 'Interne · Achats', client: 0, gain: 0.5, veh: 2 },
-      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Accès client · Espace Client', client: 1, gain: 0.2, veh: 1 },
-      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', mesure: 0.4, lever: 'Rendez-vous de restitution', tag: 'Accès client · Espace Client', client: 1, gain: 0.1, veh: 0 },
+      { k: 'Accord', name: 'Accord sur supplément', why: 'Appels, messages vocaux, rappels', mesure: 0.5, lever: 'Accord client en ligne', tag: 'Côté client · Espace Client', client: 1, gain: 0.2, veh: 1 },
+      { k: 'Restitution', name: 'Restitution à caler', why: 'Prête, rendez-vous à prendre', mesure: 0.4, lever: 'Rendez-vous de restitution', tag: 'Côté client · Espace Client', client: 1, gain: 0.1, veh: 0 },
     ];
     const PRESET = { none: () => 0, client: (w) => w.client, all: () => 1 };
     const pos = (v) => ((v - 4) / 3.6 * 100).toFixed(1) + '%';
@@ -1063,7 +1063,7 @@
       /* L'hypothèse se dit en toutes lettres au-dessus de son résultat */
       $('#ck-sim-l').textContent = fr(!n ? "Aucun levier activé : c'est le délai mesuré."
         : n === WAITS.length ? 'Et si les six leviers servaient à tous les dossiers ?'
-        : WAITS.every((w, i) => !!w.client === on[i]) ? 'Et si les quatre accès client servaient à tous les dossiers ?'
+        : WAITS.every((w, i) => !!w.client === on[i]) ? 'Et si ces quatre leviers servaient à tous les dossiers ?'
         : n > 1 ? 'Et si ces ' + n + ' leviers servaient à tous les dossiers ?' : 'Et si ce levier servait à tous les dossiers ?');
       const dur = animate ? 650 : 1;
       count($('#ck-sim-d'), d, { from: last.d, dur: dur, decimals: 1 });
@@ -1080,7 +1080,7 @@
       last = { d: d, v: veh };
       const free = WAITS.filter((w, i) => on[i] && w.veh).map((w) => w.lever.charAt(0).toLowerCase() + w.lever.slice(1));
       $('#ck-sim-vs').textContent = fr(!n ? 'Aucun levier activé.'
-        : free.length ? "Temps d'atelier libéré par : " + free.join(', ') + '.'
+        : free.length ? "Ce qui libère l'atelier : " + free.join(', ') + '.'
         : (n > 1 ? 'Ces leviers raccourciraient' : 'Ce levier raccourcirait') + " l'attente du client, pas le temps d'atelier.");
       const chip = $('#ck-sim-dd');
       chip.previousElementSibling.textContent = fr(gain ? 'au lieu de ' + dec(DELAI) + ' j mesurés' : 'mesuré sur 90 jours');
@@ -1164,11 +1164,11 @@
     const QUOTES = [
       ['Porsche 911 Carrera S', '', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
       ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
-      ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
-      ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
-      ['Mercedes Classe V', 'Cap Chauffeurs', 'Rénovation des jantes', '640 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'photos'],
+      ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'relance jeudi', '', 'ligne'],
+      ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'relance demain', '', 'photos'],
+      ['Mercedes Classe V', 'Cap Chauffeurs', 'Rénovation des jantes', '640 €', '4 jours', 'Compte pro', 2, 'appel jeudi', '', 'photos'],
       ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 0, 'à inviter', '', 'rdv'],
-      ["Maserati Grecale", 'Mme Lopez', 'Polissage et lustrage', '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'photos'],
+      ["Maserati Grecale", 'Mme Lopez', 'Polissage et lustrage', '890 €', '6 jours', 'E-mail', 3, 'relancé 3 fois', '', 'photos'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
@@ -1184,7 +1184,7 @@
         const btn = (attr, icon, label, after) => '<button type="button" class="btn ck-btn" ' + attr + (sent ? ' aria-disabled="true">' + ico('check') + after : '>' + ico(icon) + label) + '</button>';
         return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
           '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
-            : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
+            : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'À suivre</span>' : '') + '</b>' +
           '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + (hot ? '<i class="ck-q-why"> · ' + t(q[7]) + '</i>' : '') + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
@@ -1528,7 +1528,7 @@
       /* Les deux durées de la 911 : la fin prévue par l'atelier, et la date annoncée à la cliente, plus prudente */
       $('#ck-fil').setAttribute('aria-label', fr('Fil rouge : la 911 Carrera S, ' + caller().name));
       $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
-      $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 13 h');
+      $('[data-fil="ready"]', root).textContent = fr(day(F.out) + ', vers 13 h');
       $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
     }
 
@@ -1643,13 +1643,13 @@
         kpis: [['Garages partenaires actifs', '9', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'bad', '', 'refresh'], ["Délai d'ouverture moyen", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, stop: "l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
+        jam: 3, stop: "de l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
           ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à saisir', 'Direction', 'Aider', "Guide envoyé à Atelier Lumière : l'agenda se règle en 15 minutes, sans vous."],
-          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à saisir', 'Direction', 'Aider', 'Guide envoyé à Detail Factory : la grille tarifaire se remplit en ligne.'],
+          ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille de tarifs à saisir', 'Direction', 'Aider', 'Guide envoyé à Detail Factory : la grille de tarifs se remplit en ligne.'],
           ['PPF Studio', 'Lille', 'Agenda en ligne', 12, 'warn', "Former l'équipe à l'agenda", 'Sarah D.', 'Planifier', 'Formation proposée à PPF Studio : trois créneaux envoyés.'],
           ['Atelier Riviera', 'Nice', 'Actif', 8, 'warn', 'Point à 30 jours', 'Direction', 'Planifier', 'Point à 30 jours proposé à Atelier Riviera.'],
           ['Carré Film', 'Bordeaux', 'Compte ouvert', 6, 'n', 'Envoyer le contrat', 'Sarah D.', 'Envoyer', 'Contrat envoyé à Carré Film, signature en ligne.'],
@@ -1658,7 +1658,7 @@
           ['Nord Covering', 'Rouen', 'Démo', 1, 'n', 'Proposer une date de démo', 'Sarah D.', 'Proposer', 'Trois dates de démo proposées à Nord Covering.'],
         ],
         inv: { t: 'Inviter un garage partenaire', l: 'Nom du garage partenaire', name: 'Studio Carat', city: 'Rennes', mail: 'contact@studio-carat.example',
-          incl: ["Un guide pour régler l'agenda en 15 minutes", 'Grille de prestations PPF pré-remplie', 'Page de réservation prête à partager'],
+          incl: ["Un guide pour régler l'agenda en 15 minutes", 'Grille de prestations PPF préremplie', 'Page de réservation prête à partager'],
           ok: "Le garage partenaire ouvre son compte et règle son agenda seul. Vous suivez chaque marche ici, sans rien ressaisir.", step: 'Demande' },
       },
       pros: {
@@ -1667,22 +1667,22 @@
         kpis: [['Comptes pros actifs', '14', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'warn', '', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, stop: 'le portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
+        jam: 4, stop: 'du portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
-          ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille tarifaire à valider', 'Direction', 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
+          ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille de tarifs à valider', 'Direction', 'Appliquer', 'Grille type appliquée à Atelier Mécanique Passy.'],
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
           ['Monceau Conciergerie', 'Conciergerie', 'Portail et tarifs', 6, 'warn', 'Accès au portail à créer', 'Sarah D.', 'Créer', 'Accès au portail créés pour Monceau Conciergerie.'],
           ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer'],
-          ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
-          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Grille loueur à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
+          ['VTC Prestige', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige."],
+          ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Tarifs à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
           ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Proposer un premier rendez-vous', 'Sarah D.', 'Proposer', 'Trois dates de rendez-vous proposées à Seine Ouest Mobilité.'],
         ],
         inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
-          incl: ['Contrat et grille tarifaire signés en ligne', 'Portail de dépôt et de suivi des véhicules', 'Facturation mensuelle regroupée'],
+          incl: ['Contrat et grille de tarifs signés en ligne', 'Portail de dépôt et de suivi des véhicules', 'Facturation mensuelle regroupée'],
           ok: 'Le client signe, choisit sa grille et ouvre son portail seul. Vous suivez chaque marche ici.', step: 'Demande' },
       },
     };
@@ -1740,14 +1740,14 @@
          sont arrêtées sont arrivées à la marche d'avant celle qui bloque, sans la franchir. Tout se lit dans l'entonnoir voisin. */
       const active = steps[5][1], opening = steps[1][1] - active, stuck = steps[d.jam - 1][1] - steps[d.jam][1];
       const kpis = d.kpis.map((k, i) => i === 0 ? [k[0], k[1], k[2], '+' + active + ' depuis septembre', k[4], k[5]]
-        : i === 1 ? [k[0], String(opening), k[2], (stuck > 1 ? 'dont ' + stuck + ' arrêtées avant ' : 'dont ' + stuck + ' arrêtée avant ') + d.stop, k[4]] : k);
+        : i === 1 ? [k[0], String(opening), k[2], (stuck + (stuck > 1 ? ' bloquées' : ' bloquée') + " à l'étape ") + d.stop, k[4]] : k);
       $('#ck-acc-eye').textContent = d.eye;
       $$('#ck-acc-seg button', root).forEach((b) => { b.classList.toggle('on', b.dataset.set === key); b.setAttribute('aria-pressed', b.dataset.set === key); });
       $('#ck-acc-kpis').innerHTML = kpis.map((k, i) =>
         '<article class="ck-kpi ck-in" style="--i:' + i + '"><span class="ck-kpi-l">' + t(k[0]) + ico(k[4]) + '</span><b class="ck-kpi-v" data-kpi="' + i + '">' + (k[6] ? fin(t(k[1])) : t(k[1])) + '</b>' +
         (k[2] ? state(k[2], k[3], k[5] || SI[k[2]]) : '<span class="ck-kpi-s">' + t(k[3]) + '</span>') + '</article>').join('');
       $('#ck-acc-steps').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.stepsT) + '</h2><span class="ck-hs">' + t(d.stepsS) + '</span></div>' +
-        '<div class="ck-steps-h"><span>Marche</span><span>Comptes arrivés</span><span>Passage</span><span>Temps moyen</span></div><div class="ck-stp-list">' +
+        '<div class="ck-steps-h"><span>Marche</span><span>Comptes</span><span>Passage</span><span>Temps moyen</span></div><div class="ck-stp-list">' +
         steps.map((s, i) => {
           const pass = i ? Math.round(s[1] / steps[i - 1][1] * 100) : 0, jam = i === d.jam;
           return '<div class="ck-stp' + (jam ? ' is-jam' : '') + '"><b>' + t(s[0]) + '</b>' +
@@ -1770,7 +1770,7 @@
       const v = SETS[keyOf()].inv;
       modal.setAttribute('aria-label', 'Inviter un compte');
       ov.open(
-        '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
+        '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture par le client lui-même</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
         '<label class="ck-field">' + t(v.l) + '<input id="ck-inv-name" type="text" autocomplete="off" value="' + esc(v.name) + '"></label>' +
         '<div class="ck-fields"><label class="ck-field">Ville<input id="ck-inv-city" type="text" autocomplete="off" value="' + esc(v.city) + '"></label>' +
@@ -1888,9 +1888,9 @@
        Seules les factures en retard sont montrées : 31 200 € sur 3 comptes, comme la tuile du haut.
        [payeur, type, factures : [date de facture, jours depuis, montant €]] */
     const PAY = [
-      ['Groupe Étoile Rive Gauche', 'Concession', [['2 oct.', 74, 8200], ['16 oct.', 60, 6900], ['28 oct.', 48, 4300]]],
+      ['Groupe Étoile', 'Concession', [['2 oct.', 74, 8200], ['16 oct.', 60, 6900], ['28 oct.', 48, 4300]]],
       ['Prestige Rent Étoile', 'Loueur', [['23 oct.', 53, 4800]]],
-      ['Flotte Altéa Conseil', 'Flotte', [['9 oct.', 67, 3400], ['27 oct.', 49, 3600]]],
+      ['Flotte Altéa', 'Flotte', [['9 oct.', 67, 3400], ['27 oct.', 49, 3600]]],
     ];
     const due = (p) => p[2].reduce((a, f) => a + f[2], 0);
     const bills = (n) => n > 1 ? n + ' factures' : '1 facture';

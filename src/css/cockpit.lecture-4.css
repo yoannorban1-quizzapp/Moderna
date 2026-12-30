@@ -4,11 +4,11 @@
 
    Les blocs
      tête            sur-titre, titre, deux pastilles (relances automatiques, PPF sur rendez-vous)
-     chiffres clés   .ck-kpis : devis en attente, temps de réponse, devis transformés, relances
+     chiffres clés   .ck-kpis : devis en attente, attente du devis en ligne, devis acceptés, relances
      devis ouverts   .ck-quotes : sept rangées (#ck-quotes : véhicule, client, prestation ; montant, canal ; âge, suite ;
                      un bouton : « Ouvrir », « Relancer » ou « Inviter »), puis les deux règles de relance (.ck-seq-foot)
      entonnoir       « Du contact au devis accepté » : quatre marches (.ck-fun)
-     canaux          « Transformation par canal » : six barres, le repère de la moyenne (.ck-src-ref), la phrase de synthèse
+     canaux          « Devis acceptés, par canal » : six barres, le repère de la moyenne (.ck-src-ref), la phrase de synthèse
      dossier         #ck-drawer-4 : le devis reçu par le site web, ouvert par « Ouvrir »
 
    Ordre de lecture : tête, chiffres clés, devis ouverts (ce qui se décide), puis l'entonnoir et les canaux.
@@ -158,7 +158,7 @@
 @media (max-width:339px){
   .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{margin:-1px 0 4px}
 }
-/* « Chaud » : la raison (« rouvert hier soir ») n'était que dans une infobulle, hors d'atteinte au doigt. Elle suit le client. */
+/* « À suivre » : la raison (« rouvert hier soir ») n'était que dans une infobulle, hors d'atteinte au doigt. Elle suit le client. */
 .player.is-read .ck-q-why{display:inline}
 .player.is-read:not([data-read="s"]) .ck-q-v>span:has(.ck-q-why){white-space:nowrap} /* une ligne : au plus étroit elle mord de 20 px sur la colonne du canal, où « Téléphone » est calé à droite */
 /* les deux règles de relance : un paragraphe chacune, l'icône en tête, le texte passe à la ligne sous lui-même */
