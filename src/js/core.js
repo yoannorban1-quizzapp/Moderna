@@ -131,13 +131,27 @@
   }
 
   /* Chaque écran laisse une entrée d'historique : le geste « retour » du téléphone revient à l'écran
-     précédent au lieu de quitter la maquette en pleine démonstration. */
+     précédent au lieu de quitter la maquette en pleine démonstration.
+     La fiche des notes en pose une aussi, à la même adresse : le retour la referme d'abord. Fermée autrement, elle laisse la sienne
+     (spare : on est dessus), que l'écran suivant remplace, que la fiche rouverte reprend, et qu'un retour enjambe */
+  const here = () => (cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step);
+  const hash = () => (location.hash || '').replace(/^#/, '');
+  let spare = !!(history.state && history.state.fiche);
   function setHash(name) {
-    const now = (location.hash || '').replace(/^#/, '');
+    const now = hash();
     if (now === name) return;
-    try { if (now) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
+    try { if (now && !spare) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
     catch (e) { try { location.hash = name; } catch (_) { /* cadre sans historique */ } }
+    spare = false;
   }
+  window.addEventListener('popstate', (e) => {
+    const onto = !!(e.state && e.state.fiche), past = spare && !onto && hash() === here();
+    spare = onto;
+    if (!past) return;
+    if (sheet.hidden) { history.back(); return; }
+    e.stopImmediatePropagation(); // elle était au-dessus de tout : rien d'autre ne se referme avec elle
+    dismissSheet();
+  });
 
   function leave() {
     if (cur.view === 'player') {
@@ -605,6 +619,7 @@
     seatToast();
   }
   function openSheet() {
+    if (!spare) try { history.pushState({ fiche: 1 }, ''); spare = true; } catch (e) { /* cadre sans historique */ }
     sheet.hidden = false;
     $('#dock-label').setAttribute('aria-expanded', 'true');
     $('#sheet-body').scrollTop = 0;
@@ -846,15 +861,13 @@
   })();
 
   function boot() {
-    const read = () => (location.hash || '').replace(/^#/, '');
-    const h = read();
+    const h = hash();
     fit();
     typo($('#home'));
     if (/^(devis|cockpit|atelier|client)-\d+$/.test(h)) go(h); else show('home');
     const sync = () => {
-      const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
-      const next = read();
-      if (!next || next === now) return;
+      const next = hash();
+      if (!next || next === here()) return;
       if (next === 'accueil') show('home'); else go(next);
     };
     window.addEventListener('hashchange', sync);
