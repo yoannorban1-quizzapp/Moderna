@@ -109,7 +109,7 @@
 .player.is-read .ck-sim-was{gap:4px;padding:0;font-size:13px;line-height:1.3}
 .player.is-read:not([data-read="s"]) .screen[data-product="cockpit"] .ck-sim-was .chip{padding:0 8px;gap:4px;font-size:11.500px} /* « 2,6 jours de moins par véhicule » tient à droite du chiffre dès 686 px de fenêtre */
 /* s : l'afficheur a sa place dans la carte (.ck-simc::after, 66 px) */
-.player.is-read[data-read="s"] .ck-sim-d{align-self:start;align-items:center;height:66px;margin-inline:7px;padding:0 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow)}
+.player.is-read[data-read="s"] .ck-sim-d{align-self:start;align-items:center;height:66px;margin-inline:7px;padding:0 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow-s)}
 .player.is-read .ck-seg>span{scroll-margin-top:12px}
 
 /* ---------- La barre des sept temps ----------
@@ -127,6 +127,7 @@
 
 /* ---------- Jauge, question, réglages ---------- */
 .player.is-read .ck-gauge{height:34px;margin-block:0 10px}
+.player.is-read .ck-gauge-dot{top:0;width:4px;height:18px;margin-left:-2px;border-radius:2px;box-shadow:none} /* un repère de plus sur la règle, à côté de l'objectif ; le point rond avait l'air d'un curseur à glisser */
 .player.is-read .ck-gauge-t{font-size:11.500px}
 .player.is-read .ck-sim-l{min-height:2.800em;margin-bottom:8px;align-content:end;font-size:13px;line-height:1.4;color:var(--text);text-wrap:balance}
 .player.is-read .ck-main--goul .ck-head-r>.ck-hs{display:none}
@@ -157,11 +158,11 @@
 /* La barre d'une attente : --m, sa mesure, --g, ce que son levier retirerait, en jours (cockpit.js) ; 1,2 jour en fait toute la
    longueur. Sous la valeur en m et l ; en s, entre le nom et la valeur. */
 .player.is-read .ck-lev-row .ck-ba-v{--x:0px;--u:calc(100%/1.2);position:relative;height:34px}
-.player.is-read .ck-lev-row .ck-ba-v::before,.player.is-read .ck-lev-row .ck-ba-v::after{content:"";position:absolute;left:var(--x);bottom:3px;width:calc(var(--u)*var(--m));height:7px;border-radius:2px;background:var(--ck-ink)}
-.player.is-read .ck-lev-row .ck-ba-v::after{left:calc(var(--x) + var(--u)*(var(--m) - var(--g)));width:0;background:var(--ok);transition:width .6s var(--ease)}
-.player.is-read .ck-lev-row.is-on .ck-ba-v::after{width:calc(var(--u)*var(--g))}
+@property --ck-vert{syntax:"<length-percentage>";inherits:false;initial-value:-1px} /* la part du vert : déclarée, elle s'anime ; à 0, un reste de vert teinterait le dernier pixel */
+.player.is-read .ck-lev-row .ck-ba-v::before{content:"";position:absolute;left:var(--x);bottom:3px;width:calc(var(--u)*var(--m));height:7px;border-radius:2px;background:linear-gradient(270deg,var(--ok) var(--ck-vert),var(--ck-ink) var(--ck-vert) 100%);transition:--ck-vert .6s var(--ease)}
+.player.is-read .ck-lev-row.is-on .ck-ba-v::before{--ck-vert:calc(100%*var(--g)/var(--m))}
 /* m, l : le total, sous les mêmes colonnes ; il ferme le tableau, la note n'a plus besoin de filet. Même pièce que l'afficheur du téléphone */
-.player.is-read .ck-lev-tot{display:grid;align-items:center;min-height:52px;margin:4px -8px 0;padding:4px 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow)}
+.player.is-read .ck-lev-tot{display:grid;align-items:center;min-height:52px;margin:4px -8px 0;padding:4px 7px;border:1px solid var(--edge);border-radius:var(--r-m);background:linear-gradient(var(--surface-2),var(--surface-2)),var(--solid);box-shadow:var(--rim),var(--shadow-s)}
 .player.is-read .ck-tot-d{display:flex;align-items:center;gap:10px}
 .player.is-read .ck-tot-d>b{font-size:24px;font-weight:500;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .player.is-read .ck-tot-d>span{font-size:12px;line-height:1.3;color:var(--text-2);text-wrap:balance}
@@ -175,7 +176,7 @@
 .player.is-read[data-read="s"] :is(.ck-lev-foot,.ck-dur-src,.ck-gain>span){font-size:12.500px}
 .player.is-read[data-read="s"] .ck-ba-v{--x:156px;--u:calc((100% - var(--x) - 42px)/1.2);grid-area:v;position:static;display:block;height:auto;align-self:start;text-align:right}
 .player.is-read[data-read="s"] .ck-ba-v>:is(b,span){display:block} /* mesure et valeur simulée ont la hauteur du nom et de sa raison : la rangée ne bouge pas quand on l'allume */
-.player.is-read[data-read="s"] .ck-ba-v::before,.player.is-read[data-read="s"] .ck-ba-v::after{top:16px;bottom:auto}
+.player.is-read[data-read="s"] .ck-ba-v::before{top:16px;bottom:auto}
 .player.is-read[data-read="s"] .ck-lever{grid-area:lever}
 .player.is-read[data-read="s"] .ck-lev-g{grid-area:g}
 
