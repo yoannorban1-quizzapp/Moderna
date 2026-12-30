@@ -7,6 +7,54 @@ const root = __dirname;
 const src = path.join(root, 'src');
 const read = (p) => { try { return fs.readFileSync(path.join(src, p), 'utf8'); } catch { return ''; } };
 
+/* Les commentaires restent dans src/ : ce sont des notes de travail, elles n'ont pas à partir dans le fichier que l'on remet
+   (un cinquième du texte). Chaque langage est lu caractère par caractère : ce qui ressemble à un commentaire dans une chaîne,
+   une url(), un gabarit `…` ou une expression régulière n'en est pas un. */
+const sansCommentairesHtml = (s) => s.replace(/<!--(?!__)[\s\S]*?-->/g, '').replace(/\n[ \t]*(?=\n)/g, '');
+function sansCommentairesCss(s) {
+  // chaîne, url(…) ou commentaire : seul le troisième s'en va
+  return s.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\((?:[^)"'\\]|\\[\s\S])*\)|\/\*[\s\S]*?\*\//g, (m) => (m.startsWith('/*') ? '' : m))
+    .replace(/\n[ \t]*(?=\n)/g, '');
+}
+function sansCommentairesJs(s) {
+  let out = '', i = 0;
+  const gabarits = []; // profondeur d'accolades de chaque ${…} ouvert
+  const avantRegex = () => { // une barre oblique ouvre-t-elle une expression régulière ici ?
+    const t = out.trimEnd();
+    return !t || /[(,=:[!&|?{};+\-*%~^<>]$/.test(t) || /(?:^|[^\w$.])(?:return|typeof|case|in|of|delete|void|throw|new|else|do)$/.test(t);
+  };
+  const gabarit = () => { // de la position courante à la fin du gabarit, ou à son prochain ${
+    while (i < s.length) {
+      if (s[i] === '\\') { out += s.slice(i, i + 2); i += 2; continue; }
+      if (s[i] === '`') { out += '`'; i++; return; }
+      if (s[i] === '$' && s[i + 1] === '{') { out += '${'; i += 2; gabarits.push(0); return; }
+      out += s[i++];
+    }
+  };
+  while (i < s.length) {
+    const c = s[i], d = s[i + 1];
+    if (c === '/' && d === '/') { while (i < s.length && s[i] !== '\n') i++; out = out.replace(/[ \t]+$/, ''); continue; }
+    if (c === '/' && d === '*') {
+      const fin = s.indexOf('*/', i + 2) + 2, saut = s.slice(i, fin).includes('\n');
+      out = out.replace(/[ \t]+$/, '') + (saut ? '\n' : ' '); i = fin; continue;
+    }
+    if (c === '"' || c === "'") { let j = i + 1; while (s[j] !== c) j += s[j] === '\\' ? 2 : 1; out += s.slice(i, j + 1); i = j + 1; continue; }
+    if (c === '`') { out += c; i++; gabarit(); continue; }
+    if (c === '/' && avantRegex()) {
+      let j = i + 1, classe = false;
+      while (classe || s[j] !== '/') { if (s[j] === '\\') j++; else if (s[j] === '[') classe = true; else if (s[j] === ']') classe = false; j++; }
+      out += s.slice(i, j + 1); i = j + 1; continue;
+    }
+    if (gabarits.length) {
+      if (c === '{') gabarits[gabarits.length - 1]++;
+      if (c === '}' && gabarits[gabarits.length - 1]-- === 0) { gabarits.pop(); out += c; i++; gabarit(); continue; }
+    }
+    if (c === '\n' && /\n[ \t]*$/.test(out)) { out = out.replace(/[ \t]*$/, ''); i++; continue; } // lignes vides laissées par un commentaire
+    out += c; i++;
+  }
+  return out;
+}
+
 const PRODUCTS = ['devis', 'cockpit', 'atelier', 'client'];
 // Polices de la charte Modena (Gulzar pour les titres, Outfit pour le texte) + une mono pour plaques et codes
 const FONTS = [
@@ -49,20 +97,20 @@ if (photoVars) photoCss = `:root{${photoVars}}\n` + photoCss;
 const extras = (p) => fs.readdirSync(path.join(src, 'css'))
   .filter((f) => f.startsWith(p + '.') && f.endsWith('.css') && f !== `${p}.css`)
   .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
-const css = [fontCss, read('css/base.css'), photoCss, ...PRODUCTS.flatMap((p) => [read(`css/${p}.css`), ...extras(p).map((f) => read(`css/${f}`))])].join('\n');
-const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`)), 'MO.boot();'].join('\n;\n');
+const css = [fontCss, sansCommentairesCss(read('css/base.css')), photoCss, ...PRODUCTS.flatMap((p) => [`${p}.css`, ...extras(p)].map((f) => sansCommentairesCss(read(`css/${f}`))))].join('\n');
+const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`))].map(sansCommentairesJs).concat('MO.boot();').join('\n;\n');
 
 const parts = {
   '/*__CSS__*/': css,
   '/*__JS__*/': js,
-  '<!--__ICONS__-->': read('icons.svg'),
-  '<!--__HOME__-->': read('screens/home.html'),
+  '<!--__ICONS__-->': sansCommentairesHtml(read('icons.svg')),
+  '<!--__HOME__-->': sansCommentairesHtml(read('screens/home.html')),
   // emblème Modena, 180 × 180 : icône d'onglet et d'écran d'accueil du téléphone
   __ICONE__: 'data:image/png;base64,' + fs.readFileSync(path.join(src, 'icone.png')).toString('base64'),
 };
-for (const p of PRODUCTS) parts[`<!--__SCREENS:${p}__-->`] = read(`screens/${p}.html`) || placeholder(p);
+for (const p of PRODUCTS) parts[`<!--__SCREENS:${p}__-->`] = sansCommentairesHtml(read(`screens/${p}.html`)) || placeholder(p);
 
-let html = read('shell.html');
+let html = sansCommentairesHtml(read('shell.html'));
 for (const [k, v] of Object.entries(parts)) {
   if (!html.includes(k)) console.warn('! repère absent du shell :', k);
   html = html.split(k).join(v);

@@ -68,7 +68,7 @@ La charte Modena reste entière : noir et blanc, Gulzar pour les titres, Outfit 
 Les sources sont dans `src/`. Après une modification :
 
 ```bash
-node build.cjs                           # réassemble index.html (--out=chemin pour écrire ailleurs)
+node build.cjs                           # réassemble index.html, sans les commentaires des sources (--out=chemin pour écrire ailleurs)
 node tools/shots.cjs all                 # captures de contrôle de l'accueil et des 28 écrans, dans .work/shots (Playwright requis)
 node tools/shots.cjs atelier --w=1366 --h=768   # un seul produit (home, devis, cockpit, atelier, client), à une taille donnée
 node tools/shots.cjs home --mobile       # sur téléphone (390 × 760 par défaut) ; --file=… et --out=… pour un autre fichier ou dossier
