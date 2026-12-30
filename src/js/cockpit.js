@@ -1031,8 +1031,8 @@
       ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
-    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille à l'atelier : état des lieux, puis devis ferme, voiture devant nous. ") +
-      (ck().fourchette ? t('Fourchette confirmée, confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
+      (ck().fourchette ? t('Confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
     const ZONES = ['Aile arrière droite', 'Pare-chocs arrière'];   // les zones du scénario, celles de l'estimation
     const OPT = { courtoisie: 'Véhicule de courtoisie', assureur: 'Dossier pour son assureur' };
     /* Chaque ligne se dessine d'après l'état partagé : le PPF de M. Delacroix est la décision n° 2 de l'écran 1 (invité, ou appelé
@@ -1066,7 +1066,8 @@
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
-        '<div class="ck-dr-id ck-dr-id--wrap"><span class="plate plate--s"><span>GH-482-KD</span></span><span>' + t(C.name + ' · 2021 · Craie M9A') + '</span></div>' +
+        '<div class="ck-dr-id ck-dr-id--wrap"><span class="plate plate--s"><span>GH-482-KD</span></span>' +
+        '<span><span>' + t(C.name) + '</span><span><i> · </i>' + t('2021 · Craie M9A') + '</span></span></div>' +
         (C.reach.length ? '<p class="ck-dr-tel">' + ico('phone') + C.reach.map((x) => '<span>' + t(x) + '</span>').join('') + '</p>' : '') +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
         '<svg class="car" viewBox="0 0 400 128" style="margin:2px 0 -4px" aria-hidden="true"><use href="#car-side"/></svg>' +
