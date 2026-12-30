@@ -188,6 +188,19 @@
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
+  /* barre du bas : d'un produit à l'autre, « Précédent » n'est pas à la même place. Un second appui au même endroit, dans la seconde,
+     lui revient encore : il tombait sur le libellé, qui ouvrait la fiche, ou dans le vide de la barre */
+  let prior = null; // dernier appui sur « Précédent » : où et quand
+  $('.dock').addEventListener('click', (e) => {
+    if (!e.isTrusted || !e.detail) return;
+    const on = e.target.closest('[data-go="prev"]');
+    const again = prior && e.timeStamp - prior.t < 900 && Math.hypot(e.clientX - prior.x, e.clientY - prior.y) < 24;
+    prior = on || again ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    if (on || !again) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    go('prev');
+  }, true);
 
   function show(product, step) {
     const was = document.activeElement;
