@@ -1028,9 +1028,9 @@
       names(root);
     }
     /* Mode lecture : les leviers sont plus bas que la carte du résultat. Une rangée de total ferme leur liste, sous les mêmes
-       colonnes, avec le délai simulé (cockpit.lecture-3.css) ; sur téléphone elle est masquée, l'afficheur du délai reste en
-       haut de la vue pendant que les leviers défilent. Le second point médian du sur-titre reçoit sa balise : là où il faut deux
-       lignes, la feuille le remplace par le passage à la ligne. Aux tailles figées rien de cela n'existe. */
+       colonnes, et garde le délai simulé au bas de la vue pendant qu'ils défilent (cockpit.lecture-3.css) ; sur téléphone elle
+       est masquée, l'afficheur du délai reste en haut. Le second point médian du sur-titre reçoit sa balise : là où il faut
+       deux lignes, la feuille le remplace par le passage à la ligne. Aux tailles figées rien de cela n'existe. */
     let tot = null;
     const eye = $('.ck-head .eyebrow', root), eyeTxt = eye.innerHTML;
     function total(d, gain, dur) {
@@ -1050,15 +1050,18 @@
       $('.ck-ba-v span', tot).textContent = gain ? fr('simulé : ' + dec(DELAI - WORK - gain) + ' j') : '';
       $('.ck-lev-g b', tot).textContent = (gain ? '−' + dec(gain) : '0') + N + 'j';
     }
-    /* Ni l'afficheur ni le total en vue quand un levier bascule (pliable et téléphone couché, en haut de la liste) : un message
-       rappelle le délai simulé. */
+    /* Ni l'afficheur ni le total en vue quand un levier bascule, surtout au téléphone couché, où rien ne colle : un message
+       rappelle le délai simulé. Le précédent s'en va d'abord, son chiffre est dépassé. */
+    let told = null;
     const recall = () => {
       const vp = document.getElementById('viewport');
+      if (told) told.remove();
       if (!reading() || !vp) return;
       /* vu : son milieu est dans la partie visible, au-dessus du fondu du bas */
       const v = vp.getBoundingClientRect(), seen = (n) => { const c = n.getBoundingClientRect(), y = (c.top + c.bottom) / 2; return c.height && y > v.top && y < v.bottom - 44; };
       if (seen($('#ck-sim-d')) || seen(tot)) return;
       MO.toast(ico('chart') + '<span>' + t('Résultat simulé : ' + jours(last.d) + ' par véhicule') + '</span>');
+      told = $('.device.is-on .toast');
     };
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lever]');
