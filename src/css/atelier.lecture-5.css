@@ -185,9 +185,8 @@
     .player.is-read :is(.at-ref-v,.at-ref-list){margin-top:2px}
     .player.is-read :is(.at-ref-v b,.at-ref-list li.is-warn b){font-size:36px;line-height:36px}
     .player.is-read :is(.at-ref-bar,.at-ref-s),.player.is-read .at-ref-list li.is-warn::before{margin-top:7px}
-    .player.is-read .at-ref-list li.is-warn{margin-bottom:5px}
+    .player.is-read .at-ref-list li.is-warn{column-gap:20px;margin-bottom:5px}
     .player.is-read .at-ref-list li.is-warn span{line-height:17px}
-    .player.is-read .at-ref-list li:not(.is-warn){padding-left:37px}
     .player.is-read :is(.at-ref-s,.at-ref-list){gap:2px}
     .player.is-read :is(.at-ref-s,.at-ref-list li){line-height:18px}
   }
