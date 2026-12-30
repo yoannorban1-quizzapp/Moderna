@@ -413,9 +413,10 @@
       nav.className = 'at-som';
       nav.setAttribute('aria-label', 'Aller à un groupe de voitures');
       nav.innerHTML = [].concat(...TRACKS_READ).map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
-      $('#at-board', el).before(nav);
+      $('.at-head-r', el).before(nav); // sous le titre, avant le filtre : à l'écran comme au clavier
     }
-    $$('[data-go]', nav).forEach((b) => { b.firstChild.textContent = b.dataset.nb = $('.at-col-n', group1(el, b.dataset.go)).textContent; });
+    /* un groupe vidé par le filtre n'a rien à montrer : son bouton reste, éteint, avec son zéro */
+    $$('[data-go]', nav).forEach((b) => { b.firstChild.textContent = b.dataset.nb = $('.at-col-n', group1(el, b.dataset.go)).textContent; b.disabled = b.dataset.nb === '0'; });
   }
   /* le lecteur entre en mode lecture, ou en sort, sans changer d'écran : les groupes changent de colonne ; le filtre et le focus restent */
   function place1(el) {
