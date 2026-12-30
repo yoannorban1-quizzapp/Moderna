@@ -53,7 +53,7 @@
 .player.is-read .screen[data-step="4"] .ck-kpi>:last-child{flex:1 1 80px;min-width:0;line-height:1.3;text-wrap:pretty}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child .ck-kpi-s{font-weight:500;color:var(--text)}
 /* un chiffre qui porte une infobulle a 40 px au doigt lui aussi, et la bulle ne couvre pas son libellé */
-.player.is-read .screen[data-step="4"] .ck-kpi-v [data-tv]{display:inline-block;margin:-7px -8px;padding:7px 8px;border-radius:9px;outline-offset:-6px}
+.player.is-read .screen[data-step="4"] .ck-kpi-v [data-tv]{position:relative;z-index:1;display:inline-block;margin:-7px -8px;padding:7px 8px;border-radius:9px;outline-offset:-6px}
 /* vue du responsable : « Montant en jeu : vue direction » se compose comme les autres précisions, une icône et son texte */
 .player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m{display:flex;align-items:flex-start;min-height:0;padding:0;border:0;border-radius:0;font-size:inherit;font-weight:400;line-height:inherit}
 .player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m .i{flex:none;width:13px;height:13px;margin-top:1px}
