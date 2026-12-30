@@ -466,6 +466,7 @@ svg{display:block}
 /* le libellé ouvre la fiche des notes : un chevron tourné vers le haut l'annonce, et pivote quand elle est ouverte */
 .dock-label{container-type:inline-size;border-radius:14px;transition:background .2s}
 .dock-label[aria-expanded="true"]{background:var(--surface-2)}
+.dock-label[aria-expanded="true"] .dock-l1{color:var(--text-2)}
 .dock-more{width:12px;height:12px;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
 .dock-label[aria-expanded="true"] .dock-more{transform:none}
 .dock-l2{font-size:13.500px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
