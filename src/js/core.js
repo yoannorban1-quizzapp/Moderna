@@ -7,7 +7,8 @@
      MO.later(fn, ms) / MO.every(fn, ms)            minuteries annulées d'office en quittant l'écran
      MO.count(el, valeur, {from, dur, decimals, prefix, suffix})   compteur animé au format fr-FR
      MO.fmt(n, décimales)                            nombre au format fr-FR
-     MO.toast(html, ms)                              message éphémère dans l'écran actif
+     MO.toast(html, ms)                              message éphémère dans l'écran actif, posé en bas de ce que l'on voit, au-dessus
+                                                     de la barre et de l'action principale ; il ne prend pas les appuis
      MO.$ / MO.$$                                    sélecteurs
 
    Attributs déclaratifs dans un écran
@@ -21,6 +22,13 @@
                                                 « Confirmée en rendez-vous », « Revue après le rendez-vous », « À valider avec vous »
      data-verdict-note="…"                      ce que le rendez-vous a appris, 160 caractères au plus, sous l'hypothèse
      data-clock="9:42"                          heure affichée par le téléphone sur cet écran
+     data-day="Mardi 22 décembre"               jour de la scène, si ce n'est pas celui du produit (voir dayOf)
+
+   Clavier
+     flèches gauche et droite, PageUp et PageDown   écran précédent, suivant ; 1 à 4 : produit ; Échap : fiche, puis accueil
+     flèches haut et bas, Espace et Maj+Espace      la page défile quand elle dépasse sa zone (Cockpit et Atelier compacts ou en
+                                                    mode lecture) ; #viewport n'est un arrêt de Tab que dans ce cas
+     curseur, groupe de choix, champ, fenêtre       gardent leurs touches
 
    Mode lecture : le Cockpit et l'Atelier à taille réelle sur un écran étroit (contrat entre fit() et les feuilles des produits)
      Quand        l'appareil actif est celui du Cockpit ou de l'Atelier, le lecteur est en taille n ou m (jamais w), le compact
@@ -445,6 +453,15 @@
     cut($('#home')); // accueil sur une fenêtre basse : même indice
     cut($('#notes')); // notes d'un téléphone tenu en paysage, quand elles dépassent
     if (!sheet.hidden) cut($('#sheet-body'));
+    reach();
+  }
+  /* Cockpit et Atelier compacts ou en mode lecture : la zone qui défile est un arrêt de Tab, nommé par le titre de l'écran,
+     seulement tant qu'elle déborde. Aux tailles où tout tient, elle n'existe pas pour le clavier */
+  const REACH = { tabindex: '0', role: 'region', 'aria-labelledby': 'note-title' };
+  function reach() {
+    const on = cur.view === 'player' && player.classList.contains('is-compact') && long(viewport);
+    if (on !== viewport.hasAttribute('tabindex')) Object.keys(REACH).forEach((k) => { if (on) viewport.setAttribute(k, REACH[k]); else viewport.removeAttribute(k); });
+    return on;
   }
   const CUT = ['home', 'notes', 'sheet-body'];
   document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); if (n === viewport) seatToast(); }, true);
@@ -644,6 +661,20 @@
     }
   }, true);
 
+  /* la page défile sous le lecteur : flèches haut et bas, Espace et Maj+Espace la font avancer d'où que parte le focus, sauf d'un
+     contrôle qui s'en sert, d'une fenêtre ouverte ou d'une liste qui défile d'elle-même. Les pages et les côtés changent d'écran */
+  function glide(e) {
+    const space = e.key === ' ', el = e.target;
+    if (e.defaultPrevented || !(space || e.key === 'ArrowDown' || e.key === 'ArrowUp') || !el || !el.closest || !reach()) return false;
+    if (space && el.closest('button,a,summary,[role="button"],[role="radio"],[role="tab"],[role="switch"],[role="checkbox"]')) return false;
+    if ($$('.screen.is-active [aria-modal="true"]').some(seen)) return false;
+    for (let n = el; n && n !== viewport; n = n.parentElement) if (long(n) && /auto|scroll/.test(getComputedStyle(n).overflowY)) return false;
+    e.preventDefault();
+    const up = e.key === 'ArrowUp' || (space && e.shiftKey);
+    viewport.scrollBy({ top: (space ? viewport.clientHeight - 80 : 56) * (up ? -1 : 1), behavior: e.repeat || reduced() ? 'auto' : 'smooth' });
+    return true;
+  }
+
   document.addEventListener('keydown', (e) => {
     const el = e.target;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -669,6 +700,7 @@
         return;
       }
     }
+    if (glide(e)) return;
     // fenêtre ouverte : Début ne quitte pas la démonstration
     if (e.key === 'Home' && el && el.closest && el.closest('[aria-modal="true"]')) return;
     switch (e.key) {

@@ -617,6 +617,11 @@ svg{display:block}
 .player.is-fluid .phone-status,.player.is-fluid .phone-home{display:none}
 
 /* ---------- Cockpit compact : sans barre latérale, à la largeur disponible, défilement vertical si besoin ---------- */
+/* prise au clavier (core.js, reach) : un liseré autour de la zone, posé par-dessus la page qui défile et qui cacherait un simple contour */
+.viewport:focus-visible{outline:2px solid var(--text-2);outline-offset:-2px;border-radius:18px}
+.stage:has(>.viewport:focus-visible)::after{content:"";z-index:3;grid-column:1;grid-row:1;align-self:stretch;border:2px solid var(--text-2);border-radius:18px;pointer-events:none}
+#app[data-size="n"] .stage:has(>.viewport:focus-visible){position:relative}
+#app[data-size="n"] .stage:has(>.viewport:focus-visible)::after{position:absolute;inset:0;border-radius:0 0 26px 26px}
 .player.is-compact .viewport{display:flex;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:52px}
 /* la suite s'annonce : le bas se fond tant qu'il reste de quoi défiler (classe posée par core.js) */
 .player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
