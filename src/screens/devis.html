@@ -263,8 +263,9 @@
         <div class="dv-cam-empty" data-skin="ink">
           <svg class="dv-guide" viewBox="0 0 350 236" aria-hidden="true">
             <path class="dv-guide-c" d="M30 66V44h22M298 44h22v22M320 170v22h-22M52 192H30v-22"/>
-            <!-- la silhouette s'arrête avant le déclencheur, à droite : le gabarit se lit en entier pendant la prise -->
-            <svg class="dv-guide-car" x="77" y="65.600" width="196" height="62.720" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
+            <!-- la carrosserie est centrée dans le cadre et le nez s'arrête à 16 px au moins du déclencheur, à droite :
+                 le gabarit se lit en entier pendant la prise, même à 360 px de large -->
+            <svg class="dv-guide-car" x="81.800" y="69.700" width="183.200" height="58.624" viewBox="0 0 400 128"><g transform="translate(400 0) scale(-1 1)"><use href="#car-side"/></g></svg>
             <circle class="dv-guide-ret" cx="175" cy="104" r="34"/>
           </svg>
           <p class="dv-cam-what"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span id="dv-cam-what">L'aile arrière droite, de près</span></p>

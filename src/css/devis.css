@@ -556,6 +556,9 @@
   .dv-guide{top:calc(50% - 12px);height:calc((var(--h) - 113px)*1.590);transform:translateY(-50%)}
   .dv-cam-what{top:min(50% + 8px,var(--h)*.694 - 38px)} /* au-dessus des deux coins du bas */
   .dv-cam[data-k="3"] .dv-cam-what{top:calc(50% - 12px)}
+  /* ici rien ne gêne le nez de la voiture : la silhouette remplit mieux le cadre */
+  .dv-guide-car{overflow:visible}
+  .dv-guide-car use{transform:scale(1.2);transform-origin:196.600px 119.500px}
   .dv-thumbs{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}
   .dv-thumb{flex-direction:row;align-items:center;gap:9px;min-height:48px}
   .dv-thumb-img{flex:none;width:64px}
