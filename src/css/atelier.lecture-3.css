@@ -11,10 +11,11 @@
               s     une colonne : le pavé, puis la phrase en légende, sans carte ; dès 360 px de large et 680 px de zone en
                     hauteur, tout est là sans défiler. Code reconnu : Yanis et sa rotation, ses tâches, la note, le bouton, et
                     la mention de la tête en dernière ligne (elle dit la même chose que la phrase : jamais les deux ensemble).
-              m, l  deux colonnes dès 600 px utiles, à toutes les hauteurs de pliable ; l'écran entier tient dans la zone à
+              m, l  deux colonnes dès 584 px utiles, à toutes les hauteurs de pliable ; l'écran entier tient dans la zone à
                     690 × 700 et à 829 × 560, dans les deux états. Dès 768 px utiles l'heure des tâches a sa colonne.
               haut  tablette debout (930 px de haut et plus) : une colonne, le pavé au centre ; puis le bonjour en grand.
-              bas   téléphone couché (moins de 480 px de haut) : le pavé à droite, de haut en bas de la zone, sans carte.
+              bas   téléphone couché (moins de 480 px de haut) : le pavé à droite, de haut en bas de la zone, sans carte ; le
+                    message « Tablette verrouillée » du lecteur reste dans la colonne de gauche.
    Variables  posées sur .at-login : --key, la hauteur minimale d'une touche ; --air, l'air que laisse la hauteur, réparti dans la
               carte de gauche. --at-pad y est agrandi sur la tablette debout.
    Redites    à l'état reconnu, « Code reconnu » et « Yanis T. · tablette du poste lavage » (.at-lock-h) restent dans la page
@@ -25,15 +26,15 @@
 .player.is-read .at-head:has(+.at-login) .at-head-t{gap:5px}
 .player.is-read .at-head:has(+.at-login) .at-title{line-height:1.15}
 .player.is-read .at-head:has(+.at-login) .at-tag{align-items:flex-start;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:12.5px;line-height:17px;text-wrap:balance}
-@container at (max-width:599px){
+@container at (max-width:583px){
   .player.is-read .at-head:has(+.at-login){display:contents}
   .player.is-read .at-head:has(+.at-login) .at-head-t{flex:none}
   .player.is-read .at-head:has(+.at-login) .at-head-r{order:1;justify-content:center;margin-top:2px}
   .player.is-read .at-main:has(>.at-login>.at-lock:not(.is-ok)) .at-head-r{display:none}
 }
-@container at (min-width:600px){
+@container at (min-width:584px){
   .player.is-read .at-head:has(+.at-login){flex-wrap:nowrap;gap:12px}
-  .player.is-read .at-head:has(+.at-login) .at-tag{width:clamp(150px,calc(100cqi - 450px),190px);margin-bottom:3px}
+  .player.is-read .at-head:has(+.at-login) .at-tag{width:clamp(138px,calc(100cqi - 446px),190px);margin-bottom:3px}
 }
 
 /* ---------- Le cadre ---------- */
@@ -52,7 +53,7 @@
 .player.is-read .at-key--fn{font-size:15px}
 .player.is-read .at-pad-hint{grid-area:n;margin:0;font-size:13px;line-height:17px;text-wrap:balance}
 
-/* moins de 354 px de zone : le cadenas, déjà dans la barre, laisse sa place à la consigne */
+/* moins de 354 px de zone, et plus bas sur un petit téléphone couché : le cadenas, déjà dans la barre, laisse sa place à la consigne */
 @container at (max-width:329px){
   .player.is-read .at-lock-ic{display:none}
 }
@@ -102,7 +103,7 @@
 
 /* ---------- Pliable : deux cartes côte à côte, la personne | ce que la tablette répond ---------- */
 @media (max-height:929px){
-@container at (min-width:600px){
+@container at (min-width:584px){
   .player.is-read .at-login{--key:46px;--air:clamp(0px,calc((var(--view-h) - 540px)/12),14px);grid-template:minmax(max-content,1fr) / minmax(0,.9fr) minmax(0,1fr)}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" minmax(max-content,1fr) "n" auto / minmax(0,1fr);gap:12px}
   .player.is-read .at-lock-h{justify-content:center}
@@ -120,10 +121,14 @@
   .player.is-read .at-rot-i{padding-block:calc(6px + var(--air)/2)}
   .player.is-read .screen[data-product="atelier"] .at-logout{grid-area:rot;margin:0 var(--at-pad) var(--at-pad)}
 }
-/* de 632 à 671 px de zone : mêmes lignes qu'à 690 px, un cran plus serré */
-@container at (min-width:600px) and (max-width:639px){
+/* de 616 à 671 px de zone : mêmes lignes qu'à 690 px, un cran plus serré */
+@container at (min-width:584px) and (max-width:639px){
+  .player.is-read .at-login{--at-pad:14px}
   .player.is-read .at-hello-p{font-size:13px}
   .player.is-read .at-hi{font-size:30px}
+  .player.is-read .at-lock.is-ok .at-dots{gap:5px}
+  .player.is-read .at-lock.is-ok .at-dots i{width:8px;height:8px}
+  .player.is-read .at-rot{column-gap:6px}
   .player.is-read .at-rot-i{padding-inline:9px}
   .player.is-read .at-rot-i b{font-size:14.5px}
   .player.is-read .at-tasks li{padding-block:5px}
@@ -152,8 +157,8 @@
 
 /* ---------- Tablette debout : une colonne, comme au téléphone, à l'échelle de la tablette ---------- */
 @media (min-height:930px){
-@container at (min-width:600px){
-  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 548px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 850px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
+@container at (min-width:584px){
+  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 550px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 850px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" auto "n" auto / minmax(0,1fr);align-content:center;justify-items:center;gap:18px}
   .player.is-read .at-lock-h{justify-self:center;justify-content:center;gap:14px}
   .player.is-read .at-lock-ic{width:48px;height:48px}
@@ -167,7 +172,7 @@
   .player.is-read .at-pad-hint{font-size:15px;line-height:20px}
   .player.is-read .at-hello{padding:14px 0 18px}
   .player.is-read .at-hello-off{gap:8px}
-  .player.is-read .at-hello-big{font-size:32px}
+  .player.is-read .at-hello-big{font-size:min(5.2cqi,32px)}
   .player.is-read .at-hello-p{max-width:none;font-size:16px;line-height:22px}
   .player.is-read .at-login:has(>.is-ok){grid-template:"hi" minmax(max-content,1fr) "rot" auto "." 12px "h3" auto "ta" auto "no" auto "." 12px "out" auto / minmax(0,1fr);gap:0}
   .player.is-read .at-lock.is-ok .at-dots i{width:11px;height:11px}
@@ -182,7 +187,7 @@
   .player.is-read .at-rot-i b{font-size:17px}
   .player.is-read .at-rot-n{font-size:15px;line-height:20px}
   .player.is-read .at-h3{font-size:13px}
-  .player.is-read .at-tasks li{grid-template-columns:80px minmax(0,1fr) auto;gap:3px 14px;padding-block:calc(11px + var(--air))}
+  .player.is-read .at-tasks li{grid-template-columns:80px minmax(0,1fr) auto;gap:3px 14px;padding-block:calc(10px + var(--air))}
   .player.is-read .at-task-t{grid-row:1 / 3;font-size:16px}
   .player.is-read .at-tasks b{grid-area:1 / 2;font-size:17px;line-height:22px}
   .player.is-read .at-tasks div>span{grid-area:2 / 2;font-size:14.5px;line-height:19px}
@@ -190,11 +195,15 @@
   .player.is-read .at-note{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 14px;padding-top:14px;font-size:14px;line-height:20px}
   .player.is-read .screen[data-product="atelier"] .at-logout{min-height:52px;font-size:16px}
 }
+/* moins de 648 px de zone : une tâche et la note prennent une ligne de plus, l'air la leur laisse */
+@container at (min-width:584px) and (max-width:615px){
+  .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 935px)/16),16px)}
+}
 }
 
 /* ---------- Téléphone couché : le pavé à droite, sur toute la hauteur ---------- */
 @media (max-height:479px) and (min-width:560px){
-  .player.is-read .viewport.is-cut-bot:has(.screen.is-active .at-lock:not(.is-ok)){--at-solid:linear-gradient(90deg,transparent,#000 24px) 100% 0 / calc(clamp(250px,42vw,300px) + 40px) 100% no-repeat,linear-gradient(#000 calc(100% - 44px),transparent);-webkit-mask:var(--at-solid);mask:var(--at-solid)}
+  .player.is-read .viewport.is-cut-bot:has(.screen.is-active .at-lock:not(.is-ok)):not(:has(.toast)){--at-solid:linear-gradient(90deg,transparent,#000 24px) 100% 0 / calc(clamp(250px,42vw,300px) + 40px) 100% no-repeat,linear-gradient(#000 calc(100% - 44px),transparent);-webkit-mask:var(--at-solid);mask:var(--at-solid)}
   .player.is-read .at-main:has(>.at-login>.at-lock:not(.is-ok)){display:grid;grid-template:"tete pad" max-content "code pad" minmax(max-content,1fr) "mode pad" max-content "mots pad" max-content / minmax(0,1fr) clamp(250px,42vw,300px);gap:0 24px;padding-block:6px 8px}
   .player.is-read .at-main:has(>.at-login>.at-lock:not(.is-ok))>.at-head{display:block;grid-area:tete}
   .player.is-read .at-main:has(>.at-login>.at-lock:not(.is-ok)) .at-head-r{display:none}
@@ -209,6 +218,11 @@
   .player.is-read .at-lock:not(.is-ok)~.at-hello .at-hello-ic{display:none}
   .player.is-read .at-lock:not(.is-ok)~.at-hello .at-hello-big{font-size:19px}
   .player.is-read .at-lock:not(.is-ok)~.at-hello .at-hello-p{font-size:13px;line-height:17px}
+  /* « Tablette verrouillée » se pose au bas de la zone (lecteur) : ici dans la colonne de gauche, sans couvrir une touche */
+  .player.is-read .artboard:has(.screen.is-active .at-lock:not(.is-ok))>.toast{right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + clamp(250px,42vw,300px) + 28px);margin-inline:0 auto}
+  @container at (max-width:585px){
+    .player.is-read .at-lock-ic{display:none}
+  }
 }
 
 /* ---------- Mouvement ---------- */
@@ -226,6 +240,3 @@
 /* « Changer de compagnon » touché deux fois : le pavé revient sous le doigt, le second appui ne tape pas un chiffre */
 @keyframes at-soon{from,to{pointer-events:none}}
 .player.is-read .at-lock:not(.is-ok) .at-pad{animation:at-soon .35s}
-
-/* ---------- Le message « Tablette verrouillée » reste en haut, sur la barre : en bas il couvrirait le pavé ---------- */
-.player.is-read .artboard:has(.screen.is-active .at-login)>.toast[style*="bottom"]{top:calc(var(--view-y,0px) + 12px);bottom:auto!important}
