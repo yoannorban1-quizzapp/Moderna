@@ -922,11 +922,13 @@
       ['Déchromage', 270, 310, 65],
       ["Peinture d'un élément", 270, 290, 190],
     ];
+    /* rôles écrits en toutes lettres : au téléphone la table devient des fiches (display:grid), et les perdrait. data-pct : l'écart en
+       pour cent, qui fait la couleur ; en mode lecture il s'écrit à côté (cockpit.lecture-3.css), sinon il est dans l'infobulle */
     durEl.innerHTML = DUR.map((d) => {
       const gap = d[2] - d[1], pct = Math.round(gap / d[1] * 100), warn = pct >= 10;
-      return '<tr><th scope="row">' + t(d[0]) + '</th><td>' + t(hm(d[1])) + '</td><td><b>' + t(hm(d[2])) + '</b></td>' +
-        '<td class="' + (warn ? 'is-warn' : '') + '" title="' + esc(fr('+' + pct + ' % sur la référence')) + '">' + (warn ? ico('clock') : '') + t('+' + hm(gap)) + '</td>' +
-        '<td>' + t(hm(d[3])) + '</td></tr>';
+      return '<tr role="row"><th role="rowheader" scope="row">' + t(d[0]) + '</th><td role="cell">' + t(hm(d[1])) + '</td><td role="cell"><b>' + t(hm(d[2])) + '</b></td>' +
+        '<td role="cell" class="' + (warn ? 'is-warn' : '') + '" title="' + esc(fr('+' + pct + ' % sur la référence')) + '" data-pct="' + pct + N + '%">' + (warn ? ico('clock') : '') + t('+' + hm(gap)) + '</td>' +
+        '<td role="cell">' + t(hm(d[3])) + '</td></tr>';
     }).join('');
 
     /* gain : jours d'attente en moins par véhicule. veh : véhicules par mois que le levier libère vraiment, en temps d'atelier
