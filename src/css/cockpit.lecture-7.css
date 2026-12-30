@@ -138,7 +138,7 @@
 }
 /* une ligne par prestation dès que la carte en a la place (430 px utiles) */
 @media (min-width:484px) and (max-width:615px),(min-width:804px){
-  .player.is-read .ck-rt tr,.player.is-read .ck-rt thead tr{grid-template-columns:minmax(0,1fr) 62px 124px 100px;column-gap:10px}
+  .player.is-read .ck-rt tr,.player.is-read .ck-rt thead tr{grid-template-columns:minmax(0,1fr) 58px 116px 92px;column-gap:18px}
   .player.is-read .ck-rt thead th:nth-child(1){position:static;width:auto;height:auto;clip-path:none;opacity:1}
   .player.is-read .ck-rt :is(th,td):nth-child(2){text-align:right}
   .player.is-read .ck-rt tbody tr{--ck-rt-p:5px;padding-bottom:calc(var(--ck-rt-p) + 1px)}
