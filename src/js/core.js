@@ -737,9 +737,14 @@
     };
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
-    window.addEventListener('resize', () => { fit(); cutAll(); });
+    const settle = () => { fit(); cutAll(); };
+    window.addEventListener('resize', settle);
     window.addEventListener('orientationchange', () => setTimeout(fit, 200));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // les polices arrivent parfois après l'écran : le texte change de hauteur, l'échelle et le fondu du bas se recalculent
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(settle);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', settle);
+    }
     // mode lecture : si la zone d'affichage change de boîte sans que la fenêtre change de taille, ses mesures suivent
     if (window.ResizeObserver) new ResizeObserver(() => { if (player.classList.contains('is-read')) measure(); }).observe(viewport);
   }
