@@ -624,7 +624,8 @@
   @container ec (max-width:359px){
     .ec-amount{font-size:19px}
   }
-  @container ec (max-height:736px) or ((max-width:359px) and (max-height:774px)){
+  /* sous 390 px de large, les hauteurs gardent une ligne de réserve : « En stock chez le concessionnaire… » peut en prendre une de plus */
+  @container ec (max-height:736px) or ((max-width:389px) and (max-height:753px)) or ((max-width:359px) and (max-height:791px)){
     .ec-sup .m-body{gap:9px;padding-bottom:10px}
     .ec-bubble{gap:4px;padding:10px 14px}
     .ec-proof{padding:9px 14px}
@@ -638,7 +639,7 @@
     .ec-alt .btn--sm{height:44px}
     .ec-alt .btn--sm::before{content:none}
   }
-  @container ec (max-height:670px) or ((max-width:389px) and (max-height:685px)) or ((max-width:359px) and (max-height:723px)){
+  @container ec (max-height:670px) or ((max-width:389px) and (max-height:702px)) or ((max-width:359px) and (max-height:740px)){
     /* les montants passent sur une rangée */
     .ec-sup .m-body{gap:8px}
     .ec-alt{margin-bottom:0}
@@ -652,8 +653,8 @@
   }
   @container ec (max-height:600px)
     or ((max-width:411px) and (max-height:618px))
-    or ((max-width:389px) and (max-height:635px))
-    or ((max-width:359px) and (max-height:680px)){
+    or ((max-width:389px) and (max-height:652px))
+    or ((max-width:359px) and (max-height:697px)){
     /* le prix d'abord, en entier ; la photo le suit, son titre dépasse et annonce la suite.
        Son icône monte sur la ligne du titre, avec qui l'a prise et quand ; sa légende prend toute la largeur */
     .ec-sup .m-body{gap:6px;padding-bottom:3px}
@@ -672,6 +673,11 @@
     .ec-proof b{align-self:center}
     .ec-proof b~span{grid-column:1/-1}
     .ec-proof .ec-ph-by{grid-area:1/3;align-self:center}
+    @container ec (min-width:360px) and (max-width:374px){
+      .ec-proof{grid-template-columns:18px minmax(0,1fr) auto;column-gap:6px}   /* le titre et son auteur tiennent sur une ligne */
+      .ec-ph.ec-proof .ec-ph-ic{width:18px;height:18px}
+      .ec-proof b{font-size:13px}
+    }
     @container ec (max-width:359px){
       .ec-bill{padding-left:12px;padding-right:12px}
       .ec-proof .ec-ph-by{grid-area:auto/1/auto/-1}   /* « Photo de la fissure » reprend toute sa ligne */
@@ -690,9 +696,7 @@
     .ec-resti .m-body{gap:9px;padding-bottom:8px}
     .ec-welcome{padding:0;border:0;background:none;box-shadow:none}
   }
-  /* l'écran le plus long : là où ce réglage manquerait de quelques pixels (638 à 680 px), le précédent revient et la carte du paiement
-     est coupée franchement, après ce qui se choisit */
-  @container ec (max-height:637px) or ((min-height:681px) and (max-height:718px)) or ((min-width:424px) and (max-height:680px)){
+  @container ec (max-height:718px){
     .ec-resti .ec-sec{gap:6px}
     .ec-pay{gap:7px;padding:10px 14px 12px}
     .ec-pay-total{margin-top:0}
@@ -700,13 +704,22 @@
     .ec-methods button{height:44px}
     .ec-imprint{margin-top:-3px}
   }
-  @container ec (max-height:500px) or ((max-width:423px) and (max-height:637px)){
+  @container ec (max-width:423px) and (max-height:680px){
+    /* un cran de plus : la carte du paiement tient, ou se coupe entre deux lignes */
+    .ec-resti .m-body{gap:7px;padding-bottom:5px}
+    .ec-pay{gap:6px;padding:9px 14px 11px}
+  }
+  @container ec ((max-width:423px) and (max-height:637px)) or (max-height:500px){
     /* 5 : le paiement est coupé net après ce qui se choisit ; l'empreinte se lit en faisant défiler */
-    .ec-imprint{margin-top:4px}
+    .ec-imprint{margin-top:14px}
+  }
+  @container ec ((max-width:423px) and ((max-height:545px) or ((min-height:579px) and (max-height:595px)))) or ((min-width:424px) and (max-height:550px)){
+    /* l'adresse passe après le paiement : son nom dépasse et annonce la suite. À 561 px (petit téléphone) il ne dépasserait pas : elle
+       garde sa place, et la carte du paiement est coupée net après ce qui se choisit */
+    .ec-place{order:1}
   }
   @container ec (max-height:590px){
-    /* l'adresse passe après le paiement */
-    .ec-place{order:1}
+    .ec-resti .m-body{gap:6px}
   }
   @container ec (min-width:424px) and (max-height:680px){
     /* le jour et l'heure sur une rangée ; le montant à gauche, les moyens de payer à droite */
@@ -728,12 +741,16 @@
     .ec-pay>.row-sub,.ec-imprint{grid-column:1/-1}
     .ec-welcome .row-sub,.ec-pay>.row-sub{font-size:12px}
   }
+  @container ec (min-width:424px) and (max-height:584px){
+    .ec-resti .m-body{gap:6px}
+    .ec-pay{row-gap:6px;padding:8px 13px 10px}
+  }
 
   /* ---------- 6 · Remise des clés ---------- */
   @container ec (max-height:784px){
     .ec-remise .m-body{gap:9px;padding-bottom:10px}
   }
-  @container ec (max-height:740px) or ((min-width:460px) and (max-height:762px)){
+  @container ec (max-height:740px) or ((min-width:424px) and (max-height:762px)){
     /* le schéma rétrécit au lieu de se rogner, et montre un peu plus de la voiture (le dessin continue à droite de sa boîte) */
     .ec-ba{aspect-ratio:auto;height:160px}
     .ec-ba-layer svg{position:absolute;left:5%;top:0;width:auto;height:100%;aspect-ratio:172/96;overflow:visible}
@@ -824,9 +841,9 @@
   }
 
   /* ---------- Dernier serrage : l'en-tête, le pied et les blancs cèdent une vingtaine de pixels ----------
-     Chaque fois, deux tranches de hauteur. Celle où ces pixels suffisent à faire tenir l'écran en entier ; puis, tout en bas (petit
-     iPhone : 375 × 474), celle où ils découvrent le début de la carte suivante. Entre les deux ils ne laisseraient que quelques pixels
-     cachés : les blancs d'avant reviennent, et la carte du bas est coupée franchement */
+     Seulement aux hauteurs où ces pixels suffisent à faire tenir l'écran en entier ; et tout en bas (petit iPhone : 375 × 474), où ils
+     découvrent le début de la carte suivante. Entre les deux ils ne laisseraient que quelques pixels cachés : les blancs d'avant
+     reviennent, et la carte du bas est coupée franchement */
   @container ec ((min-width:360px) and (max-width:423px) and ((max-height:495px) or ((min-height:516px) and (max-height:537px))))
     or ((min-width:424px) and (min-height:465px) and (max-height:476px)){
     .ec-home .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
@@ -841,21 +858,23 @@
     .ec-teinte .m-cta{padding-top:5px;padding-bottom:8px}
     .m.ec-teinte .m-body{row-gap:8px;padding-bottom:0}
   }
-  @container ec ((min-width:360px) and (max-width:374px) and ((max-height:521px) or ((min-height:542px) and (max-height:559px))))
-    or ((min-width:375px) and (max-width:411px) and ((max-height:507px) or ((min-height:528px) and (max-height:545px))))
+  @container ec ((min-width:360px) and (max-width:374px) and ((max-height:507px) or ((min-height:528px) and (max-height:563px))))
+    or ((min-width:375px) and (max-width:389px) and ((max-height:507px) or ((min-height:528px) and (max-height:577px))))
+    or ((min-width:390px) and (max-width:411px) and ((max-height:507px) or ((min-height:528px) and (max-height:562px))))
     or ((min-width:412px) and (min-height:510px) and (max-height:527px)){
     .ec-sup .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
     .ec-sup .m-cta{padding-top:5px;padding-bottom:8px}
     .m.ec-sup .m-body{row-gap:4px;padding-bottom:0}
   }
-  @container ec ((min-width:424px) and (max-width:439px) and (min-height:563px) and (max-height:584px))
-    or ((min-width:440px) and (max-width:459px) and (min-height:547px) and (max-height:568px)){
+  @container ec ((max-width:423px) and ((max-height:495px) or ((min-height:596px) and (max-height:615px)) or ((min-height:638px) and (max-height:657px))))
+    or ((min-width:424px) and (max-width:439px) and (((min-height:516px) and (max-height:526px)) or ((min-height:556px) and (max-height:570px))))
+    or ((min-width:440px) and (((min-height:500px) and (max-height:510px)) or ((min-height:540px) and (max-height:555px)))){
     .ec-resti .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
     .ec-resti .m-cta{padding-top:5px;padding-bottom:8px}
     .m.ec-resti .m-body{row-gap:6px;padding-bottom:0}
   }
   @container ec ((min-width:360px) and (max-width:423px) and ((max-height:507px) or ((min-height:528px) and (max-height:550px))))
-    or ((min-width:424px) and (max-width:439px) and (min-height:457px) and (max-height:482px))
+    or ((min-width:424px) and (max-width:439px) and (min-height:457px) and (max-height:500px))
     or ((min-width:440px) and (min-height:457px) and (max-height:473px)){
     .ec-remise .m-top{min-height:42px;padding-top:3px;padding-bottom:1px}
     .ec-remise .m-cta{padding-top:5px;padding-bottom:8px}
