@@ -104,7 +104,7 @@
 /* ---------- Pliable : deux cartes côte à côte, la personne | ce que la tablette répond ---------- */
 @media (max-height:939px){
 @container at (min-width:584px){
-  .player.is-read .at-login{--key:46px;--air:clamp(0px,calc((var(--view-h) - 540px)/12),22px);grid-template:minmax(max-content,1fr) / minmax(0,.9fr) minmax(0,1fr)}
+  .player.is-read .at-login{--key:46px;--air:clamp(0px,calc((var(--view-h) - 488px)/12),22px);grid-template:minmax(max-content,1fr) / minmax(0,.9fr) minmax(0,1fr)}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" minmax(max-content,1fr) "n" auto / minmax(0,1fr);gap:12px}
   .player.is-read .at-lock-h{justify-content:center}
   .player.is-read .at-dots{justify-self:center;gap:16px}
@@ -159,7 +159,7 @@
 /* ---------- Tablette debout : une colonne, comme au téléphone, à l'échelle de la tablette ---------- */
 @media (min-height:940px){
 @container at (min-width:584px){
-  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 550px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 860px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
+  .player.is-read .at-login{--key:clamp(72px,calc((var(--view-h) - 498px)/4),116px);--air:clamp(0px,calc((var(--view-h) - 808px)/16),16px);--hi:calc(40px + var(--air)*1.4);--at-pad:20px;grid-template:minmax(max-content,1fr) auto / minmax(0,1fr);gap:16px}
   .player.is-read .at-lock{grid-template:"t" auto "d" auto "p" auto "n" auto / minmax(0,1fr);align-content:center;justify-items:center;gap:18px}
   .player.is-read .at-lock-h{justify-self:center;justify-content:center;gap:14px}
   .player.is-read .at-lock-ic{width:48px;height:48px}
@@ -198,7 +198,7 @@
 }
 /* moins de 648 px de zone : une tâche et la note prennent une ligne de plus, l'air la leur laisse */
 @container at (min-width:584px) and (max-width:615px){
-  .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 935px)/16),16px)}
+  .player.is-read .at-login{--air:clamp(0px,calc((var(--view-h) - 883px)/16),16px)}
 }
 }
 

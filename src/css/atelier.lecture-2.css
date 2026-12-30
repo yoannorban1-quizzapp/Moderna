@@ -32,7 +32,7 @@
   grid-template:"tete" auto "plaque" auto "veh" auto "resa" auto "mention" auto "note" auto "photos" auto "edl" auto "etats" auto "pied" 14px "barre" var(--act) / minmax(0,1fr)}
 /* pliable debout, tablette étroite : quatre quarts */
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-main:has(>.at-arr){
-  --air:clamp(0px,calc((var(--view-h) - 676px)/12),14px);--gap:calc(14px + var(--air)/2);--py:calc(12px + var(--air));--act:68px;--cta-w:254px;--flow-b:11px;--pl-w:max(46cqi - 6px,278px);--ph-h:calc(48px + var(--air)*2);
+  --air:clamp(0px,calc((var(--view-h) - 624px)/12),14px);--gap:calc(14px + var(--air)/2);--py:calc(12px + var(--air));--act:68px;--cta-w:254px;--flow-b:11px;--pl-w:max(46cqi - 6px,278px);--ph-h:calc(48px + var(--air)*2);
   grid-template:"tete tete" auto "plaque veh" auto "resa photos" minmax(max-content,1fr) "mention edl" auto "note note" auto "pied pied" 14px "barre barre" var(--act) / max(46% - 6px,278px) minmax(0,1fr)}
 /* pliable couché : la plaque et la voiture, puis deux bandes pleine largeur */
 @media (min-width:798px){
@@ -47,7 +47,7 @@
     --air:clamp(0px,calc((var(--view-h) - 944px)/12),12px);--gap:calc(12px + var(--air)/2);--py:calc(14px + var(--air)/2);--act:72px;--cta:52px;--flow-b:13px;--pl-w:100cqi;--ph-h:92px;
     padding-top:12px;
     grid-template:"tete tete" auto "plaque plaque" auto "veh veh" auto "resa photos" minmax(max-content,1fr) "mention edl" auto "note note" auto "pied pied" 14px "barre barre" var(--act) / minmax(0,1fr) minmax(0,1fr)}
-  .player.is-read[data-read="m"] .at-main:has(>.at-arr){--air:clamp(0px,calc((var(--view-h) - 1012px)/12),12px)}
+  .player.is-read[data-read="m"] .at-main:has(>.at-arr){--air:clamp(0px,calc((var(--view-h) - 960px)/12),12px)}
 }
 
 .player.is-read .at-head:has(+.at-arr)>.at-head-t{grid-area:tete;gap:5px;margin-bottom:calc(9px + var(--air))}

@@ -39,8 +39,8 @@
   grid-template:"tete tete" auto "geste stock" auto ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,56.5%) minmax(0,1fr)}
 /* tablette debout : la hauteur qui reste se partage entre les blocs, à parts fixes (13 parts) ; la page s'arrête au bas de la zone */
 @media (min-height:1000px){
-  .player.is-read[data-read="m"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 1051px)/13),30px)}
-  .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 973px)/13),30px)}
+  .player.is-read[data-read="m"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 999px)/13),30px)}
+  .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(-3px,calc((var(--view-h) - 921px)/13),30px)}
 }
 @media (min-height:1000px) and (min-width:798px){
   .player.is-read[data-read="l"] .at-main:has(>.at-prod){--air:clamp(0px,calc((var(--view-h) - 915px)/13),30px)}

@@ -30,8 +30,8 @@
                           Seuil commun : @container at (min-width:848px), soit une zone d'au moins 880 px : les lignes à
                           deux niveaux (tâches, produit, sous-étapes) reviennent sur un niveau. L'écran 4 a les siens :
                           debout, une étape tient sur une ligne dès 592 px de zone ; couché, elle reste à deux niveaux.
-                  at-bar  sur .at-bar : même largeur utile. @container at-bar (min-width:748px), zone d'au moins 780 px :
-                          la barre tient sur une ligne.
+                  at-bar  sur .at-bar : même largeur utile. La barre tient sur une ligne dès 600 px de zone ; le mot
+                          « Modena Atelier » n'y entre qu'à partir de 780 px, @container at-bar (min-width:748px).
                 Jamais de container-type sur .at, .screen ou plus haut : ce sont les ancêtres des panneaux flottants
                 (.at-platein, la grande plaque, est un conteneur à elle seule : elle ne contient aucun panneau).
    Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
@@ -48,8 +48,8 @@
 .player.is-read .at-main{flex:1 0 auto;gap:var(--at-gap);padding:12px var(--at-g) 16px;container:at / inline-size}
 
 /* ---------- Barre de l'application ----------
-   Deux lignes par défaut : la marque et le site, puis qui est connecté et l'heure ; dessous, les trois onglets, puis le nom
-   de la tablette. .at-ctx s'efface (display:contents) pour que ses trois enfants se rangent avec les autres.
+   Sur téléphone, deux lignes : la marque, qui est connecté et l'heure ; dessous, les trois onglets. À partir de 600 px de zone,
+   une seule (65 px). .at-ctx s'efface (display:contents) pour que ses trois enfants se rangent avec les autres.
    La pastille « qui » ne se coupe jamais : serrée, son rôle passe sur deux lignes. */
 .player.is-read .at-bar{height:auto;min-height:64px;flex-wrap:wrap;gap:8px 12px;padding:6px var(--at-g);container:at-bar / inline-size}
 .player.is-read .at-ctx{display:contents}
@@ -85,6 +85,17 @@
   .player.is-read .at-nav{order:1}
   .player.is-read .at-nav>*{padding:0 12px}
   .player.is-read .at-who-h{flex:1 1 0;justify-content:flex-end}
+}
+/* zone de 600 à 779 px (le pliable ouvert, debout) : une seule ligne aussi, avec l'emblème seul, sans le mot « Modena Atelier ».
+   Deux lignes y prenaient 117 px, le cinquième de la vue. Sous 672 px de zone, les onglets perdent leur icône */
+@container at-bar (max-width:747px){
+  .player.is-read:not([data-read="s"]) :is(.at-brand-t,.at-site,.at-dev,.at-who-c){display:none}
+  .player.is-read:not([data-read="s"]) .at-nav{order:1}
+  .player.is-read:not([data-read="s"]) .at-nav>*{padding:0 10px}
+  .player.is-read:not([data-read="s"]) .at-who-h{flex:1 1 0;justify-content:flex-end}
+}
+@container at-bar (max-width:639px){
+  .player.is-read:not([data-read="s"]) .at-nav .i{display:none}
 }
 /* un rôle en deux parties (« Peintre · connecté par son code ») : la seconde s'efface aux largeurs où elle ferait trois lignes
    de la pastille, sur l'écran extérieur d'un pliable (344 px) et juste au-dessus du passage à une seule ligne */
