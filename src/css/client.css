@@ -553,8 +553,9 @@
     .ec-cd-in{order:2}
   }
 
-  /* ---------- 2 · Suivi : la photo de la cabine cède quelques pixels, l'étape suivante se lit en entier au-dessus de la barre ;
-     dès 699 px elle prend la place qui reste, et la liste va jusqu'à la restitution ---------- */
+  /* ---------- 2 · Suivi : la photo de la cabine cède quelques pixels, l'étape suivante se lit en entier au-dessus de la barre.
+     Dès 699 px la liste va jusqu'à la restitution, et la photo prend la place qui reste : la liste s'ouvre ainsi au début d'une étape,
+     sans demi-ligne noyée dans le fondu du haut ---------- */
   @container ec (max-height:698px){
     .ec-nowphoto{aspect-ratio:auto;height:118px}
   }
@@ -564,8 +565,18 @@
     .ec-nowphoto{height:76px}
     .ec-now .btn--sm{--z:-3px 0;height:40px}
   }
-  @container ec (min-height:699px) and (max-height:800px){
-    .ec-nowphoto{aspect-ratio:auto;height:clamp(76px,calc(100cqh - 623px),116px)}
+  @container ec (min-height:699px){
+    .ec-nowphoto{aspect-ratio:auto;height:min(calc(100cqh - 623px + var(--une,0px)),177px)}
+  }
+  @container ec (min-height:745px){
+    /* quand elle a pris la hauteur d'une étape (60,5 px), elle la rend : une étape faite de plus se lit au-dessus */
+    .ec-nowphoto{height:calc(116px + mod(100cqh - 743px + var(--une,0px),60.500px))}
+  }
+  @container ec (min-height:801px){
+    .ec-nowphoto{height:calc(116px + mod(100cqh - 747px + var(--une,0px),60.500px))}   /* l'en-tête a repris 4 px */
+  }
+  @container ec (min-width:402px){
+    .ec-now{--une:10.500px}   /* « Apprêt samedi, masquage ce matin » ne prend plus qu'une ligne */
   }
   @container ec (max-height:590px){
     .ec-nowphoto{height:80px}
