@@ -1790,6 +1790,12 @@ svg{display:block}
 .ck-incl{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);font-size:12px;color:var(--text-2)}
 .ck-incl li{display:flex;align-items:center;gap:8px}
 .ck-incl .i{width:14px;height:14px;stroke-width:2;color:var(--ok)}
+.ck-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:13px 14px;border-radius:var(--r-m);background:var(--surface-2)}
+.ck-terms dt{font-size:11.500px;color:var(--text-2)}
+.ck-terms dd{display:flex;flex-direction:column;gap:1px;margin-top:2px;font-size:12.500px;line-height:1.35;color:var(--text-2)}
+.ck-terms b{font-size:13.500px;font-weight:600;color:var(--text)}
+.ck-terms-n{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.4;color:var(--text-2)}
+.ck-terms-n .i{flex:none;width:14px;height:14px;margin-top:1px}
 .ck-modal-ok{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .ck-modal-ok p{font-size:13px;line-height:1.45;color:var(--text-2)}
 .ck-modal-ok p b{font-weight:600;color:var(--text)}
@@ -1935,6 +1941,9 @@ svg{display:block}
 @media (max-width:359px){
   .player.is-read[data-read="s"] .ck-field input{padding:0 10px;font-size:14.500px}
 }
+.player.is-read .ck-terms :is(dt,dd){font-size:13px}
+.player.is-read .ck-terms b{font-size:14.500px}
+.player.is-read .ck-terms-n{font-size:13px}
 .player.is-read .ck-incl{font-size:13px}
 .player.is-read .ck-incl li{align-items:flex-start}
 .player.is-read .ck-incl .i{flex:none;margin-top:2px}
@@ -2689,6 +2698,7 @@ svg{display:block}
 .player.is-read .ck-days .is-alert:not(.on)>span::after,.player.is-read[data-read="s"] .ck-days .is-alert>span::after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .player.is-read[data-read="s"] .ck-days .is-alert>span::after{top:7px;right:calc(50% - 19px);width:7px;height:7px}
 .player.is-read:not([data-read="s"]) :is(.ck-b>*,.ck-lane>b,.ck-lane li>span){display:var(--ck-mot,block)}
+.player.is-read:not([data-read="s"]) .ck-lane li.day .i{display:var(--ck-mot,block)}   
 .player.is-read:not([data-read="s"]) .ck-day{display:var(--ck-mot,flex)}
 .player.is-read:not([data-read="s"]) .ck-lane{align-items:var(--ck-bj,stretch)}
 @media (max-width:815px){
@@ -6488,7 +6498,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div class="desk-chrome"><i></i><i></i><i></i><span>Modena OS · Cockpit</span></div>
           <div class="artboard">
 
-<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Ce que vous verriez après 90&nbsp;jours d'usage&nbsp;: le point du jour, par site, en un regard, puis les trois décisions du jour." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal.">
+<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Ce que vous verriez après 90&nbsp;jours d'usage&nbsp;: le point du jour, par site, en un regard, puis les trois décisions du jour." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal. Qui note les appels pris sur votre portable&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--today">
@@ -6560,7 +6570,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
                   <div class="ck-dec-m"><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>Environ 6 véhicules par mois</span><span class="chip chip--ok"><svg class="i" aria-hidden="true"><use href="#i-doc-check"/></svg>Contrat prêt</span></div>
                 </div>
                 <div class="ck-dec-act">
-                  <button class="btn ck-btn btn--primary" type="button" data-act="sign" data-only="direction"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Signer</button>
+                  <button class="btn ck-btn btn--primary" type="button" data-act="sign" data-only="direction"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Lire et signer</button>
                   <button class="btn ck-btn btn--primary" type="button" data-act="relay" data-only="garage"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Transmettre à Mathieu</button>
                   <button class="btn ck-btn btn--ghost" type="button" data-act="account">Voir le compte</button>
                 </div>
@@ -6580,17 +6590,19 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
             </ul>
           </section>
           <section class="ck-card ck-feed" aria-label="En direct">
-            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site web, WhatsApp, e-mail, caisse</span></div>
+            <div class="ck-card-h"><h2 class="ck-h">En direct</h2><span class="ck-hs"><i class="live"></i>Site web, WhatsApp, appels, caisse</span></div>
             <ul>
               <li class="is-new" id="ck-lead" data-go="cockpit-4" role="button" tabindex="0"><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Nouveau devis web</b><time>il y a 2&nbsp;min</time><small>Porsche 911 Carrera S&nbsp;· 1&nbsp;850 – 2&nbsp;150&nbsp;€</small></li>
               <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><b>Photo reçue sur WhatsApp</b><time>8&nbsp;h&nbsp;04</time><small>Mercedes Classe G&nbsp;· déchromage, à chiffrer</small></li>
-              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span><b>Demande reçue par e-mail</b><time>7&nbsp;h&nbsp;51</time><small>Lavage intégral, samedi matin&nbsp;· à confirmer</small></li>
+              <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></span><b>Appel noté par Sarah D.</b><time>8&nbsp;h&nbsp;02</time><small>Lavage intégral, samedi matin&nbsp;· à confirmer</small></li>
               <li><span class="ck-fi"><svg class="i" aria-hidden="true"><use href="#i-euro"/></svg></span><b>Paiement reçu</b><time>7&nbsp;h&nbsp;40</time><small>Facture MP-26-1219&nbsp;· <span data-only="direction">3&nbsp;180&nbsp;€, </span>réglée en ligne</small></li>
             </ul>
           </section>
         </aside>
       </div>
       <div class="ck-notif-host" id="ck-notif-host" role="status"></div>
+      <div class="ck-veil" id="ck-veil-1" hidden></div>
+      <div class="ck-modal" id="ck-modal-1" hidden role="dialog" aria-modal="true" aria-label="Contrat de LuxDrive Location"></div>
     </main>
   </div>
 </section>
@@ -9273,6 +9285,15 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   const toTake = () => Object.keys(TAKEN).filter((k) => !TAKEN[k]()).length;
   const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
   const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
+  const TERMS = [['Volume', 'Environ 6 véhicules par mois', 'sans minimum'], ['Tarifs', 'Grille pro jointe', '10 % sous le prix public'],
+    ['Règlement', 'À 30 jours', 'une facture par mois'], ['Durée', 'Un an', "préavis d'un mois"]];
+  const contract = () => '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Contrat à signer · exemple') + '</p><h2 class="ck-dr-t">LuxDrive Location, compte pro loueur</h2></div>' +
+    '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
+    '<dl class="ck-terms">' + TERMS.map((r) => '<div><dt>' + t(r[0]) + '</dt><dd><b>' + t(r[1]) + '</b><span>' + t(r[2]) + '</span></dd></div>').join('') + '</dl>' +
+    '<p class="ck-terms-n">' + ico('file') + '<span>' + t("Conditions d'exemple. Le texte entier du contrat se lit ici, avant de signer.") + '</span></p>' +
+    '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--ghost" data-close>Plus tard</button>' +
+    '<button type="button" class="btn ck-btn btn--primary" data-signer>' + ico('pen') + 'Signer</button></div>';
+  let showAccount = () => {};
 
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
   function caller() {
@@ -9402,25 +9423,32 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       put($('time', lead), t(ok ? "à l'instant" : 'il y a 2 min'));
     }
     watch(draw);
+    const ov = overlay(1, $('#ck-veil-1'), $('#ck-modal-1'));
     once(root, '[data-act],[data-undo]', '.ck-dec-row');
+    const firstAct = (row) => $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+    const decide = (act, row, had) => {
+      const d = DONE[act];
+      set(WRITE[act]);
+      MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
+      const u = $('[data-undo]', row);
+      if (u && had) u.focus({ preventScroll: true });
+    };
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
         dropNotif();
-        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); return; }
-        const d = DONE[act], had = document.activeElement === b;
-        set(WRITE[act]);
-        MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
-        const u = $('[data-undo]', row);
-        if (u && had) u.focus({ preventScroll: true });
+        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); showAccount('LuxDrive Location'); return; }
+        if (act === 'sign') { ov.open(contract(), b); return; }
+        decide(act, row, document.activeElement === b);
         return;
       }
+      if (e.target.closest('[data-signer]')) { ov.close(true); decide('sign', rowOf('c'), true); return; }
       const u = e.target.closest('[data-undo]');
       if (u) {
         const row = u.closest('.ck-dec-row');
         set(ERASE[TAKEN[row.dataset.dec]()]);
-        const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+        const first = firstAct(row);
         if (first) first.focus({ preventScroll: true });
       }
     });
@@ -9905,9 +9933,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
       ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
       ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
-      ['Mercedes Classe V', 'Flotte Altéa', 'Lavage intégral', '240 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'ligne'],
+      ['Mercedes Classe V', 'Cap Chauffeurs', 'Rénovation des jantes', '640 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'photos'],
       ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 0, 'à inviter', '', 'rdv'],
-      ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
+      ["Maserati Grecale", 'Mme Lopez', 'Polissage et lustrage', '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'photos'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
@@ -10081,7 +10109,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     };
 
     const MON_TUE = [
-      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
+      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée'], ['day', '9 dans la journée']]],
       [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
     function lanes(i) {
@@ -10100,7 +10128,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       return [n, out];
     }
     const many = (n) => n + ' restitution' + (n > 1 ? 's' : '');
-    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
+    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r', day: 'plus' };
     let F = fil(), week = weekOf(F);
     const lane = (i) => {
       const l = lanes(i);
@@ -10302,7 +10330,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         jam: 3, stop: "l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
+        listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
           ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à saisir', 'Direction', 'Aider', "Guide envoyé à Atelier Lumière : l'agenda se règle en 15 minutes, sans vous."],
           ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à saisir', 'Direction', 'Aider', 'Guide envoyé à Detail Factory : la grille tarifaire se remplit en ligne.'],
@@ -10325,15 +10353,15 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         jam: 4, stop: 'le portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
+        listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
           ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille tarifaire à valider', 'Direction', 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
-          ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
+          ['Monceau Conciergerie', 'Conciergerie', 'Portail et tarifs', 6, 'warn', 'Accès au portail à créer', 'Sarah D.', 'Créer', 'Accès au portail créés pour Monceau Conciergerie.'],
+          ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
           ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Grille loueur à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
-          ['Monceau Conciergerie', 'Conciergerie', 'Rendez-vous', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
           ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Proposer un premier rendez-vous', 'Sarah D.', 'Proposer', 'Trois dates de rendez-vous proposées à Seine Ouest Mobilité.'],
         ],
         inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
@@ -10342,6 +10370,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
+    const TODO = { 'Rendez-vous': 'Rendez-vous à caler', 'Essai, 1er véhicule': 'Essai à faire', 'Contrat signé': 'Contrat à signer', 'Portail et tarifs': 'Portail à ouvrir', Actif: 'Compte à activer',
+      'Démo': 'Démo à faire', 'Compte ouvert': 'Compte à ouvrir', 'Agenda en ligne': 'Agenda à régler', 'Première réservation': '1re réservation à venir' };
 
     const keyOf = () => (ck().comptes === 'garages' ? 'garages' : 'pros');
     const guest = () => { const g = ck().invite; return g && g.key === keyOf() ? g : null; };
@@ -10375,8 +10405,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       const step = lux && sent ? 'Actif' : r[2], who = lux && sent ? 'Direction' : r[6], next = !lux ? r[5] : sent ? 'Contrat signé, accès et tarifs envoyés' : relayed ? 'Signer le contrat, transmis par Sarah D.' : r[5];
       return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : relayed ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (lux ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
-        '<div class="ck-op-a"><span class="chip">' + esc(step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
+        (lux ? opBtn('Lire et signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
+        '<div class="ck-op-a"><span class="chip">' + esc(TODO[step] || step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
     }
     function render() {
       const key = keyOf(), d = SETS[key], steps = stepsOf(), weeks = weeksOf(), max = steps[0][1], tmax = Math.max.apply(null, steps.map((s) => s[2]));
@@ -10401,14 +10431,16 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
+      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t((rowsOf().length - (guest() ? 1 : 0)) + ' sur ' + opening + ', ' + d.listS) + '</span></div><div class="ck-op-list">' +
         rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
     const main = $('.d-main', root), redraw = () => { main.classList.remove('ck-still'); render(); };
+    const modal = $('#ck-modal-6');
     function invite(from) {
       const v = SETS[keyOf()].inv;
+      modal.setAttribute('aria-label', 'Inviter un compte');
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
@@ -10424,6 +10456,12 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       if (s) { if (s.dataset.set !== keyOf()) { ck().comptes = s.dataset.set; redraw(); } return; }
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
+      if (e.target.closest('[data-signer]')) {
+        set({ signe: true });
+        ov.close();
+        MO.toast(ico('send') + '<span>' + t('Contrat signé. LuxDrive Location reçoit ses accès au portail.') + '</span>');
+        return;
+      }
       if (e.target.closest('[data-send]')) {
         const key = keyOf(), v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
         const row = [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'];
@@ -10439,8 +10477,12 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         const i = +go.closest('.ck-op').dataset.op, d = rowsOf()[i];
         if (go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
+        if (!relay && d[7] === 'Signer') {
+          modal.setAttribute('aria-label', 'Contrat de ' + d[0]);
+          ov.open(contract(), () => $('.ck-op [data-op-go][data-only="direction"]', root));
+          return;
+        }
         if (relay) set({ transmis: true });
-        else if (d[7] === 'Signer') set({ signe: true });
         else mark(rowKey(d, !!guest() && i === 0));
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
@@ -10460,6 +10502,14 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     render();
     watch(() => still(main, render));
     MO.onEnter('cockpit', 6, () => { ov.close(); redraw(); });
+    showAccount = (name) => {
+      const l = $$('.ck-op', root).find((n) => $('.ck-op-n b', n).textContent === name), vp = document.getElementById('viewport');
+      if (!l) return;
+      l.classList.add('is-new');
+      if (!vp || vp.scrollHeight <= vp.clientHeight) return;
+      const a = l.getBoundingClientRect(), b = vp.getBoundingClientRect();
+      vp.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
+    };
   });
 
   safe('rentabilité', () => {
@@ -10471,7 +10521,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       ['Céramique', 1690, 680, 600, null],
       ['PPF face avant', 1920, 450, 420, null],
       ['Déchromage', 980, 310, 270, null],
-      ["Éclairage d'ambiance", 890, 390, 360, null],
+      ['Polissage et lustrage', 890, 390, 360, null],
       ["Peinture d'un élément", 620, 290, 270, null],
     ];
     const RATE = 30;
