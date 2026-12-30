@@ -1766,6 +1766,10 @@
       mark('facture|' + p[0]);
       MO.toast(ico('send') + '<span>' + t('Relance envoyée à ' + p[0] + ' : ' + (p[2].length > 1 ? 'les ' + p[2].length + ' factures' : 'la facture') + ' et le lien de paiement joints.') + '</span>');
     });
+    /* mode lecture, au doigt : un second toucher referme l'infobulle d'une marge, le suivant la rouvre ; tourner l'appareil la referme */
+    const away = () => { const m = document.activeElement; TIPS[7].hide(); if (m && m.matches('.ck-rt-m')) m.blur(); };
+    root.addEventListener('click', (e) => { if (reading() && e.target.closest('.ck-rt-m') && !$('.ck-tip.on', root)) away(); });
+    onWidth(7, away);
     payers();
     watch(() => still($('#ck-pay'), payers));
     MO.onEnter('cockpit', 7, payers);
