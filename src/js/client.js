@@ -266,9 +266,9 @@
   var chatDown = thread(chat, function () { return chat.classList.contains('is-open'); });
   var CHAT0 = chat ? chat.innerHTML : '';
   var ANSWERS = {
-    visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de 9 h à 19 h.',
+    visite: 'Avec plaisir, et c\'est le bon moment : votre plaquette de teinte est prête. Choisissez votre heure dans l\'onglet Teinte. Nous sommes au 17 rue Pierre Curie ; l\'accueil est ouvert de <span class="ec-nb">9 h à 19 h.</span>',
     paiement: 'Aucun débit avant la restitution. Mardi, une fois votre 911 prête, vous pourrez régler en ligne si vous le souhaitez, ou sur place en venant la chercher. Le montant est celui de votre devis, plus le supplément de 186' + NB + '€ si vous l\'acceptez.',
-    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi à partir de 17 h 30, ou mercredi matin.'
+    report: 'Oui. Mardi, dès que votre 911 est prête, vous choisissez votre créneau dans l\'onglet Restitution : mardi <span class="ec-nb">à partir de 17 h 30,</span> ou mercredi matin.'
   };
   function bubble(cls, html) {
     var p = document.createElement('p');
@@ -465,7 +465,7 @@
     book.rdv = st3.h;
     visit.hidden = true;
     rdv.hidden = false;
-    rdvWhen.textContent = 'Lundi' + NB + '21' + NB + 'déc., ' + h + ' · avec Sofiane' + NB + 'A.';
+    rdvWhen.textContent = 'Lundi 21' + NB + 'déc., ' + h + ' · avec Sofiane' + NB + 'A.';
     rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
     rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h;
     setCta(true, wait);
@@ -499,7 +499,7 @@
     }
   });
   on(rdvCal, 'click', function () {
-    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi' + NB + '21' + NB + 'déc., ' + HOUR[st3.h] + ', Modena Courbevoie');
+    MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': <span class="nowrap">lundi 21' + NB + 'déc.,</span> ' + HOUR[st3.h] + ', Modena Courbevoie');
   });
   MO.onEnter(P, 3, function () {
     /* une venue confirmée le reste, avec « Modifier » pour en changer ; sinon, le choix de l'heure */
@@ -537,7 +537,7 @@
     supChip.innerHTML = icon('i-check') + 'Accepté';
   }
   var THANKS = '<p class="ec-msg-meta">Karim B. <span>à l\'instant</span></p>' +
-    '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, à' + NB + 'partir' + NB + 'de' + NB + '17' + NB + 'h' + NB + '30.</p>';
+    '<p>Merci, c\'est noté. La pièce est commandée à l\'instant : elle arrive demain à l\'ouverture, avant le remontage. Votre restitution reste prévue mardi, <span class="ec-nb">à partir de 17' + NB + 'h' + NB + '30.</span></p>';
   /* la réponse de Karim, au bas du fil */
   function reply(html) {
     var r = document.createElement('div');
@@ -648,16 +648,16 @@
   var days = $('#ec-days'), slots = $('#ec-slots'), methods = $('#ec-methods');
   var payBtn = $('#ec-paybtn'), payL = $('#ec-paybtn-l'), payI = $('#ec-paybtn-i'), payNote = $('#ec-pay-note'), paid = $('#ec-paid');
   var TOTAL = '2' + NNB + '151,00' + NB + '€';
-  var DAY = { mar: 'Mardi' + NB + '22' + NB + 'déc.', mer: 'Mercredi' + NB + '23' + NB + 'déc.' };
+  var DAY = { mar: 'Mardi 22' + NB + 'déc.', mer: 'Mercredi 23' + NB + 'déc.' };
   var RECU = { k: 'Paiement reçu', t: 'Reçu R-26-1248', ico: 'i-doc-check', btn: 'i-lock', busy: 'Paiement en cours…', wait: 1100 };
   function pay(o) { for (var k in RECU) if (!(k in o)) o[k] = RECU[k]; return o; }
   var PAY = {
-    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+    mobile: pay({ label: 'Payer ' + TOTAL, amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire' + NB + 'libérée',
       note: 'Paiement sécurisé. Votre facture arrive aussitôt dans vos documents.' }),
-    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire libérée',
+    carte: pay({ label: 'Payer ' + TOTAL + ' par carte', amount: TOTAL, sub: 'Facture dans vos documents · empreinte bancaire' + NB + 'libérée',
       note: 'Carte bancaire, paiement sécurisé. Reçu immédiat dans vos documents.' }),
     /* échéances comptées à partir du mardi 22 */
-    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire libérée',
+    x3: pay({ label: 'Payer 717,00' + NB + '€ aujourd\'hui', amount: '717,00' + NB + '€', sub: '1re échéance sur 3 · empreinte bancaire' + NB + 'libérée',
       note: '3 échéances de 717,00' + NB + '€' + NB + ': aujourd\'hui, le 22 janvier et le 22 février.' }),
     /* rien n'est réglé en ligne : le bouton confirme la venue, le voile le dit */
     place: pay({ amount: TOTAL, k: 'À régler sur place', t: 'Rien à payer en ligne', ico: 'i-card', btn: 'i-calendar', busy: 'Confirmation…', wait: 600,
@@ -732,7 +732,7 @@
       $('#ec-paid-i').setAttribute('href', '#' + p.ico);
       $('#ec-paid-t').textContent = p.t;
       $('#ec-paid-sub').textContent = p.sub;
-      $('#ec-paid-when').textContent = DAY[st5.day] + ' à' + NB + st5.slot.textContent;
+      $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
       paid.classList.add('on');
       paid.scrollTop = 0;
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
@@ -1134,7 +1134,7 @@
     var is = !recall.classList.contains('on');
     recall.classList.toggle('on', is);
     recall.setAttribute('aria-checked', String(is));
-    MO.toast(icon(is ? 'i-bell' : 'i-x') + (is ? 'Rappel programmé pour décembre' + NB + '2027' : 'Rappel désactivé'));
+    MO.toast(icon(is ? 'i-bell' : 'i-x') + (is ? 'Rappel programmé pour <span class="nowrap">décembre 2027</span>' : 'Rappel désactivé'));
   });
   MO.onEnter(P, 7, function () {
     published = false;
