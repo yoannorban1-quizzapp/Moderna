@@ -138,11 +138,11 @@
     });
   }
 
-  /* e est-il le second appui d'un double toucher (ou d'un double clic) commencé par first ? Moins de 500 ms après lui, la durée des autres
-     produits, et au même endroit. L'heure est celle des appuis (timeStamp), pas celle de leur traitement, qu'un téléphone lent retarde.
-     Au clavier, detail vaut 0 */
-  const twice = (e, first) => !!first && e.detail !== 0 && e.timeStamp - first.timeStamp < 500 &&
-    Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 40;
+  /* un appui se note par son heure (timeStamp : celle du geste, pas celle de son traitement, qu'un téléphone lent retarde) et sa place */
+  const tap = (e) => ({ at: e.timeStamp, x: e.clientX, y: e.clientY });
+  /* e est-il le second appui d'un double toucher (ou d'un double clic) dont a est le premier ? Moins de 500 ms après, la durée des autres
+     produits, et au même endroit. Au clavier, detail vaut 0 */
+  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
 
   /* ---------- panneaux superposés : tiroir (écran 1) et fenêtre du motif (écran 5) ---------- */
   const overlays = [];
@@ -154,7 +154,7 @@
       step: step,
       isOpen: () => !panel.hidden,
       open: (html, from, e) => {
-        opener = from || null; moved = false; last = e;
+        opener = from || null; moved = false; last = tap(e);
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         /* lecteur compact, défilé : le panneau entre en entier dans la partie visible, au-dessus du bas fondu,
@@ -167,7 +167,7 @@
       },
       close: (e) => {
         if (panel.hidden) return;
-        last = e || null;
+        last = e ? tap(e) : null;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
         /* la vue revient où elle était. Au clavier (anneau visible) ou après un changement de taille (téléphone tourné), l'élément
@@ -725,7 +725,7 @@
       press3(el, k, false);
     }, true);
     $('#at-logout', el).addEventListener('click', (e) => {
-      out3 = e;
+      out3 = tap(e);
       lock3(el);
       MO.hush();   // le pavé vient sous le doigt : le second appui d'un double toucher ne tape pas de chiffre
       /* mode lecture : la page raccourcit et repart du haut, barre et titre compris ; le pavé revient ensuite en entier s'il dépasse */
@@ -865,7 +865,7 @@
       if (!s4.run) {
         s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
-          s4.start = true; mark = e;
+          s4.start = true; mark = tap(e);
           wait4(el);
           MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
@@ -875,7 +875,7 @@
         s4.run = false;
         s4.cur++;
         if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
-        else if (s4.cur >= SHEET.length) { mark = e; MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
+        else if (s4.cur >= SHEET.length) { mark = tap(e); MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000); }
       }
       paint4(el);
     });
@@ -1322,7 +1322,7 @@
     });
     $('#at-send', el).addEventListener('click', (e) => {
       if (!s7.shot || s7.sent) return;
-      s7.sent = true; sent7 = e;
+      s7.sent = true; sent7 = tap(e);
       const send = $('#at-send', el);
       send.classList.add('is-sent');
       send.disabled = true;
