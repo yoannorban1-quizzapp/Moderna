@@ -3,10 +3,11 @@
    (toutes terminées en moins de 3 s) et relie le créneau de dépôt, les options et
    la date de restitution annoncée entre les écrans 6 et 7 (MO.state.devis).
    Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones et
-   types (libellés de l'écran 3, dans son ordre), arrivee (« Jeudi 17 déc.,
+   types (libellés de l'écran 3, dans son ordre) ; arrivee (« Jeudi 17 déc.,
    9 h 00, dépôt à l'atelier ») et livraison (« Mardi 22 déc., 17 h 30 »,
    l'heure à partir de laquelle la voiture est rendue), en espaces ordinaires,
-   la typographie étant posée à l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
+   la typographie étant posée à l'affichage ; reference (créneau de référence
+   choisi) ; mode, toujours 'depot' ;
    opts (assureur, courtoisie), aucune cochée d'avance ;
    contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
@@ -242,7 +243,7 @@
        la photo montrera. Toujours quatre photos, et elles suivent l'écran 3 : la voiture entière, vue du côté touché ; la première
        zone, de près ; le dégât, en gros plan ; l'autre zone, de près. Une seule zone : la même, de biais, pour que la lumière y montre
        la déformation. Trois zones : la dernière photo réunit les deux autres, si elles se voient ensemble. Ce qui n'y tient pas,
-       l'atelier le vérifie sur la voiture, et la phrase du haut le dit.
+       l'atelier le verra sur la voiture, et la phrase du haut le dit.
        Une zone : son article, et les coins de la voiture d'où on la voit (1 avant gauche, 2 avant droit, 4 arrière gauche, 8 arrière
        droit) ; deux zones qui partagent un coin tiennent dans la même photo. */
     const ZONE = {
@@ -548,7 +549,7 @@
       $('#dv-ref-when', s7).hidden = !moved;
       $('#dv-ref-who', s7).hidden = !renamed;
       $('#dv-ref-and', s7).hidden = !(moved && renamed);
-      $('#dv-ref-ck', s7).textContent = other || (moved && renamed) ? 'suit vos choix' : moved ? 'suit votre choix' : 'reprend le vôtre';
+      $('#dv-ref-ck', s7).textContent = (other || (moved && renamed) ? 'suit vos choix' : moved ? 'suit votre choix' : 'reprend le vôtre').replace(/ /g, NB);
     });
   }
 

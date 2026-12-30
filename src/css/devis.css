@@ -661,8 +661,8 @@
   .dv-pick{padding:0 5px;border-radius:var(--r-m);font-size:12.500px;line-height:1.15;text-align:center;white-space:normal}
   .dv-pick.on .i{display:none}
 
-  /* 4 · le viseur à gauche, les quatre prises en colonne à droite */
-  .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-content:space-between;gap:9px 14px}
+  /* 4 · le viseur à gauche, les quatre prises en colonne à droite ; « pare-chocs » tient sur sa ligne */
+  .dv-s4 .m-body{display:grid;grid-template-columns:minmax(0,1fr) 133px;align-content:space-between;gap:9px}
   .dv-s4 .dv-head,.dv-phstate{grid-column:1/-1}
   .dv-cam{--h:clamp(200px,100cqh - 238px,300px);height:var(--h);max-height:none}
   /* le cadre se loge entre les deux boutons du haut (40 px) et le déclencheur du bas (63 px), quelle que soit la hauteur du viseur */
@@ -672,8 +672,8 @@
   .dv-guide-car{overflow:visible}
   .dv-guide-car use{transform:scale(1.2);transform-origin:196.600px 119.500px}
   .dv-thumbs{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}
-  .dv-thumb{flex-direction:row;align-items:center;gap:9px;min-height:48px}
-  .dv-thumb-img{flex:none;width:64px}
+  .dv-thumb{flex-direction:row;align-items:center;gap:8px;min-height:48px}
+  .dv-thumb-img{flex:none;width:62px}
   /* le viseur n'a plus la largeur d'une étiquette et d'un bouton côte à côte : le déclencheur descend dans le coin libre, « Reprendre » monte
      dans l'autre, loin de lui, si bien qu'un double appui sur le déclencheur ne reprend pas la photo qu'il vient de faire */
   .dv-shutter{top:auto;right:14px;bottom:14px;margin:0}
