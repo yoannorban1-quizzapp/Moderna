@@ -128,7 +128,7 @@
 .player.is-read[data-read="s"] .ck-q-s b{grid-area:age}
 .player.is-read[data-read="s"] .ck-seq{grid-area:sui;margin-top:3px}
 .player.is-read[data-read="s"] .ck-q .btn{grid-area:act;align-self:end;width:auto;min-width:108px;margin-top:-6px}
-/* de 540 à 617 px : trois lignes, le montant et le canal dans leur colonne, le bouton au bout */
+/* de 540 à 615 px : trois lignes, le montant et le canal dans leur colonne, le bouton au bout */
 @media (min-width:540px){
   .player.is-read[data-read="s"] .ck-q{grid-template-columns:auto 8px minmax(0,1fr) 16px auto 16px 108px;grid-template-areas:"veh veh veh . mon . act" "cli cli cli . can . act" "age . sui . . . act";column-gap:0}
   .player.is-read[data-read="s"] .ck-q-v>span{margin-bottom:5px}
@@ -193,7 +193,8 @@
 /* le repère de la moyenne suit la colonne des libellés, élargie de 8 px */
 .player.is-read .ck-src-ref{left:calc(122px + (100% - 122px - 64px)*var(--k))}
 .player.is-read .ck-src-ref span{font-size:11.500px}
-/* au doigt, une marque répond sur toute sa rangée, libellé compris : 40 px de haut au moins, le dessin ne change pas */
+/* au doigt, une marque répond sur toute sa rangée, libellé compris : 40 px de haut au moins. En s l'entonnoir prend pour cela le
+   même pas que les canaux. */
 .player.is-read .ck-src .ck-hbar,.player.is-read[data-read="s"] .ck-fun .ck-hbar{position:relative;border-radius:6px}
 .player.is-read .ck-src .ck-hbar::before,.player.is-read[data-read="s"] .ck-fun .ck-hbar::before{content:"";position:absolute;inset:-11px 0 -11px -122px}
 .player.is-read[data-read="s"] .ck-fun{gap:22px}
