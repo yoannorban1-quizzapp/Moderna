@@ -30,7 +30,7 @@
   grid-template:"tete" auto "geste" auto "stock" auto "mention" auto "." var(--gap) "encours" auto "titre" auto "suite" auto "." var(--gap) "dictee" auto / minmax(0,1fr)}
 .player.is-read[data-read="m"] .at-main:has(>.at-prod){
   --gap:calc(12px + var(--air)*.4);--px:16px;--py:calc(14px + var(--air)*.7);--col:40px;--split:max(52cqi,306px);
-  grid-template:"tete tete" auto "geste stock" auto "geste mention" 1fr ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,max(52%,306px)) minmax(0,1fr)}
+  grid-template:"tete tete" auto "geste stock" 1fr "geste mention" auto ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,max(52%,306px)) minmax(0,1fr)}
 .player.is-read[data-read="l"] .at-main:has(>.at-prod){
   --gap:calc(12px + var(--air)*.4);--px:18px;--py:calc(14px + var(--air)*.7);--ok-w:clamp(126px,calc(27cqi - 60px),180px);--split:56.5cqi;
   grid-template:"tete tete" auto "geste stock" auto ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,56.5%) minmax(0,1fr)}
@@ -141,7 +141,7 @@
 .player.is-read .at-head:has(+.at-prod)>.at-head-r{position:relative;z-index:1;align-items:flex-start;margin-top:calc(8px - var(--py));padding:0 var(--px) var(--py)}
 .player.is-read .at-head:has(+.at-prod) .at-tag{align-items:flex-start;gap:7px;min-height:0;padding:0;border:0;background:none;line-height:1.35;text-wrap:balance}
 .player.is-read .at-head:has(+.at-prod) .at-tag .i{margin-top:1px}
-.player.is-read[data-read="l"] .at-head:has(+.at-prod)>.at-head-r{grid-area:tete;place-self:end;width:176px;margin:0 0 calc(13px + var(--air)*.5);padding:0}
+.player.is-read[data-read="l"] .at-head:has(+.at-prod)>.at-head-r{grid-area:tete;place-self:end;width:max-content;max-width:176px;margin:0 0 calc(13px + var(--air)*.5);padding:0}
 
 /* ---------- Les textes en deux parties ----------
    Quand une ligne ne leur suffit plus, --coupe les met sur deux, une partie par ligne, et le point médian qui pendrait au bout de la
