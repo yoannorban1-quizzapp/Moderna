@@ -90,7 +90,7 @@
 .player.is-read .at-now{--at-pose:bas pied;position:sticky;bottom:0;z-index:2;margin:0 calc(var(--at-g)*-1) -16px;border-width:1px 0 0;border-radius:var(--r-l) var(--r-l) 0 0;background:linear-gradient(var(--surface),var(--surface)),var(--solid);box-shadow:var(--rim),0 -18px 34px -14px rgba(0,0,0,.7)}
 /* moins de 344 px de zone : la tête tient en trois lignes, le bouton garde son libellé, pas son icône, les colonnes de la fiche se serrent */
 @container at (max-width:319px){
-  .player.is-read .screen[data-product="atelier"][data-step="4"] .at-head .eyebrow{font-size:11px;letter-spacing:.04em}
+  .player.is-read .screen[data-product="atelier"][data-step="4"] .at-head .eyebrow{font-size:min(12px,3.8cqi);letter-spacing:.04em}
   .player.is-read[data-read] .screen[data-product="atelier"][data-step="4"] .at-title{font-size:min(24px,7.6cqi)}
   .player.is-read .screen[data-product="atelier"][data-step="4"] .at-tag .i{display:none}
   .player.is-read .screen[data-product="atelier"] .at-now>#at-go{font-size:15px}
