@@ -1,0 +1,127 @@
+/* =============================================================================
+   ATELIER · écran 8, la cour (préfixe at-pc-). Plan vu de dessus à gauche, la frise dessous ; à droite le choix du placement,
+   le passage en cours, l'équipe, l'action. Le plan se mesure en JS : --cw et --cl, la largeur et la longueur d'une voiture.
+   Orange : ce qui gêne ou s'arrête (une voiture à sortir, une personne prise, un pôle à l'arrêt). Vert : ce qui va bien.
+   Rien d'autre n'est coloré, sauf les voitures. Mode lecture : atelier.lecture-8.css.
+   ============================================================================= */
+.at-pc{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) 316px;grid-template-areas:"tete tete" "plan cote" "temps cote";gap:12px 16px}
+.at-pc-tete{grid-area:tete}
+.at-pc-cote{grid-area:cote;min-height:0;display:flex;flex-direction:column;gap:10px}
+.at-pc-lect{display:contents} /* le passage en cours sous le choix, le bouton au pied de la colonne ; sur téléphone, les deux font une barre */
+.at-pc-eq{order:1}
+.at-pc-go{order:2}
+.at-pc-plan{grid-area:plan;position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:22px;border:1px solid var(--edge);background:linear-gradient(#131317,#0D0D10);box-shadow:var(--rim),var(--shadow-s)}
+.at-pc-temps{grid-area:temps}
+.at-pc-h{display:none} /* l'heure est dans la barre ; en mode lecture, elle est ici */
+
+/* ---------- Le plan ---------- */
+.at-pc-sol{position:absolute;inset:0;width:100%;height:100%}
+.at-pc-sol path{fill:none}
+.at-pc-sol .at-pc-rue{fill:#232429}
+.at-pc-bord{stroke:#fff;stroke-opacity:.34;stroke-width:3}
+.at-pc-sol .at-pc-trottoir{fill:#2E2F35}
+.at-pc-tirets{stroke:#fff;stroke-opacity:.2;stroke-width:1.6;stroke-dasharray:12 12}
+.at-pc-l{stroke:#fff;stroke-opacity:.26;stroke-width:1.5}
+.at-pc-l2{stroke:#fff;stroke-opacity:.1;stroke-width:1.2}
+.at-pc-tx{fill:#C6C6CE;font:500 14px var(--f-ui);paint-order:stroke;stroke:#232429;stroke-width:10px;transition:opacity .3s}
+.at-pc-pole{position:absolute;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.1));box-shadow:inset 0 0 26px rgba(255,255,255,.1),0 0 34px -6px rgba(255,255,255,.24);transition:background .4s,box-shadow .4s,border-color .3s}
+[data-o="v"] .at-pc-pole{background:linear-gradient(0deg,rgba(255,255,255,.24),rgba(255,255,255,.1))}
+.at-pc-pole::after{content:"";position:absolute;top:3px;left:11%;right:11%;height:2px;border-radius:2px;background:#fff;opacity:.85;box-shadow:0 0 12px 1px rgba(255,255,255,.6);transition:opacity .4s} /* le tube de lumière */
+.at-pc-pole.is-stop{background:rgba(255,184,107,.05);box-shadow:none;border-color:rgba(255,184,107,.55)}
+.at-pc-pole.is-stop::after{opacity:.08}
+.at-pc-pole.is-vise{border-color:#fff;box-shadow:inset 0 0 26px rgba(255,255,255,.16),0 0 0 1px #fff,0 0 40px rgba(255,255,255,.3)}
+.at-pc-nom{position:absolute;z-index:6;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;line-height:1.15;white-space:nowrap;pointer-events:none}
+.at-pc-nom b{font-weight:600}
+.at-pc-nom i{font-style:normal}
+.at-pc-nom .at-pc-fin{display:none}
+.at-pc-nom span{color:var(--text-2);font-size:13px;font-variant-numeric:tabular-nums}
+.at-pc-nom.is-stop span{color:var(--warn);font-weight:600}
+[data-o="v"] .at-pc-nom{align-items:center;justify-content:center;gap:1px;text-align:center}
+
+/* une voiture, son étiquette : l'heure où elle ressort ; le prénom de qui la conduit tant qu'elle est sortie */
+.at-pc-car,.at-pc-tag{position:absolute;left:0;top:0;will-change:transform}
+.at-pc-car{z-index:2;width:var(--cw);height:var(--cl);margin:calc(var(--cl)/-2) 0 0 calc(var(--cw)/-2);transition:filter .35s,opacity .25s}
+.at-pc-car svg{display:block;width:100%;height:100%;overflow:visible}
+.v-pli{fill:none;stroke:#000;stroke-opacity:.26;stroke-width:1.4}
+.v-phare{opacity:.82}
+.at-pc-car::before{content:"";position:absolute;left:-18%;right:-18%;bottom:94%;height:70%;background:radial-gradient(34% 100% at 27% 100%,rgba(255,250,232,.6),transparent 72%),radial-gradient(34% 100% at 73% 100%,rgba(255,250,232,.6),transparent 72%);opacity:0;transition:opacity .25s;pointer-events:none} /* les phares */
+.at-pc-car.is-roule{z-index:4}
+.at-pc-car.is-roule::before{opacity:1}
+.at-pc-car.is-plus{filter:saturate(.5) brightness(.62)} /* pas attendue aujourd'hui */
+.at-pc-car.is-vise::after{content:"";position:absolute;inset:-3% -7%;border-radius:22% / 11%;border:2px solid #fff;box-shadow:0 0 18px rgba(255,255,255,.5);animation:at-pc-souffle 1s ease-in-out infinite alternate}
+.at-pc-car.is-vise.is-roule::after{animation:none;opacity:.55}
+@keyframes at-pc-souffle{from{opacity:.45}}
+.at-pc-cible{position:absolute;left:0;top:0;z-index:1;width:calc(var(--cw)*1.1);height:calc(var(--cl)*1.02);margin:calc(var(--cl)*-.51) 0 0 calc(var(--cw)*-.55);border-radius:12px;border:2px dashed var(--ok);background:rgba(110,231,160,.16)}
+.at-pc-cible[hidden]{display:none}
+.at-pc-tag{z-index:5;width:0;height:0;pointer-events:none;transition:opacity .25s}
+.at-pc-tag i{position:absolute;top:0;transform:translate(-50%,-50%);display:block;padding:4px 8px;border-radius:999px;font:600 13.5px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(14,14,17,.8);color:#D2D2D8;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.at-pc-tag.is-jour i{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.at-pc-tag.is-conduit i{background:#fff;color:#000;box-shadow:0 0 0 3px rgba(255,255,255,.26)}
+.at-pc-tag.is-gene i{background:var(--warn);color:#1C1000;box-shadow:0 0 0 3px rgba(255,184,107,.28)}
+.at-pc-tag.is-pole i{display:none}
+.at-pc-plan.is-glisse .at-pc-car{transition:transform .75s cubic-bezier(.4,.1,.2,1),filter .35s,opacity .3s}
+.at-pc-plan.is-glisse .at-pc-tag{transition:transform .75s cubic-bezier(.4,.1,.2,1),opacity .3s}
+/* une personne : un point au fond de son pôle ; orange dès qu'elle court ou qu'elle guide */
+.at-pc-qui{position:absolute;left:-5px;top:-5px;z-index:7;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(10,10,12,.85);transition:transform .5s cubic-bezier(.4,.1,.3,1),opacity .2s,background .2s;pointer-events:none}
+.at-pc-qui.is-court{background:var(--warn);z-index:8}
+.at-pc-qui.is-guide{background:var(--warn);box-shadow:0 0 0 2px rgba(10,10,12,.85),0 0 0 6px rgba(255,184,107,.3)}
+.at-pc-qui.is-parti{opacity:0}
+
+/* ---------- Le choix du placement, et ce qu'il coûte ---------- */
+.at-pc-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.at-pc-mode button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:11px 11px 12px;border-radius:20px;color:var(--text-2);text-align:left;transition:background .25s,color .25s}
+.at-pc-mode button:hover{background:var(--surface)}
+.at-pc-mode span{display:flex;align-items:center;gap:8px}
+.at-pc-mode b{font-size:46px;line-height:.95;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.at-pc-mode i{font-style:normal;font-size:13px;line-height:1.15}
+.at-pc-mode strong{font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap}
+.at-pc-mode em{font-style:normal;font-size:12.5px;line-height:1.25;color:var(--text-3)}
+.at-pc-mode [aria-checked="true"]{background:var(--surface-3);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.at-pc-mode [data-m="fil"][aria-checked="true"] :is(b,em){color:var(--warn)}
+.at-pc-mode [data-m="sortie"][aria-checked="true"] :is(b,em){color:var(--ok)}
+
+/* ---------- Le passage en cours ---------- */
+.at-pc-now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 12px;align-content:start;min-height:92px;padding:12px 14px}
+.at-pc-now time{font-size:15px;line-height:24px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.at-pc-now b{font-size:18px;font-weight:600;line-height:24px}
+.at-pc-now span{grid-column:1/-1;font-size:14px;line-height:1.35;color:var(--text-2)}
+.at-pc-now em{grid-column:1/-1;font-style:normal;font-size:14px;line-height:1.35;font-weight:600;color:var(--warn)}
+.at-pc-now i{font-style:normal}
+.at-pc-now em.is-rien{color:var(--text-2);font-weight:500}
+.at-pc-now em.is-bien{color:var(--ok)}
+
+/* ---------- L'équipe : neuf personnes, et la voiture que chacune conduit ---------- */
+.at-pc-eq{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
+.at-pc-eq h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.at-pc-eq h2 span{font-size:14px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.at-pc-eq h2 .is-qq{color:#fff}
+.at-pc-eq h2 .is-tous{color:var(--warn);font-weight:600}
+.at-pc-eq ul{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-evenly;gap:6px 8px;margin-top:6px}
+.at-pc-eq li{position:relative;padding-left:15px;display:flex;flex-direction:column;gap:1px;line-height:1.2;transition:color .2s}
+.at-pc-eq li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:#fff;transition:background .2s,box-shadow .2s}
+.at-pc-eq li b{font-size:16px;font-weight:600}
+.at-pc-eq li span{font-size:14px;color:var(--text-3);white-space:nowrap}
+.at-pc-eq li.is-pris :is(b,span){color:var(--warn)}
+.at-pc-eq li.is-pris::before{background:var(--warn);box-shadow:0 0 0 3px rgba(255,184,107,.26)}
+.screen[data-product="atelier"] .at-pc-go{height:54px;font-size:16.5px;font-weight:600}
+.at-pc-go i{font-style:normal}
+.at-pc-go span{display:inline-block}
+.at-pc-go span::first-letter{text-transform:uppercase}
+
+/* ---------- La frise : l'après-midi, un carré par voiture à sortir. Toute la bande se touche ---------- */
+.at-pc-temps{position:relative;height:68px;padding:0 14px;cursor:pointer;touch-action:pan-y;border-radius:12px}
+.at-pc-axe{position:relative;height:100%}
+.at-pc-axe::before{content:"";position:absolute;left:0;right:0;bottom:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.18)}
+#at-pc-av{position:absolute;left:0;bottom:18px;height:2px;border-radius:2px;background:#fff;width:0}
+#at-pc-av::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(12,12,14,.9)}
+#at-pc-cols>i{position:absolute;bottom:18px;width:16px;margin-left:-8px;height:48px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding-bottom:5px}
+#at-pc-cols u{width:14px;height:6.5px;border-radius:2.5px;background:var(--warn);opacity:.55;transition:opacity .2s}
+#at-pc-cols s{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6}
+#at-pc-cols .is-ici :is(u,s){opacity:1}
+#at-pc-cols .is-ici u{box-shadow:0 0 0 1.5px rgba(255,184,107,.3)}
+#at-pc-cols .is-fait :is(u,s){opacity:.9}
+#at-pc-heures em{position:absolute;bottom:0;transform:translateX(-50%);font:500 13px/1 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--text-3)}
+#at-pc-heures em:last-of-type{transform:translateX(-72%)}
+.at-pc-cle{position:absolute;right:14px;top:0;display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:14px;color:var(--text-3)}
+.at-pc-cle i{width:14px;height:7px;border-radius:2.5px;background:var(--warn)}
+@media (prefers-reduced-motion:reduce){.at-pc *{transition:none!important;animation:none!important}}

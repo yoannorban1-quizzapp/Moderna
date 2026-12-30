@@ -12,39 +12,39 @@
   const J = 1440, H = (h, m, j) => (j || 0) * J + h * 60 + (m || 0);
   const FILES = 8, PROF = 3;
   const POLES = ['Lavage', 'Esthétique', 'Carrosserie', 'Peinture'];
-  /* n : nom ; k : silhouette ; c : peinture ; v : passages à venir, [heure, pôle 0 à 3, durée], pôle null : son client vient la chercher ;
+  /* n : nom ; s : nom court ; k : silhouette ; c : peinture ; v : passages à venir, [heure, pôle 0 à 3, durée], pôle null : son client vient la chercher ;
      au : déjà au pôle à 13 h 30, [pôle, fin] ; arr : arrive dans l'après-midi, dit : ce que l'on en dit */
   const V = {
-    urus: { n: 'Lamborghini Urus', k: 'suv', c: '#E9B213', au: [0, H(13, 45)], v: [[H(17, 30), null]] },
-    tgts: { n: 'Porsche Taycan GTS', k: 'gt', c: '#7C1828', au: [1, H(15)], v: [[H(12, 0, 1), null]] },
-    m3: { n: 'BMW M3', k: 'berline', c: '#1D5B49', au: [2, H(14)], v: [[H(15, 15), 0, 45], [H(17, 30), null]] },
-    db11: { n: 'Aston Martin DB11', k: 'gt', c: '#8B9298', au: [3, H(14)], v: [[H(10, 0, 1), 3]] },
+    urus: { n: 'Lamborghini Urus', s: 'Urus', k: 'suv', c: '#E9B213', au: [0, H(13, 45)], v: [[H(17, 30), null]] },
+    tgts: { n: 'Porsche Taycan GTS', s: 'Taycan GTS', k: 'gt', c: '#7C1828', au: [1, H(15)], v: [[H(12, 0, 1), null]] },
+    m3: { n: 'BMW M3', s: 'M3', k: 'berline', c: '#1D5B49', au: [2, H(14)], v: [[H(15, 15), 0, 45], [H(17, 30), null]] },
+    db11: { n: 'Aston Martin DB11', s: 'DB11', k: 'gt', c: '#8B9298', au: [3, H(14)], v: [[H(10, 0, 1), 3]] },
 
-    f8: { n: 'Ferrari F8 Tributo', k: 'sport', c: '#C4121F', v: [[H(13, 45), 0, 45], [H(17, 30), null]] },
-    t4s: { n: 'Porsche Taycan 4S', k: 'gt', c: '#86AFC6', v: [[H(14), 2, 240]] },
-    p911: { n: 'Porsche 911 Carrera S', k: 'sport', c: '#C9C6BD', v: [[H(14), 3, 240]] },
-    rr: { n: 'Range Rover', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
-    xc90: { n: 'Volvo XC90', k: 'suv', c: '#E6E8EA', v: [[H(15), 1, 180]] },
-    mini: { n: 'Mini Cooper S', k: 'mini', c: '#22513F', v: [[H(18), null]] },
-    g: { n: 'Mercedes Classe G', k: 'g', c: '#2A2C2B', v: [[H(15, 0, 1), 1]] },
+    f8: { n: 'Ferrari F8 Tributo', s: 'F8', k: 'sport', c: '#C4121F', v: [[H(13, 45), 0, 45], [H(17, 30), null]] },
+    t4s: { n: 'Porsche Taycan 4S', s: 'Taycan 4S', k: 'gt', c: '#86AFC6', v: [[H(14), 2, 240]] },
+    p911: { n: 'Porsche 911 Carrera S', s: '911', k: 'sport', c: '#C9C6BD', v: [[H(14), 3, 240]] },
+    rr: { n: 'Range Rover', s: 'Range Rover', k: 'suv', c: '#2A2C31', v: [[H(14, 30), 0, 45], [H(17, 30), null]] },
+    xc90: { n: 'Volvo XC90', s: 'XC90', k: 'suv', c: '#E6E8EA', v: [[H(15), 1, 180]] },
+    mini: { n: 'Mini Cooper S', s: 'Mini', k: 'mini', c: '#22513F', v: [[H(18), null]] },
+    g: { n: 'Mercedes Classe G', s: 'Classe G', k: 'g', c: '#2A2C2B', v: [[H(15, 0, 1), 1]] },
 
-    vito: { n: 'Mercedes Classe V', k: 'van', c: '#17181A', v: [[H(16, 45), 0, 0], [H(8, 0, 1), 0]] },
-    pana: { n: 'Porsche Panamera', k: 'berline', c: '#574A3E', v: [[H(8, 0, 1), 2]] },
-    macan: { n: 'Porsche Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] },
-    evoque: { n: 'Range Rover Evoque', k: 'suv', c: '#6E7A76', v: [[H(8, 0, 2), 1]] },
-    cs: { n: 'Mercedes Classe S', k: 'berline', c: '#3A3D44', v: [[H(9, 0, 2), 3]] },
-    cgt: { n: 'Bentley Continental GT', k: 'gt', c: '#26463A', v: [[H(9, 0, 2), 2]] },
-    r8: { n: 'Audi R8', k: 'sport', c: '#1F56A6', v: [[H(10, 0, 2), 0]] },
-    cul: { n: 'Rolls-Royce Cullinan', k: 'suv', c: '#6C1420', v: [[H(14, 0, 2), 1]] },
-    golf: { n: 'Volkswagen Golf', k: 'citadine', c: '#D9DCDD', v: [[H(15, 0, 2), 2]] },
-    cay: { n: 'Porsche 718 Cayman', k: 'sport', c: '#4B3A73', v: [[H(8, 0, 3), 1]] },
-    art: { n: 'McLaren Artura', k: 'sport', c: '#C9682B', v: [[H(8, 0, 3), 3]] },
-    a6: { n: 'Audi A6 Avant', k: 'break', c: '#777D82', v: [[H(10, 0, 3), 1]] },
-    clio: { n: 'Renault Clio', k: 'citadine', c: '#EDEDE8', v: [[H(9, 0, 5), 0]] },
+    vito: { n: 'Mercedes Classe V', s: 'Classe V', k: 'van', c: '#17181A', v: [[H(16, 45), 0, 0], [H(8, 0, 1), 0]] },
+    pana: { n: 'Porsche Panamera', s: 'Panamera', k: 'berline', c: '#574A3E', v: [[H(8, 0, 1), 2]] },
+    macan: { n: 'Porsche Macan', s: 'Macan', k: 'suv', c: '#A9AEB2', v: [[H(14, 0, 1), 2]] },
+    evoque: { n: 'Range Rover Evoque', s: 'Evoque', k: 'suv', c: '#6E7A76', v: [[H(8, 0, 2), 1]] },
+    cs: { n: 'Mercedes Classe S', s: 'Classe S', k: 'berline', c: '#3A3D44', v: [[H(9, 0, 2), 3]] },
+    cgt: { n: 'Bentley Continental GT', s: 'Continental', k: 'gt', c: '#26463A', v: [[H(9, 0, 2), 2]] },
+    r8: { n: 'Audi R8', s: 'R8', k: 'sport', c: '#1F56A6', v: [[H(10, 0, 2), 0]] },
+    cul: { n: 'Rolls-Royce Cullinan', s: 'Cullinan', k: 'suv', c: '#6C1420', v: [[H(14, 0, 2), 1]] },
+    golf: { n: 'Volkswagen Golf', s: 'Golf', k: 'citadine', c: '#D9DCDD', v: [[H(15, 0, 2), 2]] },
+    cay: { n: 'Porsche 718 Cayman', s: 'Cayman', k: 'sport', c: '#4B3A73', v: [[H(8, 0, 3), 1]] },
+    art: { n: 'McLaren Artura', s: 'Artura', k: 'sport', c: '#C9682B', v: [[H(8, 0, 3), 3]] },
+    a6: { n: 'Audi A6 Avant', s: 'A6 Avant', k: 'break', c: '#777D82', v: [[H(10, 0, 3), 1]] },
+    clio: { n: 'Renault Clio', s: 'Clio', k: 'citadine', c: '#EDEDE8', v: [[H(9, 0, 5), 0]] },
 
-    grec: { n: 'Maserati Grecale', k: 'suv', c: '#8F2430', arr: H(14, 20), dit: 'déposée pour mardi', v: [[H(11, 0, 1), 0]] },
-    m4: { n: 'BMW M4', k: 'berline', c: '#2B62A8', arr: H(15, 5), dit: 'revient du partenaire', v: [[H(16), 0, 45], [H(18), null]] },
-    etron: { n: 'Audi e-tron GT', k: 'gt', c: '#BFC4C8', arr: H(15, 40), dit: 'arrive sans rendez-vous', v: [[H(11, 0, 2), 1]] },
+    grec: { n: 'Maserati Grecale', s: 'Grecale', k: 'suv', c: '#8F2430', arr: H(14, 20), dit: 'déposée pour mardi', v: [[H(11, 0, 1), 0]] },
+    m4: { n: 'BMW M4', s: 'M4', k: 'berline', c: '#2B62A8', arr: H(15, 5), dit: 'revient du partenaire', v: [[H(16), 0, 45], [H(18), null]] },
+    etron: { n: 'Audi e-tron GT', s: 'e-tron GT', k: 'gt', c: '#BFC4C8', arr: H(15, 40), dit: 'arrive sans rendez-vous', v: [[H(11, 0, 2), 1]] },
   };
   /* ordre dans lequel les 20 voitures ont été garées, la plus ancienne d'abord */
   const ORDRE = ('cs pana clio vito macan cul t4s art cay f8 rr xc90 p911 a6 g golf r8 mini cgt evoque').split(' ');

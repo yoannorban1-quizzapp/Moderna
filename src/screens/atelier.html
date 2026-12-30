@@ -387,3 +387,46 @@
     </main>
   </div>
 </section>
+
+<!-- ===================== ATELIER · 8/8 · La cour : faire entrer une voiture sans en sortir cinq ===================== -->
+<!-- Les textes et les voitures viennent de src/js/atelier.parc-*.js ; les comptes (29, 9) sont calculés, tools/parc.cjs les vérifie -->
+<section class="screen" data-product="atelier" data-step="8" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et l'équipe entière lâche son travail." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="À mesurer ensemble&nbsp;: combien de voitures sorties par jour, combien de personnes arrêtées, combien de temps.">
+  <div class="at">
+    <header class="at-bar" data-at-bar="entree"></header>
+    <main class="at-main">
+      <div class="at-pc">
+        <div class="at-head at-pc-tete">
+          <div class="at-head-t">
+            <p class="eyebrow">Lundi 21 décembre<span>&nbsp;· la cour et ses pôles</span></p>
+            <h1 class="at-title">4&nbsp;pôles, 24&nbsp;voitures</h1>
+          </div>
+          <div class="at-head-r">
+            <span class="at-tag"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Exemple&nbsp;: votre cour reste à relever</span>
+            <b class="at-pc-h" data-at-clock></b>
+          </div>
+        </div>
+        <section class="at-pc-plan" id="at-pc-plan" role="img" aria-label="Plan de la cour vue de dessus&nbsp;: la rue Pierre Curie, huit files de trois places collées aux quatre pôles, les voitures dessus.">
+          <svg class="at-pc-sol" id="at-pc-sol" aria-hidden="true"></svg>
+          <div id="at-pc-poles"></div>
+          <div id="at-pc-cars"></div>
+          <div id="at-pc-gens"></div>
+        </section>
+        <div class="at-pc-cote">
+        <div class="at-pc-mode" id="at-pc-mode" role="radiogroup" aria-label="Comment les voitures sont garées">
+          <button type="button" role="radio" aria-checked="true" data-m="fil"><strong>Au fil des arrivées</strong><span><b></b><i>voitures <br>à sortir</i></span><em></em></button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-m="sortie"><strong>Par ordre de sortie</strong><span><b></b><i>voitures <br>à sortir</i></span><em></em></button>
+        </div>
+        <div class="at-pc-lect">
+          <section class="at-panel at-pc-now" id="at-pc-now" aria-live="polite" aria-label="Le passage en cours"></section>
+          <button type="button" class="btn btn--primary at-btn at-pc-go" id="at-pc-go"></button>
+        </div>
+        <section class="at-panel at-pc-eq"><h2 class="at-h2">L'équipe<span id="at-pc-combien"></span></h2><ul id="at-pc-equipe"></ul></section>
+        </div>
+        <div class="at-pc-temps" id="at-pc-temps" role="slider" tabindex="0" aria-label="Les passages de l'après-midi" aria-valuemin="0" aria-valuenow="0">
+          <p class="at-pc-cle" aria-hidden="true"><i></i>une voiture à sortir</p>
+          <div class="at-pc-axe" aria-hidden="true"><i id="at-pc-av"></i><div id="at-pc-cols"></div><div id="at-pc-heures"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>

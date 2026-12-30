@@ -1,0 +1,106 @@
+/* =============================================================================
+   ATELIER · MODE LECTURE · écran 8, la cour.
+   Le plan prend toute la place : ici la barre de l'application s'efface (l'écran de l'entrée n'a ni compte ni onglet utile), et
+   l'heure passe à côté du titre. Zones l et m : le plan et sa frise à gauche, tout le reste dans une colonne de 240 px, sans défiler.
+   Tablette debout (900 px de haut au moins) : le plan en haut sur toute la largeur, le reste dessous.
+   Zone s : une colonne ; le passage en cours et le bouton restent au bas de l'écran, comme un lecteur de musique.
+   ============================================================================= */
+.player.is-read .screen[data-product="atelier"][data-step="8"] .at-bar{display:none}
+.player.is-read .at-main:has(>.at-pc){padding:10px var(--at-g) 10px;min-height:var(--view-h,100%)}
+.player.is-read .at-pc{height:calc(var(--view-h) - 20px);min-height:420px;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) 244px;grid-template-areas:"plan tete" "plan cote" "temps cote";gap:8px 14px}
+.player.is-read .at-pc-tete{display:flex;flex-wrap:nowrap;align-items:last baseline;gap:10px}
+.player.is-read .at-pc-tete .at-tag{display:none}
+.player.is-read .at-pc-tete .eyebrow span{display:none}
+.player.is-read .at-pc-h{display:block;font-size:20px;line-height:26px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.player.is-read .at-pc-tete .at-title{font-size:21px;line-height:26px;white-space:nowrap}
+.player.is-read .at-pc-plan{border-radius:20px}
+.player.is-read .at-pc-cote{gap:8px}
+.player.is-read .at-pc-mode{border-radius:20px}
+.player.is-read .at-pc-mode button{gap:3px;padding:8px 9px 9px;border-radius:16px}
+.player.is-read .at-pc-mode b{font-size:36px}
+.player.is-read .at-pc-mode span{gap:6px}
+.player.is-read .at-pc-mode :is(i,em){font-size:12px}
+.player.is-read .at-pc-mode strong{font-size:12px;letter-spacing:-.01em}
+.player.is-read .at-pc-now{min-height:75px;padding:9px 12px;gap:0 9px}
+.player.is-read .at-pc-now time{font-size:13px;line-height:21px}
+.player.is-read .at-pc-now b{font-size:16px;line-height:21px}
+.player.is-read .at-pc-now :is(span,em){font-size:13px;line-height:1.3}
+.player.is-read .at-pc-now i{display:none}
+.player.is-read .at-pc-eq{padding:9px 12px}
+.player.is-read .at-pc-eq ul{gap:4px 6px;margin-top:4px}
+/* le point devant le prénom seulement : la seconde ligne a toute la largeur de sa colonne */
+.player.is-read .at-pc-eq li{padding-left:0}
+.player.is-read .at-pc-eq li::before{top:5px;width:7px;height:7px}
+.player.is-read .at-pc-eq li b{padding-left:12px;font-size:13.5px}
+.player.is-read .at-pc-eq li span{font-size:12px;letter-spacing:-.015em}
+.player.is-read .at-pc-eq h2{font-size:14.5px}
+.player.is-read .at-pc-eq h2 span{font-size:13px}
+.player.is-read .screen[data-product="atelier"] .at-pc-go{min-height:46px;height:auto;font-size:15.5px}
+.player.is-read .at-pc-temps{height:62px;padding:0 10px}
+.player.is-read .at-pc-tag i{padding:3px 6px;font-size:12px}
+.player.is-read .at-pc-nom{font-size:13px}
+.player.is-read .at-pc-nom span{font-size:12px}
+.player.is-read .at-pc-tx{font-size:12.5px}
+.player.is-read .at-pc-qui{left:-4.5px;top:-4.5px;width:9px;height:9px}
+
+/* pliable ouvert en largeur, tablette couchée : la hauteur est comptée, le titre se passe de son surtitre */
+@media (max-height:599px){
+  .player.is-read .at-pc-tete .eyebrow{display:none}
+}
+/* de la hauteur : l'équipe se lit de plus loin */
+@media (min-height:660px){
+  .player.is-read .at-pc-eq li b{font-size:15px}
+  .player.is-read .at-pc-eq li span{font-size:12.5px}
+}
+
+/* ---------- Tablette debout : le plan en haut, sur toute la largeur ---------- */
+@media (min-height:900px){
+  .player.is-read[data-read="l"] .at-pc{height:auto;min-height:calc(var(--view-h) - 20px);grid-template:auto calc((var(--view-w) - 32px)*.8) auto minmax(300px,1fr) / minmax(0,1fr);grid-template-areas:"tete" "plan" "temps" "cote";gap:14px}
+  .player.is-read[data-read="l"] .at-pc-tete .eyebrow{display:block}
+  .player.is-read[data-read="l"] .at-pc-cote{display:grid;grid-template:auto auto 1fr / 1fr 1fr;grid-template-areas:"mode eq" "now eq" "go eq";gap:12px}
+  .player.is-read[data-read="l"] .at-pc-mode{grid-area:mode}
+  .player.is-read[data-read="l"] .at-pc-now{grid-area:now}
+  .player.is-read[data-read="l"] .at-pc-eq{grid-area:eq}
+  .player.is-read[data-read="l"] .at-pc-go{grid-area:go}
+}
+
+/* ---------- Téléphone debout : une colonne ; le passage en cours et son bouton font une barre, sous le pouce ----------
+   La barre va jusqu'au bord de la zone : le fondu du bas est levé, comme sur l'écran 4 */
+.player.is-read[data-read="s"] .viewport:has(.screen[data-product="atelier"][data-step="8"].is-active){scroll-padding-bottom:76px;-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
+.player.is-read[data-read="s"] .at-pc{display:flex;flex-direction:column;flex:1 0 auto;height:auto;min-height:0;gap:8px}
+.player.is-read[data-read="s"] .at-pc-cote{display:contents}
+.player.is-read[data-read="s"] .at-pc-tete{order:1}
+.player.is-read[data-read="s"] .at-pc-tete .eyebrow{display:none}
+.player.is-read[data-read="s"] .at-pc-mode{order:2}
+.player.is-read[data-read="s"] .at-pc-plan{order:3;flex:none;height:clamp(376px,calc(var(--view-h) - 186px),calc((var(--view-w) - 38px)*1.3 + 38px))}
+.player.is-read[data-read="s"] .at-pc-temps{order:4;flex:none}
+.player.is-read[data-read="s"] .at-pc-eq{order:5;flex:none}
+.player.is-read[data-read="s"] .at-pc-lect{order:6}
+/* le choix sur une ligne : le nombre, puis le placement */
+.player.is-read[data-read="s"] .at-pc-mode button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:1px 9px;min-height:50px;padding:5px 8px 5px 10px}
+.player.is-read[data-read="s"] .at-pc-mode span{display:contents}
+.player.is-read[data-read="s"] .at-pc-mode b{grid-area:1 / 1 / 3 / 2;align-self:center;font-size:32px}
+.player.is-read[data-read="s"] .at-pc-mode strong{grid-area:1 / 2}
+.player.is-read[data-read="s"] .at-pc-mode i{grid-area:2 / 2;white-space:nowrap}
+.player.is-read[data-read="s"] .at-pc-mode :is(em,br){display:none}
+.player.is-read[data-read="s"] .at-pc-eq ul{gap:12px 8px;margin-top:10px}
+.player.is-read[data-read="s"] .at-pc-lect{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 calc(var(--at-g)*-1) -10px;padding:8px var(--at-g) 9px;border-top:1px solid var(--line);background:#141417}
+.player.is-read[data-read="s"] .at-pc-now{min-height:42px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.player.is-read[data-read="s"] .at-pc-now>span{display:none}
+.player.is-read[data-read="s"] .at-pc-go{padding-inline:18px}
+.player.is-read[data-read="s"] .at-pc-go i{display:none}
+/* des files étroites : le nom du pôle sans son numéro, « fin » au lieu de « jusqu'à » */
+.player.is-read [data-serre] .at-pc-nom{font-size:12px;letter-spacing:-.02em}
+.player.is-read [data-serre] .at-pc-nom i:not(.at-pc-fin){display:none}
+.player.is-read [data-serre] .at-pc-nom .at-pc-fin{display:inline}
+
+/* ---------- Téléphone couché : le plan à gauche, sur toute la hauteur ; le choix et le passage à côté ; la suite en défilant ---------- */
+@media (max-height:479px) and (min-width:560px){
+  .player.is-read[data-read] .at-pc{display:grid;height:auto;min-height:0;grid-template:auto auto 1fr / minmax(0,calc((var(--view-h) - 34px)*1.36)) minmax(0,1fr);grid-template-areas:"plan tete" "plan cote" "temps cote";gap:6px 14px}
+  .player.is-read[data-read] .at-pc-plan{height:calc(var(--view-h) - 20px)}
+  .player.is-read[data-read] .at-pc-cote{display:flex;gap:7px}
+  .player.is-read[data-read] .at-pc-lect{display:contents}
+  .player.is-read[data-read] .at-pc-go{order:1}
+  .player.is-read[data-read] .at-pc-eq{order:2;flex:none}
+  .player.is-read[data-read] .at-pc-eq ul{gap:8px;margin-top:8px}
+}

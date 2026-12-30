@@ -56,6 +56,7 @@ function sansCommentairesJs(s) {
 }
 
 const PRODUCTS = ['devis', 'cockpit', 'atelier', 'client'];
+const NB_ECRANS = { devis: 7, cockpit: 7, atelier: 8, client: 7 };
 // Polices de la charte Modena (Gulzar pour les titres, Outfit pour le texte) + une mono pour plaques et codes
 const FONTS = [
   ['Gulzar', 'normal', '400', 'gulzar.woff2'],
@@ -71,7 +72,7 @@ for (const [family, style, weight, file] of FONTS) {
   fontCss += `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}\n`;
 }
 
-const placeholder = (p) => Array.from({ length: 7 }, (_, i) =>
+const placeholder = (p) => Array.from({ length: NB_ECRANS[p] }, (_, i) =>
   `<section class="screen" data-product="${p}" data-step="${i + 1}" data-title="Écran ${i + 1}" data-goulot="" data-effet=""><div class="todo">Écran ${i + 1} · en construction</div></section>`
 ).join('\n');
 
@@ -92,13 +93,14 @@ if (fs.existsSync(imgDir)) {
 }
 if (photoVars) photoCss = `:root{${photoVars}}\n` + photoCss;
 
-// Feuilles d'un produit : css/<produit>.css, puis ses compléments css/<produit>.<suite>.css dans l'ordre des noms
-// (cockpit.lecture-0.css, cockpit.lecture-1.css…), pour qu'une mise en page se range à part sans grossir la feuille principale
-const extras = (p) => fs.readdirSync(path.join(src, 'css'))
-  .filter((f) => f.startsWith(p + '.') && f.endsWith('.css') && f !== `${p}.css`)
+// Fichiers d'un produit : css/<produit>.css, puis ses compléments css/<produit>.<suite>.css dans l'ordre des noms
+// (cockpit.lecture-0.css, cockpit.lecture-1.css…), pour qu'une mise en page se range à part sans grossir la feuille principale.
+// Même règle pour les scripts : js/<produit>.js, puis js/<produit>.<suite>.js (atelier.parc-1-calcul.js…)
+const extras = (p, ext) => fs.readdirSync(path.join(src, ext))
+  .filter((f) => f.startsWith(p + '.') && f.endsWith('.' + ext) && f !== `${p}.${ext}`)
   .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
-const css = [fontCss, sansCommentairesCss(read('css/base.css')), photoCss, ...PRODUCTS.flatMap((p) => [`${p}.css`, ...extras(p)].map((f) => sansCommentairesCss(read(`css/${f}`))))].join('\n');
-const js = [read('js/core.js'), ...PRODUCTS.map((p) => read(`js/${p}.js`))].map(sansCommentairesJs).concat('MO.boot();').join('\n;\n');
+const css = [fontCss, sansCommentairesCss(read('css/base.css')), photoCss, ...PRODUCTS.flatMap((p) => [`${p}.css`, ...extras(p, 'css')].map((f) => sansCommentairesCss(read(`css/${f}`))))].join('\n');
+const js = [read('js/core.js'), ...PRODUCTS.flatMap((p) => [`${p}.js`, ...extras(p, 'js')].map((f) => read(`js/${f}`)))].map(sansCommentairesJs).concat('MO.boot();').join('\n;\n');
 
 const parts = {
   '/*__CSS__*/': css,
@@ -119,7 +121,7 @@ for (const [k, v] of Object.entries(parts)) {
 // Vérifications
 for (const p of PRODUCTS) {
   const n = (parts[`<!--__SCREENS:${p}__-->`].match(/<section[^>]*class="screen"/g) || []).length;
-  if (n !== 7) console.warn(`! ${p} : ${n} écran(s) au lieu de 7`);
+  if (n !== NB_ECRANS[p]) console.warn(`! ${p} : ${n} écran(s) au lieu de ${NB_ECRANS[p]}`);
 }
 if (/<\/script/i.test(js)) console.warn('! "</script" trouvé dans le JS : à échapper');
 const ext = html.match(/(?:src|href)="https?:\/\/[^"]+"/g);
