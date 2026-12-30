@@ -246,7 +246,8 @@
      qui a peint quoi : la M3 en cabine 1 samedi matin, l'Urus et la Taycan 4S en cabine 2 vendredi, la F8 et le Range Rover en cabine 1 vendredi. */
   /* Le poste films, du lundi 21 au mercredi 23, aux durées du catalogue (celles du Cockpit), équipe de 8 h à 18 h :
      Taycan GTS, PPF face avant, 7 h : lundi de 8 h 08 à 15 h, avec Inès B., poseuse de films. Annoncée mardi à 12 h.
-     Volvo XC90, céramique, 10 h : lundi de 15 h à 18 h, puis mardi de 8 h à 15 h. Annoncée mercredi à 12 h.
+     Volvo XC90, céramique, 10 h : lundi de 15 h à 18 h, la décontamination, avec Inès B. ; puis mardi de 8 h à 15 h, le polissage et
+     l'application, avec Yanis T., au lavage jusque-là (sa rotation, à l'écran 3). Annoncée mercredi à 12 h.
      Classe G, déchromage, 4 h 30 : mardi de 15 h à 18 h, puis mercredi de 8 h à 9 h 30. Annoncée mercredi à 18 h.
      Chaque date promise garde une demi-journée d'avance au moins, même en ajoutant la pause de midi. */
   const CARS = [
@@ -266,7 +267,7 @@
       w: 'Poste films · occupé', since: 485, due: 'prête mer. 23, 12 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '10 h, sur deux jours', annonce: 'mercredi 23 déc. à 12 h, la céramique sèche une nuit',
       arr: [['Arrivée', '8 h 05, déposée par la cliente, sans heure de dépôt convenue'], ['Attente', 'wait'], ['Démarrage prévu', 'vers 15 h, quand le poste films se libère']],
-      now: 'À faire : décontamination, polissage, puis application', next: 'Poste films pris par le PPF de la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
+      now: 'À faire : décontamination avec Inès B., puis polissage et application demain avec Yanis T.', next: 'Poste films pris par la Taycan GTS : près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque' },
     { id: '911', st: 'enc', fam: 'car', mk: 'Porsche', md: '911 Carrera\u00A0S', pl: 'GH-482-KD', pr: 'Carrosserie-peinture',
       w: 'Préparation · Mehdi K.', due: 'prête mar. 22, 17 h 30', k: [3, 8, 4],
       cl: 'Cliente : Mme Laurent · dossier MP-26-1248', sale: 'Devis Express, accepté en ligne', atelier: '13,5 h de main-d\'œuvre', annonce: 'mardi 22 déc., à partir de 17 h 30',
@@ -980,7 +981,7 @@
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
-          row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
+          row('Démarrage prévu', t('vers 15 h avec Inès B., quand le poste films se libère')) +
           row('Deux durées', t('atelier 10 h, sur deux jours · annoncée : mer. 23 à 12 h')) +
         '</dl>' +
         '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Près de 7 h sur place avant de commencer, comptées dès la saisie de la plaque.') + '</span></p>' +
