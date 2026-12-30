@@ -1028,11 +1028,13 @@
       names(root);
     }
     /* Mode lecture : les leviers sont plus bas que la carte du résultat. Une rangée de total ferme leur liste, sous les mêmes
-       colonnes, et reste au bas de la vue tant que la liste défile (cockpit.lecture-3.css) : on bascule un levier, le délai
-       change sous les yeux. Aux tailles figées elle n'existe pas. */
+       colonnes, avec le délai simulé (cockpit.lecture-3.css) ; sur téléphone elle est masquée, l'afficheur du délai reste en
+       haut de la vue pendant que les leviers défilent. Le second point médian du sur-titre reçoit sa balise : là où il faut deux
+       lignes, la feuille le remplace par le passage à la ligne. Aux tailles figées rien de cela n'existe. */
     let tot = null;
+    const eye = $('.ck-head .eyebrow', root), eyeTxt = eye.innerHTML;
     function total(d, gain, dur) {
-      if (tot && !reading()) { tot.remove(); tot = null; }
+      if (tot && !reading()) { tot.remove(); tot = null; eye.innerHTML = eyeTxt; }
       if (!reading()) return;
       if (!tot) {
         tot = document.createElement('div');
@@ -1040,15 +1042,16 @@
         tot.innerHTML = '<div class="ck-lev-n"><b>Total des attentes</b></div><div class="ck-ba-v"><b>' + dec(WAITS.reduce((s, w) => s + w.mesure, 0)) + N + 'j</b><span></span></div>' +
           '<div class="ck-tot-d"><b><span></span>' + N + 'j</b><span></span></div><div class="ck-lev-g"><b></b></div>';
         rowsEl.appendChild(tot);
+        eye.innerHTML = eyeTxt.replace(/(&nbsp;|\u00A0)· (?=[^·]*$)/, '<span class="ck-sep">$1· </span>');
       }
       tot.classList.toggle('is-on', !!gain);
       count($('.ck-tot-d b span', tot), d, { from: last.d, dur: dur, decimals: 1 });
-      $('.ck-tot-d>span', tot).textContent = fr(gain ? 'Délai simulé, au lieu de ' + dec(DELAI) + ' j mesurés' : 'Délai mesuré, aucun levier activé');
+      $('.ck-tot-d>span', tot).innerHTML = gain ? 'Délai simulé, <span class="ck-nb">' + t('au lieu de ' + dec(DELAI) + ' j mesurés') + '</span>' : 'Délai mesuré, <span class="ck-nb">aucun levier activé</span>';
       $('.ck-ba-v span', tot).textContent = gain ? fr('simulé : ' + dec(DELAI - WORK - gain) + ' j') : '';
       $('.ck-lev-g b', tot).textContent = (gain ? '−' + dec(gain) : '0') + N + 'j';
     }
-    /* Sans cette rangée en vue (téléphone couché), si le délai simulé n'est pas dans la partie visible quand un levier bascule,
-       un message le rappelle. */
+    /* Ni l'afficheur ni le total en vue quand un levier bascule (pliable et téléphone couché, en haut de la liste) : un message
+       rappelle le délai simulé. */
     const recall = () => {
       const vp = document.getElementById('viewport');
       if (!reading() || !vp) return;
