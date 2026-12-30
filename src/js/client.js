@@ -1,8 +1,8 @@
 /* Modena OS · Espace Client (produit 04) : interactions locales des 7 écrans.
-   Les gestes d'un écran se rejouent à chaque entrée (la maquette se rejoue).
+   Les gestes d'un écran se rejouent à chaque entrée : questions à Sarah, paiement, signature, avis.
    Le dossier de Camille Laurent suit le parcours de référence (dépôt jeudi 17 déc. à 9 h 00, teinte vue à l'atelier
    lundi 21 avant la mise en peinture, restitution mardi 22 à partir de 17 h 30).
-   Ce qui passe d'un écran à l'autre est dans MO.state.client :
+   Ce qui passe d'un écran à l'autre est dans MO.state.client et y reste tant qu'on ne repart pas de l'accueil :
    - rdv : l'heure de venue confirmée sur l'écran 3, que l'écran 4 reprend (« Le voir à 13 h 00 ») ;
    - supplement : l'accord donné sur l'écran 4, que l'accueil et l'écran 4 reprennent (carte, notifications, documents,
      réponse de Sarah). L'écran 5, le lendemain, tient l'accord pour donné et le dit (« accepté lundi 21 ») ;
@@ -51,6 +51,24 @@
 
   /* ce qui passe d'un écran à l'autre (voir l'en-tête) */
   var book = MO.state.client = MO.state.client || {};
+  /* Repartir de l'accueil remet le dossier à zéro, comme dans le Devis Express : ni venue confirmée, ni accord, ni créneau
+     choisi à l'entrée suivante sur l'écran 1, que l'on y vienne tout droit ou au bout du Devis Express (« Ouvrir mon Espace
+     Client ») : une deuxième démonstration s'ouvre sur un dossier neuf. D'un écran à l'autre, ou d'un produit à l'autre sans
+     passer par l'accueil, rien ne bouge ; ni quand « retour » ramène de l'accueil sur un écran du milieu. */
+  var app = $('#app'), sight = null, afresh = true;   // afresh : on a quitté l'accueil depuis la dernière entrée ici
+  function leftHome(l) { l.forEach(function (m) { if (m.oldValue === 'home') afresh = true; }); }
+  if (app && window.MutationObserver) {
+    sight = new MutationObserver(leftHome);
+    sight.observe(app, { attributes: true, attributeFilter: ['data-view'], attributeOldValue: true });
+  }
+  MO.onEnter(P, '*', function (el, step) {
+    if (sight) leftHome(sight.takeRecords());   // l'observateur n'est servi qu'après ce crochet
+    if (afresh && step === 1) {
+      Object.keys(book).forEach(function (k) { delete book[k]; });
+      paintSlot();
+    }
+    afresh = false;
+  });
 
   /* ---------- Geste « retour » du téléphone ----------
      Une feuille ou une photo ouverte pose une entrée d'historique (même adresse : le lecteur ne change pas d'écran) :
@@ -399,6 +417,12 @@
       rdvCta.removeAttribute('data-go');
     }
   }
+  /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
+  function showRdv(glide) {
+    var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
+    if (d <= -4) return;
+    if (glide) scrollTo(tBody, tBody.scrollTop + d + 8); else tBody.scrollTop += d + 8;
+  }
   function confirm3(wait) {
     var h = HOUR[st3.h];
     st3.done = true;
@@ -409,11 +433,6 @@
     rdvWhere.textContent = 'Modena Courbevoie, 17 rue Pierre Curie. Comptez dix minutes.';
     rdvChip.innerHTML = icon('i-check') + 'Confirmé, ' + h;
     setCta(true, wait);
-    /* la confirmation se lit en entier : la liste remonte juste ce qu'il faut */
-    MO.later(function () {
-      var d = (rdv.getBoundingClientRect().bottom - tBody.getBoundingClientRect().bottom) / scaleOf(tBody);
-      if (d > -4) scrollTo(tBody, tBody.scrollTop + d + 8);
-    }, 60);
   }
   function edit3() {
     st3.done = false;
@@ -430,7 +449,11 @@
     st3.h = b.getAttribute('data-h');
     apply3();
   });
-  on(rdvCta, 'click', function (e) { if (!st3.done) confirm3(e.detail === 0 ? 80 : 500); });
+  on(rdvCta, 'click', function (e) {
+    if (st3.done) return;
+    confirm3(e.detail === 0 ? 80 : 500);
+    MO.later(function () { showRdv(true); }, 60);
+  });
   on($('#ec-rdv-edit'), 'click', function (e) {
     edit3();
     /* au clavier, le focus revient sur le choix en cours */
@@ -443,14 +466,11 @@
     MO.toast(icon('i-calendar') + 'Ajouté à votre agenda' + NB + ': lundi 21' + NB + 'déc., ' + HOUR[st3.h] + ', Modena Courbevoie');
   });
   MO.onEnter(P, 3, function () {
-    /* l'écran se rejoue : plus de venue confirmée tant qu'elle n'est pas confirmée de nouveau */
-    st3 = { h: '1230', done: false };
-    book.rdv = null;
-    rdv.hidden = true;
-    visit.hidden = false;
-    rdvChip.innerHTML = RDV_CHIP0;
-    setCta(false);
-    apply3();
+    /* une venue confirmée le reste, avec « Modifier » pour en changer ; sinon, le choix de l'heure */
+    var h = book.rdv;
+    st3.h = h || '1230';
+    edit3();
+    if (h) { confirm3(); showRdv(); }
   });
 
   /* =========================================================================
@@ -617,8 +637,8 @@
   var DAY_S = { mar: 'mar. 22', mer: 'mer. 23' };
   var slotOf = function (r) { return $('.ec-slot[data-day="' + r.day + '"][data-h="' + r.h + '"]', slots); };
   function tail(k, txt) { $('[data-ec-at="' + k + '"]').lastChild.nodeValue = txt; }   // le texte seul : l'icône de la pastille reste
-  function keepSlot() {
-    var r = book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') }, d = DAY_S[r.day];
+  function paintSlot() {
+    var r = book.retour || REF5, d = DAY_S[r.day];
     var at = function (min) { var m = +r.h.slice(0, 2) * 60 + +r.h.slice(2) + min; return [Math.floor(m / 60), ('0' + m % 60).slice(-2)]; };
     var keys = at(2), opinion = at(15);
     scr(6).setAttribute('data-clock', keys.join(':'));
@@ -641,7 +661,8 @@
     payL.textContent = payLabel();
     payI.setAttribute('href', '#' + PAY[st5.method].btn);
     payNote.textContent = PAY[st5.method].note;
-    keepSlot();
+    book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') };
+    paintSlot();
   }
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
