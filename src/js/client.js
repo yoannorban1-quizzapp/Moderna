@@ -45,22 +45,60 @@
     rs.forEach(function (r) { r.tabIndex = r === (on1 || rs[0]) ? 0 : -1; });
   }
 
+  /* ---------- Geste « retour » du téléphone ----------
+     Une feuille ou une photo ouverte pose une entrée d'historique (même adresse : le lecteur ne change pas d'écran) :
+     le retour la referme au lieu de quitter l'écran. Fermée autrement (« Fermer », voile, Échap, poignée), son entrée
+     s'en va avec elle ; quittée par un lien de la feuille, elle est remplacée par celle de l'écran suivant. */
+  var back = { on: false, own: 0 };   // on : une entrée est posée ; own : retours demandés par le script, pas par le doigt
+  function backOpen() {
+    if (back.on) return;
+    try { history.pushState({ ec: 'feuille' }, '', location.href); back.on = true; } catch (e) { /* cadre sans historique */ }
+  }
+  function backClose() {
+    if (!back.on) return;
+    back.on = false;
+    back.own++;
+    setTimeout(function () { back.own = 0; }, 600);   // un retour resté sans réponse ne doit pas avaler le suivant
+    try { history.back(); } catch (e) { back.own = 0; }
+  }
+  function backLeave() {
+    if (!back.on) return;
+    back.on = false;
+    /* sans ancre, le lecteur remplace l'entrée au lieu d'en empiler une (setHash, core.js) : un retour, un écran */
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* cadre sans historique */ }
+  }
+  window.addEventListener('popstate', function () {
+    if (back.own) { back.own--; return; }
+    if (!back.on) return;
+    back.on = false;
+    dismiss(scr(MO.current.step), true);
+  });
+
   /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ----------
      Une feuille ouverte est modale : le focus y entre sur « Fermer », Tab y reste, et une fermeture voulue
-     (Échap, « Fermer », voile) le rend à son ouvreur. Quitter l'écran ferme tout sans viser l'ouvreur. */
+     (Échap, « Fermer », voile, poignée tirée, geste retour) le rend à son ouvreur. Quitter l'écran ferme tout sans viser l'ouvreur. */
   var sheetFrom = null;
   function closeSheets(host) {
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
-  function dismissSheets(host) {
+  /* fermeture voulue de ce qui est ouvert sur l'écran, feuille ou photo ; byBack : le geste retour a déjà rendu l'entrée d'historique.
+     La photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
+  function dismiss(host, byBack) {
+    var a = document.activeElement;
+    var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
+    dismissSheets(host, byBack);
+    if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
+  }
+  function dismissSheets(host, byBack) {
     /* le focus revient à l'ouvreur s'il était dans l'écran de la feuille (feuille, voile, écran lui-même
        quand le lecteur l'a rendu focalisable) ou nulle part ; resté dans le lecteur (dock, fiche de notes),
        hors de l'écran, il y reste */
     var sh = $('.ec-sheet.on', host), a = document.activeElement, scrn = sh && sh.closest('.screen');
-    var back = sh && (!a || a === document.body || (!!scrn && scrn.contains(a))) && sheetFrom;
+    var from = sh && (!a || a === document.body || (!!scrn && scrn.contains(a))) && sheetFrom;
     closeSheets(host);
     sheetFrom = null;
-    if (back && back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });
+    if (!byBack) backClose();
+    if (from && from.isConnected && from.getClientRects().length) from.focus({ preventScroll: true });
   }
   function openSheet(id) {
     var sh = document.getElementById(id);
@@ -70,6 +108,7 @@
     sh.classList.add('on');
     var sc = $('.ec-scrim', host);
     if (sc) sc.classList.add('on');
+    backOpen();
     /* ouverte depuis un autre écran (Dossier, au Suivi) : son ouvreur est le bouton de cet écran qui l'ouvre */
     sheetFrom = from && from !== host && host.contains(from) ? from : $('[data-ec-open="' + id + '"]', host);
     /* la feuille monte encore : le focus la suit sans faire défiler l'écran */
@@ -91,6 +130,39 @@
     else if (t.hasAttribute('data-ec-close')) dismissSheets(t.closest('.screen'));
     if (t.hasAttribute('data-ec-toast')) MO.toast(icon('i-check') + t.getAttribute('data-ec-toast'));
   });
+  /* La poignée et l'en-tête d'une feuille se tirent : la feuille suit le doigt vers le bas, le voile s'éclaircit, et elle se
+     ferme si on la lâche assez bas (PULL px de la maquette) ou d'un coup sec ; sinon elle remonte. */
+  var PULL = 72, pull = null;   // geste en cours { sh, sc, id, y0, k, d, pts : [instant, hauteur] des 120 dernières ms }
+  function pullMove(y) {
+    var sh = pull.sh;
+    pull.d = Math.max(0, (y - pull.y0) / pull.k);
+    sh.style.transition = 'none';
+    sh.style.transform = 'translateY(' + pull.d.toFixed(1) + 'px)';
+    if (pull.sc) { pull.sc.style.transition = 'none'; pull.sc.style.opacity = Math.max(0, 1 - pull.d / sh.offsetHeight).toFixed(3); }
+  }
+  function pullEnd(e, drop) {
+    if (!pull || e.pointerId !== pull.id) return;
+    var p = pull, f = p.pts.filter(function (q) { return e.timeStamp - q[0] <= 120; })[0];
+    var fast = p.d > 16 && f && e.timeStamp > f[0] && (e.clientY - f[1]) / (e.timeStamp - f[0]) > 0.4;
+    pull = null;
+    [p.sh, p.sc].forEach(function (n) { if (n) n.style.transition = n.style.transform = n.style.opacity = ''; });
+    if (drop && (p.d > PULL || fast)) dismiss(p.sh.closest('.screen'));
+  }
+  $$('.ec-sheet').forEach(function (sh) {
+    on(sh, 'pointerdown', function (e) {
+      if (pull || (e.pointerType === 'mouse' && e.button !== 0) || !e.target.closest('.ec-sheet-grip, .ec-sheet-head') || e.target.closest('button')) return;
+      pull = { sh: sh, sc: $('.ec-scrim', sh.closest('.screen')), id: e.pointerId, y0: e.clientY, k: scaleOf(sh), d: 0, pts: [[e.timeStamp, e.clientY]] };
+      try { sh.setPointerCapture(e.pointerId); } catch (err) { /* pointeur synthétique */ }
+    });
+    on(sh, 'pointermove', function (e) {
+      if (!pull || e.pointerId !== pull.id) return;
+      pull.pts = pull.pts.filter(function (q) { return e.timeStamp - q[0] <= 120; }).concat([[e.timeStamp, e.clientY]]);
+      pullMove(e.clientY);
+    });
+    on(sh, 'pointerup', function (e) { pullEnd(e, true); });
+    on(sh, 'pointercancel', function (e) { pullEnd(e, false); });
+  });
+
   /* dernier geste, suivi comme dans le lecteur (core.js) : après un appui au doigt ou à la souris,
      les flèches restent au présentateur ; Tab rend la main au clavier */
   var viaPointer = false;
@@ -127,12 +199,9 @@
     if (!host || notesOn || !$('.ec-sheet.on, .ec-lb.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
-    /* la photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
-    var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
-    dismissSheets(host);
-    if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
+    dismiss(host);
   }, true);
-  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; });
+  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; backLeave(); });
 
   /* =========================================================================
      1 · Accueil : questions rapides à Sarah D., responsable du garage
@@ -199,6 +268,7 @@
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
+      backOpen();
       /* le focus suit la photo (bouton Fermer), puis revient à sa vignette */
       lbFrom = t;
       lbKbd = e.detail === 0; /* ouverte au clavier (Entrée, Espace) */
@@ -207,6 +277,7 @@
     }
     if (e.target.closest('#ec-lb')) {
       lb.classList.remove('on');
+      backClose();
       /* au clavier, le focus revient à la vignette sans faire défiler la liste ; après un appui au doigt
          ou à la souris, il est simplement rendu : la liste ne bouge pas */
       if (lbFrom && (lbKbd || e.detail === 0)) lbFrom.focus({ preventScroll: true });
