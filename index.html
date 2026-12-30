@@ -950,15 +950,32 @@ svg{display:block}
   .dv-zhit[data-for^="Pare-chocs"]{stroke:transparent;stroke-width:16} 
   .m-body{scroll-padding:20px 0 36px} 
 }
-@container dv (max-height:715px){
-  .dv-s2 .m-body{gap:11px;padding-bottom:10px}
+@container dv (max-height:720px){
+  .m-body{--fb:8px}
+  .dv-idcard{box-shadow:var(--rim),var(--shadow-s)}
+  .dv-s2 .m-body{--fb:10px;gap:11px;padding-bottom:10px}
   .dv-s5 .m-body{gap:9px;padding-bottom:12px}
   .dv-price-in{gap:5px;padding:12px 16px 13px}
   .dv-sum{gap:8px;padding:10px 14px 11px}
   .dv-visit{padding:8px 14px 9px}
   .dv-detail summary{padding:12px 14px}
 }
-@container dv (max-height:670px){
+@container dv (max-height:676px) or ((max-height:780px) and (min-width:400px)) or ((min-height:721px) and (max-height:835px) and (max-width:407px)) or (max-width:359px){
+  .dv-headline{gap:3px}
+  .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
+  .dv-site .m-body{gap:10px;padding-bottom:10px}
+  .screen[data-product="devis"] .m-body>.dv-hero{flex:0 1 96px;height:auto;min-height:64px} 
+  .dv-modes{gap:8px}
+  .screen[data-product="devis"] .m-body>.dv-modes{flex:1 0 auto}
+  .dv-modes>li{flex:1 0 auto;display:flex;flex-direction:column}
+  .dv-mode{flex:1 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;padding:6px 14px 8px}
+  .dv-mode-s{text-wrap:pretty}
+  .dv-addr{padding:10px 14px}
+}
+@container dv (max-width:383px){
+  .dv-addr{gap:8px;padding-inline:12px;font-size:12px}
+}
+@container dv (max-height:676px) or ((max-height:706px) and (min-width:400px)) or ((max-height:739px) and (max-width:359px)){
   .dv-stepn,.dv-zdir{font-size:11px}
   .dv-spec dt,.dv-cam-cap b,.dv-thumb-l,.dv-mini-n,.dv-sum-list .dv-num,.dv-day,.dv-field>span,.dv-ppf-slot,.dv-ticket-car p,.dv-ticket-opts .chip,.dv-ticket .plate--s{font-size:12px}
   .dv-refnote,.dv-err,.dv-todo span{text-wrap:pretty}
@@ -972,23 +989,13 @@ svg{display:block}
   .m-lead{font-size:14px;line-height:1.4}
   .dv-head{gap:2px}
   .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:22px}
-  .dv-headline{gap:3px}
-  .dv-h1{font-size:min(28px,7.1cqw);line-height:1.12}
-  .dv-site .m-body{gap:10px;padding-bottom:10px}
-  .screen[data-product="devis"] .m-body>.dv-hero{flex:0 1 96px;height:auto;min-height:64px} 
-  .dv-modes{gap:8px}
-  .screen[data-product="devis"] .m-body>.dv-modes{flex:1 0 auto}
-  .dv-modes>li{flex:1 0 auto;display:flex;flex-direction:column}
-  .dv-mode{flex:1 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;padding:6px 14px 8px}
-  .dv-mode-s{text-wrap:pretty}
-  .dv-addr{padding:10px 14px}
   #dv-ppf-go{height:44px}
   .dv-platebox{gap:8px}
   .dv-plate{height:56px}
+  .dv-plate-band{width:27px} 
   .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
   .dv-idcard>.dv-studio{width:min(156px,100cqw - 226px);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto} 
   .dv-studio-car{left:7%;width:86%}
-  .dv-spec{padding-inline:clamp(6px,(100cqw - 300px)/6,11px)} 
   .dv-specs,.dv-paint{grid-column:1/-1}
   .dv-s2 .m-cta{gap:2px;padding-bottom:6px}
   #dv-replate{height:44px}
@@ -1029,6 +1036,7 @@ svg{display:block}
   .dv-ticket-opts{display:contents} 
 }
 @container dv (max-height:616px){
+  .m-body{--fb:6px}
   .m-top{min-height:46px;padding-top:4px;padding-bottom:4px}
   .m-cta{padding-top:6px;padding-bottom:10px}
   .m-cta .btn--lg{height:50px}
@@ -1038,7 +1046,7 @@ svg{display:block}
   .dv-addr{gap:8px;padding:7px 12px 8px;font-size:12px;line-height:1.4}
   .dv-idcard>.dv-studio{height:clamp(50px,100cqh - 480px,124px)}
   .dv-zcount{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .dv-s3 .m-body{gap:9px;padding-bottom:4px}
+  .dv-s3 .m-body{--fb:4px;gap:9px;padding-bottom:4px}
   .dv-zones{gap:7px;padding:8px}
   .dv-zmap{padding-top:14px;padding-bottom:14px}
   .dv-zdir--t{top:2px}
@@ -1058,12 +1066,22 @@ svg{display:block}
   .dv-ticket-rows div{padding:3px 0 4px}
   .dv-after{gap:7px}
 }
-@container dv (max-height:670px) and (max-width:359px){
+@container dv (max-width:359px){
+  .dv-addr{gap:6px;padding-inline:10px}
+  .dv-ppf .dv-field{padding-inline:8px}
   .dv-zlist{column-gap:5px}
   .dv-zlist li{gap:1px;padding:0 2px 0 9px}
   .dv-zlist button{width:20px}
   .dv-zlist button::after{inset:-10px -2px -10px -22px}
   .dv-mini{width:39%}
+}
+@container dv (max-width:371px){
+  .dv-spec{padding-inline:clamp(6px,(100cqw - 300px)/6,11px)}
+  .dv-zones{padding:8px}
+  .dv-zmap{padding-inline:17px}
+}
+@container dv ((max-height:676px) and (max-width:389px)) or ((max-height:690px) and (max-width:359px)){
+  .dv-site .dv-hero{display:none}
 }
 @container dv (max-height:616px) and (max-width:379px){
   .dv-firm{font-size:12px}
@@ -1073,9 +1091,15 @@ svg{display:block}
   .dv-s5 .m-body{gap:max(6px,(100cqh - 465px)/3)}
   .screen[data-product="devis"] .m .m-body.is-cut-bot{--fb:16px}
 }
+@container dv (max-height:560px) and (max-width:419px){
+  .dv-s3 .m-body{gap:6px}
+  .dv-zmap{padding-inline:max(17px,50cqw - 163px)}
+  .dv-zdir--l{left:max(7px,50cqw - 176px)}
+  .dv-zdir--r{right:max(7px,50cqw - 176px)}
+}
 @container dv (max-height:560px) and (min-width:420px){
   .m-top{min-height:44px;padding-top:3px;padding-bottom:3px}
-  .m-cta{flex-direction:row-reverse}
+  .m-cta{flex-direction:row-reverse;reading-flow:flex-visual} 
   .m-cta .btn--lg{height:48px;padding-inline:16px}
   .m-body{gap:9px;padding-bottom:8px}
   .m-title{font-size:24px}
@@ -1152,6 +1176,7 @@ svg{display:block}
   .dv-s7 .m-cta .btn--ghost{flex:0 1 136px;width:auto;min-width:0;height:48px;padding:0 10px;font-size:13px;line-height:1.15;white-space:normal;text-align:center;text-wrap:balance}
 }
 @container dv (max-height:477px) and (min-width:420px){
+  .m-body{--fb:4px}
   .m-top{min-height:42px;padding-top:2px;padding-bottom:2px}
   .back::after,.dv-iconbtn::after{inset:-3px -4px -6px}
   .m-cta,.dv-s2 .m-cta{padding-top:5px;padding-bottom:7px}
@@ -5512,7 +5537,7 @@ svg{display:block}
     <div class="m-body">
       <div class="dv-head">
         <h1 class="m-title">Votre immatriculation</h1>
-        <p class="m-lead">Elle donne le modèle et sa mise en circulation.</p>
+        <p class="m-lead">Elle donne le modèle et la mise en circulation.</p>
       </div>
       <div class="dv-platebox">
         <div class="dv-plate" role="img" aria-label="Plaque GH-482-KD">
@@ -5783,7 +5808,7 @@ svg{display:block}
       </div>
       <div class="glass--dark dv-etabox" data-skin="ink" id="dv-etabox">
         <p class="eyebrow">Restitution prévue</p>
-        <p class="dv-out"><b id="dv-eta-out">Mardi 22 déc.</b> <span>à partir de 17&nbsp;h&nbsp;30</span></p>
+        <p class="dv-out"><b id="dv-eta-out">Mardi 22&nbsp;déc.</b> <span>à partir de 17&nbsp;h&nbsp;30</span></p>
         <p class="dv-ready"><svg class="i i--s"><use href="#i-clock"/></svg><span>Dans <b class="num" id="dv-cd">7&nbsp;j 09&nbsp;h</b>. Nous vous prévenons dès que votre 911 est prête.</span></p>
       </div>
       <div class="row dv-place dv-pay">
@@ -5858,27 +5883,26 @@ svg{display:block}
           <dl class="dv-ticket-rows">
             <div><dt>Prestation</dt><dd>Carrosserie-peinture</dd></div>
             <div><dt>Estimation</dt><dd>1&nbsp;850 – 2&nbsp;150&nbsp;€ TTC</dd></div>
-            <div><dt>Dépôt à l'atelier</dt><dd id="dv-t-in">jeu. 17 déc. · 9&nbsp;h&nbsp;00</dd></div>
-            <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22 déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
+            <div><dt>Dépôt à l'atelier</dt><dd id="dv-t-in">jeu. 17&nbsp;déc. · 9&nbsp;h&nbsp;00</dd></div>
+            <div><dt>Restitution</dt><dd id="dv-t-out">mar. 22&nbsp;déc. · à partir de 17&nbsp;h&nbsp;30</dd></div>
           </dl>
           <p class="dv-ticket-cd"><svg class="i i--s"><use href="#i-clock"/></svg><span>Restitution dans <b class="num" id="dv-t-cd">7&nbsp;j 09&nbsp;h</b></span></p>
           <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span></p>
         </div>
       </article>
-      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
-      <p class="dv-refnote" id="dv-ref-who" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le nom de Camille&nbsp;Laurent. Le&nbsp;Cockpit reprend le vôtre.</span></p>
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent <span id="dv-ref-when">le créneau de référence (dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22)</span><span id="dv-ref-and"> et </span><span id="dv-ref-who">le nom de Camille&nbsp;Laurent</span>. Le&nbsp;Cockpit <span id="dv-ref-ck">suit vos choix</span>.</span></p>
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
         <ol class="dv-todo">
           <li><b>1</b><p><strong>L'atelier confirme votre fourchette dans la journée</strong><span>Par SMS<span id="dv-n1-au"> au <span class="nowrap" id="dv-n1-tel">06&nbsp;39&nbsp;98&nbsp;00&nbsp;38</span></span> et par e-mail.</span></p></li>
-          <li><b>2</b><p><strong>Vous déposez votre 911 à l'atelier</strong><span><span id="dv-n2-s">Jeudi 17 déc. à 9&nbsp;h&nbsp;00, 17&nbsp;rue Pierre&nbsp;Curie.</span> Devis ferme à l'état des lieux, voiture devant nous.</span></p></li>
+          <li><b>2</b><p><strong>Vous déposez votre 911 à l'atelier</strong><span><span id="dv-n2-s">Jeudi 17&nbsp;déc. à 9&nbsp;h&nbsp;00, 17&nbsp;rue Pierre&nbsp;Curie.</span> Devis ferme à l'état des lieux, voiture devant nous.</span></p></li>
           <li><b>3</b><p><strong>Vous suivez chaque étape</strong><span>Photos dans votre Espace Client&nbsp;; la teinte se valide à l'atelier, à la lumière.</span></p></li>
         </ol>
       </div>
     </div>
     <div class="m-cta">
       <button class="btn btn--primary btn--lg btn--block" type="button" data-go="client-1">Ouvrir mon Espace Client <svg class="i"><use href="#i-arrow-r"/></svg></button>
-      <button class="btn btn--ghost btn--block" type="button" data-go="cockpit-1">Voir le dossier dans le Cockpit</button>
+      <button class="btn btn--ghost btn--block" type="button" data-go="cockpit-4">Voir le dossier dans le Cockpit</button>
     </div>
   </div>
 </section>
@@ -7996,6 +8020,12 @@ svg{display:block}
     above(err);
   };
   const accept = (err, fields) => { fields.forEach((f) => f.removeAttribute('aria-invalid')); err.hidden = true; };
+
+  const enter = (fields, last) => fields.forEach((f, i) => f.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (fields[i + 1]) fields[i + 1].focus(); else last(f);
+  }));
   const s1 = screen(1);
   if (s1) {
     const ppf = $('#dv-ppf', s1), box = $('#dv-ppf-box', s1), ask = $('#dv-ppf-ask', s1), ok = $('#dv-ppf-ok', s1);
@@ -8026,15 +8056,12 @@ svg{display:block}
       const b = e.target.closest('.dv-ppf-slot');
       if (b) pick(b);
     });
-
-    let askedAt = 0;
-    s1.addEventListener('click', (e) => { if (e.detail !== 0 && Date.now() - askedAt < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
     const no = (field, msg) => { refuse(err, field, msg); MO.later(reveal, 40); };
     const send = () => {
       accept(err, [nom, tel]);
       if (!nom.value.trim()) return no(nom, 'Indiquez votre nom, pour que l\'atelier sache qui attendre.');
       if (digits(tel.value) < 10) return no(tel, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le rendez-vous par SMS.');
-      askedAt = Date.now();
+      MO.hush();
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
       $('#dv-ppf-num', s1).textContent = tel.value.trim().replace(/ /g, NB);
@@ -8043,10 +8070,8 @@ svg{display:block}
       above(ok, 22);
     };
     go.addEventListener('click', send);
-    [nom, tel].forEach((f) => {
-      f.addEventListener('input', () => accept(err, [f]));
-      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-    });
+    [nom, tel].forEach((f) => f.addEventListener('input', () => accept(err, [f])));
+    enter([nom, tel], send);
     MO.onEnter('devis', 1, reset);
     resets.push(() => { nom.value = nom.defaultValue; tel.value = tel.defaultValue; });
   }
@@ -8216,10 +8241,14 @@ svg{display:block}
     MO.onLeave('devis', 5, done);
     $('#dv-visit', s5).addEventListener('click', () => MO.toast(
       icon('phone', 'i--s') + '<span class="dv-toast">Rendez-vous au 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
+
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const body = $('.m-body', s5);
-      MO.later(() => body.scrollTo({ top: body.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' }), 40);
+      MO.later(() => {
+        const r = body.getBoundingClientRect(), k = r.height / body.offsetHeight || 1;
+        body.scrollBy({ top: (detail.getBoundingClientRect().top - r.top) / k - 8, behavior: reduced() ? 'auto' : 'smooth' });
+      }, 40);
     });
   }
   const WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -8238,7 +8267,8 @@ svg{display:block}
   const hm = (h, m) => h + NB + 'h' + NB + pad(m);
   const dayNum = (d) => (d.getDate() === 1 ? '1er' : String(d.getDate()));
   const dShort = (d) => WD[d.getDay()] + ' ' + dayNum(d);
-  const dMed = (d) => dShort(d) + ' ' + MON[d.getMonth()];
+  const dMed = (d) => dShort(d) + NB + MON[d.getMonth()];
+  const dLong = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + NB + MON[d.getMonth()];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   function plan() {
@@ -8279,7 +8309,7 @@ svg{display:block}
         b.disabled = taken;
         radio(b, i === S.slot);
       });
-      out.textContent = cap(WDL[P.outAt.getDay()]) + ' ' + dayNum(P.outAt) + ' ' + MON[P.outAt.getMonth()];
+      out.textContent = dLong(P.outAt);
       cd.textContent = left(s6, P.outAt);
       switches.forEach((sw) => press(sw, !!S.opts[sw.dataset.opt], 'aria-checked'));
       if (bump && !reduced()) { out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); }
@@ -8309,6 +8339,7 @@ svg{display:block}
       const b = e.target.closest('.dv-civ-b');
       if (b) { S.contact.civilite = b.textContent; civ.forEach((x) => radio(x, x === b)); }
     });
+    enter(fields, (f) => f.blur());
     form.addEventListener('submit', (e) => e.preventDefault());
     $('#dv-known', s6).addEventListener('click', () => MO.toast(
       icon('user', 'i--s') + '<span class="dv-toast">Déjà client' + NB + ': connectez-vous,<br>vos coordonnées se remplissent seules.</span>', 3200));
@@ -8349,13 +8380,16 @@ svg{display:block}
 
       $('#dv-n1-tel', s7).textContent = S.contact.mobile.replace(/ /g, NB);
       $('#dv-n1-au', s7).hidden = digits(S.contact.mobile) < 10;
-      $('#dv-n2-s', s7).textContent = cap(WDL[P.inAt.getDay()]) + ' ' + dayNum(P.inAt) + ' ' + MON[P.inAt.getMonth()]
-        + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
-      $('#dv-ref', s7).hidden = S.reference !== false;
-
+      $('#dv-n2-s', s7).textContent = dLong(P.inAt) + ' à ' + hm(t[0], t[1]) + ', 17' + NB + 'rue Pierre' + NB + 'Curie.';
       const c = S.contact;
       $('#dv-thanks', s7).textContent = c.nom ? 'Merci, ' + c.civilite + ' ' + c.nom : 'Merci';
-      $('#dv-ref-who', s7).hidden = !c.nom || ['civilite', 'prenom', 'nom'].every((k) => c[k] === WHO[k]);
+
+      const moved = S.reference === false, renamed = !!c.nom && ['civilite', 'prenom', 'nom'].some((k) => c[k] !== WHO[k]);
+      $('#dv-ref', s7).hidden = !moved && !renamed;
+      $('#dv-ref-when', s7).hidden = !moved;
+      $('#dv-ref-who', s7).hidden = !renamed;
+      $('#dv-ref-and', s7).hidden = !(moved && renamed);
+      $('#dv-ref-ck', s7).textContent = moved && renamed ? 'suit vos choix' : moved ? 'suit votre choix' : 'reprend le vôtre';
     });
   }
   MO.onEnter('devis', 1, () => { if (fromHome) resets.forEach((f) => f()); });
