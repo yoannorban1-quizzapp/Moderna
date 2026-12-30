@@ -1708,9 +1708,6 @@ svg{display:block}
 .ck-b small{font-size:11px;letter-spacing:-.01em;color:var(--text-2)}
 .ck-b .i{width:11px;height:11px;stroke-width:2.200;flex:none}
 .player:not(.is-read) .ck-b-d{display:none}
-.player.is-read .ck-b:has(>.ck-b-d){align-content:center}
-.ck-b-d{text-wrap:pretty}
-.player.is-read .screen[data-product="cockpit"][data-step="5"] .ck-tip{display:none}
 .ck-b--full{grid-row:1/3;flex-wrap:wrap;align-content:center;row-gap:3px}
 .ck-b--hot{background:var(--text);color:var(--bg);font-weight:600}
 .ck-b--hot small{color:inherit;opacity:.7}
@@ -2599,71 +2596,186 @@ svg{display:block}
 }
 
 
-.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{gap:var(--ck-g)!important}
-.player.is-read .ck-fil{padding:8px 12px}
-.player.is-read .ck-fil dl{gap:3px 12px;font-size:12px;white-space:normal}
-.player.is-read .ck-fil-car{white-space:nowrap}
-.player.is-read[data-read="s"] .ck-fil{flex:1 1 100%}
-.player.is-read[data-read="s"] .ck-fil dl{grid-template-columns:auto minmax(0,1fr)}
-.player.is-read:not([data-read="s"]) .ck-head-r:has(.ck-fil){grid-column:1/-1;justify-content:flex-start;padding-top:0}
-.player.is-read .ck-sug{flex-wrap:wrap;gap:10px 12px;padding:12px 14px}
-.player.is-read .ck-sug p{flex:1 1 0;font-size:13px;line-height:1.45}
-.player.is-read[data-read="s"] .ck-sug .btn{flex:1 1 100%}
-.player.is-read .screen[data-product="cockpit"] .seg.ck-days{flex:none;display:flex;align-self:stretch}
-.player.is-read .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
-.player.is-read .screen[data-product="cockpit"] .seg.ck-days button b{font-size:13px;font-weight:600}
-.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button{flex:1 1 0;flex-direction:column;gap:2px;height:46px;padding:0 2px;font-size:12px;line-height:1.1}
-.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button b{font-size:14px}
-.player.is-read .seg.ck-days button.on:has(+ button.on){border-top-right-radius:0;border-bottom-right-radius:0}
-.player.is-read .seg.ck-days button.on + button.on{border-top-left-radius:0;border-bottom-left-radius:0}
-.player.is-read .seg.ck-days button.is-today b{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:3px}
-.player.is-read .seg.ck-days button.is-alert::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad)}
-.player.is-read[data-read="s"] .seg.ck-days button.is-alert{position:relative}
-.player.is-read[data-read="s"] .seg.ck-days button.is-alert::after{position:absolute;top:6px;right:6px}
-.player.is-read .ck-plan{flex:none;grid-template-rows:none;grid-auto-rows:auto;gap:4px}
-.player.is-read[data-read="s"] .ck-plan{grid-template-columns:118px minmax(0,1fr)}
-.player.is-read[data-read="m"] .ck-plan{grid-template-columns:132px repeat(3,minmax(0,1fr))}
-.player.is-read[data-read="l"] .ck-plan{grid-template-columns:146px repeat(4,minmax(0,1fr))}
-.player.is-read[data-read="s"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2)),
-.player.is-read[data-read="s"] .ck-plan[data-de="2"]>:not(:nth-child(7n+1),:nth-child(7n+3)),
-.player.is-read[data-read="s"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4)),
-.player.is-read[data-read="s"] .ck-plan:is([data-de="4"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+5)),
-.player.is-read[data-read="s"] .ck-plan[data-de="5"]>:not(:nth-child(7n+1),:nth-child(7n+6)),
-.player.is-read[data-read="s"] .ck-plan[data-de="6"]>:not(:nth-child(7n+1),:nth-child(7n)),
-.player.is-read[data-read="m"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4)),
-.player.is-read[data-read="m"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
-.player.is-read[data-read="m"] .ck-plan[data-de="3"]>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
-.player.is-read[data-read="m"] .ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)),
-.player.is-read[data-read="l"] .ck-plan[data-de="1"]>:not(:nth-child(7n+1),:nth-child(7n+2),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5)),
-.player.is-read[data-read="l"] .ck-plan:is([data-de="2"],:not([data-de]))>:not(:nth-child(7n+1),:nth-child(7n+3),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6)),
-.player.is-read[data-read="l"] .ck-plan:is([data-de="3"],[data-de="4"],[data-de="5"],[data-de="6"])>:not(:nth-child(7n+1),:nth-child(7n+4),:nth-child(7n+5),:nth-child(7n+6),:nth-child(7n)){display:none}
-.player.is-read .ck-day{flex-wrap:wrap;gap:2px 8px;min-height:36px;padding:5px 10px;font-size:13px;white-space:normal}
-.player.is-read .ck-day small{font-size:12px}
-.player.is-read .ck-day .ck-st{font-size:12px}
-.player.is-read .ck-res{gap:2px;padding:7px 9px}
-.player.is-read .ck-res-t{flex-wrap:wrap;gap:0 6px;font-size:13px;line-height:1.25;white-space:normal}
-.player.is-read .ck-res-t span{font-size:12px}
-.player.is-read .ck-res small{font-size:12px;line-height:1.25;white-space:normal}
-.player.is-read .ck-res .meter{height:4px;margin-top:4px}
-.player.is-read .ck-cell{grid-template-rows:repeat(2,minmax(26px,auto));gap:3px;padding:4px}
-.player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-wrap:wrap;gap:1px 5px;min-height:26px;padding:4px 7px;font-size:12.500px;line-height:1.2;white-space:normal;overflow:visible}
-.player.is-read .ck-b small{font-size:12px;letter-spacing:0}
-.player.is-read .ck-b .i{width:13px;height:13px}
-.player.is-read .ck-b--full{align-content:center}
-.player.is-read .ck-cell--eve{grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:repeat(3,minmax(26px,auto))}
-.player.is-read .ck-cell--eve.is-moved{grid-template-rows:repeat(2,minmax(26px,auto))}
-.player.is-read .ck-eve{padding:4px 2px;font-size:12px;white-space:normal}
-.player.is-read .ck-b--moved{flex:none;padding:4px 2px}
-.player.is-read .ck-lane-l{justify-content:flex-start;padding:9px;font-size:13px}
-.player.is-read .ck-lane-l small{font-size:12px;line-height:1.3}
-.player.is-read .ck-plan-n{font-size:12px;line-height:1.3}
-.player.is-read .ck-plan-n .i{width:13px;height:13px}
-.player.is-read .ck-lane{gap:5px;padding:9px 10px;font-size:12.500px}
-.player.is-read .ck-lane b{font-size:13px;white-space:normal}
-.player.is-read .ck-lane ul{gap:4px}
-.player.is-read .ck-lane li{align-items:flex-start;white-space:normal}
-.player.is-read .ck-lane li .i{width:13px;height:13px;margin-top:1px}
-.player.is-read .ck-lane li.hot{padding:3px 9px}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--ck-p:112px;--ck-h:44px;--ck-pli:40px;--j1:minmax(0,.900fr);--j2:minmax(118px,1.180fr);--j3:minmax(0,1fr);--j4:minmax(0,1.400fr);--j5:minmax(0,1fr);--j6:minmax(0,.900fr);--ck-cols:var(--ck-p) var(--j1) var(--j2) var(--j3) var(--j4) var(--j5) var(--j6);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "fil" "dec" "plan";gap:0!important;align-content:start}
+@media (max-width:639px){.player.is-read .screen[data-product="cockpit"][data-step="5"] .d-main{--j2:minmax(114px,1.180fr);--j4:minmax(0,1.300fr)}}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] .d-main{grid-template-areas:"vue" "tete" "dec" "plan" "fil"}
+.player.is-read .screen[data-step="5"] :is(.ck-head,.ck-head-r){display:contents}
+.player.is-read .screen[data-step="5"] .ck-head>div:first-child{grid-area:tete}
+.player.is-read[data-read="s"] .screen[data-step="5"] .ck-roles-c{grid-area:vue;margin-bottom:12px}
+.player.is-read #ck-fil{grid-area:fil}
+.player.is-read :is(#ck-sug,#ck-plan-chip){grid-area:dec}
+.player.is-read :is(#ck-plan,.ck-days){grid-area:plan}
+.player.is-read #ck-fil{justify-self:start;margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.player.is-read #ck-fil dl{grid-auto-flow:column;grid-template:auto auto/auto auto auto;gap:2px 28px;font-size:12px;line-height:16px}
+.player.is-read #ck-fil .ck-fil-car{line-height:16px}
+.player.is-read[data-read="s"] #ck-fil{justify-self:stretch;margin-top:var(--ck-g);padding:12px 14px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read[data-read="s"] #ck-fil dl{grid-auto-flow:row;grid-template:none/auto auto;justify-content:space-between;gap:8px 12px;font-size:13px}
+.player.is-read[data-read="s"] #ck-fil dd{text-align:right;white-space:normal}
+.player.is-read #ck-sug{margin-top:var(--ck-g);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:84px;padding:9px 14px 9px 146px}
+.player.is-read[data-read="m"] #ck-sug{min-height:105px}
+.player.is-read #ck-sug>.i{display:none}
+.player.is-read #ck-sug p{font-size:13px;line-height:17px;text-wrap:pretty}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{z-index:1;justify-self:start;width:132px;height:auto;margin-top:var(--ck-g);padding:0 6px 0 12px;gap:8px;border:0;border-radius:var(--r-l) 0 0 var(--r-l);font-size:14px;font-weight:600;line-height:17px;color:var(--text);white-space:normal;text-wrap:balance}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip.chip--bad{font-size:16px;line-height:19px;color:#fff}
+.player.is-read .screen[data-step="5"] #ck-plan-chip .i{width:20px;height:20px}
+.player.is-read[data-read="s"] #ck-sug{grid-template-columns:minmax(0,1fr);gap:11px;padding:51px 14px 13px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"][data-step="5"] #ck-plan-chip{align-self:start;justify-self:stretch;width:auto;height:42px;padding:0 14px;border-radius:var(--r-l) var(--r-l) 0 0;font-size:16px}
+.player.is-read #ck-plan{position:relative;margin-top:var(--ck-g);grid-template-columns:var(--ck-cols);grid-template-rows:var(--ck-h);grid-auto-rows:auto;gap:0;padding:0 10px 36px;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass);overflow:clip;reading-flow:grid-order}
+.player.is-read #ck-plan>*{border-top:1px solid var(--line);border-radius:0;background:none}
+.player.is-read #ck-plan>.is-today{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.player.is-read #ck-plan>.is-past{opacity:.9}
+.player.is-read #ck-plan>:nth-child(7n+1){grid-column:1}
+.player.is-read #ck-plan>:nth-child(7n+2){grid-column:2}
+.player.is-read #ck-plan>:nth-child(7n+3){grid-column:3}
+.player.is-read #ck-plan>:nth-child(7n+4){grid-column:4}
+.player.is-read #ck-plan>:nth-child(7n+5){grid-column:5}
+.player.is-read #ck-plan>:nth-child(7n+6){grid-column:6}
+.player.is-read #ck-plan>:nth-child(7n){grid-column:7}
+.player.is-read #ck-plan>:nth-child(n+29){order:2}
+.player.is-read #ck-plan>:is(.ck-lane-l,.ck-lane){order:1}
+.player.is-read #ck-plan::before{content:"";position:sticky;top:0;z-index:1;grid-area:1/1/2/-1;margin:0 -10px;background:linear-gradient(var(--surface-2),var(--surface-2)) var(--solid)}
+.player.is-read #ck-plan>:nth-child(-n+7){position:sticky;top:0;z-index:3;grid-row:1;border-top:0;pointer-events:none}
+.player.is-read .ck-day{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 2px 0 8px;font-size:13px;line-height:16px;color:var(--text)}
+.player.is-read #ck-plan>.ck-day.is-today{color:var(--text)}
+.player.is-read .ck-day small{display:block;font-size:12px;line-height:15px;opacity:1!important;color:var(--text-2)}
+.player.is-read #ck-thu small{display:inline}
+.player.is-read .ck-day [data-thu]{display:flex;height:15px;margin-left:-1px}
+.player.is-read .ck-day .ck-st{height:auto;padding:0;background:none;font-size:12px;line-height:15px}
+.player.is-read .ck-day .ck-st--bad{color:var(--bad)}
+.player.is-read #ck-plan>.ck-res:first-child{display:block;padding:7.500px 0 0 4px;font-size:12px;line-height:15px;color:var(--text-2);text-wrap:balance}
+.player.is-read #ck-plan>.ck-res:first-child small+small::before{content:" · "}
+.player.is-read .ck-res{justify-content:flex-start;padding:7px 6px 7px 4px}
+.player.is-read .ck-res-t{font-size:13px;line-height:17px}
+.player.is-read .ck-res-t span{font-size:13px}
+.player.is-read .ck-res .ck-res-t span.is-over{padding:0;background:none;color:var(--bad)}
+.player.is-read .ck-res:nth-child(n+8):nth-child(-n+21) .ck-res-t span{font-size:15px;font-weight:600}
+.player.is-read .ck-res small{font-size:12px;line-height:15px;white-space:normal;text-wrap:balance}
+.player.is-read .ck-res .meter{margin-top:5px}
+.player.is-read .ck-res .meter.is-over>i{background:var(--bad)}
+.player.is-read .ck-cell{grid-template-rows:repeat(2,minmax(24px,1fr));gap:3px;padding:4px 2px}
+.player.is-read .ck-cell:nth-child(n+29){grid-template-rows:repeat(2,minmax(24px,auto))}
+.player.is-read .ck-b,.player.is-read .ck-cell--eve .ck-b{flex-flow:row wrap;align-content:center;justify-self:var(--ck-bj,stretch);gap:0 4px;width:var(--ck-bl,auto);padding:var(--ck-bp,3px 6px);border-radius:6px;font-size:12px;line-height:15px;white-space:normal;overflow:visible}
+.player.is-read .ck-b small{flex:1 1 100%;font-size:12px;letter-spacing:-.01em}
+.player.is-read .ck-b:has(>.ck-b-d){align-content:center}
+.player.is-read .ck-b-d{text-wrap:pretty}
+.player.is-read .screen[data-product="cockpit"][data-step="5"] .ck-tip{display:none}
+.player.is-read .ck-cell:nth-child(-n+21) .ck-b:not(.ck-b--over) small{color:color-mix(in srgb,var(--text) 45%,var(--text-2))}
+.player.is-read .ck-cell:nth-child(n+29) .ck-b:not(.ck-b--hot,.ck-b--wait,.ck-b--off,.ck-b--if){padding:var(--ck-bp,1px 4px 1px 6px);border-radius:var(--ck-br,0);background:var(--ck-bf,none);box-shadow:var(--ck-bs,inset 2px 0 0 var(--line-2))}
+.player.is-read .ck-cell--eve{grid-template:repeat(3,minmax(24px,auto))/var(--ck-ev,minmax(0,1fr) 42px);min-height:87px}
+.player.is-read .ck-cell--eve .ck-b{padding-right:var(--ck-bp,2px)}
+.player.is-read .ck-cell--eve .ck-b small{flex:none}
+.player.is-read .ck-cell--eve .ck-eve{grid-area:1/2/3/3;display:var(--ck-mot,flex);font-size:12px;line-height:14px}
+.player.is-read .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:3/1/4/-1}
+.player.is-read .ck-cell--eve.is-moved{grid-template:repeat(2,minmax(24px,1fr))/var(--ck-ev,minmax(0,1fr) 54px)}
+.player.is-read .ck-cell--eve .ck-eve.is-open{gap:1px;padding:0;box-shadow:none;color:var(--text)}
+.player.is-read .ck-cell--eve .ck-b--moved{flex:1;width:auto;padding-inline:0}
+.player.is-read :is(.ck-lane-l,.ck-lane){padding:9px 0 10px var(--ck-bp,8px);font-size:12px;line-height:15px}
+.player.is-read .ck-lane-l{justify-content:flex-start;padding-left:4px;font-size:13px;line-height:17px}
+.player.is-read .ck-lane-l small{font-size:12px;line-height:15px;text-wrap:balance}
+.player.is-read .ck-lane b{font-size:12.500px;line-height:17px;letter-spacing:-.01em}
+.player.is-read .ck-lane li{align-items:flex-start;gap:3px;letter-spacing:-.01em;white-space:normal}
+.player.is-read .ck-lane li>span{text-wrap:balance}
+.player.is-read .ck-lane li .i{width:12px;height:12px;margin-top:1.500px}
+.player.is-read .ck-lane li.hot{min-width:12px;min-height:12px;padding:var(--ck-bp,2px 7px);border-radius:10px}
+.player.is-read .ck-plan-n{position:absolute;inset:auto 14px 10px;margin:0;padding:0;border:0;font-size:12px;line-height:16px}
+.player.is-read .ck-plan-n .i{margin-top:2px}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days{position:sticky;top:0;z-index:2;align-self:start;display:grid;grid-template-columns:var(--ck-cols);gap:0;height:var(--ck-h);margin:calc(var(--ck-g) + 1px) 1px 0;padding:0 10px;border-radius:0;background:none}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button{position:relative;height:auto;padding:0;border-radius:10px;background:none;box-shadow:none;font-size:12px;line-height:15px;text-align:center;color:var(--text)}
+.player.is-read .screen[data-product="cockpit"] .seg.ck-days button b{margin:0;font:600 14px/17px var(--f-ui);color:inherit}
+.player.is-read .ck-days button>*{display:block}
+.player.is-read .ck-days .is-today b{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:2.500px}
+.player.is-read .ck-days button:first-child{grid-column:2}
+.player.is-read:not([data-read="s"]) .ck-days .on>*{opacity:0}
+.player.is-read:not([data-read="s"]) .ck-days button:not(.on)::before{content:"";position:absolute;z-index:-1;inset:3px 2px;border-radius:10px;background:var(--surface-3)}
+.player.is-read:not([data-read="s"]) .ck-days button:not(.on)::after{content:"";position:absolute;inset:100% 0 auto;height:200vh}
+@media (hover:hover){.player.is-read:not([data-read="s"]) .ck-days button:not(.on):hover::before{background:var(--raised)}}
+.player.is-read .ck-days .is-alert:not(.on)>span::after,.player.is-read[data-read="s"] .ck-days .is-alert>span::after{content:"";position:absolute;top:2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.player.is-read[data-read="s"] .ck-days .is-alert>span::after{top:7px;right:calc(50% - 19px);width:7px;height:7px}
+.player.is-read:not([data-read="s"]) :is(.ck-b>*,.ck-lane>b,.ck-lane li>span){display:var(--ck-mot,block)}
+.player.is-read:not([data-read="s"]) .ck-day{display:var(--ck-mot,flex)}
+.player.is-read:not([data-read="s"]) .ck-lane{align-items:var(--ck-bj,stretch)}
+@media (max-width:815px){
+  .player.is-read:not([data-read="s"]) .d-main:has(>.ck-plan:not([data-de="1"])){--j1:var(--ck-pli)}
+  .player.is-read:not([data-read="s"]) .d-main:has(>.ck-plan:not([data-de="1"],[data-de="2"])){--j2:var(--ck-pli)}
+  .player.is-read:not([data-read="s"]) .d-main:has(>.ck-plan[data-de="1"]){--j5:var(--ck-pli);--j6:var(--ck-pli)}
+  .player.is-read:not([data-read="s"]) .d-main:has(>.ck-plan[data-de="2"]){--j6:var(--ck-pli)}
+  .player.is-read[data-read="m"] .d-main:has(>.ck-plan[data-de="1"]){--j4:var(--ck-pli)}
+  .player.is-read[data-read="m"] .d-main:has(>.ck-plan[data-de="2"]){--j5:var(--ck-pli)}
+  .player.is-read[data-read="m"] .d-main:has(>.ck-plan[data-de="3"]){--j6:var(--ck-pli)}
+  .player.is-read[data-read="m"] .d-main:has(>.ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])){--j3:var(--ck-pli)}
+  .player.is-read:not([data-read="s"]) .ck-plan:not([data-de="1"])>:nth-child(7n+2),
+  .player.is-read:not([data-read="s"]) .ck-plan:not([data-de="1"],[data-de="2"])>:nth-child(7n+3),
+  .player.is-read:not([data-read="s"]) .ck-plan[data-de="1"]>:nth-child(7n+6),
+  .player.is-read:not([data-read="s"]) .ck-plan:is([data-de="1"],[data-de="2"])>:nth-child(7n),
+  .player.is-read[data-read="m"] .ck-plan[data-de="1"]>:nth-child(7n+5),
+  .player.is-read[data-read="m"] .ck-plan[data-de="2"]>:nth-child(7n+6),
+  .player.is-read[data-read="m"] .ck-plan[data-de="3"]>:nth-child(7n),
+  .player.is-read[data-read="m"] .ck-plan:is([data-de="4"],[data-de="5"],[data-de="6"])>:nth-child(7n+4){--ck-mot:none;--ck-bj:center;--ck-bl:12px;--ck-bp:0;--ck-br:6px;--ck-bs:none;--ck-bf:var(--ck-ghost);--ck-ev:minmax(0,1fr)}
+}
+@media (min-width:676px) and (max-width:815px){
+  .player.is-read:not([data-read="s"]) .ck-cell .ck-b{font-size:13px;line-height:16px}
+}
+@media (min-width:816px){
+  .player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="5"] .d-main{--j1:minmax(88px,.900fr);--j3:minmax(98px,1fr);--j4:minmax(141px,1.400fr);--j5:minmax(98px,1fr);--j6:minmax(88px,.900fr)}
+  .player.is-read[data-read="l"] .screen[data-product="cockpit"] .seg.ck-days button{display:none}
+  .player.is-read[data-read="l"] #ck-fil{justify-self:stretch;margin-top:10px}
+  .player.is-read[data-read="l"] #ck-fil dl{display:flex;align-items:baseline;gap:0 8px}
+  .player.is-read[data-read="l"] #ck-fil dd+dt{margin-left:auto}
+}
+.player.is-read[data-read="s"] #ck-plan{grid-template-columns:114px minmax(0,1fr);grid-template-rows:50px;padding:0 12px 48px}
+.player.is-read[data-read="s"] #ck-plan::before{margin:0 -12px}
+.player.is-read[data-read="s"] .ck-cell{display:var(--ck-jc,none)}
+.player.is-read[data-read="s"] :is(.ck-day,.ck-lane){display:var(--ck-jl,none)}
+.player.is-read[data-read="s"] .ck-plan[data-de="1"]>:nth-child(7n+2),
+.player.is-read[data-read="s"] .ck-plan[data-de="2"]>:nth-child(7n+3),
+.player.is-read[data-read="s"] .ck-plan[data-de="3"]>:nth-child(7n+4),
+.player.is-read[data-read="s"] .ck-plan[data-de="4"]>:nth-child(7n+5),
+.player.is-read[data-read="s"] .ck-plan[data-de="5"]>:nth-child(7n+6),
+.player.is-read[data-read="s"] .ck-plan[data-de="6"]>:nth-child(7n){--ck-jc:grid;--ck-jl:flex}
+.player.is-read[data-read="s"] #ck-plan>:not(:nth-child(7n+1)){grid-column:2;background:none;opacity:1}
+.player.is-read[data-read="s"] #ck-plan>:nth-child(7n+1){padding-left:0}
+.player.is-read[data-read="s"] #ck-plan>.ck-lane{padding-left:6px}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days{grid-template-columns:repeat(6,minmax(0,1fr));height:50px;padding:5px}
+.player.is-read[data-read="s"] .ck-days button:first-child{grid-column:1}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button{border-radius:16px;color:var(--text-2)}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button.on{background:var(--raised);color:var(--text)}
+.player.is-read[data-read="s"] .screen[data-product="cockpit"] .seg.ck-days button b{font-size:16px;line-height:19px}
+.player.is-read[data-read="s"] #ck-plan>:nth-child(-n+7){position:static;grid-area:2/1/auto/-1;padding:0;line-height:28px}
+.player.is-read[data-read="s"] .ck-day{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.player.is-read[data-read="s"] .ck-day [data-thu]{margin-top:1px}
+.player.is-read[data-read="s"] .ck-day small{display:inline}
+.player.is-read[data-read="s"] #ck-plan>.ck-res:first-child{align-self:start;justify-self:end;margin:1px 0 -1px}
+.player.is-read[data-read="s"] #ck-plan>.ck-res:first-child small:first-child{display:none}
+.player.is-read[data-read="s"] #ck-plan>.ck-res:first-child small+small::before{content:none}
+.player.is-read[data-read="s"] #ck-plan>.ck-cell{grid-template:minmax(28px,auto)/repeat(2,minmax(0,1fr));gap:4px;padding:8px 0}
+.player.is-read[data-read="s"] .ck-b{font-size:13px}
+.player.is-read[data-read="s"] :is(.ck-lane,.ck-lane b){font-size:13px;line-height:17px}
+.player.is-read[data-read="s"] .ck-lane li .i{margin-top:2.500px}
+.player.is-read[data-read="s"] .ck-b--full{grid-area:auto/1/auto/-1}
+.player.is-read[data-read="s"] #ck-plan>:nth-child(n+8):nth-child(-n+21){grid-column:1/-1}
+.player.is-read[data-read="s"] #ck-plan>.ck-cell:nth-child(n+8):nth-child(-n+21){min-height:0;padding:2px 0 11px;border-top:0}
+.player.is-read[data-read="s"] #ck-plan>.ck-res:nth-child(n+8):nth-child(-n+21){display:grid;grid-template-columns:auto auto minmax(20px,1fr) auto;align-items:baseline;gap:0 8px;padding:8px 0 5px}
+.player.is-read[data-read="s"] .ck-res:nth-child(n+8):nth-child(-n+21) .ck-res-t{display:contents;font-size:14px}
+.player.is-read[data-read="s"] .ck-res:nth-child(n+8):nth-child(-n+21) .ck-res-t span{order:2}
+.player.is-read[data-read="s"] .ck-res:nth-child(n+8):nth-child(-n+21) .meter{order:1;align-self:center;margin:0}
+.player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.ck-cell{grid-template:repeat(2,minmax(30px,auto))/repeat(3,minmax(0,1fr))}
+.player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.is-moved{grid-template-rows:minmax(30px,auto)}
+.player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3;font-size:13px;line-height:15px}
+.player.is-read[data-read="s"] .ck-br{display:none}
+.player.is-read[data-read="s"] .ck-cell--eve .ck-eve.is-open{flex-direction:row;align-items:center;gap:5px;box-shadow:inset 0 0 0 1px var(--text)}
+.player.is-read[data-read="s"] .ck-cell--eve .ck-b--moved{flex:none;box-shadow:none}
+.player.is-read[data-read="s"] .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:2/1/auto/-1}
+@media (max-width:359px){
+  .player.is-read[data-read="s"] #ck-plan>.ck-cell:nth-child(n+29){grid-template:none/minmax(0,1fr)}
+}
+@media (max-width:339px){
+  .player.is-read[data-read="s"] .ck-day{gap:6px}
+  .player.is-read[data-read="s"] .ck-day .ck-st .i{display:none}
+  .player.is-read[data-read="s"] #ck-fil dl{font-size:12px}
+}
+@media (max-height:479px){
+  .player.is-read .screen[data-product="cockpit"] .seg.ck-days,.player.is-read #ck-plan::before,.player.is-read #ck-plan>:nth-child(-n+7){position:static}
+}
 
 
 .player.is-read .screen[data-product="cockpit"][data-step="6"] .d-main{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;reading-flow:grid-order}
@@ -9971,18 +10083,19 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     let F = fil(), week = weekOf(F);
     const lane = (i) => {
       const l = lanes(i);
-      const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
+      const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + tight(x[1]) + '</span></li>');
       if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S, ' + caller().name + ' : dépôt à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
       return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
-    const tight = (s) => t(s).replace(/([^,;:]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N);
+
+    const tight = (s) => !reading() ? t(s) : t(s).replace(/([^,;:·]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N).replace(/\b(Range|RS6|F8|\d) (?=[A-Z]|restitution)/g, '$1' + N);
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
       const x = s.split('@'), p = x[0].split('|');
-      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' +
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + tight(p[0]) + '</span>' +
         (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + (x[1] ? '<small class="ck-b-d">' + tight(x[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
@@ -10024,7 +10137,10 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       if (reading() && here(5)) { const n = span(); de = n >= 3 ? 2 : 5 - n; }
       win();
     }
+
+    let lu = false;
     function build() {
+      lu = reading();
       F = fil(); week = weekOf(F);
       let h = '<div class="ck-res"><small>Poste</small><small>charge de la semaine</small></div>' +
         DAYS.map((d, i) => '<div class="ck-day' + (d[2] === 'today' ? ' is-today' : '') + '"' + (i === 3 ? ' id="ck-thu"' : '') + '><span>' + d[0] + ' <small>' + d[1] + '</small></span>' +
@@ -10094,7 +10210,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           }
         } else {
           e.slot.classList.remove('is-open');
-          e.slot.innerHTML = 'Soir<br>fermé';
+          e.slot.innerHTML = reading() ? 'Soir <br class="ck-br">fermé' : 'Soir<br>fermé';
           e.over.style.transform = '';
           e.over.className = 'ck-b ' + (v ? 'ck-b--gone' : 'ck-b--over');
           e.over.innerHTML = v ? '<span>' + esc(e.name) + '</span><small>reportée</small>' : ico('alert') + '<span>' + esc(e.name) + '</span><small>sans créneau</small>';
@@ -10122,9 +10238,9 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       sug.classList.toggle('is-done', !!v);
       $('use', sug).setAttribute('href', '#i-' + T[4]);
       $('#ck-sug-t').innerHTML = v === 'soir'
-        ? '<b>' + t(THU_ASK + '.') + '</b> ' + t("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
-        : v ? '<b>' + t('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + t('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
-        : '<b>' + t('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + t("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
+        ? '<b>' + tight(THU_ASK + '.') + '</b> ' + tight("Si l'un d'eux accepte, la G63 passe en cabine 1 jeudi de 18 h à 21 h 30, est remontée vendredi matin et sort comme promis. M. Darmon reçoit une nouvelle date pour la MC20, mercredi 23.")
+        : v ? '<b>' + tight('G63 reportée à mardi 22, MC20 à mercredi 23.') + '</b> ' + tight('M. Ruiz et M. Darmon ont reçu leur nouvelle date. Jeudi, il reste quatre véhicules pour quatre passages.')
+        : '<b>' + tight('Créneau possible : jeudi de 18 h à 21 h 30, en cabine 1, pour la G63.') + '</b> ' + tight("M. Ruiz a donné son accord : elle sortirait vendredi, comme promis. La MC20 attend l'accord de M. Darmon sur un supplément : elle passe à mercredi 23.");
       const btn = $('#ck-sug-go');
       btn.className = 'btn ck-btn ' + (v ? 'btn--ghost' : 'btn--primary');
       btn.textContent = v ? 'Annuler' : 'Proposer aux peintres';
@@ -10144,7 +10260,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       const j = e.target.closest('[data-jour]');
       if (j) win(+j.dataset.jour);
     });
-    onWidth(5, () => win());
+    onWidth(5, () => { if (lu !== reading()) { build(); apply(thuOf(), false); } win(); });
     build();
     apply(thuOf(), false);
     plan.dataset.de = de;
