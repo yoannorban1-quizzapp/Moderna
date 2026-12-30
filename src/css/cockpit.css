@@ -7,11 +7,12 @@
    ============================================================================= */
 /* Appareil Cockpit : l'ambiance claire est atténuée derrière le verre encre et les encres secondaires
    et d'état sont éclaircies, pour que les petits textes restent lisibles (4,5:1) sur le verre.
-   Le rouge d'alerte a trois emplois. --bad, le rouge de base, aussi vif que le vert : ce qui se voit sans se lire
-   (icônes, barres, liserés). --bad-ink, éclairci : un texte posé sur le verre. --bad-fill : la surface pleine d'une
-   alerte étiquetée (pastille, temps avant restitution, bloc sans créneau), sous un texte blanc (5,2:1). */
+   Le rouge d'alerte a deux tons, jamais côte à côte. --bad-fill, plein, sous un texte blanc (5,2:1) : un état (« Goulot »,
+   « Cabines 150 % », une charge au-dessus de 100 %, un retard, un véhicule sans créneau) et la part d'une barre qui dépasse.
+   --bad, éclairci, à l'encre sur le verre (4,6:1 au moins) : un chiffre ou une phrase, et leur icône. La barre, le liseré,
+   le cadre qui touchent une alerte prennent son ton : le plein près d'une pastille, l'encre près d'un texte. */
 .device--desk>.amb{opacity:.42}
-.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad-ink:#FF9494;--bad-fill:#CE2C31}
+.device--desk[data-skin="ink"]{--text-2:#D2D2D8;--text-3:#B0B0B8;--warn:#FFB36B;--bad:#FF9494;--bad-fill:#CE2C31}
 .device--desk .desk-chrome{color:var(--text-2)}
 .screen[data-product="cockpit"]{
   /* Sur le verre, les marques de données restent opaques (franches quel que soit le fond) ;
@@ -106,8 +107,9 @@
 .ck-st .i{width:13px;height:13px;stroke-width:2}
 .ck-st--ok{color:var(--ok)}
 .ck-st--warn{color:var(--warn)}
-.ck-st--bad{color:var(--bad-ink)}
-.ck-st--bad .i{color:var(--bad)}
+.ck-st--bad{color:var(--bad)}
+/* la place le permet (tête du jeudi au Planning, heures dépassées d'une fiche) : l'état est une pastille pleine */
+:is(.ck-day,.ck-dr-k) .ck-st--bad{height:18px;padding:0 8px 0 6px;border-radius:999px;background:var(--bad-fill);color:#fff;font-weight:600;line-height:1}
 /* En attente d'une réponse, ou alerte réglée : ni bon ni mauvais, encre pleine */
 .ck-st--n{color:var(--text)}
 /* Temps avant restitution : à l'heure (discret), à risque, en retard */
@@ -209,7 +211,7 @@
 .ck-hours{position:relative;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .ck-hours i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:inherit;background:var(--ck-ink)}
 /* Dépassement : la part vendue reste claire, les heures non vendues en rouge */
-.ck-hours.is-over{background:var(--bad)}
+.ck-hours.is-over{background:var(--bad-fill)}
 .ck-dr-wait{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.4;color:var(--text-2)}
 .ck-dr-wait .i{width:16px;height:16px;margin-top:1px}
 .ck-dr-wait b{display:block;font-size:12.500px;font-weight:600;color:var(--text)}
@@ -278,7 +280,7 @@
 .ck-dec-m{display:flex;align-items:center;gap:7px;margin-top:8px}
 .ck-slots{display:inline-flex;gap:3px;margin-right:2px}
 .ck-slots i{width:13px;height:13px;border-radius:3px;background:var(--ck-ink)}
-.ck-slots i.x{background:transparent;border:1.500px dashed var(--bad)}
+.ck-slots i.x{background:transparent;border:1.500px dashed var(--bad-fill)}
 /* Décision prise : l'alerte est réglée, les deux créneaux manquants redeviennent neutres (la pastille aussi, par cockpit.js) */
 .ck-dec-row.is-done .ck-slots i.x{border-color:var(--line-2)}
 .ck-dec-act{display:flex;flex-direction:column;gap:6px}
@@ -357,13 +359,13 @@
 .ck-colm-c{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 11px/1 var(--f-mono);color:var(--text-2)}
 .ck-colm-c .meter{flex:1;height:3px}
 .ck-colm-c .meter>i{background:var(--ck-ink-2)}
-.ck-colm--jam{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
-.ck-colm--jam .ck-colm-c{color:var(--bad-ink)}
-.ck-colm--jam .ck-colm-c .meter>i{background:var(--bad)}
-.ck-jam{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--bad-ink)}
-.ck-jam .i{width:12px;height:12px;stroke-width:2.200;color:var(--bad)}
-.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--bad-ink);white-space:nowrap}
-.ck-queue::before,.ck-queue::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--bad) 45%,transparent)}
+.ck-colm--jam{border-color:var(--bad-fill);background:color-mix(in srgb,var(--bad-fill) 13%,var(--surface))}
+.ck-colm--jam .ck-colm-c{color:var(--text)}
+.ck-colm--jam .ck-colm-c .meter>i{background:var(--bad-fill)}
+.ck-jam{display:inline-flex;align-items:center;gap:2px;height:16px;margin:-1px -3px -1px 0;padding:0 5px 0 4px;border-radius:999px;background:var(--bad-fill);color:#fff;font-size:11px;font-weight:600;line-height:1}
+.ck-jam .i{width:11px;height:11px;stroke-width:2.200}
+.ck-queue{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1;color:var(--text);white-space:nowrap}
+.ck-queue::before,.ck-queue::after{content:"";flex:1;height:1px;background:var(--bad-fill)}
 .ck-none{flex:1;display:grid;place-items:center;font-size:11px;color:var(--text-3)}
 .ck-car{position:relative;flex:none;display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;padding:5px 6px 6px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface-2);text-align:left;transition:border-color .15s,background .15s,opacity .2s}
 .ck-car:hover{border-color:var(--line-2);background:var(--surface-3)}
@@ -384,7 +386,7 @@
 .ck-car .ck-eta{height:18px;font-size:11px}
 .ck-due{font-size:11px;color:var(--text-2);white-space:nowrap}
 .ck-car--warn{box-shadow:inset 2px 0 0 var(--warn)}
-.ck-car--bad{box-shadow:inset 2px 0 0 var(--bad)}
+.ck-car--bad{box-shadow:inset 2px 0 0 var(--bad-fill)}
 .ck-lock{display:flex;align-items:center;gap:3px;margin:1px -2px -1px;padding:2px 5px;border-radius:999px;background:var(--surface-3);font-size:11px;font-weight:500;line-height:1.2;color:var(--text);white-space:nowrap}
 .ck-lock .i{width:11px;height:11px;stroke-width:2.200;color:var(--text-2)}
 .ck-lock--wait{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -572,7 +574,7 @@
 .ck-res{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;padding:0 9px;border-radius:10px;background:var(--surface)}
 .ck-res-t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12.500px;font-weight:600;line-height:1.150;white-space:nowrap}
 .ck-res-t span{font-size:11.500px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-2)}
-.ck-res-t span.is-over{color:var(--bad-ink)}
+.ck-res-t span.is-over{color:var(--bad)}
 .ck-res small{font-size:11px;line-height:1.150;color:var(--text-2);white-space:nowrap}
 .ck-res .meter{flex:none;height:3px;margin-top:1px}
 /* le marbre : le nom, le rôle et la charge sur une ligne */
@@ -582,6 +584,9 @@
 .player:not(.is-read) .ck-res--fine .meter{order:2;grid-column:1/-1}
 .ck-res .meter>i{background:var(--ck-ink-2);transition:width .5s var(--ease),background .3s}
 .ck-res .meter.is-over>i{background:var(--bad)}
+/* Au-dessus de 100 %, une pastille pleine ; au téléphone, où la colonne des postes n'a pas la place, le chiffre reste à l'encre */
+.player:not([data-read="s"]) .ck-res-t span.is-over{padding:1px 6px;border-radius:999px;background:var(--bad-fill);color:#fff;font-weight:600}
+.player:not([data-read="s"]) .ck-res .meter.is-over>i{background:var(--bad-fill)}
 .ck-cell{position:relative;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;min-width:0;min-height:0;padding:2px 3px;border-radius:10px;background:var(--surface)}
 /* Jours passés : à peine estompés, leurs libellés restent lisibles sur le verre */
 .ck-cell.is-past{opacity:.85}
@@ -630,8 +635,7 @@
 .ck-lane li .i{width:12px;height:12px;stroke-width:2.200;flex:none}
 .ck-lane li.ok .i{color:var(--ok)}
 .ck-lane li.warn{color:var(--warn)}
-.ck-lane li.bad{color:var(--bad-ink)}
-.ck-lane li.bad .i{color:var(--bad)}
+.ck-lane li.bad{color:var(--bad)}
 .ck-lane li.hot{align-self:flex-start;padding:2px 8px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600}
 .ck-lane ul{display:flex;flex-direction:column;gap:2px}
 
@@ -657,10 +661,10 @@
 .ck-stp-t i{display:block;height:5px;width:calc(48px*var(--k));min-width:2px;border-radius:0 3px 3px 0;background:var(--ck-ink-2)}
 .ck-stp.is-jam{margin:0 -8px;padding:0 8px;border-radius:var(--r-s);border-top-color:transparent;background:color-mix(in srgb,var(--bad) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 50%,transparent)}
 .ck-stp.is-jam+.ck-stp{border-top-color:transparent}
-.ck-stp.is-jam .ck-stp-t{color:var(--bad-ink);font-weight:600}
+.ck-stp.is-jam .ck-stp-t{color:var(--bad);font-weight:600}
 .ck-stp.is-jam .ck-stp-t i{background:var(--bad)}
-.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad-ink);white-space:nowrap}
-.ck-stp-note .i{width:14px;height:14px;stroke-width:2;color:var(--bad)}
+.ck-stp-note{flex:none;display:flex;align-items:center;gap:7px;padding-top:8px;font-size:11.500px;color:var(--bad);white-space:nowrap}
+.ck-stp-note .i{width:14px;height:14px;stroke-width:2}
 .ck-stp-note span{color:var(--text-2)}
 .ck-op-list{flex:1;display:flex;flex-direction:column;min-height:0}
 .ck-op{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 104px;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-content:center;align-items:center;border-top:1px solid var(--line);font-size:12px}
@@ -726,7 +730,7 @@
 .ck-pay-r{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:12px;row-gap:10px;align-content:center;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:12.500px;white-space:nowrap}
 .ck-pay-n b{display:block;font-size:13px;font-weight:600;line-height:1.3}
 .ck-pay-n span{font-size:11.500px;color:var(--text-2)}
-.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad-ink);font-variant-numeric:tabular-nums;text-align:right}
+.ck-pay-v{font-size:13.500px;font-weight:600;color:var(--bad);font-variant-numeric:tabular-nums;text-align:right}
 .ck-pay-f{grid-column:1/3;display:flex;flex-direction:column;gap:6px;margin:0;padding:0 0 0 10px;border-left:2px solid color-mix(in srgb,var(--bad) 45%,transparent);list-style:none}
 .ck-pay-f li{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;column-gap:10px;font-size:12px;line-height:1.3;color:var(--text-2);font-variant-numeric:tabular-nums}
 .ck-pay-f li>:nth-child(n+2){text-align:right}
