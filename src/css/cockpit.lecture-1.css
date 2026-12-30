@@ -64,8 +64,6 @@
 .player.is-read[data-read="s"] #ck-sites{order:1;flex:1 1 calc(100% - 120px);min-width:208px}
 .player.is-read[data-read="s"] #ck-pdj-chip{order:2}
 .player.is-read[data-read="s"] #ck-pdj-s{order:3;flex:1 1 100%}
-/* sur le verre de la carte le segment choisi s'éclaircit : un cran de moins lui rend la teinte de « Vue », et 4,5:1 */
-.player.is-read #ck-sites .on{background:color-mix(in srgb,var(--raised) 84%,transparent)}
 
 .player.is-read .ck-pdj-b{height:auto}
 .player.is-read .ck-pdj-g{height:auto;grid-template-rows:none;gap:0 14px}
