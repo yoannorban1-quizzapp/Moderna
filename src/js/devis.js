@@ -368,15 +368,12 @@
     S.reference = S.day === REF.day && S.slot === REF.slot;
   }
 
-  /* Heure de référence : l'horloge réelle le jour de l'histoire, sinon mardi 15 déc. 2026 à 8 h 10,
-     l'heure où la demande part (barre d'état « 8:10 » des écrans 6 et 7) et où le Cockpit la reçoit (« il y a 2 min » à 8 h 12) */
-  const T0 = Date.now();
-  const STORY = new Date(2026, 11, 15, 8, 10, 0).getTime();
-  const LIVE_FROM = new Date(2026, 11, 15).getTime(), LIVE_TO = new Date(2026, 11, 17).getTime();
-  const now = () => { const r = Date.now(); return r >= LIVE_FROM && r < LIVE_TO ? r : STORY + (r - T0); };
-  /* Temps avant restitution, à l'heure près : la date annoncée est large, une précision à la seconde n'aurait pas de sens */
-  const left = (to) => {
-    const h = Math.max(0, Math.floor((to.getTime() - now()) / 3600000));
+  /* Heure de la scène : mardi 15 décembre 2026, à l'heure que porte l'écran (data-clock, « 8:10 » sur les écrans 6 et 7).
+     Un délai affiché se compte de là, jamais de l'horloge réelle : sous une heure figée, il ne bouge pas. */
+  const scene = (s) => { const t = s.dataset.clock.split(':'); return new Date(2026, 11, 15, +t[0], +t[1]); };
+  /* Temps avant restitution, à l'heure près : la date annoncée est large, une précision à la minute n'aurait pas de sens */
+  const left = (s, to) => {
+    const h = Math.floor((to - scene(s)) / 3600000);
     return Math.floor(h / 24) + NB + 'j ' + pad(h % 24) + NB + 'h';
   };
 
@@ -385,7 +382,6 @@
     const days = $$('.dv-day', s6), slots = $$('.dv-slot', s6), cd = $('#dv-cd', s6);
     const out = $('#dv-eta-out', s6), switches = $$('.switch', s6);
     let P = plan();
-    const tick = () => { cd.textContent = left(P.outAt); };
     const paint = (bump) => {
       const full = FULL[S.day] || [];
       if (full.indexOf(S.slot) >= 0) S.slot = [0, 1, 2, 3].filter((i) => full.indexOf(i) < 0)[0] || 0;
@@ -399,8 +395,8 @@
         radio(b, i === S.slot);
       });
       out.textContent = cap(WDL[P.outAt.getDay()]) + ' ' + dayNum(P.outAt) + ' ' + MON[P.outAt.getMonth()];
+      cd.textContent = left(s6, P.outAt);
       switches.forEach((sw) => press(sw, !!S.opts[sw.dataset.opt], 'aria-checked'));
-      tick();
       if (bump && !reduced()) { out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); }
     };
     $('#dv-days', s6).addEventListener('click', (e) => {
@@ -447,7 +443,7 @@
       refuse(err, bad[0], bad[1]);
     });
 
-    MO.onEnter('devis', 6, () => { paint(false); fill(); MO.every(tick, 30000); });
+    MO.onEnter('devis', 6, () => { paint(false); fill(); });
     paint(false);
     fill();
     // remise à zéro : créneau de référence, aucune option, coordonnées de la démonstration (mêmes objets : le Cockpit les lit)
@@ -463,11 +459,11 @@
 
   const s7 = screen(7);
   if (s7) {
-    const cd = $('#dv-t-cd', s7);
     MO.onEnter('devis', 7, () => {
       const P = plan(), t = SLOTS[S.slot];
       $('#dv-t-in', s7).textContent = dMed(P.inAt) + ' · ' + hm(t[0], t[1]);
       $('#dv-t-out', s7).textContent = dMed(P.outAt) + ' · à partir de ' + hm(17, 30);
+      $('#dv-t-cd', s7).textContent = left(s7, P.outAt);
       $('#dv-t-opts', s7).innerHTML = '<span class="chip">' + icon('pin') + 'Modena Courbevoie</span>'
         + (S.opts.assureur ? '<span class="chip">Dossier assureur</span>' : '')
         + (S.opts.courtoisie ? '<span class="chip">Courtoisie demandée</span>' : '');
@@ -482,9 +478,6 @@
       const c = S.contact;
       $('#dv-thanks', s7).textContent = c.nom ? 'Merci, ' + c.civilite + ' ' + c.nom : 'Merci';
       $('#dv-ref-who', s7).hidden = ['civilite', 'prenom', 'nom'].every((k) => c[k] === WHO[k]);
-      const tick = () => { cd.textContent = left(P.outAt); };
-      tick();
-      MO.every(tick, 30000);
     });
   }
 
