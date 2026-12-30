@@ -199,7 +199,7 @@
     }).observe(dev);
   });
   function overlay(step, veil, panel) {
-    let opener = null;
+    let opener = null;   // le bouton qui a ouvert le panneau, ou une fonction qui le retrouve si l'écran l'a redessiné entre-temps
     /* Cockpit compact : l'écran défile dans #viewport et le panneau tient dans la partie visible. Le tiroir en prend
        la hauteur, moins 8 px en haut et en bas : son corps défile à l'intérieur, son pied reste en bas (cockpit.css).
        La fenêtre se centre dans cette partie. */
@@ -232,7 +232,8 @@
       close: (quiet) => {
         if (panel.hidden) return;
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
-        if (quiet !== true && opener && opener.isConnected) opener.focus({ preventScroll: true });
+        const back = typeof opener === 'function' ? opener() : opener;
+        if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
         opener = null;
       },
     };
@@ -825,7 +826,11 @@
       if (tab) {
         const next = FLOWS.find((f) => f.id === tab.dataset.flow) || FLOWS[0];
         /* onglet déjà choisi : rien ne change (filtre, cartes, focus) */
-        if (next !== flow) { ck().flux = next.id; ck().filtre = 'all'; render(); }
+        if (next !== flow) {
+          const had = tabs.contains(document.activeElement);
+          ck().flux = next.id; ck().filtre = 'all'; render();
+          if (had) $('[aria-selected="true"]', tabs).focus({ preventScroll: true });   // les onglets sont refaits : le focus reste sur l'onglet choisi
+        }
         return;
       }
       const f = e.target.closest('[data-f]');
@@ -1049,7 +1054,7 @@
             : rdv ? btn('data-invite', 'calendar', 'Inviter', 'Invité') : btn('data-nudge', 'send', 'Relancer', 'Envoyée')) + '</div>';
       }).join('');
     }
-    function lead(from) {
+    function lead() {
       /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis) : ses coordonnées, les zones touchées, les
          options demandées (aucune n'est cochée d'avance), le créneau. Sans ce passage, le dossier de référence.
          L'estimation, elle, est toujours celle des deux zones du scénario : si d'autres ont été choisies, la même phrase le dit
@@ -1074,7 +1079,8 @@
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
         '<div class="ck-dr-wait">' + ico('check-circle', 'ck-ic-ok') + '<div><b>Dossier complet dès la demande</b><span data-lead-note>' + leadNote() + '</span></div></div>' +
         '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--primary" data-ok></button>' +
-        '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>', from);
+        '<button type="button" class="btn ck-btn btn--ghost" data-go="cockpit-5">' + ico('calendar') + 'Voir le planning</button></div>',
+        () => $('[data-lead]', root));   // la fourchette confirmée redessine la liste : « Ouvrir » est à retrouver à la fermeture
       okState();
     }
     /* Le dossier ouvert suit la fourchette : son bouton, et la phrase qui dit ce qu'il reste à faire (avec « Annuler ») */
@@ -1087,7 +1093,7 @@
     }
     root.addEventListener('click', (e) => {
       const l = e.target.closest('[data-lead]');
-      if (l) { lead(l); return; }
+      if (l) { lead(); return; }
       const ok = e.target.closest('[data-ok]');
       if (ok) {
         set({ fourchette: true });
