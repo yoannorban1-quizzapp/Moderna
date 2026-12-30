@@ -3247,6 +3247,7 @@ svg{display:block}
 .at-col--hors{--c:var(--at-hors)}
 .at-col--ter{--c:var(--at-ter)}
 .at-col--ren{--c:var(--at-ren)}
+.at-col--cour{--c:var(--text)}
 .at-col-h{display:flex;align-items:flex-start;gap:7px;min-height:44px;padding:3px 4px 7px 5px;border-bottom:2px solid color-mix(in srgb,var(--c) 70%,transparent)}
 .at-col-h .i{width:18px;height:18px;margin-top:1px;color:var(--c);stroke-width:2}
 .at-col-h h2{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.22;color:var(--text);text-wrap:balance}
@@ -3285,6 +3286,21 @@ svg{display:block}
 .at-card-bar i.on{background:var(--c)}
 .at-card-bar i.now{background:color-mix(in srgb,var(--c) 42%,transparent)}
 .at-board.is-filtered .at-card[hidden]{display:none}
+.at-trk>.at-col--enc{flex:1}
+.at-trk>.at-col--cour{flex:none}
+.at-col--cour .at-col-h{min-height:30px;padding:1px 4px 5px 5px}
+.at-cour{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:2px 5px;border-radius:11px;text-align:left;transition:background .15s}
+.at-cour:hover{background:rgba(255,255,255,.06)}
+.at-cour-p{width:73px;height:68px;fill:rgba(255,255,255,.2)}
+.at-cour-p .is-out{fill:var(--warn)}
+.at-cour-p .is-la{fill:#fff}
+.at-cour-p .at-cour-b{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.3);stroke-width:1.2}
+.at-cour-p .at-cour-b.is-la{stroke:#fff}
+.at-cour-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;line-height:1.25;color:var(--text-2)}
+.at-cour-t b{font-size:15px;font-weight:600;color:var(--text)}
+.at-cour-t strong{font-weight:600;color:var(--warn)}
+.at-cour-v{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.at-cour-v .i{width:16px;height:16px}
 .at-dep{display:flex;flex-direction:column;gap:7px;padding:8px 7px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .at-dep-hd{display:flex;align-items:flex-start;gap:7px;min-height:44px;padding:3px 4px 7px 5px;border-bottom:2px solid var(--line-2)}
 .at-dep-hd .i{width:18px;height:18px;margin-top:1px;color:var(--text);stroke-width:2}
@@ -3859,6 +3875,13 @@ svg{display:block}
 .player.is-read .at-card--sur{border-color:color-mix(in srgb,var(--at-sur) 60%,transparent);background:color-mix(in srgb,var(--at-sur) 10%,rgba(24,24,28,.5))}
 .player.is-read .at-card:is(.at-card--ter,.at-card--ren){grid-template:"nom" auto "plaque" auto "date" auto / minmax(0,1fr)}
 .player.is-read .at-card--ren .at-card-i{grid-area:date}
+.player.is-read .at-cour{grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:11px;border:1px solid var(--edge);border-radius:14px;background:var(--at-glass);box-shadow:var(--rim)}
+.player.is-read[data-read="m"] .at-cour{padding-inline:10px;column-gap:10px}
+.player.is-read .at-cour-p{width:82px;height:76px}
+.player.is-read .at-cour-t{font-size:13px;line-height:1.3}
+.player.is-read .at-cour-t b{text-wrap:balance}
+.player.is-read .at-cour-t strong{font-size:13.5px}
+.player.is-read .at-cour-v{grid-column:1/-1;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px}
 .player.is-read[data-read="l"] .at-col--enc .at-card{grid-template:"nom nom plaque" auto "poste poste coin" auto "info info info" auto "prest date date" auto / minmax(0,1fr) 31px 98px;column-gap:0}
 .player.is-read[data-read="l"] .at-col--enc .at-plate{margin:0 0 1px;justify-self:end}
 .player.is-read[data-read="l"] .at-col--enc .at-card-d{justify-self:end}
@@ -10841,11 +10864,30 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       }).join('') + '</ul><p class="at-col-none at-dep-none" hidden>Aucun départ pour ces prestations</p></section>';
   }
 
-  const TRACKS = [['att', 'sur'], ['enc'], ['hors', 'ter'], ['dep', 'ren']];
+  const TRACKS = [['att', 'sur'], ['enc', 'cour'], ['hors', 'ter'], ['dep', 'ren']];
 
-  const TRACKS_READ = [['sur', 'att', 'hors'], ['enc'], ['dep', 'ter', 'ren']];
-  const tracks = () => readVp() ? TRACKS_READ : TRACKS;
+  const TRACKS_READ = [['sur', 'att', 'hors', 'cour'], ['enc'], ['dep', 'ter', 'ren']];
+  const TRACKS_READ_L = [['sur', 'att', 'hors'], ['enc', 'cour'], ['dep', 'ter', 'ren']];
+  const tracks = () => !readVp() ? TRACKS : $('#player').dataset.read === 'l' ? TRACKS_READ_L : TRACKS_READ;
   const group1 = (el, id) => $(id === 'dep' ? '.at-dep' : '.at-col--' + id, el);
+
+  function yardHtml(n) {
+    const Y = MO.parc;
+    if (!Y) return '';
+    const names = CARS.map((c) => carName(c).replace(/\u00A0/g, ' '));
+    const others = Object.values(Y.V).filter((v) => !v.arr && !names.includes(v.n)).length;
+    const day = Y.derouler('fil'), s = day.suite[0], out = s.bouge.map((b) => b[0]), nb = out.length;
+    const box = (x, y, w, h, c) => '<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h > 12 ? 4 : 3) + '"/>';
+    const plan = '<svg class="at-cour-p" viewBox="0 0 112 104" aria-hidden="true">' +
+      day.debut.map((f, i) => f.map((id, k) => box(3 + (2 - k) * 26, 13 * i + 2, 23, 9, id === s.id ? 'is-la' : out.includes(id) ? 'is-out' : '')).join('')).join('') +
+      Y.POLES.map((p, i) => box(84, 26 * i + 1, 27, 24, 'at-cour-b' + (i === s.pole ? ' is-la' : ''))).join('') + '</svg>';
+    const who = Y.V[s.id].n, when = said(s.t), what = nb + (nb > 1 ? ' voitures' : ' voiture') + ' à sortir d\'abord', post = Y.POLES[s.pole].toLowerCase();
+    return '<section class="at-col at-col--cour" aria-labelledby="at-col-cour">' +
+      '<header class="at-col-h">' + ico('car') + '<h2 id="at-col-cour">' + t('Dans la cour, pour un\u00A0autre\u00A0jour') + '</h2><b class="at-col-n">' + others + '</b></header>' +
+      '<div class="at-col-b"><button type="button" class="at-cour at-in" style="--i:' + n + '" data-go="atelier-8" aria-label="' + esc('Prochaine manœuvre : ' + who + ', attendue au pôle ' + post + ' à ' + when.replace(/\u00A0/g, ' ') + ', ' + what + '. Voir la cour') + '">' + plan +
+      '<span class="at-cour-t"><span>' + t('À ' + when + ', au' + NB + post) + '</span><b>' + t(who) + '</b><strong>' + t(what) + '</strong></span>' +
+      '<span class="at-cour-v">Voir la cour' + ico('arrow-r') + '</span></button></div></section>';
+  }
   function board(el) {
     const host = $('#at-board', el);
     let n = 0;
@@ -10855,7 +10897,8 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         '<header class="at-col-h">' + ico(s[2]) + '<h2 id="at-col-' + s[0] + '">' + t(s[1].replace(', pas ', ', pas\u00A0')) + '</h2><b class="at-col-n" data-n="' + s[0] + '">' + list.length + '</b></header>' +
         '<div class="at-col-b">' + list.map((c) => cardHtml(c, n++)).join('') + '<p class="at-col-none" hidden>Aucun véhicule</p></div></section>';
     };
-    host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : col(ST[id])).join('') + '</div>').join('');
+    host.dataset.rang = tracks().join('|');
+    host.innerHTML = tracks().map((tr) => '<div class="at-trk">' + tr.map((id) => id === 'dep' ? depHtml(n++) : id === 'cour' ? yardHtml(n++) : col(ST[id])).join('') + '</div>').join('');
     const total = $('#at-board-n', el);
     if (total) total.textContent = CARS.length;
   }
@@ -10868,14 +10911,15 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       nav = document.createElement('nav');
       nav.className = 'at-som';
       nav.setAttribute('aria-label', 'Aller à un groupe de voitures');
-      nav.innerHTML = [].concat(...TRACKS_READ).map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
+      nav.innerHTML = [].concat(...TRACKS_READ).filter((id) => id !== 'cour').map((id) => '<button type="button" data-go="' + id + '"' + (id === 'dep' ? '' : ' style="--c:var(--at-' + id + ')"') + '><b></b> <span>' + SHORT[id] + '</span>' + ico(id === 'dep' ? 'flag' : ST[id][2]) + '</button>').join('');
       $('.at-head-r', el).before(nav);
     }
     $$('[data-go]', nav).forEach((b) => { b.firstChild.textContent = b.dataset.nb = $('.at-col-n', group1(el, b.dataset.go)).textContent; b.disabled = b.dataset.nb === '0'; });
   }
   function place1(el) {
     const host = $('#at-board', el), want = tracks(), had = document.activeElement;
-    if (host.children.length && host.children.length !== want.length) {
+    if (host.children.length && host.dataset.rang !== want.join('|')) {
+      host.dataset.rang = want.join('|');
       const groups = want.map((tr) => tr.map((id) => group1(el, id)));
       host.replaceChildren(...groups.map((g) => { const d = document.createElement('div'); d.className = 'at-trk'; d.append(...g); return d; }));
       if (host.contains(had)) had.focus({ preventScroll: true });
@@ -10890,7 +10934,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       b.tabIndex = on ? 0 : -1;
     });
     $('#at-board', el).classList.toggle('is-filtered', fam !== 'all');
-    $$('.at-col', el).forEach((col) => {
+    $$('.at-col:not(.at-col--cour)', el).forEach((col) => {
       const cards = $$('.at-card', col);
       let shown = 0;
       cards.forEach((c) => { const ok = fam === 'all' || c.dataset.fam === fam; c.hidden = !ok; if (ok) shown++; });
