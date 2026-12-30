@@ -1087,7 +1087,7 @@
         return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
           '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
             : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
-          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
+          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + (hot ? '<i class="ck-q-why"> · ' + t(q[7]) + '</i>' : '') + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
             ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 10 h') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 10 h' : 'sur rendez-vous') + '</span></div>'

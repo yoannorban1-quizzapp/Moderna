@@ -158,17 +158,9 @@
 @media (max-width:339px){
   .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{margin:-1px 0 4px}
 }
-/* « Chaud » : la raison (« Devis rouvert hier soir ») n'était que dans une infobulle, hors d'atteinte au doigt. Elle suit le client,
-   sous la pastille, partout où la ligne a la place. */
-@supports (anchor-name:--ck-cli){
-  .player.is-read .ck-q:has(.chip--warn[title]){position:relative;anchor-scope:--ck-cli}
-  .player.is-read .ck-q-v:has(.chip--warn[title])>span{justify-self:start;width:fit-content;anchor-name:--ck-cli}
-  .player.is-read .ck-q-v .chip--warn[title]::after{content:"\00a0· " attr(title);position:absolute;position-anchor:--ck-cli;top:anchor(top);left:anchor(right);font-size:12.500px;font-weight:400;line-height:17px;color:var(--text)}
-  .player.is-read[data-read="s"] .ck-q-v .chip--warn[title]::after{font-size:13px}
-  @media (max-width:679px){.player.is-read[data-read="m"] .ck-q-v .chip--warn[title]::after{font-size:12px}}
-  @media (max-width:647px){.player.is-read[data-read="m"] .ck-q-v .chip--warn[title]::after{display:none}}
-  @media (max-width:343px){.player.is-read[data-read="s"] .ck-q-v .chip--warn[title]::after{display:none}}
-}
+/* « Chaud » : la raison (« rouvert hier soir ») n'était que dans une infobulle, hors d'atteinte au doigt. Elle suit le client. */
+.player.is-read .ck-q-why{display:inline}
+.player.is-read:not([data-read="s"]) .ck-q-v>span:has(.ck-q-why){white-space:nowrap} /* une ligne : au plus étroit elle mord de 20 px sur la colonne du canal, où « Téléphone » est calé à droite */
 /* les deux règles de relance : un paragraphe chacune, l'icône en tête, le texte passe à la ligne sous lui-même */
 .player.is-read .ck-seq-foot{gap:7px;padding-top:12px;font-size:12.500px;line-height:1.4}
 .player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal;text-wrap:balance}
