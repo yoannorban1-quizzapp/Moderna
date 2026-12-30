@@ -669,7 +669,7 @@
   });
 
   /* =====================================================================
-     3 · Le code du compagnon, pas la cabine
+     3 · Un code par personne, pas par cabine
      ===================================================================== */
   let code3 = '', auto3 = [], done3 = false;
   function stop3() { auto3.forEach((x) => clearTimeout(x)); auto3 = []; }

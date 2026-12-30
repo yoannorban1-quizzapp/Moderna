@@ -321,7 +321,7 @@
     MO.onLeave('devis', 5, done);
     // « Prenez rendez-vous à l'atelier » répond : le téléphone et les horaires, ceux du site public
     $('#dv-visit', s5).addEventListener('click', () => MO.toast(
-      icon('phone', 'i--s') + '<span class="dv-toast">Par téléphone : 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
+      icon('phone', 'i--s') + '<span class="dv-toast">Par téléphone' + NB + ': 01' + NB + '46' + NB + '98' + NB + '00' + NB + '00<br>Du lundi au samedi, de 9' + NB + 'h à 19' + NB + 'h</span>', 3400));
     /* ouvert, le détail remonte en haut de l'écran, au plus loin que la page le permet : il se lit en entier là où il tient, et
        s'ouvre sur son titre là où il est plus haut que l'écran (téléphone couché) */
     detail.addEventListener('toggle', () => {

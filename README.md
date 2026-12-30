@@ -17,7 +17,7 @@ L'Atelier, écran par écran :
 
 1. L'écran de l'entrée : chaque voiture, son état et son attente, pour que l'équipe ait l'information quand le dirigeant n'est pas là. Les états sont un exemple, à remplacer par ceux de l'outil en place.
 2. Une plaque, et la voiture est reconnue : l'arrivée est notée ; la réservation serait retrouvée si l'outil en place le permet.
-3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
+3. Un code par personne, pas par cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
 4. Les étapes de la fiche, une à une : un exemple de fiche d'étapes, cochée au fil du travail ; les vraies viendraient de l'outil en place.
 5. L'attente et la durée réelle, sans rien écrire : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
 6. Les produits de chaque étape, confirmés d'un geste : les quantités de la fiche sont proposées, on confirme ou on ajuste.

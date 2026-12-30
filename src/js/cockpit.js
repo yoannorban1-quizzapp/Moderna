@@ -880,7 +880,7 @@
     function doing(c) {
       const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
       if (S && S[0] === 'wait') return 'pas commencé';
-      const what = c[9] ? 'étape arrêtée' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'voiture prête à rendre'
+      const what = c[9] ? 'étape arrêtée' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'voiture prête'
         : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
         : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
@@ -1643,7 +1643,7 @@
         kpis: [['Garages partenaires actifs', '9', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'bad', '', 'refresh'], ["Délai d'ouverture moyen", '43 j', 'warn', 'objectif : 21 jours', 'clock'], ['Réservations en ligne', '186', '', 'ce mois-ci, via la plateforme', 'calendar']],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 46, 0], ['Démo', 31, 4], ['Compte ouvert', 22, 6], ['Agenda en ligne', 13, 19], ['Première réservation', 11, 5], ['Actif', 9, 9]],
-        jam: 3, stop: "de l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
+        jam: 3, stop: 'agenda', jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
@@ -1667,7 +1667,7 @@
         kpis: [['Comptes pros actifs', '14', 'ok', '', 'building', 'arrow-up'], ['Ouvertures en cours', '', 'warn', '', 'refresh'], ["Part du chiffre d'affaires", '38 %', '', 'des comptes pros, en décembre', 'chart', '', 1], ['Délai de paiement moyen', '31 j', '', 'pour 30 jours convenus', 'clock', '', 1]],
         stepsT: 'De la demande au compte actif', stepsS: 'demandes reçues depuis septembre',
         steps: [['Demande', 28, 0], ['Rendez-vous', 19, 3], ['Essai, 1er véhicule', 12, 8], ['Contrat signé', 7, 12], ['Portail et tarifs', 5, 21], ['Actif', 3, 6]],
-        jam: 4, stop: 'du portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
+        jam: 4, stop: 'portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
         listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
