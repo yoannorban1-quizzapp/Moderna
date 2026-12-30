@@ -437,6 +437,9 @@
   .dv-addr{gap:8px;padding-inline:12px;font-size:12px}
 }
 
+/* à la vraie taille du téléphone (sans cadre), aucun libellé sous 11 px */
+:where(.player.is-fluid) :is(.dv-stepn,.dv-zdir,.dv-mini-n){font-size:11px}
+
 /* ---------- serré ---------- */
 @container dv (max-height:676px) or ((max-height:706px) and (min-width:400px)) or ((max-height:739px) and (max-width:359px)){
   /* rien sous 12 px, 11 px pour un surtitre */
