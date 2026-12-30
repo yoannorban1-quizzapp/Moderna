@@ -457,8 +457,8 @@
 
 /* =============================================================================
    PETITES HAUTEURS · le pliable et le téléphone
-   Sur ces fenêtres, l'écran du téléphone est à taille réelle, souvent bas. Le cadre d'ordinateur, 390 × 716 mais 78 px de barre
-   d'état et de trait du bas en moins, suit les mêmes règles : tout y tient aussi, sauf la liste du Suivi.
+   Sur ces fenêtres, l'écran du téléphone est à taille réelle, souvent bas. Dans le cadre d'ordinateur il fait 390 × 716, dont
+   78 px de barre d'état et de trait du bas : il suit les mêmes règles, et tout y tient, sauf la liste du Suivi.
      390 × 681   téléphone (fenêtre de 390 × 760)          390 × 620   pliable tenu debout (690 × 700)
      360 × 561   petit téléphone (360 × 640)               440 × 480   pliable tenu couché (829 × 560)
      375 × 474   petit iPhone (375 × 553)                  344 × 669   pliable fermé (344 × 748)
@@ -469,6 +469,7 @@
    étroit, où les textes prennent une ligne de plus. Un texte ou une marge qui change déplace ces hauteurs : les remesurer.
    ============================================================================= */
 
+/* une requête toujours vraie, à garder : elle tient ces règles, dont plusieurs visent des composants communs, dans l'Espace Client */
 @container ec (min-height:1px){
 
   /* ---------- Commun ---------- */
