@@ -223,8 +223,8 @@
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.ck-cell{grid-template:repeat(2,minmax(30px,auto))/repeat(3,minmax(0,1fr))}
 .player.is-read[data-read="s"] #ck-plan>.ck-cell--eve.is-moved{grid-template-rows:minmax(30px,auto)}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-eve{grid-area:1/3}
-.player.is-read[data-read="s"] .ck-eve br{display:none}
-/* la case du soir garde la hauteur des deux autres : « G63 proposé » sur une ligne, un seul contour */
+/* la case du soir garde la hauteur des deux autres : « Soir fermé », puis « G63 proposé » dans un seul contour, sur une ligne */
+.player.is-read[data-read="s"] .ck-br{display:none}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-eve.is-open{flex-direction:row;align-items:center;gap:5px;box-shadow:inset 0 0 0 1px var(--text)}
 .player.is-read[data-read="s"] .ck-cell--eve .ck-b--moved{flex:none;box-shadow:none}
 .player.is-read[data-read="s"] .ck-cell--eve :is(.ck-b--over,.ck-b--gone){grid-area:2/1/auto/-1}

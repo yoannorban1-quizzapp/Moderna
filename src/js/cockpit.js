@@ -1494,7 +1494,7 @@
           }
         } else {
           e.slot.classList.remove('is-open');
-          e.slot.innerHTML = 'Soir<br> fermé';   // l'espace sert au téléphone, où les deux mots tiennent sur une ligne
+          e.slot.innerHTML = reading() ? 'Soir <br class="ck-br">fermé' : 'Soir<br>fermé';   // .ck-br : au téléphone, une seule ligne
           e.over.style.transform = '';
           /* Sans décision : le véhicule n'a pas de passage, en rouge. Décision prise : il est reporté, l'alerte redevient neutre. */
           e.over.className = 'ck-b ' + (v ? 'ck-b--gone' : 'ck-b--over');
