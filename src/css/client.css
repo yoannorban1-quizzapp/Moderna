@@ -317,6 +317,7 @@
 .ec-methods button{flex:1 1 0;min-width:0;height:42px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3px;line-height:1.2}
 /* le paiement en 3 fois n'est pas acquis : il porte sa mention */
 .ec-methods small{font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
+.ec-paybtn.is-done>svg{order:1}   /* « Continuer » : la flèche suit le mot, comme sur le voile */
 .ec-paybtn.is-busy{pointer-events:none;opacity:.82}
 .ec-paybtn.is-busy>svg{display:none}
 .ec-paybtn.is-busy::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ec-spin .7s linear infinite}

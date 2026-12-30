@@ -73,7 +73,7 @@
     afresh = false;
   });
 
-  /* geste « retour » du téléphone : il referme la feuille ou la photo ouverte (MO.cover) au lieu de changer d'écran */
+  /* geste « retour » du téléphone : il referme la feuille, la photo ou le voile ouvert (MO.cover) au lieu de changer d'écran */
   function byBack() { dismiss(scr(MO.current.step)); }
 
   /* ---------- Feuilles (tiroirs bas), messages éphémères déclaratifs ----------
@@ -83,12 +83,15 @@
   function closeSheets(host) {
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
-  /* fermeture voulue de ce qui est ouvert sur l'écran, feuille ou photo. La photo refermée rend le focus à sa vignette, sans faire défiler la liste, si le focus était sur la photo */
+  /* fermeture voulue de ce qui est ouvert sur l'écran : feuille, photo ou voile « Paiement reçu ». La photo refermée rend le
+     focus à sa vignette, le voile au bouton du bas, sans rien faire défiler, si le focus était dessus */
   function dismiss(host) {
-    var a = document.activeElement;
-    var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
+    var a = document.activeElement, veil = $('.ec-lb.on, .ec-paid.on', host);
+    var from = veil && (!a || a === document.body || veil.contains(a)) && (veil === paid ? payBtn : lbFrom);
+    paid.classList.remove('on');
     dismissSheets(host);
-    if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
+    if (from) from.focus({ preventScroll: true });
+    lbFrom = null;
   }
   function dismissSheets(host) {
     /* le focus revient à l'ouvreur s'il était dans l'écran de la feuille (feuille, voile, écran lui-même
@@ -197,7 +200,7 @@
     if (sh) { loopTab(e, sh); return; }
     if (e.key !== 'Escape') return;
     /* fiche de notes ouverte : le lecteur la ferme d'abord (core.js) ; la feuille de l'écran attend l'Échap suivant */
-    if (!host || notesOn || !$('.ec-sheet.on, .ec-lb.on', host)) return;
+    if (!host || notesOn || !$('.ec-sheet.on, .ec-lb.on, .ec-paid.on', host)) return;
     e.stopPropagation();
     e.preventDefault();
     dismiss(host);
@@ -655,11 +658,14 @@
       sub: 'Vous réglez à l\'atelier, à la remise des clés',
       note: 'Rien à régler maintenant. Vous payez à l\'atelier, à la remise des clés.' })
   };
-  /* Une fois le paiement reçu, ce qu'en disent le PV de l'écran 6 et la ligne « Facture » du dossier.
-     « Sur place » n'y est pas : rien n'est réglé avant l'accueil */
-  var FULL = { pv: 'Réglé en ligne' + NB + ': ' + TOTAL, doc: TOTAL + ' TTC', chip: 'Réglée' };
+  /* Une fois le paiement reçu, ce qu'en disent la carte du paiement (due : titre, montant, phrase), le PV de l'écran 6 et la ligne
+     « Facture » du dossier. « Sur place » n'y est pas : rien n'est réglé avant l'accueil */
+  var FULL = { due: ['Réglé en ligne', TOTAL, 'Tout est réglé' + NB + ': votre 911 vous attend.'],
+    pv: 'Réglé en ligne' + NB + ': ' + TOTAL, doc: TOTAL + ' TTC', chip: 'Réglée' };
   var SETTLED = { mobile: FULL, carte: FULL,
-    x3: { pv: '1re échéance sur 3 réglée' + NB + ': 717,00' + NB + '€', doc: '1re échéance réglée' + NB + ': 717,00' + NB + '€', chip: '1 sur 3' } };
+    x3: { due: ['Reste à payer', '1' + NNB + '434,00' + NB + '€', '1re échéance réglée' + NB + ': 717,00' + NB + '€.'],
+      pv: '1re échéance sur 3 réglée' + NB + ': 717,00' + NB + '€', doc: '1re échéance réglée' + NB + ': 717,00' + NB + '€', chip: '1 sur 3' } };
+  var due = $$('.ec-pay-head .ec-k, .ec-pay-total, .ec-pay-lead', scr(5)), DUE0 = due.map(function (n) { return n.textContent; });
   /* st5.mode reste « atelier » : la restitution se fait toujours à l'atelier, en personne */
   var st5 = { mode: 'atelier', day: 'mar', slot: null, method: 'mobile', busy: false };
   /* Le créneau retenu suit le dossier (MO.state.client.retour = { day, h }). Les écrans 6 et 7 en tirent leur jour et leur heure :
@@ -686,7 +692,10 @@
     tail('pv', 'Signé · ' + hm(keys[0], keys[1]));
     tail('recup', 'Récupérée ' + d);
   }
-  function payLabel() { return st5.method === 'place' ? 'Confirmer ma venue à ' + st5.slot.textContent : PAY[st5.method].label; }
+  function payLabel() {
+    if (book.reglement) return 'Continuer';
+    return st5.method === 'place' ? 'Confirmer ma venue à ' + st5.slot.textContent : PAY[st5.method].label;
+  }
 
   function apply5() {
     pick(days, $('button[data-day="' + st5.day + '"]', days));
@@ -697,13 +706,22 @@
       b.setAttribute('aria-pressed', String(b === st5.slot));
     });
     sooner.hidden = st5.day !== 'mar';
+    /* le voile refermé, l'écran dit ce qui est réglé et son bouton mène à la suite */
+    due.forEach(function (n, i) { n.textContent = book.reglement in SETTLED ? SETTLED[book.reglement].due[i] : DUE0[i]; });
+    payBtn.classList.toggle('is-done', !!book.reglement);
     payL.textContent = payLabel();
-    payI.setAttribute('href', '#' + PAY[st5.method].btn);
+    payI.setAttribute('href', '#' + (book.reglement ? 'i-arrow-r' : PAY[st5.method].btn));
     payNote.textContent = PAY[st5.method].note;
     /* « À partir de 17 h 30 » ne se lit pas sous un créneau du mercredi */
     tail('prete', st5.day === 'mer' ? 'Prête comme annoncé, elle vous attend mercredi.' : READY0);
     book.retour = { day: st5.day, h: st5.slot.getAttribute('data-h') };
     paintSlot();
+  }
+  /* un choix changé après coup : un autre moyen est à régler, une autre heure « Sur place » à confirmer. Un paiement reçu vaut
+     pour toutes les heures */
+  function choose5() {
+    if (st5.method !== book.reglement || st5.method === 'place') delete book.reglement;
+    apply5();
   }
   on(days, 'click', function (e) {
     var b = e.target.closest('button[data-day]');
@@ -711,20 +729,21 @@
     if (!b || b.getAttribute('data-day') === st5.day) return;
     st5.day = b.getAttribute('data-day');
     st5.slot = $('.ec-slot[data-day="' + st5.day + '"]', slots);
-    apply5();
+    choose5();
   });
   on(slots, 'click', function (e) {
     var b = e.target.closest('.ec-slot');
-    if (b) { st5.slot = b; apply5(); }
+    if (b) { st5.slot = b; choose5(); }
   });
   /* la 911 est prête à 13 h 05 : qui veut venir plus tôt le demande, une voiture finie n'attend pas dans la cour */
   on(sooner, 'click', function () { MO.toast(icon('i-send') + 'C\'est noté. Sarah' + NB + 'D. vous propose une heure.'); });
   on(methods, 'click', function (e) {
     var b = e.target.closest('button[data-method]');
-    if (b) { st5.method = b.getAttribute('data-method'); apply5(); }
+    if (b) { st5.method = b.getAttribute('data-method'); choose5(); }
   });
   on(payBtn, 'click', function () {
     if (st5.busy) return;
+    if (book.reglement) { MO.go('next'); return; }
     st5.busy = true;
     payBtn.classList.add('is-busy');
     payL.textContent = PAY[st5.method].busy;
@@ -738,11 +757,12 @@
       $('#ec-paid-when').textContent = DAY[st5.day] + ' à ' + st5.slot.textContent;
       book.reglement = st5.method;
       paid.classList.add('on');
+      MO.cover(byBack);
       paid.scrollTop = 0;
       /* le focus passe sur « Continuer », au-dessus du voile, sans le faire défiler : la coche et le titre restent en haut */
       $('[data-go="next"]', paid).focus({ preventScroll: true });
       payBtn.classList.remove('is-busy');
-      payL.textContent = payLabel();
+      apply5();
       st5.busy = false;
     }, PAY[st5.method].wait);
   });
@@ -1076,10 +1096,10 @@
     if (e.detail === 0) cv.focus({ preventScroll: true });
   });
   /* on signe en sachant où en est le règlement ; écran 5 sauté ou « Sur place » : tout se règle à l'accueil (texte de la page) */
-  var pvPay = $('#ec-pv-pay'), DUE0 = pvPay.textContent;
+  var pvPay = $('#ec-pv-pay'), PVPAY0 = pvPay.textContent;
   MO.onEnter(P, 6, function () {
     var p = SETTLED[book.reglement];
-    pvPay.textContent = p ? p.pv : DUE0;
+    pvPay.textContent = p ? p.pv : PVPAY0;
     pvPay.classList.toggle('is-ok', !!p);
     delete book.pv;
     baStop();
