@@ -193,6 +193,7 @@
     const was = document.activeElement;
     // lu avant leave() : un crochet de départ peut retirer ce bouton du document (notification, tiroir refermé)
     const wasIn = !!(was && was.closest && was.closest('.screen, .home'));
+    const eve = cur.view === 'player' ? dayOf(cur.product, cur.step) : ''; // le jour de l'écran que l'on quitte
     leave();
     $$('.toast').forEach((n) => n.remove()); // un message parle de l'écran d'où il part : il ne suit pas sur le suivant
     closeSheet();
@@ -221,7 +222,7 @@
     el.classList.add('is-active');
     hush();
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
-    paint(el);
+    paint(el, eve);
     // l'heure du téléphone suit l'écran (data-clock), sinon celle écrite dans le cadre
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
@@ -296,11 +297,11 @@
     return d.replace(/ (?=\S+$)/, '\u00A0'); // « 15 décembre » ne se coupe pas
   }
 
-  function paint(el) {
+  function paint(el, eve) {
     const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
     const d = el.dataset;
-    // le jour ressort quand il n'est plus celui de l'écran d'avant, dans l'ordre de la démonstration : le saut se lit
-    const day = dayOf(cur.product, cur.step), eve = cur.step > 1 ? dayOf(cur.product, cur.step - 1) : idx ? dayOf(ORDER[idx - 1], screens(ORDER[idx - 1]).length) : '';
+    // le jour ressort quand il n'est plus celui de l'écran que l'on vient de quitter, d'où que l'on vienne : le saut se lit
+    const day = dayOf(cur.product, cur.step);
     $$('.note-day').forEach((e) => {
       if (e.textContent !== day) e.textContent = day; // le même jour n'est pas annoncé deux fois
       e.classList.toggle('is-new', !!eve && day !== eve);
