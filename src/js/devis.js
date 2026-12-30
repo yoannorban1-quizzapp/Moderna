@@ -55,21 +55,6 @@
   if (app && window.MutationObserver) {
     new MutationObserver(() => { fromHome = app.dataset.view === 'home'; }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
   }
-  /* Double appui : téléphone couché, le bouton principal reste au même endroit d'un écran à l'autre, et le second appui avançait
-     encore (de l'écran 1 au schéma des dégâts, sans passer par la plaque ; de « Confirmer ma demande » à l'Espace Client, sans voir
-     le dossier créé). Un appui du doigt ou de la souris dans la demi-seconde qui suit un changement d'écran ne compte donc pas,
-     sur l'écran du produit suivant non plus. L'heure est celle de l'appui (timeStamp), pas celle de son traitement, qu'un téléphone
-     lent retarde. Restent libres le clavier (detail à 0), la flèche « retour » et les commandes du lecteur, hors de l'écran :
-     là, deux appuis font bien deux écrans */
-  let calm = 0;
-  const hush = () => { calm = performance.now() + 500; };
-  MO.onEnter('devis', '*', hush);
-  MO.onLeave('devis', '*', hush);
-  if (app) app.addEventListener('click', (e) => {
-    if (e.detail === 0 || e.timeStamp > calm || !e.target.closest('.screen') || e.target.closest('.back')) return;
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
   const digits = (v) => v.replace(/\D/g, '').length;
   /* amène un élément au-dessus du fondu bas de son écran : seul le corps défile, le bouton principal ne bouge pas.
      Dans le lecteur le téléphone est réduit : les mesures sont à l'échelle k, le défilement ne l'est pas */
@@ -138,7 +123,7 @@
       accept(err, [nom, tel]);
       if (!nom.value.trim()) return no(nom, 'Indiquez votre nom, pour que l\'atelier sache qui attendre.');
       if (digits(tel.value) < 10) return no(tel, 'Indiquez un numéro de mobile complet' + NB + ': l\'atelier vous confirme le rendez-vous par SMS.');
-      hush(); // sur l'ordinateur l'encart se réduit à la confirmation et la carte « Estimation sur photos » remonte sous le pointeur
+      MO.hush(); // sur l'ordinateur l'encart se réduit à la confirmation et la carte « Estimation sur photos » remonte sous le pointeur
       const b = slots.find((x) => x.classList.contains('on')) || slots[0];
       $('#dv-ppf-when', s1).textContent = b.dataset.when;
       $('#dv-ppf-num', s1).textContent = tel.value.trim().replace(/ /g, NB);
