@@ -9,6 +9,8 @@
      MO.fmt(n, décimales)                            nombre au format fr-FR
      MO.toast(html, ms)                              message éphémère dans l'écran actif, posé en bas de ce que l'on voit, au-dessus
                                                      de la barre et de l'action principale ; il ne prend pas les appuis
+     MO.hush()                                       une demi-seconde sans appui dans l'appareil : à appeler quand une carte vient se
+                                                     placer sous le doigt sans changer d'écran (la navigation le fait d'elle-même)
      MO.$ / MO.$$                                    sélecteurs
 
    Attributs déclaratifs dans un écran
@@ -172,6 +174,19 @@
     if (f) f.focus({ preventScroll: true });
   }
 
+  /* double appui : le second tombe sur l'écran suivant, où un bouton occupe souvent la même place, et ferait sauter un écran que
+     personne n'a vu. Dans l'appareil, un appui au doigt ou à la souris reçu dans la demi-seconde qui suit l'arrivée ne compte pas
+     (à l'heure de l'appui, pas à celle de son traitement, qu'un téléphone lent retarde). Restent libres le clavier, la flèche
+     « retour » d'un écran et le dock : là, deux appuis font bien deux écrans. MO.hush() : même garde après un changement sans
+     navigation, quand une carte vient se placer sous le doigt */
+  let calm = -1;
+  const hush = () => { calm = performance.now() + 500; };
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted || !e.detail || e.timeStamp > calm || !e.target.closest || !e.target.closest('.device') || e.target.closest('.back')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+
   function show(product, step) {
     const was = document.activeElement;
     // lu avant leave() : un crochet de départ peut retirer ce bouton du document (notification, tiroir refermé)
@@ -201,6 +216,7 @@
     const el = list[step - 1];
     void el.offsetWidth; // relance les animations d'entrée
     el.classList.add('is-active');
+    hush();
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
     paint(el);
     // l'heure du téléphone suit l'écran (data-clock), sinon celle écrite dans le cadre
@@ -419,14 +435,15 @@
 
   /* ---------- typographie française : espaces insécables posées à l'affichage ----------
      (devant : ; ! ? », après «, entre un nombre et son unité, dans les milliers) pour qu'aucune
-     ponctuation ni unité ne se retrouve seule en début de ligne, y compris dans le contenu créé par script. */
+     ponctuation ni unité ne se retrouve seule en début de ligne, y compris dans le contenu créé par script.
+     « e-mail » ne se coupe pas non plus à son trait d'union (U+2060, un joint sans largeur). */
   function typo(root) {
     if (!root) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
       const t = n.nodeValue;
-      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]|\u202F/.test(t)) continue;
+      if (t.length < 3 || !/ [:;!?»]|« |\d [\d€%hjkmc]|\u202F|e-mail/i.test(t)) continue;
       const p = n.parentNode && n.parentNode.nodeName;
       if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
       const r = t
@@ -435,7 +452,8 @@
         .replace(/« /g, '«\u00A0')
         .replace(/(\d) (\d{3})(?!\d)/g, '$1\u00A0$2')
         .replace(/(\d) (€|%|h|min|j|km|ch)(?![A-Za-zÀ-ÿ])/g, '$1\u00A0$2')
-        .replace(/(\d\u00A0h) (\d)/g, '$1\u00A0$2');
+        .replace(/(\d\u00A0h) (\d)/g, '$1\u00A0$2')
+        .replace(/(e)-(mail)/gi, '$1-\u2060$2');
       if (r !== t) n.nodeValue = r;
     }
   }
@@ -473,13 +491,17 @@
   const GAP = 8;
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
-  /* ce qui doit rester visible sous un élément posé sur l'écran. bar : la barre du bas du téléphone (boutons, onglets de l'Espace Client) ;
+  /* barre du bas : celle d'un téléphone, ou ce qu'un écran de l'Atelier garde collé au bas de la zone (les états d'atelier-2, l'étape
+     en cours d'atelier-4). Un panneau collé à côté de la fiche, moins large que la moitié de la zone, n'en est pas une */
+  const BARS = '.m-cta,.tabbar,.at-flow,.at-now';
+  const isBar = (n, z) => seen(n) && (n.matches('.m-cta,.tabbar') || (getComputedStyle(n).position === 'sticky' && n.offsetWidth > z.width / 2 && Math.abs(n.getBoundingClientRect().bottom - z.bottom) < 90));
+  /* ce qui doit rester visible sous un élément posé sur l'écran. bar : cette barre ;
      full : les boutons pleins que l'on voit quand cette barre n'en porte pas, ou tous les boutons du panneau ouvert. La fiche ne
      compte que ceux que l'on voit presque entiers ; un message, tous (any) : il laisserait dépasser un bout de bouton */
   function actions(z, panel, any) {
     const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent):not(:disabled):not([aria-disabled="true"])';
     const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
-    const n = s && $$('.m-cta,.tabbar', s).find(seen);
+    const n = s && $$(BARS, s).find((e) => isBar(e, z));
     return {
       bar: n ? [box(n, n.matches('.m-cta') && $$('*', n).find(seen))] : [],
       full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (any ? 2 : (r.bottom - r.top) * 0.6)),
@@ -779,12 +801,17 @@
       if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', settle);
     }
     // mode lecture : si la zone d'affichage change de boîte sans que la fenêtre change de taille, ses mesures suivent
-    if (window.ResizeObserver) new ResizeObserver(() => { if (player.classList.contains('is-read')) measure(); }).observe(viewport);
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => { if (player.classList.contains('is-read')) measure(); }).observe(viewport);
+      // appareil tourné, barre du navigateur repliée : le fondu du bas se recalcule quand le téléphone a pris sa nouvelle taille
+      const bodies = new ResizeObserver((l) => l.forEach((e) => cut(e.target)));
+      $$('.screen .m-body').forEach((n) => bodies.observe(n));
+    }
   }
 
   window.MO = {
     go: go, onEnter: onEnter, onLeave: onLeave, later: later, every: every,
-    count: count, fmt: fmt, toast: toast, $: $, $$: $$, boot: boot, state: {},
+    count: count, fmt: fmt, toast: toast, hush: hush, $: $, $$: $$, boot: boot, state: {},
     get current() { return { view: cur.view, product: cur.product, step: cur.step }; },
   };
 })();

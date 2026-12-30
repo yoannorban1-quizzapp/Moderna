@@ -16,7 +16,7 @@
      6. #viewport porte --view-x, --view-y, --view-w, --view-h (px) : la boîte visible, pour ce qui flotte.
      7. L'appareil, la planche et l'écran actif prennent la hauteur du contenu, au moins celle de la zone.
      8. La zone repart du haut à chaque écran et quand le mode change.
-     9. Le message éphémère (.toast) est fixé en haut de la zone par le lecteur.
+     9. Le message éphémère (.toast) se pose au bas de la zone, au-dessus de l'action principale (core.js, seatToast).
     10. Hors du mode lecture rien ne change : aux tailles de bureau, l'écran est identique au pixel.
 
    LA RÈGLE : tout sélecteur de ces feuilles commence par .player.is-read (ou .player.is-read[data-read="…"]),
@@ -212,7 +212,7 @@
 .player.is-read .ck-incl li{align-items:flex-start}
 .player.is-read .ck-incl .i{flex:none;margin-top:2px}
 
-/* Notification (écran 1) : à la place du message éphémère, en haut de la zone, sur le choix de la vue, à sa hauteur
+/* Notification (écran 1) : en haut de la zone, sur le choix de la vue, à sa hauteur
    exacte (toute la rangée sur téléphone, à droite au-delà ; réglée dans cockpit.lecture-1.css). Les deux ne s'affichent jamais ensemble (cockpit.js). Version courte, comme en compact :
    le prix et l'heure sont dans la première ligne du fil « En direct ». */
 .player.is-read .ck-notif-host{position:fixed;left:calc(var(--view-x) + var(--ck-g));right:auto;top:calc(var(--view-y) + var(--ck-g) - 4px);width:calc(var(--view-w) - 2*var(--ck-g));display:flex;justify-content:flex-end;pointer-events:none}

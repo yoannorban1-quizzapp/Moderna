@@ -81,9 +81,6 @@
 
 /* mouvement réduit : base.css garde à toutes les propriétés une transition d'une milliseconde, et Chromium en laisse parfois la première
    image à l'écran (la pastille « En cours » bleue, son icône encore orange). Sur cet écran, les états changent d'un coup */
-@media (prefers-reduced-motion:reduce){
-  .player.is-read .screen[data-product="atelier"][data-step="4"] *{transition:none!important}
-}
 
 /* ---------- debout : posée au bas de la zone, bord à bord, opaque (--solid : la fiche passe dessous) ---------- */
 .player.is-read .viewport:has(.screen[data-product="atelier"][data-step="4"].is-active){-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}

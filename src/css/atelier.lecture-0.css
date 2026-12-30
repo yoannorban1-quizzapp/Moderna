@@ -11,7 +11,7 @@
      5. ni zoom ni transform : l'appareil, la planche et l'écran actif coulent, à la largeur de la zone ;
      6. un seul défilement, vertical, dans #viewport, remis en haut à chaque écran ; jamais de défilement horizontal ;
      7. overflow:clip sur l'appareil et la planche : ce qui dépasse en largeur est coupé, donc rien ne doit dépasser ;
-     8. le message éphémère (MO.toast) est fixé en haut de la zone par base.css ;
+     8. le message éphémère (MO.toast) se pose au bas de la zone, au-dessus de l'action principale (core.js, seatToast) ;
      9. un panneau flottant est en position:fixed, calé sur --view-* : aucun ancêtre ne porte transform, filter,
         backdrop-filter, contain, will-change ni container-type (voir « Ce qui flotte ») ;
     10. hors du mode lecture rien ne change : aux tailles figées, la maquette est identique au pixel.

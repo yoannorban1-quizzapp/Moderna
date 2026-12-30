@@ -16,7 +16,7 @@ Le logo, les polices et quatre photos reprennent la charte du site public de Mod
 L'Atelier, écran par écran :
 
 1. L'écran de l'entrée : chaque voiture, son état et son attente, pour que l'équipe ait l'information quand le dirigeant n'est pas là. Les états sont un exemple, à remplacer par ceux de l'outil en place.
-2. Une plaque, et la voiture est reconnue : l'arrivée est notée ; la réservation serait retrouvée si l'outil en place l'exporte.
+2. Une plaque, et la voiture est reconnue : l'arrivée est notée ; la réservation serait retrouvée si l'outil en place le permet.
 3. Le code du compagnon, pas la cabine : chacun tape son code sur la tablette du poste, ses étapes le suivent d'un poste à l'autre.
 4. Les étapes de la fiche, une à une : un exemple de fiche d'étapes, cochée au fil du travail ; les vraies viendraient de l'outil en place.
 5. L'attente et la durée réelle, sans rien saisir : mesurées, face à la durée de la fiche d'étapes ou, à défaut, à celle du catalogue.
@@ -37,7 +37,7 @@ Ce que le rendez-vous a changé :
 
 Chaque écran dit où en est son hypothèse. La section de l'écran porte :
 
-- `data-verdict` : `confirmee` (le dirigeant l'a dit ou montré), `revue` (réécrite après le rendez-vous) ou `a-valider` (proposition ou point ouvert). Le lecteur affiche la pastille « Confirmée en rendez-vous », « Revue après le rendez-vous » ou « À valider avec vous » à côté de « Hypothèse de goulot », dans les notes comme dans la fiche du dock ;
+- `data-verdict` : `confirmee` (le dirigeant l'a dit ou montré), `revue` (réécrite après le rendez-vous) ou `a-valider` (proposition ou point ouvert). Le lecteur affiche la pastille « Confirmée en rendez-vous », « Revue après le rendez-vous » ou « À valider avec vous » à côté de « Hypothèse de goulot », dans les notes comme dans la fiche du dock ; quand les notes sont dans la fiche, la barre du bas la montre aussi, sans ouvrir ;
 - `data-verdict-note` : ce que le rendez-vous a appris, en une phrase de 160 caractères au plus, affichée en petit sous l'hypothèse.
 
 Sans `data-verdict`, rien ne s'affiche.
@@ -48,6 +48,7 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
 
 - Un clic sur la voiture de l'accueil lance la démonstration ; un clic sur une carte ouvre son produit
 - Flèches gauche / droite : écran précédent / suivant
+- Flèches haut / bas, Espace et Maj + Espace : font défiler le Cockpit et l'Atelier quand leur page dépasse la fenêtre
 - Touches 1 à 4 : aller à un produit (1 Devis Express, 2 Cockpit, 3 Atelier, 4 Espace Client)
 - Échap ou Début : retour à l'accueil. Dans un groupe de choix ou d'onglets atteint au clavier, les flèches, Début et Fin déplacent la sélection ; dans une fenêtre ouverte, Échap la referme et Début ne quitte pas l'écran
 - Le lecteur s'adapte à la taille de la fenêtre, pas à l'appareil :
@@ -55,7 +56,8 @@ Ouvrir `index.html` dans un navigateur. Le fichier est autonome : il fonctionne 
   - sous 900 px de large ou 700 px de haut (pliable déplié, tablette en portrait, fenêtre basse) : l'écran sans cadre. Devis Express et l'Espace Client sont à taille réelle (390 px de large, 440 px dès 760 px de fenêtre), notes à côté. Le Cockpit (fenêtre de 943 px de large au plus) et l'Atelier (1 047 px au plus) sont en mode lecture, notes dans la fiche de la barre du bas ; dans une fenêtre basse plus large, ils sont ramenés à la largeur, de 10 % au plus ;
   - au-delà (ordinateur, tablette en paysage) : l'appareil dans son cadre et les notes autour, si le cadre tient sans être réduit de plus de 20 % (dès 794 px de haut pour le téléphone, 861 px pour le Cockpit et 887 px pour l'Atelier) ; sinon l'écran sans cadre : le téléphone réduit de 15 % au plus, le Cockpit et l'Atelier à la largeur disponible (taille réelle au plus), qui défilent s'ils dépassent la hauteur, le bas fondu tant qu'il reste à lire
 - Sur un portable en fenêtre (1440 × 790, 1366 × 768…), le Cockpit et l'Atelier s'affichent donc sans cadre ; le bouton plein écran, en haut à droite, rend les cadres à partir de 1440 × 900
-- Sur téléphone ou pliable : le bouton en haut à droite de l'accueil passe en plein écran, et le geste « retour » revient à l'écran précédent sans quitter la maquette
+- Sur téléphone ou pliable : le plein écran se demande depuis l'accueil, puis depuis la barre du bas (dans la fiche des notes sur un téléphone), si le navigateur sait le faire ; le geste « retour » revient à l'écran précédent sans quitter la maquette
+- Un appui à côté de la fiche des notes la ferme, sans rien déclencher dessous ; sa poignée se tire vers le bas
 
 ## Parti pris graphique
 
@@ -82,7 +84,7 @@ node tools/regress.cjs cmp               # après : ce qui a bougé, élément p
 - `tools/ambiance.cjs` : refabrique les fonds d'ambiance (`src/img/amb-*.jpg`) à partir de la photo du tunnel de lumière.
 - `src/screens/*.html`, `src/css/*.css`, `src/js/*.js` : un trio de fichiers par produit (devis, cockpit, atelier, client).
 - `src/css/cockpit.lecture-0.css` à `cockpit.lecture-7.css`, et de même pour l'Atelier : le mode lecture, 0 pour l'habillage commun, 1 à 7 pour chaque écran. L'assemblage ajoute toute feuille `src/css/<produit>.<suite>.css` après celle du produit, dans l'ordre des noms.
-- `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`).
+- `src/js/core.js` : navigation et utilitaires partagés ; son en-tête liste l'API `MO` et les attributs lus sur chaque écran (`data-title`, `data-goulot`, `data-effet`, `data-verdict`, `data-verdict-note`, `data-clock`, `data-day`).
 - `src/icons.svg` : icônes, logo et voitures. `src/fonts/`, `src/img/` : polices et photos, embarquées dans `index.html` à l'assemblage.
 
 ## Crédits

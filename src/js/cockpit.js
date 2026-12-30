@@ -307,7 +307,7 @@
   };
   const roleOf = () => (ck().role === 'garage' ? 'garage' : 'direction');
   /* Notification « Nouveau devis web » de l'écran 1, posée par le bloc « Aujourd'hui » :
-     un seul message en haut de l'écran, le message qui arrive la remplace. */
+     un seul message à la fois, celui qui arrive la remplace. */
   let dropNotif = () => {};
   function applyRole() {
     const r = roleOf();
@@ -511,7 +511,7 @@
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
-        dropNotif();   // un seul message en haut de l'écran : le retour de la décision remplace la notification
+        dropNotif();   // un seul message à la fois : le retour de la décision remplace la notification
         if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); return; }
         const d = DONE[act], had = document.activeElement === b;
         set(WRITE[act]);
@@ -1088,7 +1088,7 @@
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
         '<div class="ck-dr-id ck-dr-id--wrap"><span class="plate plate--s"><span>GH-482-KD</span></span>' +
-        '<span><span>' + t(C.name) + '</span><span><i> · </i>' + t('2021 · Craie M9A') + '</span></span></div>' +
+        '<span><span>' + t(C.name) + '</span><span><i> · </i>' + t('2022 · Craie M9A') + '</span></span></div>' +
         (C.reach.length ? '<p class="ck-dr-tel">' + ico('phone') + C.reach.map((x) => '<span>' + t(x) + '</span>').join('') + '</p>' : '') +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
         '<svg class="car" viewBox="0 0 400 128" style="margin:2px 0 -4px" aria-hidden="true"><use href="#car-side"/></svg>' +

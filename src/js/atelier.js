@@ -666,9 +666,8 @@
       const first = $('#at-pad [data-k="1"]', el);
       if (first) { first.focus({ preventScroll: true }); if (first.matches(':focus-visible')) reveal(first, 8); }   // au clavier, la touche revient dans la vue
       MO.toast(t('Tablette verrouillée : le compagnon suivant tape son code.'), 2600);
-      /* mode lecture : le pavé est plus haut dans la page que le bouton que l'on vient de toucher ; il revient dans la vue, sous le message */
-      const toast3 = readVp() && $('.device.is-on .toast');
-      if (toast3) reveal($('.at-lock', el), 12 + toast3.offsetHeight + 8);
+      /* mode lecture : le pavé est plus haut dans la page que le bouton que l'on vient de toucher ; il revient dans la vue */
+      if (readVp()) reveal($('.at-lock', el), 8);
     });
     MO.onEnter(P, 3, () => {
       lock3(el);
@@ -985,15 +984,11 @@
         card.setAttribute('aria-label', 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
-        /* lecteur compact : la carte terminée, qui a le focus, se lit en entier ; son haut reste sous le message,
-           qui se pose en haut de la partie visible (d'où l'appel avant MO.toast) */
-        reveal(card, 64);
+        /* lecteur compact et mode lecture : la carte terminée, qui a le focus, revient en haut de la partie visible et se lit
+           en entier (le message, lui, se pose en bas) */
+        reveal(card, 8);
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
         MO.toast(t('Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.'), 3600);
-        /* mode lecture : le message, fixé en haut de la zone, prend deux ou trois lignes sur un téléphone ; le haut de la carte
-           se cale sous sa hauteur réelle (12 px au-dessus de lui, 8 px dessous) */
-        const toast5 = readVp() && $('.device.is-on .toast');
-        if (toast5) reveal(card, 12 + toast5.offsetHeight + 8);
       }
     });
     MO.onEnter(P, 5, () => {

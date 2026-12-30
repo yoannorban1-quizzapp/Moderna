@@ -11,7 +11,7 @@
               mention quand la carte est étroite ; la fenêtre du motif reste dans la zone.
    Reste      la colonne des libellés (116 px en s et m) fait passer les valeurs sur trois lignes à 600 px ; en l large
               (plus de 880 px), revenir aux références à droite des cartes ? ; après la fin forcée, la carte terminée
-              revient sous le message (atelier.js, reveal) : à vérifier à chaque largeur ; le premier regard à 829×560.
+              revient en haut de la zone (atelier.js, reveal) : à vérifier à chaque largeur ; le premier regard à 829×560.
    ============================================================================= */
 .player.is-read .at-track{flex:none;grid-template-columns:minmax(0,1fr)}
 .player.is-read .at-track-l{grid-template-rows:none}

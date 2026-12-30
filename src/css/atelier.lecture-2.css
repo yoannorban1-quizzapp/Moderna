@@ -245,7 +245,7 @@
   .player.is-read .at-flow span{font-size:12px}
 }
 @media (max-width:339px){.player.is-read .at-head:has(+.at-arr) .at-title{font-size:21px} .player.is-read .at-pl-state{font-size:13.5px}}
-/* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture, et le message en haut de la zone */
+/* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture */
 @media (max-height:479px){
   .player.is-read .artboard:has(.screen.is-active .at-arr)>.toast[style*="bottom"]{top:calc(var(--view-y,0px) + 12px);bottom:auto!important}
   .player.is-read[data-read] .at-main:has(>.at-arr){--gap:9px;--py:9px;--cta:48px;padding-block:8px 14px;grid-template-rows:none;
