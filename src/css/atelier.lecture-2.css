@@ -36,7 +36,7 @@
 /* pliable couché : la plaque et la voiture, puis deux bandes pleine largeur */
 @media (min-width:798px){
   .player.is-read[data-read="l"] .at-main:has(>.at-arr){
-    --air:clamp(0px,calc((var(--view-h) - 536px)/13),14px);--gap:calc(9px + var(--air)/2);--py:calc(9px + var(--air));--act:60px;--cta:48px;--cta-w:264px;--flow-b:8px;--lab:230px;--pl-w:calc(50cqi - 6px);--ph-h:calc(44px + var(--air)*3);
+    --air:clamp(0px,calc((var(--view-h) - 536px)/13),14px);--gap:calc(9px + var(--air)/2);--py:calc(9px + var(--air));--act:60px;--cta:48px;--cta-w:264px;--flow-b:8px;--lab:232px;--pl-w:calc(50cqi - 6px);--ph-h:calc(44px + var(--air)*3);
     padding-top:calc(8px + var(--air));
     grid-template:"tete tete" auto "plaque veh" auto "resa resa" auto "photos photos" minmax(max-content,1fr) "edl edl" auto "note note" auto "pied pied" 10px "barre barre" var(--act) / minmax(0,1fr) minmax(0,1fr)}
 }
@@ -83,9 +83,9 @@
 .player.is-read .at-veh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-content:space-between;margin-top:var(--gap);padding:calc(var(--py) + 2px) var(--at-pad) calc(var(--py) - 2px)}
 .player.is-read .at-veh-h{grid-area:1 / 1 / 2 / 3;gap:11px}
 .player.is-read .at-veh-h b{font-size:28px;line-height:1.12}
-.player.is-read .at-veh-h div>span{display:block;line-height:1.3;text-wrap:balance}
+.player.is-read .at-veh-h div>span{display:block;font-size:13.5px;line-height:1.3;text-wrap:balance}
 .player.is-read .at-dl{display:contents}
-.player.is-read .at-dl>div{display:flex;flex-direction:column;gap:0;font-size:15px;line-height:1.25}
+.player.is-read .at-dl>div{display:flex;flex-direction:column;gap:0;font-size:14.5px;line-height:1.25}
 .player.is-read .at-dl dt{font-size:13px}
 .player.is-read .at-dl dd{text-wrap:balance}
 .player.is-read .at-dl>div:nth-child(1){grid-area:1 / 3;align-self:end}
@@ -100,7 +100,7 @@
 .player.is-read .at-resa-h{flex-direction:column;gap:2px}
 .player.is-read .at-resa-h .eyebrow{line-height:17px}
 .player.is-read .at-resa-who{font-size:15px;line-height:20px;font-weight:500;color:var(--text)}
-.player.is-read .at-resa-g{flex:1;gap:8px 16px;align-content:space-evenly}
+.player.is-read .at-resa-g{flex:1;gap:8px 14px;align-content:space-evenly}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-resa-g{grid-template-columns:auto minmax(0,1fr)}
 .player.is-read .at-resa-g>div{gap:0;padding:0;border-radius:0;background:none}
 .player.is-read .at-resa-g span{line-height:17px}
@@ -109,7 +109,7 @@
 /* les pieds des deux cartes */
 .player.is-read .at-head:has(+.at-arr)>.at-head-r{position:relative;z-index:1;align-items:flex-start;padding:9px calc(var(--at-pad) + 1px) 13px;border-top:1px solid var(--line)}
 .player.is-read .at-head:has(+.at-arr)>.at-head-r>.at-tag{align-items:flex-start;min-height:0;padding:0;border:0;background:none;text-wrap:balance}
-.player.is-read .at-why{margin:var(--gap) 3px 0;padding:0;background:none;font-size:13.5px;text-wrap:balance}
+.player.is-read .at-why{margin:var(--gap) 3px 0;padding:0;background:none;font-size:13px;text-wrap:balance}
 
 /* ---------- Le temps de la recherche : les champs attendent, puis se remplissent ---------- */
 .player.is-read :is(.at-veh,.at-resa,.at-edl).is-off{opacity:1;transform:none}
@@ -134,8 +134,8 @@
 /* la rayure : un point orange sur le cliché, le même sur la phrase qui la décrit */
 .player.is-read .at-ph-x{display:none}
 .player.is-read .at-ph:has(.at-ph-x)::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--at-sur)}
-.player.is-read .at-edl{margin:0;padding:9px calc(var(--at-pad) + 1px) 13px;border-top:1px solid var(--line);font-size:13.5px;text-wrap:balance}
-.player.is-read .at-edl span{max-width:20.5em} /* deux lignes : la coupe tombe après « pare-chocs », jamais dedans */
+.player.is-read .at-edl{margin:0;padding:9px calc(var(--at-pad) + 1px) 13px;border-top:1px solid var(--line);font-size:13px;text-wrap:balance}
+.player.is-read .at-edl span{max-width:21.5em} /* deux lignes : la coupe tombe après « pare-chocs », jamais dedans */
 .player.is-read .at-edl .i{color:var(--at-sur)}
 /* téléphone debout : une planche-contact, quatre cadres et leur légende dessous */
 @media (min-height:480px){@container at (min-width:360px){
@@ -152,9 +152,9 @@
   .player.is-read .at-arr-l::before{grid-area:resa}
   .player.is-read[data-read="l"] .at-resa{flex-direction:row;align-items:center;gap:14px;padding-bottom:calc(var(--py) + 1px)}
   .player.is-read[data-read="l"] .at-resa-h{flex:0 0 var(--lab);gap:0}
-  .player.is-read[data-read="l"] .at-resa-who{font-size:14.5px}
+  .player.is-read[data-read="l"] .at-resa-who{font-size:14px}
   .player.is-read[data-read="l"] .at-resa-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-left:14px;border-left:1px solid var(--line)}
-  .player.is-read[data-read="l"] .at-resa-g b{font-size:15px}
+  .player.is-read[data-read="l"] .at-resa-g b{font-size:14.5px}
   .player.is-read[data-read="l"] .at-head:has(+.at-arr)>.at-head-r{grid-area:tete;place-self:end;width:184px;margin:0 122px calc(13px + var(--air)) 0;padding:0;border:0}
   .player.is-read[data-read="l"] .at-arr-r>.at-panel-h{flex-direction:column;align-self:stretch;align-items:flex-start;justify-content:center;gap:0;width:var(--lab);margin-block:calc(var(--gap) + var(--py) + 1px) calc(7px + var(--air))}
   .player.is-read[data-read="l"] .at-arr-r .at-count{line-height:20px}
@@ -164,7 +164,8 @@
   .player.is-read[data-read="l"] .at-edl{padding:0 calc(var(--at-pad) + 1px) calc(var(--py) + 1px);border-top:0}
   .player.is-read[data-read="l"] .at-edl span{max-width:none}
   @container at (max-width:775px){
-    .player.is-read[data-read="l"] .at-resa-g b{font-size:14.5px}
+    .player.is-read[data-read="l"] .at-resa-g b{font-size:14px}
+    .player.is-read[data-read="l"] .at-resa-g span{font-size:12.5px}
     .player.is-read[data-read="l"] .at-ph-e{padding:3px 5px;gap:0 5px}
   }
 }
@@ -173,11 +174,13 @@
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-veh{margin-top:var(--gap)}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-resa{padding-bottom:0}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-arr)>.at-head-r{align-items:center}
+  @container at (max-width:759px){.player.is-read .at-head:has(+.at-arr)>.at-head-r>.at-tag{font-size:12.5px}}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-resa-g{grid-template-columns:minmax(0,1fr);align-content:stretch;gap:0}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-resa-g>div{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line)}
   .player.is-read:is([data-read="m"],[data-read="l"]) :is(.at-pl-state,.at-resa-who){font-size:16px}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-resa-g b{font-size:17px}
-  .player.is-read:is([data-read="m"],[data-read="l"]) :is(.at-resa-g span,.at-ph-e>small,.at-edl,.at-why){font-size:14px}
+  .player.is-read:is([data-read="m"],[data-read="l"]) :is(.at-resa-g span,.at-ph-e>small,.at-why){font-size:14px}
+  .player.is-read:is([data-read="m"],[data-read="l"]) .at-edl{font-size:13.5px}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e>:is(.at-ph-t,.at-ph-x){font-size:13px}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center}
   .player.is-read:is([data-read="m"],[data-read="l"]) .at-ph-e>.i{width:24px;height:24px;margin-bottom:3px}
@@ -193,8 +196,8 @@
     .player.is-read[data-read="l"] .at-dl dd{line-height:26px}
   }
   @container at (min-width:760px){
-    .player.is-read[data-read="l"] .at-veh-h b{font-size:34px}
-    .player.is-read[data-read="l"] .at-veh-h div>span{font-size:15px}
+    .player.is-read[data-read="l"] .at-veh-h b{font-size:32px}
+    .player.is-read[data-read="l"] .at-veh-h div>span{font-size:14.5px}
     .player.is-read[data-read="l"] .at-dl dt{font-size:14px}
     .player.is-read[data-read="l"] .at-dl dd{font-size:16.5px}
     .player.is-read[data-read="l"] .at-dl>div:nth-child(1) dd{font-size:27px}
@@ -208,7 +211,7 @@
 .player.is-read .at-flow li:is(.is-on,:has(~.is-on))::before{background-size:100% 100%}
 .player.is-read .at-flow li:has(~.is-on){--c:var(--text-3)}
 .player.is-read .at-flow span{line-height:17px}
-.player.is-read .at-arr::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(var(--smoke),#141416 60%);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
+.player.is-read .at-arr::after{content:"";grid-row:tete-start / barre-end;grid-column:1 / -1;align-self:end;position:sticky;bottom:0;z-index:2;height:var(--act);margin:0 calc(var(--at-g)*-1);border-top:1px solid var(--line);background:linear-gradient(rgba(20,20,22,.94),#141416 60%);-webkit-backdrop-filter:var(--glass-bd);backdrop-filter:var(--glass-bd)}
 .player.is-read .screen[data-product="atelier"] #at-arrive{grid-row:tete-start / barre-end;grid-column:1 / -1;place-self:end;position:sticky;bottom:7px;z-index:3;width:var(--cta-w);min-height:var(--cta);margin-bottom:7px;padding-inline:12px}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-flow{margin-right:calc(var(--cta-w) + 18px)}
 .player.is-read:is([data-read="m"],[data-read="l"]) .screen[data-product="atelier"] #at-arrive{bottom:calc((var(--act) - var(--cta))/2);margin-bottom:calc((var(--act) - var(--cta))/2)}
@@ -227,15 +230,20 @@
   .player.is-read[data-read="s"] .at-main:has(>.at-arr){--act:66px}
   .player.is-read[data-read="s"] .at-flow{grid-area:etats;position:static;margin:calc(var(--gap) + 4px) 0 0}
 }
-/* téléphone étroit ; à 320 px l'état de la plaque prend deux lignes : leur place est gardée d'avance */
-@media (max-width:339px){.player.is-read .at-pl-state{min-height:2.7em}}
+/* téléphone étroit */
 @media (max-width:359px){
   .player.is-read .at-head:has(+.at-arr) .at-title{padding-right:104px;font-size:22px}
   .player.is-read .screen[data-product="atelier"] #at-pl-replay{padding:0 10px}
-  .player.is-read .at-dl>div{font-size:14px}
+  .player.is-read .at-veh-h b{font-size:26px}
+  .player.is-read .at-dl>div{font-size:13.5px}
   .player.is-read .at-flow{gap:0 8px}
   .player.is-read .at-flow b{font-size:12.5px}
   .player.is-read .at-flow span{font-size:12px}
+}
+/* à 320 px l'état de la plaque prend deux lignes : leur place est gardée d'avance */
+@media (max-width:339px){
+  .player.is-read .at-pl-state{min-height:2.7em}
+  .player.is-read .at-head:has(+.at-arr) .at-title{font-size:21px}
 }
 /* téléphone couché : rien ne colle ; la barre d'action passe juste sous la plaque et la voiture, et le message en haut de la zone */
 @media (max-height:479px){
@@ -271,7 +279,8 @@
 /* zone de 600 à 650 px : les quatre quarts, d'un cran plus serrés */
 @media (min-width:600px){
   @container at (max-width:619px){
-    .player.is-read .at-veh-h b{font-size:25px}
+    .player.is-read .at-veh-h b{font-size:24px}
+    .player.is-read .at-resa-who{font-size:14.5px}
     .player.is-read .at-resa-g b{font-size:15px}
     .player.is-read .at-ph-e{grid-template-columns:18px auto;gap:0 6px;padding:5px 8px}
     .player.is-read .at-ph-e>.i{width:18px;height:18px}
