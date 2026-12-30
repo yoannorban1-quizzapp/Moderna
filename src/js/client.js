@@ -1116,4 +1116,13 @@
     stars.classList.remove('is-call');
     setStars(0);
   });
+
+  /* Appareil tourné, barre du navigateur repliée : quand les mouvements sont réduits, core.js recalcule le fondu du bas avant que
+     le téléphone ait pris sa nouvelle taille. Un écran qui tient en entier garderait un bas estompé sans raison : on redemande le
+     calcul, par l'événement que core.js écoute déjà, dès que le corps d'un écran change de taille.
+     Posé en dernier, donc servi en dernier : la liste du Suivi s'est déjà remise à sa place (tlPlace). */
+  if (window.ResizeObserver) {
+    var cutSize = new ResizeObserver(function (l) { l.forEach(function (e) { e.target.dispatchEvent(new Event('scroll')); }); });
+    $$('.screen[data-product="' + P + '"] .m-body').forEach(function (n) { cutSize.observe(n); });
+  }
 })();
