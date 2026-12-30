@@ -9,7 +9,7 @@
                      un bouton : « Ouvrir », « Relancer » ou « Inviter »), puis les deux règles de relance (.ck-seq-foot)
      entonnoir       « Du contact au devis accepté » : quatre marches (.ck-fun)
      canaux          « Transformation par canal » : six barres, le repère de la moyenne (.ck-src-ref), la phrase de synthèse
-     dossier         #ck-drawer-4 : tiroir du devis reçu par le site web, calé sur la zone (cockpit.lecture-0.css)
+     dossier         #ck-drawer-4 : le devis reçu par le site web, ouvert par « Ouvrir »
 
    Ordre de lecture : tête, chiffres clés, devis ouverts (ce qui se décide), puis l'entonnoir et les canaux.
      s   les chiffres en relevé (libellé et précision à gauche, chiffre à droite), deux par deux dès 480 px ; un devis par
@@ -18,13 +18,15 @@
      l   comme m, les quatre chiffres sur une rangée.
 
    Partis pris
-     - Le premier devis et son bouton « Ouvrir » sont au premier regard partout, sauf sur téléphone couché. La place vient
-       de la tête (les pastilles, qui ne se touchent pas, deviennent le chapô du titre) et des chiffres (une bande, le
-       chiffre et sa précision côte à côte, au lieu de quatre tuiles).
+     - Le premier devis et son bouton « Ouvrir » sont au premier regard, téléphone couché compris (à 667 × 375, plus petit, sa
+       première ligne). La place vient de la tête (les pastilles, qui ne se touchent pas, deviennent le chapô du titre) et des
+       chiffres (une bande, le chiffre et sa précision côte à côte, au lieu de quatre tuiles).
      - Dans le tableau, les trois colonnes ont les mêmes deux lignes de base, et les montants se lisent sur leur dernier
        chiffre. Une pastille ne grandit pas la ligne qui la porte.
      - En m et l l'entonnoir devient un escalier de colonnes qui prend la hauteur de sa voisine : quatre étapes de gauche à
        droite, à côté d'un classement en barres.
+     - Le dossier n'est pas une colonne à droite comme les autres tiroirs : il se lit d'un seul regard, sans défiler, en double
+       page (m, l) ou en une page (s), à la hauteur de ce qu'il contient.
    ============================================================================= */
 .player.is-read .ck-sales{grid-template-columns:minmax(0,1fr)}
 /* les devis passent devant l'entonnoir, au clavier et au lecteur d'écran comme à l'œil */
@@ -79,6 +81,7 @@
 }
 
 /* ---------- Devis ouverts ---------- */
+.player.is-read .ck-quotes .ck-hs>span{text-wrap:balance}
 .player.is-read .ck-tbl-h,.player.is-read .ck-q{grid-template-columns:minmax(0,1fr) 100px 124px 108px;column-gap:14px}
 .player.is-read .ck-tbl-h{padding-bottom:7px;font-size:11.500px}
 .player.is-read .ck-q{padding:8px 0;font-size:13px}
@@ -118,18 +121,24 @@
 .player.is-read[data-read="s"] .ck-q .btn{grid-area:act;align-self:end;width:auto;min-width:108px;margin-top:-6px}
 @media (max-width:379px){
   .player.is-read[data-read="s"] .ck-quotes .ck-card-h{row-gap:2px;margin-bottom:8px}
-  .player.is-read[data-read="s"] .ck-q{padding:10px 0}
+  .player.is-read[data-read="s"] .ck-q{column-gap:5px;padding:10px 0}
   .player.is-read[data-read="s"] .ck-q.is-lead{padding:9px 7px}
+  .player.is-read[data-read="s"] .ck-q-a span{margin-left:3px}
   .player.is-read[data-read="s"] .ck-q-v b,.player.is-read[data-read="s"] .ck-q-a b{font-size:13.500px}
   .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{padding:0 7px;font-size:11px}
   .player.is-read[data-read="s"] .ck-q .btn{min-width:102px;padding:0 11px}
 }
 /* 344 px, l'écran extérieur d'un pliable : le véhicule, sa pastille et la fourchette de prix tiennent sur la ligne */
 @media (max-width:359px){
-  .player.is-read[data-read="s"] .ck-q{column-gap:6px}
+  .player.is-read[data-read="s"] .ck-q{column-gap:4px}
   .player.is-read[data-read="s"] .ck-q-v b,.player.is-read[data-read="s"] .ck-q-a b{font-size:13px}
   .player.is-read[data-read="s"] .ck-q-v b{column-gap:5px}
-  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{padding:0 6px}
+  .player.is-read[data-read="s"] .ck-q-a span{margin-left:4px}
+  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{height:20px;margin:-2px 0;padding:0 5px}
+}
+/* 320 px : la pastille passe sous le véhicule, à distance du client */
+@media (max-width:339px){
+  .player.is-read[data-read="s"] .screen[data-product="cockpit"] .ck-q-v .chip{margin:-1px 0 4px}
 }
 /* les deux règles de relance : un paragraphe chacune, l'icône en tête, le texte passe à la ligne sous lui-même */
 .player.is-read .ck-seq-foot{gap:7px;padding-top:12px;font-size:12.500px;line-height:1.4}
@@ -163,11 +172,11 @@
 .player.is-read:not([data-read="s"]) .ck-fun{flex:1;flex-direction:row;gap:8px;padding:0}
 .player.is-read:not([data-read="s"]) .ck-fun-r{flex:1 1 0;min-width:0;display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px;font-size:12px;line-height:1.25;white-space:normal}
 .player.is-read:not([data-read="s"]) .ck-fun-r>span{min-height:2.500em}
-.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar{flex:1;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
+.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar{flex:1;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;border-radius:6px}
 .player.is-read:not([data-read="s"]) .ck-fun .ck-hbar>b{font-size:20px;font-weight:500;line-height:1.2;letter-spacing:-.01em}
 .player.is-read:not([data-read="s"]) .ck-fun .ck-hbar>span{line-height:1.3}
-.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar>i{order:1;width:100%;height:calc((100% - 32px)*var(--k,0));margin-top:8px;border-radius:5px 5px 0 0;background:linear-gradient(var(--ck-ink-2),color-mix(in srgb,var(--ck-ink-2) 28%,transparent));transform-origin:bottom}
-.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar.is-on>i{background:linear-gradient(var(--ck-ink),color-mix(in srgb,var(--ck-ink) 28%,transparent))}
+.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar>i{order:1;width:100%;height:calc((100% - 32px)*var(--k,0));margin-top:8px;border-radius:5px 5px 0 0;background:linear-gradient(var(--ck-ink-2),color-mix(in srgb,var(--ck-ink-2) 38%,var(--ck-mask)));transform-origin:bottom}
+.player.is-read:not([data-read="s"]) .ck-fun .ck-hbar.is-on>i{background:linear-gradient(var(--ck-ink),color-mix(in srgb,var(--ck-ink) 38%,var(--ck-mask)))}
 .player.is-read:not([data-read="s"]) .screen.is-active .ck-fun .ck-hbar>i{animation-name:ck-lire-marche}
 .player.is-read[data-read="l"] .ck-fun-r{font-size:12.500px}
 @media (max-width:679px){
@@ -177,50 +186,123 @@
   .player.is-read[data-read="m"] .ck-src-ref{left:calc(112px + (100% - 112px - 64px)*var(--k))}
 }
 
-/* ---------- Tiroir du dossier ---------- */
-/* le pied se pose en bas du tiroir, même quand le dossier est plus court que lui */
-.player.is-read #ck-drawer-4 .ck-dr-f{margin-top:auto}
+/* ---------- Dossier ----------
+   Une feuille à la hauteur de son contenu, posée en bas de la zone : ni trou entre la note et les boutons, ni message
+   éphémère sur son titre dès que la zone est assez haute. */
+@keyframes ck-lire-page{from{opacity:0;transform:translateY(24px)}}
+.player.is-read #ck-drawer-4{top:calc(var(--view-y) + var(--view-h) - 8px);left:calc(var(--view-x) + 8px);width:calc(var(--view-w) - 16px);height:auto;max-height:calc(var(--view-h) - 16px);translate:0 -100%;animation-name:ck-lire-page}
+.player.is-read #ck-drawer-4 .ck-dr-f{margin-top:0}
+.player.is-read #ck-drawer-4 .ck-dr-f .btn{flex:1 1 auto;padding:0 12px}
+.player.is-read #ck-drawer-4 .ck-dr-tel{position:relative;padding-left:20px;font-size:12.500px}
+.player.is-read #ck-drawer-4 .ck-dr-tel .i{position:absolute;left:0;top:2px}
 .player.is-read #ck-drawer-4 .ck-dr-wait>div{text-wrap:pretty}
-/* fenêtre haute : le dossier respire */
-@media (min-height:760px){
-  .player.is-read #ck-drawer-4{gap:16px}
-  .player.is-read #ck-drawer-4 .ck-dr-box{gap:11px;padding:15px 14px}
-  .player.is-read #ck-drawer-4 .ck-dr-k{font-size:13px}
-  .player.is-read #ck-drawer-4 .ck-dr-wait{line-height:1.5}
+/* le lien de la note a 42 px de haut pour le doigt : son contour de focus se resserre sur le mot */
+.player.is-read #ck-drawer-4 .ck-dr-wait .ck-link{outline-offset:-9px}
+/* le relevé : une rangée par fait, un filet entre deux ; la fourchette, qu'il s'agit de confirmer, en plus grand */
+.player.is-read #ck-drawer-4 .ck-dr-box{gap:0;padding:4px 14px}
+.player.is-read #ck-drawer-4 .ck-dr-k{flex:1 0 auto;align-items:center;padding:5px 0}
+.player.is-read #ck-drawer-4 .ck-dr-k:nth-child(n+2){border-top:1px solid var(--line)}
+.player.is-read #ck-drawer-4 .ck-dr-k:first-child b{font-size:15px}
+.player.is-read #ck-drawer-4 .ck-dr-sub{margin:-3px 0 6px}
+
+/* s : une colonne. La silhouette cède de la hauteur avant que quoi que ce soit ne défile ; si cela ne suffit pas, l'en-tête et
+   le pied restent en place et le focus ne passe pas dessous. */
+.player.is-read[data-read="s"] #ck-drawer-4{scroll-padding:76px 0}
+.player.is-read[data-read="s"] #ck-drawer-4 .car{flex-shrink:1;min-height:56px}
+/* plaque, nom et véhicule sur une ligne quand elle suffit */
+.player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-id--wrap>span:last-child{flex:0 1 auto}
+@media (min-height:820px){
+  .player.is-read[data-read="s"] #ck-drawer-4{gap:16px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{padding:8px 0;font-size:12.500px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-wait{line-height:1.5}
 }
-/* fenêtre basse : la voiture à côté de la plaque plutôt que dessous, le dossier entier tient en une vue */
-@media (max-height:659px){
-  .player.is-read #ck-drawer-4{gap:10px}
-  .player.is-read #ck-drawer-4 .ck-dr-h{padding-top:13px;padding-bottom:9px}
-  .player.is-read #ck-drawer-4 .ck-dr-id{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px;min-height:64px;max-width:calc(100% - 208px)}
-  .player.is-read #ck-drawer-4 .ck-dr-id>span:nth-child(3){display:none}
-  .player.is-read #ck-drawer-4 .ck-dr-id>span:last-child{flex:none}
-  .player.is-read #ck-drawer-4 .car{align-self:flex-end;width:200px;height:64px;margin:-74px 0 0!important}
-  .player.is-read #ck-drawer-4 .ck-dr-box{gap:5px;padding:9px 12px}
-  .player.is-read #ck-drawer-4 .ck-dr-f{padding-bottom:12px}
+/* fenêtre basse (ce qui reste sous la barre d'un navigateur) ou large : la voiture à côté de l'identité plutôt que dessous */
+@media (max-height:719px),(min-width:480px){
+  .player.is-read[data-read="s"] #ck-drawer-4{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+  .player.is-read[data-read="s"] #ck-drawer-4>*{grid-column:1/-1}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-id{grid-area:2/1;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-id>span:last-child{flex:none}
+  .player.is-read[data-read="s"] #ck-drawer-4 .car{grid-area:2/2;align-self:end;width:200px;height:64px;margin:0!important}
 }
-/* téléphone : les deux boutons du pied restent sur une rangée, à la largeur de leurs mots */
-.player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{flex:1 1 auto;padding:0 10px}
+@media (min-width:480px){
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-tel{grid-area:3/1}
+  .player.is-read[data-read="s"] #ck-drawer-4 .car{grid-area:2/2/4/3;width:220px;height:70px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:17px}
+}
+@media (max-height:719px){
+  .player.is-read[data-read="s"] #ck-drawer-4{row-gap:8px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-h{padding-top:13px;padding-bottom:9px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-box{padding-top:2px;padding-bottom:2px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{padding:3px 0}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f{margin-top:2px;padding-bottom:12px}
+}
 /* téléphone étroit : le sur-titre et la date de restitution tiennent chacun sur une ligne à 360 px */
 @media (max-width:379px){
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{padding:0 10px}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-h .eyebrow{letter-spacing:.06em}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-box{padding-left:11px;padding-right:11px}
-  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{gap:6px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k{gap:6px;font-size:12px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:13px}
   .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-k--wrap b{font-size:12.500px}
 }
-/* téléphone couché : le tiroir prend toute la largeur, le dossier à gauche, ce qu'il reste à faire à droite */
+@media (max-width:339px){
+  .player.is-read[data-read="s"] #ck-drawer-4 .car{width:150px;height:48px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f{gap:6px;padding-left:12px;padding-right:12px}
+  .player.is-read[data-read="s"] #ck-drawer-4 .ck-dr-f .btn{padding:0 6px;font-size:12.500px}
+}
+
+/* m, l : une double page. À gauche ce que la cliente a envoyé ; à droite la voiture, ce qu'il reste à faire et les deux
+   boutons. Sur le pliable ouvert debout, le pli tombe entre les deux pages.
+   Rangées : 1 titre ; 2 identité ; 3 coordonnées ; 4 souple ; 5 note ; 6 boutons. Dans une zone basse la rangée souple se
+   tasse, et la voiture avec elle. */
+.player.is-read:not([data-read="s"]) #ck-drawer-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0 24px;padding-bottom:16px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-h{grid-area:1/1/2/3}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-id{grid-area:2/1;margin-top:14px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-tel{grid-area:3/1;margin-top:6px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-box{grid-area:4/1/7/2;min-height:min-content;margin-top:12px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k{min-height:33px;font-size:12.500px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k:first-child b{font-size:17px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .car{grid-area:2/2/5/3;align-self:stretch;min-height:0;margin:12px 0 0!important}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-wait{grid-area:5/2;margin-top:12px}
+.player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f{grid-area:6/2;position:static;margin:20px 0 0;padding:0;border:0;background:none}
+/* m : deux pages plus étroites, les boutons se contentent de leurs mots ; l'année et la teinte passent sous la plaque, sans le
+   « · » qui les séparait du nom */
+.player.is-read[data-read="m"] #ck-drawer-4{column-gap:18px}
+.player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-id>span:nth-child(3){display:none}
+.player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn{padding:0 8px;font-size:13px}
+.player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
+@media (max-width:679px){
+  .player.is-read[data-read="m"] #ck-drawer-4{column-gap:16px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-k:first-child b{font-size:15px}
+  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn{font-size:12.500px}
+}
+/* fenêtre couchée : rangées serrées, la voiture monte dans l'en-tête, à côté de Fermer */
 @media (max-height:479px){
-  .player.is-read:not([data-read="s"]) #ck-drawer-4{left:calc(var(--view-x) + 8px);width:calc(var(--view-w) - 16px);display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);grid-template-rows:auto auto minmax(min-content,1fr);gap:10px 20px;padding-bottom:12px}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-h{grid-column:1/-1;padding:9px 16px 7px}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-id{grid-area:2/1}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .car{grid-area:2/1;justify-self:end;margin:0!important}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-box{grid-area:3/1;align-self:start}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-wait{grid-area:2/2/4/3;align-self:start}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f{grid-area:3/2;align-self:end;position:sticky;bottom:0;margin:0;padding:0;border:0;background:none}
-  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f .btn{padding:0 10px}
-  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-id{max-width:calc(100% - 178px)}
-  .player.is-read[data-read="m"] #ck-drawer-4 .car{width:170px;height:55px}
-  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn{flex-basis:120px}
-  .player.is-read[data-read="m"] #ck-drawer-4 .ck-dr-f .btn .i{display:none}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4{padding-bottom:12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-h{padding:9px 16px 7px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .car{grid-area:1/2;z-index:2;justify-self:end;align-self:center;width:150px;height:48px;margin:0 56px 0 0!important}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-id{margin-top:9px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-tel{margin-top:3px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-box{margin-top:8px;padding:2px 12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k{min-height:0;padding:3px 0;font-size:12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k b{font-size:12.500px;line-height:1.3}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k:first-child b{font-size:14px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-wait{grid-area:2/2/6/3;margin-top:9px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f{margin-top:8px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f .btn .i{display:none}
+}
+/* plus basse ou plus étroite encore : l'identité prend la place de la voiture, les coordonnées la suivent, le relevé a toute la
+   page de gauche */
+@media (max-height:389px),(max-height:479px) and (max-width:719px){
+  .player.is-read:not([data-read="s"]) #ck-drawer-4{grid-template-rows:auto auto auto 1fr auto auto;padding-bottom:10px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-h{padding:8px 16px 6px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .car{display:none}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-id{grid-area:1/2;z-index:2;align-self:center;gap:2px 8px;margin:0 52px 0 0}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-tel{grid-area:2/2;gap:2px 8px;margin-top:8px;padding-left:17px;font-size:12px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-box{grid-area:2/1/7/2;margin-top:8px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-k{padding:2px 0}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-wait{grid-area:4/2;margin-top:6px;line-height:1.3}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f{margin-top:6px}
+  .player.is-read:not([data-read="s"]) #ck-drawer-4 .ck-dr-f .btn{height:40px}
 }
