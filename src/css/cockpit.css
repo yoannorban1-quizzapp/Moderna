@@ -171,12 +171,19 @@
 .ck-dr-id{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:var(--text-2);white-space:nowrap}
 .ck-dr-id .plate{flex:none}
 .ck-dr-id>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Dossier web : le nom est celui que la cliente a saisi, si long soit-il ; il passe à la ligne au lieu de se couper */
+.ck-dr-id--wrap>span:last-child{white-space:normal;overflow-wrap:anywhere}
+.ck-dr-tel{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:-4px;font-size:12px;color:var(--text-2)}
+.ck-dr-tel .i{width:13px;height:13px;margin-right:-4px;color:var(--text-3)}
+.ck-dr-tel span{min-width:0;overflow-wrap:anywhere}
+/* Un dossier très rempli (beaucoup de zones, un long nom) : la silhouette cède sa place, le pied du tiroir reste entier */
+.ck-drawer>.car{min-height:48px}
 .ck-dr-box{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);border:1px solid var(--line)}
 .ck-dr-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.500px;color:var(--text-2)}
 .ck-dr-k b{font-size:12.500px;font-weight:600;color:var(--text);white-space:nowrap}
 .ck-dr-k--top{margin-top:3px;padding-top:8px;border-top:1px solid var(--line)}
 .ck-dr-m{text-align:right;color:var(--text)}
-.ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2)}
+.ck-dr-sub{margin-top:-4px;font-size:11px;text-align:right;color:var(--text-2);text-wrap:balance}
 .ck-dr-k--note{padding-top:2px;color:var(--text-2)}
 .ck-dr-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--r-m);border:1px dashed var(--line-2);font-size:12px;color:var(--text-2)}
 .ck-dr-lock .i{width:14px;height:14px;flex:none}
@@ -522,6 +529,8 @@
 .ck-q .btn{width:100%}
 .ck-q.is-lead{margin:0 -8px;padding:0 8px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
 .ck-q.is-lead+.ck-q{border-top-color:transparent}
+/* le nom saisi dans Devis Express, si long soit-il, passe à la ligne */
+.ck-q.is-lead .ck-q-v>span{line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 /* Sur le fond plus clair de la ligne en tête, la pastille « Validé » prend une base opaque, comme .verdict : 6,6:1 au lieu de 3,9 */
 .ck-q.is-lead .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--solid)}
 .ck-q.is-sent .btn{pointer-events:none;border-color:transparent;background:var(--ok-soft);box-shadow:none;color:var(--ok)}

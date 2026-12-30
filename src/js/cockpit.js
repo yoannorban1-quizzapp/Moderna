@@ -65,10 +65,11 @@
   MO.onEnter('cockpit', '*', renew);   // le premier crochet enregistré : l'écran qui s'ouvre se dessine sur un état neuf
   MO.onEnter('devis', 1, renew);
 
-  /* Redessiner sans rejouer l'entrée des lignes ni perdre le focus, qui revient au bouton de même rang */
+  /* Redessiner sans rejouer l'entrée des lignes ni perdre le focus, qui revient au bouton de même rang. Un écran masqué se
+     redessine tel quel : l'entrée de ses lignes se jouera quand il s'affichera. */
   function still(host, draw) {
     const i = $$('button', host).indexOf(document.activeElement);
-    host.classList.add('ck-still');
+    host.classList.toggle('ck-still', host.getClientRects().length > 0);
     draw();
     const b = i < 0 ? null : $$('button', host)[i];
     if (b) b.focus({ preventScroll: true });
@@ -351,6 +352,19 @@
   /* Ce qui s'affiche une fois le créneau du soir proposé : une proposition, jamais un ordre donné aux peintres */
   const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
   const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
+
+  /* La cliente du dossier web, telle qu'elle s'est présentée dans Devis Express (écran 6, MO.state.devis.contact) ; sans ce passage,
+     celle du fil rouge. La demande ne part pas sans nom : un nom effacé rend donc aussi le fil rouge. Un numéro ou une adresse
+     incomplets ne s'affichent pas. */
+  const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
+  function caller() {
+    const S = (MO.state.devis || {}).contact || {}, c = String(S.nom || '').trim() ? S : WHO, v = (k) => String(c[k] || '').trim();
+    return {
+      name: (v('prenom') || v('civilite')) + ' ' + v('nom'),
+      she: v('civilite') !== 'Monsieur',
+      reach: [v('mobile').replace(/\D/g, '').length >= 10 ? v('mobile') : '', /^\S+@\S+\.\S+$/.test(v('email')) ? v('email') : ''].filter(Boolean),
+    };
+  }
 
   /* Dépôt et restitution du fil rouge, lus dans Devis Express (MO.state.devis), avec des valeurs de repli.
      Le parcours n'a plus de jockey : un ancien libellé « par jockey » se lit comme un dépôt à l'atelier.
@@ -976,10 +990,11 @@
     const root = screen(4), list = $('#ck-quotes');
     const ov = overlay(4, $('#ck-veil-4'), $('#ck-drawer-4'));
     /* [véhicule, client, prestation, montant, âge, canal, relances faites (sur 3), suite prévue, marqueur, mode de vente]
+       Le client du dossier web est celui de Devis Express (caller).
        Mode : « ligne » (prix en ligne) et « photos » (estimation sur photos) sont relancés seuls ;
        « rdv » (sur rendez-vous, le PPF) ne l'est jamais : on invite le client à venir voir et toucher les films. */
     const QUOTES = [
-      ['Porsche 911 Carrera S', 'Camille Laurent', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
+      ['Porsche 911 Carrera S', '', 'Carrosserie-peinture', '1 850 – 2 150 €', 'il y a 2 min', 'Site web', 0, 'dossier complet', 'lead', 'photos'],
       ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
       ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
       ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
@@ -988,8 +1003,10 @@
       ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
-    const leadNote = () => t("4 photos guidées, immatriculation lue, créneau de dépôt choisi par la cliente. Sarah D. l'accueille à l'atelier : état des lieux, puis devis ferme, voiture devant nous. ") +
+    const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille à l'atelier : état des lieux, puis devis ferme, voiture devant nous. ") +
       (ck().fourchette ? t('Fourchette confirmée, confirmation et lien de suivi envoyés.') + ' <button type="button" class="ck-link" data-unok>Annuler</button>' : t('Il reste à confirmer la fourchette.'));
+    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière'];   // les zones du scénario, celles de l'estimation
+    const OPT = { courtoisie: 'Véhicule de courtoisie', assureur: 'Dossier pour son assureur' };
     /* Chaque ligne se dessine d'après l'état partagé : le PPF de M. Delacroix est la décision n° 2 de l'écran 1 (invité, ou appelé
        par Sarah D.), la fourchette de la 911 se confirme dans son dossier, les autres gestes sont dans « faits ». */
     function render() {
@@ -1000,7 +1017,7 @@
         return '<div class="ck-q ck-in' + (lead ? ' is-lead' : '') + (sent ? ' is-sent' : '') + '" style="--i:' + i + '" data-q="' + i + '">' +
           '<div class="ck-q-v"><b>' + esc(q[0]) + (lead ? (ck().fourchette ? '<span class="chip chip--ok">Confirmée</span>' : '<span class="chip chip--solid">Nouveau</span>')
             : hot ? '<span class="chip chip--warn" title="' + esc(fr('Devis ' + q[7])) + '">' + ico('zap') + 'Chaud</span>' : '') + '</b>' +
-          '<span>' + t(q[1] + ' · ' + q[2]) + '</span></div>' +
+          '<span>' + t((lead ? caller().name : q[1]) + ' · ' + q[2]) + '</span></div>' +
           '<div class="ck-q-a"><b>' + t(q[3]) + '</b><span>' + esc(q[5]) + '</span></div>' +
           '<div class="ck-q-s"><b>' + t(q[4]) + '</b>' + (rdv
             ? '<div class="ck-seq ck-seq--rdv" title="' + esc(call ? fr('Sarah D. appelle ' + q[1] + ' à 9 h 30') : fr('Sur rendez-vous : pas de relance automatique')) + '">' + ico(call ? 'phone' : 'calendar') + '<span>' + t(sent ? 'invitation envoyée' : call ? 'appel à 9 h 30' : 'sur rendez-vous') + '</span></div>'
@@ -1010,17 +1027,25 @@
       }).join('');
     }
     function lead(from) {
-      /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis), sinon le dossier de référence */
-      const D = MO.state.devis || {};
-      const zones = Array.isArray(D.zones) && D.zones.length ? D.zones.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ') : 'Aile arrière droite, pare-chocs';
+      /* Le dossier reprend ce que la cliente a fait dans Devis Express (MO.state.devis) : ses coordonnées, les zones touchées, les
+         options demandées (aucune n'est cochée d'avance), le créneau. Sans ce passage, le dossier de référence.
+         L'estimation, elle, est toujours celle des deux zones du scénario : si d'autres ont été choisies, la même phrase le dit
+         qu'à l'écran 5 de Devis Express. */
+      const D = MO.state.devis || {}, C = caller(), Z = Array.isArray(D.zones) ? D.zones : ZONES;
+      const same = Z.length === ZONES.length && ZONES.every((z) => Z.indexOf(z) > -1);
+      const line = (a) => a.map((z, i) => (i ? z.charAt(0).toLowerCase() + z.slice(1) : z)).join(', ');
+      const opts = Object.keys(OPT).filter((k) => (D.opts || {})[k]).map((k) => OPT[k]);
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Reçu par le site web · il' + N + 'y' + N + 'a') + N + '<span class="nocaps">' + t('2 min') + '</span></p><h2 class="ck-dr-t">Porsche 911 Carrera S</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer le dossier">' + ico('x') + '</button></div>' +
-        '<div class="ck-dr-id"><span class="plate plate--s"><span>GH-482-KD</span></span><span>Camille Laurent</span><span>·</span><span>' + t('2021 · Craie M9A') + '</span></div>' +
+        '<div class="ck-dr-id ck-dr-id--wrap"><span class="plate plate--s"><span>GH-482-KD</span></span><span>' + t(C.name + ' · 2021 · Craie M9A') + '</span></div>' +
+        (C.reach.length ? '<p class="ck-dr-tel">' + ico('phone') + C.reach.map((x) => '<span>' + t(x) + '</span>').join('') + '</p>' : '') +
         /* Silhouette au trait, sans teinte : la teinte se juge à l'atelier, sur plaquette */
         '<svg class="car" viewBox="0 0 400 128" style="margin:2px 0 -4px" aria-hidden="true"><use href="#car-side"/></svg>' +
-        '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée au client</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
-        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(zones) + '</b></div>' +
+        '<div class="ck-dr-box"><div class="ck-dr-k"><span>Estimation envoyée ' + (C.she ? 'à la cliente' : 'au client') + '</span><b>' + t('1 850 – 2 150 € TTC') + '</b></div>' +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Dégâts déclarés</span><b>' + t(line(Z.length ? Z : ZONES)) + '</b></div>' +
+        (same ? '' : '<p class="ck-dr-sub">' + t("Pour la démonstration, l'estimation reprend les 2 zones du scénario.") + '</p>') +
+        '<div class="ck-dr-k ck-dr-k--wrap"><span>Options demandées</span><b>' + t(opts.length ? line(opts) : 'Aucune') + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Arrivée</span><b>' + t(devisArr()) + '</b></div>' +
         '<div class="ck-dr-k ck-dr-k--wrap"><span>Restitution prévue</span><b>' + t(devisRes()) + '</b></div>' +
         '<div class="ck-dr-k"><span>Dossier</span><b>MP-26-1248</b></div></div>' +
@@ -1044,7 +1069,7 @@
       if (ok) {
         set({ fourchette: true });
         $('[data-unok]', root).focus({ preventScroll: true });   // le bouton devient inactif : le focus reste dans le tiroir, sur « Annuler »
-        MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. Camille Laurent reçoit sa confirmation et son lien de suivi.') + '</span>');
+        MO.toast(ico('check-circle') + '<span>' + t('Fourchette confirmée. ' + caller().name + ' reçoit sa confirmation et son lien de suivi.') + '</span>');
         return;
       }
       if (e.target.closest('[data-unok]')) {
@@ -1180,7 +1205,7 @@
       const l = lanes(i);
       const items = l[1].map((x) => '<li class="' + x[0] + '">' + ico(LI[x[0]]) + '<span>' + t(x[1]) + '</span></li>');
       /* Le dépôt de la 911, le jour choisi dans Devis Express */
-      if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S de Camille Laurent, déposée à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
+      if (F.col === i) items.unshift('<li class="hot" title="' + t('911 Carrera S, ' + caller().name + ' : dépôt à l\'atelier à ' + F.at) + '"><span>' + t('911 · dépôt ' + F.at) + '</span></li>');
       return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
 
@@ -1278,6 +1303,7 @@
       });
 
       /* Les deux durées de la 911 : la fin prévue par l'atelier, et la date annoncée à la cliente, plus prudente */
+      $('#ck-fil').setAttribute('aria-label', fr('Fil rouge : la 911 Carrera S, ' + caller().name));
       $('[data-fil="in"]', root).textContent = fr('dépôt ' + day(F.d) + ', ' + F.at + (F.d > 19 ? ' · semaine 52' : ''));
       $('[data-fil="ready"]', root).textContent = fr('prête ' + day(F.out) + ' vers 13 h');
       $('[data-fil="out"]', root).textContent = fr(day(F.out) + ', à partir de 17 h 30');
