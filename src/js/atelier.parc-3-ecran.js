@@ -86,7 +86,7 @@
     poles.forEach((b, i) => {
       const z = xy(h ? M.P0 : G.fond, 2 * i * M.LARG), w = h ? prof : tp - 2 * e, y = h ? tp - 2 * e : prof, x0 = z[0] + (h ? 0 : e), y0 = z[1] + (h ? e : 0);
       const pose = (n, a, t, c, d) => Object.assign(n.style, { left: a + 'px', top: t + 'px', width: c + 'px', height: d + 'px' });
-      pose(b, x0, y0, w, y); if (h) pose(noms[i], x0 + 9, y0 + 7, w - 18, y - 13); else pose(noms[i], x0 - 4, 0, w + 8, G.bande);
+      pose(b, x0, y0, w, y); if (h) pose(noms[i], x0 + (G.u < 34 ? 5 : 9), y0 + (G.u < 34 ? 5 : 7), w - (G.u < 34 ? 6 : 18), y - (G.u < 34 ? 8 : 13)); else pose(noms[i], x0 - 4, 0, w + 8, G.bande);
     });
   }
 
