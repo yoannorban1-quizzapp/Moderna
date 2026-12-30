@@ -2,11 +2,11 @@
    Chaque écran est complet sans ce script : il rejoue les séquences à l'entrée
    (toutes terminées en moins de 3 s) et relie le créneau de dépôt, les options et
    la date de restitution annoncée entre les écrans 6 et 7 (MO.state.devis).
-   Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones
-   (libellés de l'écran 3), arrivee (« Jeudi 17 déc., 9 h 00, dépôt à l'atelier »)
-   et livraison (« Mardi 22 déc., 17 h 30 », l'heure à partir de laquelle la
-   voiture est rendue), en espaces ordinaires, la typographie étant posée à
-   l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
+   Le Cockpit lit aussi MO.state.devis pour le tiroir du dossier web : zones et
+   types (libellés de l'écran 3, dans son ordre), arrivee (« Jeudi 17 déc.,
+   9 h 00, dépôt à l'atelier ») et livraison (« Mardi 22 déc., 17 h 30 »,
+   l'heure à partir de laquelle la voiture est rendue), en espaces ordinaires,
+   la typographie étant posée à l'affichage ; reference (créneau de référence choisi) ; mode, toujours 'depot' ;
    opts (assureur, courtoisie), aucune cochée d'avance ;
    contact (civilite, prenom, nom, mobile, email), tel que saisi à l'écran 6.
    Ces champs sont à jour dès le chargement, puis à chaque choix. */
@@ -18,6 +18,7 @@
   const NB = ' ';
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const pad = (n) => String(n).padStart(2, '0');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   const icon = (name, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="#i-' + name + '"/></svg>';
   const screen = (n) => $('.screen[data-product="devis"][data-step="' + n + '"]');
   const press = (el, on, attr) => { el.classList.toggle('on', on); el.setAttribute(attr || 'aria-pressed', String(on)); };
@@ -39,6 +40,10 @@
   /* Coordonnées de la démonstration : celles de la cliente du fil rouge. Le numéro est pris dans la tranche 06 39 98
      que l'Arcep réserve aux œuvres audiovisuelles, l'adresse dans un domaine réservé aux exemples : ni l'un ni l'autre n'existe. */
   const WHO = { civilite: 'Madame', prenom: 'Camille', nom: 'Laurent', mobile: '06 39 98 00 38', email: 'camille.laurent@example.com' };
+  /* Zones et dégâts du scénario, ceux que l'écran 3 présélectionne et que l'estimation décrit (écran 5) : si la personne en montre
+     d'autres, une note dit ce qui reste au scénario */
+  const CASE = { zones: ['Aile arrière droite', 'Pare-chocs arrière'], types: ['Rayure', 'Choc ou bosse'] };
+  const strayed = () => ['zones', 'types'].some((k) => !!S[k] && S[k].join() !== CASE[k].join());
   /* Choix partagés entre l'écran 6 (créneau, coordonnées) et l'écran 7 (récapitulatif) */
   const S = MO.state.devis = MO.state.devis || {
     mode: REF.mode, day: REF.day, slot: REF.slot, opts: { assureur: false, courtoisie: false }, // options proposées, aucune cochée d'avance
@@ -172,10 +177,11 @@
   /* ---------- 3 · zones de dégâts ---------- */
   const s3 = screen(3);
   if (s3) {
-    const zones = $$('.dv-z', s3), list = $('#dv-zlist', s3), next = $('#dv-znext', s3);
-    const picked = () => zones.filter((z) => z.classList.contains('on'));
+    const zones = $$('.dv-z', s3), types = $$('#dv-types .dv-pick', s3), list = $('#dv-zlist', s3), next = $('#dv-znext', s3);
+    const picked = (a) => a.filter((x) => x.classList.contains('on'));
+    const typed = () => { S.types = picked(types).map((b) => b.textContent.trim()); };
     const sync = () => {
-      const on = picked();
+      const on = picked(zones);
       const n = on.length;
       S.zones = on.map((z) => z.dataset.zone);
       $('#dv-zn', s3).textContent = n;
@@ -212,15 +218,18 @@
     });
     $('#dv-types', s3).addEventListener('click', (e) => {
       const b = e.target.closest('.dv-pick');
-      if (b) press(b, !b.classList.contains('on'));
+      if (b) { press(b, !b.classList.contains('on')); typed(); }
     });
-    S.zones = picked().map((z) => z.dataset.zone); // zones déclarées, reprises par le Cockpit : la présélection avant tout clic
+    // zones et types déclarés, repris par le Cockpit : la présélection avant tout clic
+    S.zones = picked(zones).map((z) => z.dataset.zone);
+    typed();
     // remise à zéro : les deux zones et les deux types du scénario, tels que la page les présélectionne
-    const types = $$('#dv-types .dv-pick', s3), zones0 = picked(), types0 = types.filter((b) => b.classList.contains('on'));
+    const zones0 = picked(zones), types0 = picked(types);
     resets.push(() => {
       zones.forEach((z) => press(z, zones0.indexOf(z) > -1));
       types.forEach((b) => press(b, types0.indexOf(b) > -1));
       sync();
+      typed();
     });
   }
 
@@ -304,15 +313,13 @@
   const s5 = screen(5);
   if (s5) {
     const box = $('.dv-s5', s5), detail = $('#dv-detail', s5), zref = $('#dv-zref', s5);
-    const ZONES = ['Aile arrière droite', 'Pare-chocs arrière']; // les zones du scénario, celles de l'estimation
     /* La fourchette est écrite dans la page à sa valeur finale et n'en bouge pas : un prix qui grimpe
        sous les yeux du client inquiète. L'analyse la voile un instant, puis la découvre telle quelle. */
     const done = () => box.removeAttribute('data-s');
     MO.onEnter('devis', 5, () => {
       detail.open = false;
-      // zones changées à l'écran 3 : l'estimation reste celle des 2 zones du scénario, et le dit
-      const z = S.zones || ZONES;
-      zref.hidden = z.length === ZONES.length && ZONES.every((n) => z.indexOf(n) > -1);
+      // zones ou types changés à l'écran 3 : l'estimation reste celle du scénario, et le dit
+      zref.hidden = !strayed();
       done();
       if (reduced()) return;
       box.dataset.s = 'scan';
@@ -355,7 +362,6 @@
   /* à l'affichage, le mois ne quitte pas son jour en fin de ligne (« Mercredi 23 / déc. ») */
   const dMed = (d) => dShort(d) + NB + MON[d.getMonth()];
   const dLong = (d) => cap(WDL[d.getDay()]) + ' ' + dayNum(d) + NB + MON[d.getMonth()];
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* Date de restitution annoncée : le soir du cinquième jour ouvré à compter du dépôt (du lendemain si le
      dépôt a lieu l'après-midi), « à partir de 17 h 30 ». Elle est volontairement large : le client ne voit
@@ -486,14 +492,17 @@
       // on s'adresse à la cliente par sa civilité et son nom, tels que saisis
       const c = S.contact;
       $('#dv-thanks', s7).textContent = c.nom ? 'Merci, ' + c.civilite + ' ' + c.nom : 'Merci';
-      /* autre créneau, ou autre nom que celui du fil rouge : l'Atelier et l'Espace Client gardent la référence, le Cockpit suit la
-         saisie, et une seule note le dit ; sans nom saisi, rien à dire du nom */
-      const moved = S.reference === false, renamed = !!c.nom && ['civilite', 'prenom', 'nom'].some((k) => c[k] !== WHO[k]);
-      $('#dv-ref', s7).hidden = !moved && !renamed;
+      /* autres zones ou autres dégâts, autre créneau, autre nom que ceux du fil rouge : l'Atelier et l'Espace Client gardent la référence,
+         le Cockpit suit la saisie, et une seule note le dit ; sans nom saisi, rien à dire du nom */
+      const other = strayed(), moved = S.reference === false, renamed = !!c.nom && ['civilite', 'prenom', 'nom'].some((k) => c[k] !== WHO[k]);
+      $('#dv-ref', s7).hidden = !other && !moved && !renamed;
+      $('#dv-ref-what', s7).hidden = !other;
+      $('#dv-ref-sep', s7).hidden = !(other && (moved || renamed));
+      $('#dv-ref-sep', s7).textContent = moved && renamed ? ', ' : ', et ';
       $('#dv-ref-when', s7).hidden = !moved;
       $('#dv-ref-who', s7).hidden = !renamed;
       $('#dv-ref-and', s7).hidden = !(moved && renamed);
-      $('#dv-ref-ck', s7).textContent = moved && renamed ? 'suit vos choix' : moved ? 'suit votre choix' : 'reprend le vôtre';
+      $('#dv-ref-ck', s7).textContent = other || (moved && renamed) ? 'suit vos choix' : moved ? 'suit votre choix' : 'reprend le vôtre';
     });
   }
 
