@@ -54,10 +54,10 @@
 .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{min-height:46px;margin:0 calc(var(--ck-roles) + 16px) 4px 0;align-content:center}
 /* le surtitre tient sur une ligne : ses blancs se resserrent plutôt que de finir la première sur un point */
 @media (min-width:327px) and (max-width:380px){
-  .player.is-read[data-read="s"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.06em,calc((100vw - 298px)/44),.12em)}
+  .player.is-read[data-read="s"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.05em,calc((100vw - 303px)/44),.12em)}
 }
-@media (min-width:669px) and (max-width:716px){
-  .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.06em,calc((100vw - 640px)/44),.12em)}
+@media (min-width:669px) and (max-width:722px){
+  .player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{word-spacing:-3px;letter-spacing:clamp(.05em,calc((100vw - 645px)/44),.12em)}
 }
 .player.is-read[data-read="l"] .screen[data-step="7"] .d-title{font-size:min(25px,calc((100vw - 364px)/16.300))}
 .player.is-read .screen[data-step="7"] .ck-head-r{align-self:auto;justify-content:flex-start;padding-top:0}
@@ -74,7 +74,8 @@
 .player.is-read .ck-rt :is(th,td){padding:0;text-align:left}
 .player.is-read .ck-rt :is(th,td):nth-child(5){text-align:right}
 .player.is-read .ck-rt thead tr{grid-template-columns:60px minmax(0,1fr) auto;align-items:end;padding-bottom:11px}
-.player.is-read .ck-rt thead th{padding:0;font-size:11.500px;line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read .ck-rt thead th{padding:0;font-size:11.500px;line-height:15px;white-space:nowrap;color:var(--text-2)}
+.player.is-read .ck-rt thead th:nth-child(5){justify-self:end}
 .player.is-read[data-read="s"] .ck-rt thead th{font-size:clamp(11px,calc((100vw - 138px)/17.900),11.500px)}
 .player.is-read[data-read="m"] .ck-rt thead th{font-size:clamp(11px,calc((50vw - 147px)/17.900),11.500px)}
 .player.is-read .ck-rt tbody tr{--ck-rt-p:7px;padding:var(--ck-rt-p) 0}
@@ -95,16 +96,17 @@
 /* la fiche complète */
 .player.is-read .ck-rt tr.is-full{margin:0 -7px;padding:7px 6px 9px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
 .player.is-read .ck-rt tr.is-full>*{padding:0;border-radius:0}
-.player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/3;display:grid;grid-template-rows:subgrid;align-items:baseline}
-.player.is-read .ck-rt tr.is-full th b{font-size:15px}
+/* le nom se pose sur la ligne du pourcentage par son bord bas : deux sous-grilles ne partagent pas leur ligne de base dans Safari */
+.player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/3;display:grid;grid-template-rows:subgrid;align-items:start}
+.player.is-read .ck-rt tr.is-full th b{align-self:end;margin-bottom:1px;font-size:15px}
 .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-row:3;margin-top:5px}
 .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-row:3;margin-top:5px}
 .player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/5/-1;align-self:stretch;display:grid;grid-template:subgrid/subgrid}
-.player.is-read .ck-rt tr.is-full .ck-rt-m{grid-area:1/1/-1/-1;display:grid;grid-template:subgrid/subgrid;align-items:baseline;justify-items:end;border-radius:calc(var(--r-m) - 8px);outline-offset:8px}
+.player.is-read .ck-rt tr.is-full .ck-rt-m{grid-area:1/1/-1/-1;display:grid;grid-template:subgrid/subgrid;gap:0;align-items:start;justify-items:end;border-radius:calc(var(--r-m) - 8px);outline-offset:8px}
 .player.is-read .ck-rt tr.is-full .ck-rt-m::before{width:auto;left:0}
 .player.is-read .ck-rt tr.is-full .ck-rt-m b{grid-area:1/1/2/-1;font-size:40px;line-height:40px;letter-spacing:-.03em}
 .player.is-read .ck-rt tr.is-full .ck-rt-m small{grid-area:2/1/3/-1}
-.player.is-read .ck-rt tr.is-full small{padding-top:4px}
+.player.is-read .ck-rt tr.is-full small{padding-top:5px}
 /* ce que devient son prix HT : le temps, les produits, et ce qui reste, en clair sous le pourcentage. Les traits sont ceux de la
    barre du temps de l'écran 3 ; les produits, trop minces pour porter leur montant, l'ont dessous. */
 .player.is-read .ck-rt-cut{display:grid!important;grid-area:4/1/5/-1;grid-template-columns:var(--t) var(--p) minmax(0,1fr);row-gap:3px;margin-top:9px;font-size:12px;line-height:16px;text-align:left;white-space:nowrap;pointer-events:none}
@@ -130,7 +132,7 @@
   .player.is-read .ck-rt thead th{letter-spacing:-.01em}
 }
 @media (max-width:325px),(min-width:616px) and (max-width:668px){
-  .player.is-read .ck-rt thead th:nth-child(3){padding-right:12px}
+  .player.is-read .ck-rt thead th:nth-child(3){padding-right:12px;white-space:normal}
   .player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){font-size:11.500px}
 }
 @media (max-width:318px),(min-width:616px) and (max-width:654px){
@@ -142,6 +144,7 @@
   .player.is-read .ck-rt tr,.player.is-read .ck-rt thead tr{grid-template-columns:minmax(0,1fr) 58px 116px 92px;column-gap:18px}
   .player.is-read .ck-rt thead th:nth-child(1){position:static;width:auto;height:auto;clip-path:none;opacity:1}
   .player.is-read .ck-rt :is(th,td):nth-child(2){text-align:right}
+  .player.is-read .ck-rt thead th:nth-child(2){justify-self:end}
   .player.is-read .ck-rt tbody tr{--ck-rt-p:5px;padding-bottom:calc(var(--ck-rt-p) + 1px)}
   .player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(5px,calc(100vh/14 - 53px),18px)}
   .player.is-read .ck-rt tbody th{grid-area:1/1}
@@ -151,8 +154,8 @@
   .player.is-read .ck-rt td .ck-hours{max-width:none;margin-top:4px}
   .player.is-read .ck-rt tr.is-full{padding:7px 6px 9px}
   .player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/2}
-  .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-area:1/2;margin:0}
-  .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-area:1/3;margin:0 0 -8px}
+  .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-area:1/2;align-self:end;margin:0 0 1px;line-height:17px}
+  .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-area:1/3;align-self:end;margin:0 0 -7px}
   .player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/4/-1;align-self:stretch}
   .player.is-read .ck-rt-cut{grid-row:3}
   .player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
