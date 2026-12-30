@@ -339,7 +339,6 @@
     ['18 h', 'm4', 'jantes de retour vers 15 h'],
     ['18 h', 'mini', 'attendue vers 8 h 45'],
   ];
-  const HOURS = DEPARTS.map((d) => d[0]).filter((h, k, a) => a.indexOf(h) === k);
   const carById = (id) => CARS.find((x) => x.id === id);
   function cardHtml(c, n) {
     const enc = c.st === 'enc';
@@ -374,8 +373,7 @@
       '<header class="at-dep-hd">' + ico('flag') + '<div><h2 id="at-dep-t">Départs prévus aujourd\'hui</h2><span class="at-dep-sub">' + t('heure annoncée au client') + '</span></div><b class="at-col-n" id="at-dep-n">' + DEPARTS.length + '</b></header>' +
       '<ul class="at-dep-l">' + DEPARTS.map((d) => {
         const c = carById(d[1]);
-        /* data-h : le rang de l'heure annoncée. En mode lecture une heure ne s'écrit qu'une fois, devant ses voitures */
-        return '<li data-h="' + HOURS.indexOf(d[0]) + '"><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0] + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
+        return '<li><button type="button" class="at-dep-r" data-car="' + c.id + '" data-fam="' + c.fam + '" style="--c:var(--at-' + c.st + ')" aria-haspopup="dialog" aria-label="' + esc(d[0] + ', ' + carName(c).replace(/\u00A0/g, ' ') + ', ' + d[2] + '. Ouvrir le détail') + '">' +
           '<b class="at-dep-h">' + t(d[0]) + '</b><span class="at-dep-m"><i class="at-dot" aria-hidden="true"></i>' + esc(carName(c)) + '</span>' +
           '<span class="at-dep-s' + (d[3] ? ' at-dep-s--' + d[3] : '') + '">' + t(d[2]) + '</span></button></li>';
       }).join('') + '</ul><p class="at-col-none at-dep-none" hidden>Aucun départ pour ces prestations</p></section>';
@@ -443,8 +441,13 @@
       $('.at-col-n', col).textContent = shown;
       $('.at-col-none', col).hidden = shown > 0;
     });
-    let deps = 0;
-    $$('.at-dep-r', el).forEach((r) => { const ok = fam === 'all' || r.dataset.fam === fam; r.parentNode.hidden = !ok; if (ok) deps++; });
+    /* data-suite : même heure que le départ visible au-dessus. En mode lecture, une heure ne s'écrit qu'une fois, devant ses voitures */
+    let deps = 0, hour = '';
+    $$('.at-dep-r', el).forEach((r) => {
+      const ok = fam === 'all' || r.dataset.fam === fam, h = $('.at-dep-h', r).textContent;
+      r.parentNode.hidden = !ok;
+      if (ok) { deps++; r.parentNode.toggleAttribute('data-suite', h === hour); hour = h; }
+    });
     const dn = $('#at-dep-n', el);
     if (dn) dn.textContent = deps;
     const dz = $('.at-dep-none', el);
