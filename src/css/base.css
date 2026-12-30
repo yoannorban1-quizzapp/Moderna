@@ -521,6 +521,7 @@ svg{display:block}
 /* tactile (tailles n et m) : 36 px à l'œil, plus de 40 sous le doigt */
 #app:not([data-size="w"]) .home-tools .icon-btn{position:relative}
 #app:not([data-size="w"]) .home-tools .icon-btn::after{content:"";position:absolute;inset:-5px}
+
 /* ---------- Accueil sur écran étroit : la voiture, les quatre produits et l'annonce de la méthode dès le premier regard ---------- */
 @media (max-width:899px){
   .home-in{padding:14px 16px 20px;gap:14px}

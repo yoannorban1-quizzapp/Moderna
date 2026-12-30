@@ -640,7 +640,7 @@
     document.addEventListener(type, (e) => { if (beside(e)) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   });
   document.addEventListener('click', (e) => {
-    if (!beside(e)) return;
+    if (!e.isTrusted || !beside(e)) return; // un clic lancé par le script d'un écran n'est pas un appui à côté
     e.preventDefault();
     e.stopImmediatePropagation();
     closeSheet();
