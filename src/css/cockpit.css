@@ -41,7 +41,7 @@
 .ck-link:hover{text-decoration-color:var(--text)}
 .screen.is-active .ck-in{animation:rise .45s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
 /* Redessiné sur place (une décision vient de changer) : l'entrée des lignes ne se rejoue pas */
-.screen.is-active .ck-still .ck-in{animation:none}
+.screen.is-active .ck-still :is(.ck-in,.ck-hbar>i,.ck-colr){animation:none}
 .ck-ic-ok{color:var(--ok)}
 @keyframes ck-grow{from{transform:scaleX(0)}}
 @keyframes ck-slide{from{opacity:0;transform:translateX(26px)}}

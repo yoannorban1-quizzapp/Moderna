@@ -75,7 +75,7 @@
 
 /* ---------- Barre de l'application et tête d'écran ----------
    La barre latérale est masquée (la navigation entre les sept écrans est dans le dock du lecteur) : il reste le
-   choix de la vue, .ck-roles-c, dernier enfant de .d-main, que cockpit.js y ajoute. Rien de collant : la tête
+   choix de la vue, .ck-roles-c, premier enfant de .d-main, que cockpit.js y ajoute. Rien de collant : la tête
    défile avec la page, il n'y a donc rien à retirer sur un téléphone couché.
      s      le choix de la vue est la première ligne de l'écran, sur toute la largeur ; dessous le sur-titre, le
             titre, puis les commandes de la tête (.ck-head-r) sur leur propre ligne.

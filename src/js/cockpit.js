@@ -399,11 +399,11 @@
         '<div class="ck-side-foot"><div class="ck-layer">' + ico('layers') + "<span><b>Au-dessus de votre outil</b>Planning, atelier, réservations, catalogue, fiches d'étapes</span></div>" +
         '<div class="ck-who"><p class="ck-who-l" id="ck-who-' + step + '">Vue du Cockpit</p>' +
         '<div class="ck-roles" role="radiogroup" aria-labelledby="ck-who-' + step + '">' + picks('side') + '</div></div></div>';
-      /* Mode compact (barre latérale masquée) : le même choix, en haut à droite de l'écran */
+      /* Mode compact (barre latérale masquée) : le même choix, en haut à droite de l'écran, et en tête au clavier */
       const main = $('.d-main', sc), c = document.createElement('div');
       c.className = 'ck-roles-c';
       c.innerHTML = '<span aria-hidden="true">Vue</span><div class="seg" role="radiogroup" aria-label="Vue du Cockpit">' + picks('seg') + '</div>';
-      main.appendChild(c);
+      main.prepend(c);
     });
     $$('[data-ck-boss]').forEach((n) => { n.textContent = BOSS; });
     applyRole();
