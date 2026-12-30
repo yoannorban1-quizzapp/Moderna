@@ -36,7 +36,7 @@
                 (.at-platein, la grande plaque, est un conteneur à elle seule : elle ne contient aucun panneau).
    Hauteurs     @media (max-height:479px) : téléphone en paysage, la barre passe sur une ligne et la tête se resserre.
    Ordre        celui du HTML. Un bloc déplacé (grid-area, order) ne contient aucune commande, ou garde l'ordre de tabulation
-                de ce que l'on voit.
+                de ce que l'on voit (écran 5 : les blocs changent de place, un seul porte un bouton).
    Fichiers     atelier.lecture-0.css : ce fichier, commun. atelier.lecture-1.css à -7.css : un par écran.
    ============================================================================= */
 .device--tablet{--lecture:1}
@@ -121,6 +121,8 @@
 .player.is-read .at-tag{max-width:100%}
 /* un surtitre sur deux lignes les équilibre : pas de mot seul en fin de surtitre */
 .player.is-read .at-head .eyebrow{text-wrap:balance}
+/* un séparateur (« · », une virgule) posé par le script : sur une seule ligne il se lit, coupé en deux lignes (--coupe:block) il disparaît */
+.player.is-read .at-sep{display:var(--coupe,inline);height:0;clip-path:inset(0)}
 .player.is-read[data-read="s"] .at-title{font-size:24px}
 @media (max-height:479px){
   .player.is-read .at-main{padding-top:8px}

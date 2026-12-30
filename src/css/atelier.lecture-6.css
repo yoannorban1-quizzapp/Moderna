@@ -20,7 +20,7 @@
               compris), --gap entre deux cartes, --px et --py dans une carte, --col et --split les deux axes, --key une touche − ou +,
               --ok-w « Conforme » ; en couché, --axe, d'où partent la quantité et la jauge. Sur #at-dict : --ex, la place de l'exemple,
               que le journal reprend. Sur un texte en deux parties : --coupe, une ligne ou deux (cut6() dans atelier.js pose la balise
-              .at-sep qui les sépare).
+              .at-sep qui les sépare, atelier.lecture-0.css la dessine).
    Tient      de 320 à 1047 px de large, dès 540 px de haut debout et 320 couché : « Conforme » est dans le premier regard (le nombre du
               stock aussi, dès 360 × 600 debout et 375 px de haut couché) ; rien ne bouge quand on règle, quand on confirme ni quand le
               stock n'a plus rien à annoncer (0 ml) ; aucun texte sous 12 px, aucune troncature.
@@ -149,7 +149,6 @@
 /* ---------- Les textes en deux parties ----------
    Quand une ligne ne leur suffit plus, --coupe les met sur deux, une partie par ligne, et le point médian qui pendrait au bout de la
    première s'efface. Les largeurs sont celles où chacun cesse de tenir sur une ligne */
-.player.is-read .at-sep{display:var(--coupe,inline);height:0;clip-path:inset(0)}
 .player.is-read:is([data-read="m"],[data-read="l"]) .at-head:has(+.at-prod) .at-tag,.player.is-read #at-dict .at-dict-log{--coupe:block}
 @container at (max-width:600px){.player.is-read[data-read="m"] #at-dict .at-dict-ex{--coupe:block}}
 @container at (max-width:593px){.player.is-read .at-pl.is-wip{--coupe:block}}
