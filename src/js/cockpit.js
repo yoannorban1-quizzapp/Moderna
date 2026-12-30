@@ -801,7 +801,7 @@
         if (!mine.length) h += '<div class="ck-none">Aucun véhicule</div>';
         return h + '</section>';
       }).join('');
-      places();
+      places(); silhouette();
       dim();
     }
     /* Mode lecture : le mur montre aussi les places libres d'une étape, une case en pointillé chacune (« 2/4 », deux cases).
@@ -817,12 +817,33 @@
         }
       });
     }
+    /* Mode lecture, au téléphone : une étape y fait une bande, et le goulot serait loin sous le pli. Le mur est donc d'abord montré de
+       loin, un trait par véhicule, un trait éteint par place libre ; le goulot dépasse et se nomme. Un appui mène à l'étape. Sans objet
+       pour les prestations de cinq ou six étapes, courtes, ni aux tailles figées. */
+    function silhouette() {
+      const old = $('.ck-map', root);
+      if (old) old.remove();
+      if (!reading() || flow.stages.length < 8) return;
+      const map = document.createElement('div');
+      map.className = 'seg ck-map'; map.setAttribute('role', 'group'); map.setAttribute('aria-label', 'Aller à une étape');
+      map.innerHTML = flow.stages.map((s, k) => {
+        const mine = cars.filter((c) => c[0] === k), n = mine.length, jam = n > s[1];
+        return '<button type="button" data-stage="' + k + '"' + (jam ? ' class="is-jam"' : '') + ' aria-label="' +
+          esc(s[0] + ', ' + n + ' véhicule' + (n > 1 ? 's' : '') + ' pour ' + s[1] + ' places' + (jam ? ', goulot' : '')) + '"><b>' + n + '/' + s[1] + '</b>' +
+          mine.map((c, j) => (jam && j === s[1] ? '<u></u>' : '') + '<i class="is-' + c[7] + '" data-v="' + cars.indexOf(c) + '"></i>').join('') +
+          '<i></i>'.repeat(Math.max(0, s[1] - n)) +
+          (jam ? '<span>' + esc(s[0]) + '<span class="ck-jam">' + ico('alert') + 'Goulot</span></span>' : '') + '</button>';
+      }).join('');
+      tabs.after(map);
+    }
     function dim() {
       const filter = ck().filtre;
       $$('.ck-car', board).forEach((b) => {
-        const c = cars[+b.dataset.car];
+        const c = cars[+b.dataset.car], v = $('.ck-map [data-v="' + b.dataset.car + '"]', root);
         b.classList.toggle('is-dim', filter === 'watch' ? c[7] === 'ok' : filter === 'block' ? !c[9] : false);
+        if (v) v.classList.toggle('is-dim', b.classList.contains('is-dim'));
       });
+      $$('.ck-map button', root).forEach((b) => { b.disabled = !$('[data-v]:not(.is-dim)', b); });   // le filtre a retiré cette étape
       $$('button', filterEl).forEach((b) => { b.classList.toggle('on', b.dataset.f === filter); b.setAttribute('aria-pressed', b.dataset.f === filter); });
     }
     function figures(c) {
@@ -911,6 +932,14 @@
       if (f) { ck().filtre = f.dataset.f; dim(); return; }
       const car = e.target.closest('[data-car]');
       if (car) { sheet(cars[+car.dataset.car], car); return; }
+      const step = e.target.closest('[data-stage]');
+      if (step) {
+        const col = board.children[+step.dataset.stage], vp = document.getElementById('viewport');
+        vp.scrollTo({ top: vp.scrollTop + col.getBoundingClientRect().top - vp.getBoundingClientRect().top - 12,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        col.tabIndex = -1; col.focus({ preventScroll: true });   // la tabulation repart de cette étape
+        return;
+      }
       if (e.target.closest('[data-unblock]') && open) {
         /* aria-disabled, pas disabled : le bouton garde le focus, qui ne tombe pas hors du tiroir */
         if (e.target.closest('[data-unblock]').getAttribute('aria-disabled') === 'true') return;
@@ -930,7 +959,7 @@
     });
     totals();
     render();
-    onWidth(2, places);   // la fenêtre passe au mode lecture, ou le quitte, écran ouvert
+    onWidth(2, () => { places(); silhouette(); dim(); });   // la fenêtre passe au mode lecture, ou le quitte, écran ouvert
     /* À l'écran, rien d'autre que la fiche ouverte ne change (elle s'écrit sur place) ; masqué, il se redessine d'après l'état */
     watch(() => { if (!here(2)) { totals(); render(); } });
     MO.onEnter('cockpit', 2, () => { ov.close(); open = null; totals(); render(); });
