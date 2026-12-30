@@ -703,6 +703,13 @@
 .ck-incl{display:flex;flex-direction:column;gap:7px;padding:11px 12px;border-radius:var(--r-m);background:var(--surface-2);font-size:12px;color:var(--text-2)}
 .ck-incl li{display:flex;align-items:center;gap:8px}
 .ck-incl .i{width:14px;height:14px;stroke-width:2;color:var(--ok)}
+/* le contrat à signer : quatre conditions, deux par ligne */
+.ck-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:13px 14px;border-radius:var(--r-m);background:var(--surface-2)}
+.ck-terms dt{font-size:11.500px;color:var(--text-2)}
+.ck-terms dd{display:flex;flex-direction:column;gap:1px;margin-top:2px;font-size:12.500px;line-height:1.35;color:var(--text-2)}
+.ck-terms b{font-size:13.500px;font-weight:600;color:var(--text)}
+.ck-terms-n{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.4;color:var(--text-2)}
+.ck-terms-n .i{flex:none;width:14px;height:14px;margin-top:1px}
 .ck-modal-ok{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .ck-modal-ok p{font-size:13px;line-height:1.45;color:var(--text-2)}
 .ck-modal-ok p b{font-weight:600;color:var(--text)}

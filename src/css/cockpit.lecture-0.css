@@ -211,6 +211,9 @@
 @media (max-width:359px){
   .player.is-read[data-read="s"] .ck-field input{padding:0 10px;font-size:14.500px}
 }
+.player.is-read .ck-terms :is(dt,dd){font-size:13px}
+.player.is-read .ck-terms b{font-size:14.500px}
+.player.is-read .ck-terms-n{font-size:13px}
 .player.is-read .ck-incl{font-size:13px}
 .player.is-read .ck-incl li{align-items:flex-start}
 .player.is-read .ck-incl .i{flex:none;margin-top:2px}

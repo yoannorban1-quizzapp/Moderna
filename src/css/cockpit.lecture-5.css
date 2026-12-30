@@ -159,6 +159,7 @@
 /* ---------- m, l : les jours repliés ----------
    Le jour replié se règle d'un seul coup, par ces variables : --ck-mot masque les mots, les autres font de chaque bloc une barre */
 .player.is-read:not([data-read="s"]) :is(.ck-b>*,.ck-lane>b,.ck-lane li>span){display:var(--ck-mot,block)}
+.player.is-read:not([data-read="s"]) .ck-lane li.day .i{display:var(--ck-mot,block)}   /* repliée, la colonne ne garde que les états */
 .player.is-read:not([data-read="s"]) .ck-day{display:var(--ck-mot,flex)}
 .player.is-read:not([data-read="s"]) .ck-lane{align-items:var(--ck-bj,stretch)}
 @media (max-width:815px){

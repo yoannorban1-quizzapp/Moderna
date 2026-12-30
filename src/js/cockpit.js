@@ -374,6 +374,17 @@
   const THU_ASK = 'Proposé à Sofiane A. et Julien P.' + N + '· réponse attendue avant midi';
   const THU_SENT = 'Créneau du soir proposé à Sofiane A. et Julien P. Réponse attendue avant midi.';
 
+  /* Le contrat LuxDrive se lit avant de se signer, ici ou dans les Comptes : ses quatre conditions, données en exemple, puis « Signer ». */
+  const TERMS = [['Volume', 'Environ 6 véhicules par mois', 'sans minimum'], ['Tarifs', 'Grille pro jointe', '10 % sous le prix public'],
+    ['Règlement', 'À 30 jours', 'une facture par mois'], ['Durée', 'Un an', "préavis d'un mois"]];
+  const contract = () => '<div class="ck-dr-h"><div><p class="eyebrow">' + t('Contrat à signer · exemple') + '</p><h2 class="ck-dr-t">LuxDrive Location, compte pro loueur</h2></div>' +
+    '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
+    '<dl class="ck-terms">' + TERMS.map((r) => '<div><dt>' + t(r[0]) + '</dt><dd><b>' + t(r[1]) + '</b><span>' + t(r[2]) + '</span></dd></div>').join('') + '</dl>' +
+    '<p class="ck-terms-n">' + ico('file') + '<span>' + t("Conditions d'exemple. Le texte entier du contrat se lit ici, avant de signer.") + '</span></p>' +
+    '<div class="ck-dr-f"><button type="button" class="btn ck-btn btn--ghost" data-close>Plus tard</button>' +
+    '<button type="button" class="btn ck-btn btn--primary" data-signer>' + ico('pen') + 'Signer</button></div>';
+  let showAccount = () => {};   // « Voir le compte » amène sa ligne sous les yeux : posé par l'écran 6
+
   /* La cliente du dossier web, telle qu'elle s'est présentée dans Devis Express (écran 6, MO.state.devis.contact) ; sans ce passage,
      celle du fil rouge. La demande ne part pas sans nom : un nom effacé rend donc aussi le fil rouge. Un numéro ou une adresse
      incomplets ne s'affichent pas. */
@@ -526,26 +537,33 @@
       put($('time', lead), t(ok ? "à l'instant" : 'il y a 2 min'));
     }
     watch(draw);
+    const ov = overlay(1, $('#ck-veil-1'), $('#ck-modal-1'));
     once(root, '[data-act],[data-undo]', '.ck-dec-row');
+    /* premier bouton visible : dans la vue garage, « Lire et signer » (data-only="direction") est caché et « Transmettre » le remplace */
+    const firstAct = (row) => $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+    const decide = (act, row, had) => {
+      const d = DONE[act];
+      set(WRITE[act]);
+      MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
+      const u = $('[data-undo]', row);
+      if (u && had) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
+    };
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) {
         const act = b.dataset.act, row = b.closest('.ck-dec-row');
         dropNotif();   // un seul message à la fois : le retour de la décision remplace la notification
-        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); return; }
-        const d = DONE[act], had = document.activeElement === b;
-        set(WRITE[act]);
-        MO.toast(ico(d[4] || 'check-circle') + '<span>' + t(d[2]) + '</span>');
-        const u = $('[data-undo]', row);
-        if (u && had) u.focus({ preventScroll: true });   // le bouton disparaît : le focus passe à « Annuler »
+        if (act === 'account') { set({ comptes: 'pros' }); MO.go('cockpit-6'); showAccount('LuxDrive Location'); return; }
+        if (act === 'sign') { ov.open(contract(), b); return; }
+        decide(act, row, document.activeElement === b);
         return;
       }
+      if (e.target.closest('[data-signer]')) { ov.close(true); decide('sign', rowOf('c'), true); return; }
       const u = e.target.closest('[data-undo]');
       if (u) {
         const row = u.closest('.ck-dec-row');
         set(ERASE[TAKEN[row.dataset.dec]()]);
-        /* premier bouton visible : dans la vue garage, « Signer » (data-only="direction") est caché et « Transmettre » le remplace */
-        const first = $$('.ck-dec-act .btn', row).find((n) => n.getClientRects().length);
+        const first = firstAct(row);
         if (first) first.focus({ preventScroll: true });
       }
     });
@@ -1102,9 +1120,9 @@
       ['Bentley Continental GT', 'M. Delacroix', 'PPF intégral', '6 920 €', '3 jours', 'Téléphone', 0, 'rouvert hier soir', 'hot', 'rdv'],
       ['Ferrari 296 GTB', 'Mme Fontaine', 'Céramique', '2 340 €', '1 jour', 'Site web', 1, 'J+3 jeudi', '', 'ligne'],
       ['Porsche Cayenne Turbo', 'M. Roussel', 'Déchromage', '1 180 €', '2 jours', 'WhatsApp', 1, 'J+3 demain', '', 'photos'],
-      ['Mercedes Classe V', 'Flotte Altéa', 'Lavage intégral', '240 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'ligne'],
+      ['Mercedes Classe V', 'Cap Chauffeurs', 'Rénovation des jantes', '640 €', '4 jours', 'Compte pro', 2, 'J+6 jeudi', '', 'photos'],
       ['Audi e-tron GT', 'M. Bernard', 'PPF face avant', '1 920 €', '5 jours', 'Recommandation', 0, 'à inviter', '', 'rdv'],
-      ["Maserati Grecale", 'Mme Lopez', "Éclairage d'ambiance", '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'ligne'],
+      ["Maserati Grecale", 'Mme Lopez', 'Polissage et lustrage', '890 €', '6 jours', 'E-mail', 3, 'relances finies', '', 'photos'],
     ];
     const dots = (n) => [0, 1, 2].map((k) => '<i' + (k < n ? ' class="on"' : '') + '></i>').join('');
     const leadNote = () => t('4 photos guidées, immatriculation lue, créneau de dépôt choisi par ' + (caller().she ? 'la cliente' : 'le client') + ". Sarah D. l'accueille : état des lieux, puis devis ferme. ") +
@@ -1323,9 +1341,10 @@
 
     /* Restitutions : [nombre, [état, texte]…]. Hier et aujourd'hui sont écrits ; la suite se compte sur les voitures de l'Atelier
        (carsOf), et suit donc la décision du jeudi. Une restitution reportée sort du compte du jour où elle était promise et y
-       reste écrite, « reportée », comme l'AMG GT du lundi. */
+       reste écrite, « reportée », comme l'AMG GT du lundi. Hier, neuf autres prestations se sont faites dans la journée, sans date
+       promise : deux et neuf font les onze du point du jour (écran 1). */
     const MON_TUE = [
-      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée']]],
+      [2, [['ok', "2 à l'heure"], ['bad', 'AMG GT reportée'], ['day', '9 dans la journée']]],
       [4, [['ok', '10 h 30 · Ghibli'], ['ok', '14 h 00 · RS6 Avant'], ['warn', '16 h 30 · F-Type R'], ['bad', '17 h 30 · AMG GT']]],
     ];
     function lanes(i) {
@@ -1345,7 +1364,7 @@
     }
     const many = (n) => n + ' restitution' + (n > 1 ? 's' : '');
     /* wait : en attente d'une réponse ; gone : reportée, client prévenu. Ni l'un ni l'autre n'est une alerte : encre neutre. */
-    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r' };
+    const LI = { ok: 'check-circle', warn: 'clock', bad: 'alert', wait: 'clock', gone: 'arrow-r', day: 'plus' };
     let F = fil(), week = weekOf(F);
     const lane = (i) => {
       const l = lanes(i);
@@ -1580,7 +1599,7 @@
         jam: 3, stop: "l'agenda", jamT: 'La marche qui bloque :', jamS: (n) => n + ' comptes ouverts, sans agenda en ligne.',
         chartT: 'Comptes ouverts par semaine', unit: ['compte ouvert', 'comptes ouverts'],
         weeks: [1, 1, 1, 0, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2], goal: [2, 'Objectif : 2 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
+        listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
           ['Atelier Lumière', 'Lyon', 'Agenda en ligne', 21, 'bad', 'Prestations et créneaux à saisir', 'Direction', 'Aider', "Guide envoyé à Atelier Lumière : l'agenda se règle en 15 minutes, sans vous."],
           ['Detail Factory', 'Nantes', 'Agenda en ligne', 17, 'bad', 'Grille tarifaire à saisir', 'Direction', 'Aider', 'Guide envoyé à Detail Factory : la grille tarifaire se remplit en ligne.'],
@@ -1604,15 +1623,15 @@
         jam: 4, stop: 'le portail', jamT: 'La marche qui bloque :', jamS: () => 'tarifs et accès saisis à la main.',
         chartT: 'Contrats signés par semaine', unit: ['contrat signé', 'contrats signés'],
         weeks: [0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1], goal: [1, 'Objectif : 1 par semaine'],
-        listT: "Comptes en cours d'ouverture", listS: 'marche à franchir, prochaine action, responsable',
+        listT: "Comptes en cours d'ouverture", listS: "les plus urgentes d'abord",
         rows: [
           ['Atelier Mécanique Passy', 'Mécanicien', 'Portail et tarifs', 19, 'bad', 'Grille tarifaire à valider', 'Direction', 'Appliquer', 'Grille tarifaire type appliquée à Atelier Mécanique Passy.'],
           ['Chauffeurs & Co', 'Flotte VTC', 'Essai, 1er véhicule', 12, 'warn', 'Relancer le gérant', 'Sarah D.', 'Relancer', 'Relance envoyée au gérant de Chauffeurs & Co.'],
-          ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer', 'Contrat signé. LuxDrive Location reçoit ses accès au portail.'],
+          ['Monceau Conciergerie', 'Conciergerie', 'Portail et tarifs', 6, 'warn', 'Accès au portail à créer', 'Sarah D.', 'Créer', 'Accès au portail créés pour Monceau Conciergerie.'],
+          ['LuxDrive Location', 'Loueur', 'Contrat signé', 1, 'n', 'Signer le contrat, prêt depuis lundi', BOSS, 'Signer'],
           ['VTC Prestige Paris', 'Flotte VTC', 'Contrat signé', 5, 'n', "Bilan d'essai vendredi (X5 M)", 'Sarah D.', 'Planifier', "Bilan d'essai planifié vendredi avec VTC Prestige Paris."],
           ['Rive Gauche Leasing', 'Loueur', 'Contrat signé', 3, 'n', 'Grille loueur à proposer, jeudi à 10 h', 'Sarah D.', 'Rappeler', 'Rappel du rendez-vous de jeudi envoyé à Rive Gauche Leasing.'],
           ["Automobiles de l'Arche", 'Concession', 'Essai, 1er véhicule', 4, 'n', "Visite de l'atelier jeudi à 15 h", 'Sarah D.', 'Rappeler', "Rappel de visite envoyé à Automobiles de l'Arche."],
-          ['Monceau Conciergerie', 'Conciergerie', 'Rendez-vous', 3, 'n', 'Premier appel', 'Sarah D.', 'Appeler', 'Appel planifié avec Monceau Conciergerie.'],
           ['Seine Ouest Mobilité', 'Flotte', 'Rendez-vous', 1, 'n', 'Proposer un premier rendez-vous', 'Sarah D.', 'Proposer', 'Trois dates de rendez-vous proposées à Seine Ouest Mobilité.'],
         ],
         inv: { t: 'Inviter un client pro', l: 'Société', name: 'Étoile Chauffeurs Privés', city: 'Neuilly-sur-Seine', mail: 'direction@etoile-chauffeurs.example',
@@ -1621,6 +1640,9 @@
       },
     };
     const SI = { ok: 'check-circle', warn: 'clock', bad: 'alert' };
+    /* La marche à franchir, dite sur la ligne d'un compte comme une chose à faire : « Contrat signé » s'y lirait comme un état */
+    const TODO = { 'Rendez-vous': 'Rendez-vous à caler', 'Essai, 1er véhicule': 'Essai à faire', 'Contrat signé': 'Contrat à signer', 'Portail et tarifs': 'Portail à ouvrir', Actif: 'Compte à activer',
+      'Démo': 'Démo à faire', 'Compte ouvert': 'Compte à ouvrir', 'Agenda en ligne': 'Agenda à régler', 'Première réservation': '1re réservation à venir' };
     /* L'écran s'ouvre sur les clients pros ; l'onglet des garages partenaires reste une lecture à valider.
        Ce qui a été fait pendant la démonstration s'y ajoute : un compte invité est une demande de plus, en tête de liste ; le
        contrat LuxDrive signé (ici ou sur « Aujourd'hui ») passe deux marches, le contrat et le portail qui le suit, et compte
@@ -1662,8 +1684,8 @@
       const step = lux && sent ? 'Actif' : r[2], who = lux && sent ? 'Direction' : r[6], next = !lux ? r[5] : sent ? 'Contrat signé, accès et tarifs envoyés' : relayed ? 'Signer le contrat, transmis par Sarah D.' : r[5];
       return '<div class="ck-op ck-in' + (fresh ? ' is-new' : '') + (sent ? ' is-sent' : relayed ? ' is-relayed' : '') + '" style="--i:' + i + '" data-op="' + i + '"><div class="ck-op-n"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
         (fresh ? '<span class="chip chip--solid">Nouveau</span>' : pill(r[4], (blocked ? 'Bloqué depuis ' : 'Depuis ') + r[3] + ' j')) +
-        (lux ? opBtn('Signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
-        '<div class="ck-op-a"><span class="chip">' + esc(step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
+        (lux ? opBtn('Lire et signer', ' data-only="direction"', sent && 'Fait') + opBtn('Transmettre', ' data-only="garage" data-relay', sent ? 'Signé' : relayed && 'Transmis') : opBtn(r[7], '', sent && 'Fait')) +
+        '<div class="ck-op-a"><span class="chip">' + esc(TODO[step] || step) + '</span><b>' + t(next) + '</b><span class="ck-av">' + initials(who) + '</span><span>' + t(who) + '</span></div></div>';
     }
     function render() {
       const key = keyOf(), d = SETS[key], steps = stepsOf(), weeks = weeksOf(), max = steps[0][1], tmax = Math.max.apply(null, steps.map((s) => s[2]));
@@ -1689,15 +1711,17 @@
         }).join('') + '</div><p class="ck-stp-note">' + ico('alert') + '<b>' + t(d.jamT) + '</b><span>' + t(d.jamS(stuck)) + '</span></p>';
       $('#ck-acc-chart').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.chartT) + '</h2><span class="ck-hs">' + t(dec(weeks.reduce((a, b) => a + b, 0) / weeks.length) + ' par semaine en moyenne') + '</span></div><div id="ck-acc-cols"></div>';
       chart();
-      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t(d.listS) + '</span></div><div class="ck-op-list">' +
+      $('#ck-acc-open').innerHTML = '<div class="ck-card-h"><h2 class="ck-h">' + t(d.listT) + '</h2><span class="ck-hs">' + t((rowsOf().length - (guest() ? 1 : 0)) + ' sur ' + opening + ', ' + d.listS) + '</span></div><div class="ck-op-list">' +
         rowsOf().map((r, i) => row(r, i, !!guest() && i === 0)).join('') + '</div>';
       $('#ck-invite').lastChild.textContent = key === 'garages' ? 'Inviter un partenaire' : 'Inviter un client pro';
       names(root);
     }
     /* Un geste de l'écran (segment, invitation) rejoue l'entrée des lignes ; une décision les redessine sur place */
     const main = $('.d-main', root), redraw = () => { main.classList.remove('ck-still'); render(); };
+    const modal = $('#ck-modal-6');
     function invite(from) {
       const v = SETS[keyOf()].inv;
+      modal.setAttribute('aria-label', 'Inviter un compte');
       ov.open(
         '<div class="ck-dr-h"><div><p class="eyebrow">Ouverture en libre-service</p><h2 class="ck-dr-t">' + t(v.t) + '</h2></div>' +
         '<button type="button" class="ck-x" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
@@ -1713,6 +1737,12 @@
       if (s) { if (s.dataset.set !== keyOf()) { ck().comptes = s.dataset.set; redraw(); } return; }   // segment déjà choisi : rien à refaire
       const inv = e.target.closest('#ck-invite');
       if (inv) { invite(inv); return; }
+      if (e.target.closest('[data-signer]')) {
+        set({ signe: true });
+        ov.close();
+        MO.toast(ico('send') + '<span>' + t('Contrat signé. LuxDrive Location reçoit ses accès au portail.') + '</span>');
+        return;
+      }
       if (e.target.closest('[data-send]')) {
         const key = keyOf(), v = SETS[key].inv, name = $('#ck-inv-name').value.trim() || v.name, city = $('#ck-inv-city').value.trim() || v.city;
         const row = [name, city, v.step, 0, 'n', 'Invitation envoyée, suivi automatique', 'Modena OS', 'Suivre', 'Invitation suivie : rappel automatique dans 3 jours.'];
@@ -1730,8 +1760,12 @@
         if (go.getAttribute('aria-disabled') === 'true') return;
         const relay = go.hasAttribute('data-relay');
         /* La responsable transmet le contrat : « Transmis » chez elle, à signer chez Mathieu. Il signe : « Fait » chez lui, « Signé » chez elle. */
+        if (!relay && d[7] === 'Signer') {   // la direction lit le contrat, puis le signe ; à la fermeture, le bouton de la ligne reprend le focus, même redessiné
+          modal.setAttribute('aria-label', 'Contrat de ' + d[0]);
+          ov.open(contract(), () => $('.ck-op [data-op-go][data-only="direction"]', root));
+          return;
+        }
         if (relay) set({ transmis: true });
-        else if (d[7] === 'Signer') set({ signe: true });
         else mark(rowKey(d, !!guest() && i === 0));
         MO.toast(ico('send') + '<span>' + t(relay ? 'Contrat de ' + d[0] + ' transmis à ' + BOSS + ' pour signature.' : d[8]) + '</span>');
       }
@@ -1753,6 +1787,15 @@
     render();
     watch(() => still(main, render));
     MO.onEnter('cockpit', 6, () => { ov.close(); redraw(); });
+    /* Arrivé de « Voir le compte » : la ligne du compte s'allume, au milieu de l'écran quand la page défile */
+    showAccount = (name) => {
+      const l = $$('.ck-op', root).find((n) => $('.ck-op-n b', n).textContent === name), vp = document.getElementById('viewport');
+      if (!l) return;
+      l.classList.add('is-new');
+      if (!vp || vp.scrollHeight <= vp.clientHeight) return;
+      const a = l.getBoundingClientRect(), b = vp.getBoundingClientRect();
+      vp.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
+    };
   });
 
   /* =====================================================================
@@ -1770,7 +1813,7 @@
       ['Céramique', 1690, 680, 600, null],
       ['PPF face avant', 1920, 450, 420, null],
       ['Déchromage', 980, 310, 270, null],
-      ["Éclairage d'ambiance", 890, 390, 360, null],
+      ['Polissage et lustrage', 890, 390, 360, null],
       ["Peinture d'un élément", 620, 290, 270, null],
     ];
     const RATE = 30;   // € de l'heure chargée : hypothèse affichée, à remplacer par celle du dirigeant
