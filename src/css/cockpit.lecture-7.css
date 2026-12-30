@@ -1,69 +1,140 @@
 /* =============================================================================
    COCKPIT · MODE LECTURE · 7 · Rentabilité approchée, par prestation (réservée à la direction).
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
-
-   Les blocs
-     tête            sur-titre, titre, la mention « Estimation · le suivi mensuel reste celui de vos cabinets »
-     chiffres clés   .ck-kpis : quatre tuiles (encaissé aujourd'hui, hier, fiches d'étapes remplies, encours à plus de 45 jours)
-     rentabilité     #ck-rt : sept prestations (prix moyen, temps réel et référence, produits, marge approchée), puis la note
-                     qui dit comment la marge est approchée (.ck-rt-note)
-     comptes pros    #ck-pay : trois comptes à plus de 45 jours, leurs factures en retard, « Relancer »
-     vue garage      .ck-lockp : « Réservé à la direction » remplace les trois blocs ci-dessus, avec ses deux boutons
-
-   Ordre de lecture voulu : tête, chiffres clés, rentabilité par prestation, comptes pros à relancer.
-     s   chiffres deux par deux ; une prestation par fiche : son nom, puis quatre valeurs étiquetées deux par deux
-         (les têtes de colonnes sont reprises en ::before).
-     m   chiffres quatre de front ; le tableau garde ses cinq colonnes ; les comptes pros dessous.
-     l   comme m.
-
-   Reste à finir (agent de l'écran 7) : densité des fiches de prestation sur téléphone (sept fiches : la page est longue),
-   la ligne complète (Lavage essentiel) mise en avant dans la version en fiches, le panneau « Réservé à la direction »
-   au premier regard sur téléphone couché, les comptes pros sur deux colonnes en "l" si l'écran y gagne.
    ============================================================================= */
 
-.player.is-read .ck-fin{grid-template-columns:minmax(0,1fr)}
+/* ---------- La page : une seule grille, deux pages ----------
+   Les conteneurs du dépôt (.ck-kpis, .ck-fin) et la tuile de l'encours s'effacent : chaque bloc se place dans la grille de .d-main.
+   Rangées : 1 choix de la vue (s) ; 2 tête ; 3 et 4 la marge et son pied (s) ; 5 à 9 les comptes ; 10 et 11 leur pied. */
+.player.is-read .screen[data-product="cockpit"][data-step="7"] .d-main{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-self:start;align-content:start;reading-flow:grid-rows}
+.player.is-read .screen[data-step="7"] .ck-kpis,.player.is-read .ck-fin,.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4){display:contents}
+.player.is-read .screen[data-step="7"] .ck-head{grid-area:2/1/3/-1;margin-bottom:14px}
+.player.is-read .ck-lockp{grid-area:3/1/4/-1}
+.player.is-read[data-read="s"] .screen[data-step="7"] .ck-roles-c{grid-area:1/1;margin-bottom:12px}
+.player.is-read .ck-fin>:first-child{grid-area:3/1}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(3){grid-area:4/1;margin-bottom:var(--ck-g)}
+.player.is-read .ck-fin>:last-child{grid-area:5/-2/10/-1}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(1){grid-area:10/-2/11/-1}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(2){grid-area:11/-2/12/-1}
+/* m, l : côte à côte */
+.player.is-read:not([data-read="s"]) .screen[data-product="cockpit"][data-step="7"] .d-main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,auto) 1fr auto auto}
+.player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="7"] .d-main{grid-template-columns:minmax(0,1fr) max(278px,35.600%)}
+.player.is-read:not([data-read="s"]) .ck-fin>:first-child{grid-area:5/1/11/2}
+.player.is-read:not([data-read="s"]) .screen[data-step="7"] .ck-kpi:nth-child(3){grid-area:11/1;margin:0}
 
-/* ---------- Rentabilité approchée, par prestation ---------- */
-.player.is-read .ck-rt-w{flex:none}
-.player.is-read .ck-rt{height:auto;font-size:13px}
-.player.is-read .ck-rt th,.player.is-read .ck-rt td{padding-top:8px;padding-bottom:8px}
-.player.is-read .ck-rt thead th{padding-top:0;padding-bottom:7px;font-size:11.500px;white-space:normal}
-.player.is-read .ck-rt tbody th{white-space:normal}
-.player.is-read .ck-rt tbody th b{font-size:13.500px}
-.player.is-read .ck-rt tbody th small{font-size:12px}
-.player.is-read .ck-rt-todo{font-size:12px}
-.player.is-read .ck-rt-m small{font-size:12px}
-.player.is-read .ck-rt-note{margin-top:12px;font-size:12.500px;line-height:1.45}
-/* s : une fiche par prestation */
-.player.is-read[data-read="s"] .ck-rt,.player.is-read[data-read="s"] .ck-rt tbody{display:block}
-.player.is-read[data-read="s"] .ck-rt thead{display:none}
-.player.is-read[data-read="s"] .ck-rt tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start;padding:12px 0}
-.player.is-read[data-read="s"] .ck-rt tbody tr:first-child{border-top:0}
-.player.is-read[data-read="s"] .ck-rt tbody tr.is-full{margin:0 -9px;padding:12px 9px;border-radius:var(--r-s)}
-.player.is-read[data-read="s"] .ck-rt tbody th{grid-column:1/-1;padding:0}
-.player.is-read[data-read="s"] .ck-rt tbody td{padding:0;text-align:left;white-space:normal}
-.player.is-read[data-read="s"] .ck-rt tr.is-full>*:first-child,.player.is-read[data-read="s"] .ck-rt tr.is-full>*:last-child{padding:0;border-radius:0}
-.player.is-read[data-read="s"] .ck-rt tbody td::before{display:block;margin-bottom:2px;font-size:11px;font-weight:400;line-height:1.3;color:var(--text-3)}
-.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(2)::before{content:"Prix moyen"}
-.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(3)::before{content:"Temps réel / référence"}
-.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(4)::before{content:"Produits"}
-.player.is-read[data-read="s"] .ck-rt tbody td:nth-child(5)::before{content:"Marge approchée"}
-.player.is-read[data-read="s"] .ck-rt-m{flex-direction:row;align-items:baseline;gap:6px}
+/* ---------- Tête : la réserve devient le chapô du titre ---------- */
+.player.is-read .screen[data-step="7"] .ck-head{gap:6px}
+.player.is-read:not([data-read="s"]) .screen[data-step="7"] .ck-head{grid-template-columns:minmax(0,1fr)}
+.player.is-read[data-read="m"] .screen[data-step="7"] .ck-head .eyebrow{min-height:46px;margin:0 calc(var(--ck-roles) + 16px) 4px 0;align-content:center}
+.player.is-read[data-read="l"] .screen[data-step="7"] .d-title{font-size:min(25px,calc((100vw - 364px)/16.300))}
+.player.is-read .screen[data-step="7"] .ck-head-r{align-self:auto;justify-content:flex-start;padding-top:0}
+.player.is-read .screen[data-product="cockpit"][data-step="7"] .ck-head-r .chip{min-height:0;gap:7px;padding:0;border:0;border-radius:0;background:none;font-size:12.500px;font-weight:400;line-height:1.35}
 
-/* ---------- Comptes pros à plus de 45 jours ---------- */
-.player.is-read .ck-pay{flex:none}
-.player.is-read .ck-pay-r{grid-template-columns:minmax(0,1fr) auto 112px;padding:12px 0;font-size:13px;white-space:normal}
-.player.is-read .ck-pay-r:first-child{border-top:0;padding-top:0}
-.player.is-read .ck-pay-n b{font-size:13.500px}
-.player.is-read .ck-pay-n span{font-size:12px}
-.player.is-read .ck-pay-v{white-space:nowrap}
-.player.is-read .ck-pay-f li{font-size:12.500px}
-.player.is-read .ck-pay-f li>*{white-space:nowrap}
-.player.is-read .ck-pay-f li>:first-child{white-space:normal}
-.player.is-read[data-read="s"] .ck-pay-f{grid-column:1/-1}
+/* ---------- La marge, prestation par prestation ---------- */
+.player.is-read #ck-rt-t,.player.is-read #ck-pay-t,.player.is-read .ck-rt thead th:nth-child(1),.player.is-read .ck-rt thead th:nth-child(4),.player.is-read .ck-rt tbody td:nth-child(4),.player.is-read .ck-rt tr.is-full~tr+tr small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;white-space:nowrap}
+.player.is-read .ck-fin>:first-child>.ck-card-h{display:contents}
+.player.is-read .ck-rt-w{container-type:inline-size;flex:none}
+.player.is-read .ck-rt,.player.is-read .ck-rt :is(thead,tbody){display:block;height:auto}
+.player.is-read .ck-rt{font-size:13px}
+.player.is-read .ck-rt tr{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) 52px;column-gap:8px;align-items:baseline}
+.player.is-read .ck-rt :is(th,td){padding:0;text-align:left}
+.player.is-read .ck-rt :is(th,td):nth-child(5){text-align:right}
+.player.is-read .ck-rt thead tr{grid-template-columns:60px minmax(0,1fr) auto;align-items:end;padding-bottom:11px}
+.player.is-read .ck-rt thead th{padding:0;font-size:11.500px;line-height:15px;white-space:normal;color:var(--text-2)}
+.player.is-read .ck-rt tbody tr{--ck-rt-p:7px;padding:var(--ck-rt-p) 0}
+.player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(7px,calc(100vh/14 - 55px),18px)}
+.player.is-read .ck-rt tbody th{grid-area:1/1/2/3}
+.player.is-read .ck-rt tbody th b{font-size:14px;line-height:18px}
+.player.is-read .ck-rt tbody td:nth-child(2){grid-area:2/1}
+.player.is-read .ck-rt tbody td:nth-child(3){grid-area:2/2;display:flex;align-items:center;gap:10px}
+.player.is-read .ck-rt tbody td:nth-child(5){grid-area:1/3/3/4;align-self:center}
+.player.is-read .ck-rt tbody td b{font-weight:500}
+.player.is-read .ck-rt-tm{flex:none;min-width:98px;margin:0;line-height:17px}
+.player.is-read .ck-rt td .ck-hours{flex:1 1 0;height:4px;max-width:120px}
+.player.is-read .ck-rt-m b{font-size:17px;line-height:20px}
+.player.is-read .ck-rt tbody small,.player.is-read .ck-rt-todo{font-size:12px;line-height:16px;color:var(--text-2)}
+/* le calcul s'ouvre en touchant la rangée, du côté de la marge */
+.player.is-read .ck-rt-m::before{content:"";position:absolute;inset:0 0 0 auto;width:100px}
+/* la fiche complète */
+.player.is-read .ck-rt tr.is-full{margin:0 -7px;padding:7px 7px 9px;border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface-2)}
+.player.is-read .ck-rt tr.is-full>*{padding:0;border-radius:0}
+.player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/3;display:grid;grid-template-rows:subgrid;align-items:baseline}
+.player.is-read .ck-rt tr.is-full th b{font-size:15px}
+.player.is-read .ck-rt tr.is-full td:nth-child(2){grid-row:3;margin-top:5px}
+.player.is-read .ck-rt tr.is-full td:nth-child(3){grid-row:3;margin-top:5px}
+.player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/5/-1;align-self:stretch;display:grid;grid-template:subgrid/subgrid}
+.player.is-read .ck-rt tr.is-full .ck-rt-m{grid-area:1/1/-1/-1;display:grid;grid-template:subgrid/subgrid;align-items:baseline;justify-items:end}
+.player.is-read .ck-rt tr.is-full .ck-rt-m::before{width:auto;left:0}
+.player.is-read .ck-rt tr.is-full .ck-rt-m b{grid-area:1/1/2/-1;font-size:40px;line-height:40px;letter-spacing:-.03em}
+.player.is-read .ck-rt tr.is-full .ck-rt-m small{grid-area:2/1/3/-1}
+.player.is-read .ck-rt tr.is-full .ck-rt-m::after{content:attr(data-tl);grid-area:4/1/5/-1;justify-self:start;margin-top:5px;font-size:12px;line-height:16px;text-align:left;text-wrap:balance;color:var(--text)}
+/* les six autres : ce qu'elles ont en commun est dit une fois, au-dessus de la première */
+.player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
+.player.is-read .ck-rt tr.is-full+tr small,.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){position:absolute;top:8px;width:auto;height:auto;overflow:visible;clip-path:none;opacity:1;line-height:16px}
+.player.is-read .ck-rt tr.is-full+tr td:nth-child(4){right:0}
+.player.is-read .ck-rt tr.is-full+tr td small{right:7.200em}
+.player.is-read .ck-fin>:first-child .ck-hs{order:1;margin-top:auto;padding-top:10px;font-size:12px;line-height:1.4}
+.player.is-read .ck-rt-note{order:2;margin-top:3px;font-size:12px;line-height:1.4}
+/* colonne étroite : la barre passe sous le temps */
+@container (max-width:278px){
+  .player.is-read .ck-rt tbody td:nth-child(3){display:block}
+  .player.is-read .ck-rt td .ck-hours{margin-top:3px}
+  .player.is-read .ck-rt-todo .i{display:none}
+  .player.is-read .ck-rt tr.is-full+tr td small{right:5.900em}
+}
+/* une ligne par prestation dès que la carte en a la place */
+@container (min-width:430px){
+  .player.is-read .ck-rt tr,.player.is-read .ck-rt thead tr{grid-template-columns:minmax(0,1fr) 62px 124px 100px;column-gap:10px}
+  .player.is-read .ck-rt thead th:nth-child(1){position:static;width:auto;height:auto;clip-path:none;opacity:1}
+  .player.is-read .ck-rt :is(th,td):nth-child(2){text-align:right}
+  .player.is-read .ck-rt tbody tr{--ck-rt-p:5px;padding-bottom:calc(var(--ck-rt-p) + 1px)}
+  .player.is-read[data-read="l"] .ck-rt tbody tr{--ck-rt-p:clamp(5px,calc(100vh/14 - 53px),18px)}
+  .player.is-read .ck-rt tbody th{grid-area:1/1}
+  .player.is-read .ck-rt tbody td:nth-child(2){grid-area:1/2}
+  .player.is-read .ck-rt tbody td:nth-child(3){grid-area:1/3;display:block}
+  .player.is-read .ck-rt tbody td:nth-child(5){grid-area:1/4;align-self:baseline}
+  .player.is-read .ck-rt td .ck-hours{max-width:none;margin-top:4px}
+  .player.is-read .ck-rt tr.is-full{padding:7px 7px 9px}
+  .player.is-read .ck-rt tr.is-full th{grid-area:1/1/3/2}
+  .player.is-read .ck-rt tr.is-full td:nth-child(2){grid-area:1/2;margin:0}
+  .player.is-read .ck-rt tr.is-full td:nth-child(3){grid-area:1/3;margin:0}
+  .player.is-read .ck-rt tr.is-full td:nth-child(5){grid-area:1/1/4/-1;align-self:stretch}
+  .player.is-read .ck-rt tr.is-full .ck-rt-m::after{grid-row:3}
+  .player.is-read .ck-rt tr.is-full+tr{padding-top:32px}
+}
 
-/* ---------- Vue garage : « Réservé à la direction » ---------- */
+/* ---------- L'argent dehors : les comptes à plus de 45 jours ----------
+   La tuile de l'encours est la tête de la carte : elle en donne le titre, le chiffre et l'alerte. */
+.player.is-read .ck-fin>:last-child{display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+.player.is-read .ck-fin>:last-child>.ck-card-h{grid-row:2;margin:0}
+.player.is-read .ck-fin>:last-child .ck-hs{font-size:12px;line-height:16px}
+.player.is-read .ck-pay{grid-row:5}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>*{grid-column:-2/-1;z-index:1;margin:0 15px}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:first-child{grid-row:5;margin-top:15px;font-size:14px;font-weight:600;line-height:18px;color:var(--text)}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>.ck-kpi-v{grid-row:7;font-size:40px;line-height:40px;letter-spacing:-.03em}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(4)>:last-child{grid-row:8;margin-bottom:8px;font-size:12.500px;line-height:16px}
+.player.is-read .ck-pay{display:grid;align-content:stretch}
+.player.is-read .ck-pay-r{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;font-size:13px}
+.player.is-read .ck-pay-n{display:contents}
+.player.is-read .ck-pay-n b{grid-area:1/1;font-size:14px;line-height:18px}
+.player.is-read .ck-pay-v{grid-area:1/2;font-size:14px;line-height:18px}
+.player.is-read .ck-pay-n span{grid-area:2/1;font-size:12px}
+.player.is-read .ck-pay-r .btn{grid-area:2/2;width:112px}
+.player.is-read .ck-pay-f{grid-area:3/1/4/3;gap:3px;margin-top:4px}
+.player.is-read .ck-pay-f li{font-size:12px;line-height:16px}
+.player.is-read .ck-pay-r:last-child{padding-bottom:0}
+
+/* ---------- Les pieds de page : d'un seul tenant avec la carte au-dessus ---------- */
+.player.is-read .ck-fin>.ck-card{border-bottom-width:0;border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4)){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:1px 8px;padding:9px 14px;border-width:0 1px;border-radius:0;box-shadow:none}
+.player.is-read .screen[data-step="7"] .ck-kpi:nth-child(n+2):not(:nth-child(4)){border-bottom-width:1px;border-radius:0 0 var(--r-l) var(--r-l);box-shadow:var(--shadow-s)}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4))::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
+.player.is-read .screen[data-step="7"] .ck-kpi-l .i{display:none}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4)) .ck-kpi-l{font-size:13px;color:var(--text)}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4)) .ck-kpi-v{grid-area:1/2/3/3;font-size:20px;line-height:26px}
+.player.is-read .screen[data-step="7"] .ck-kpi:not(:nth-child(4))>:last-child{font-size:12px;line-height:16px;text-wrap:balance}
+
+/* ---------- Vue garage ---------- */
 .player.is-read .ck-lockp{flex:none;justify-content:flex-start;padding:28px 16px}
-.player.is-read .ck-lockp p{font-size:13.500px}
 .player.is-read[data-read="s"] .ck-lockp-a{align-self:stretch}
 .player.is-read[data-read="s"] .ck-lockp-a .btn{flex:1 1 100%}
