@@ -50,7 +50,7 @@
 .player.is-read .screen[data-step="4"] .ck-kpi-l{flex:1 1 100%}
 .player.is-read .screen[data-step="4"] .ck-kpi-l .i{display:none}
 .player.is-read .screen[data-step="4"] .ck-kpi-v{flex:none}
-.player.is-read .screen[data-step="4"] .ck-kpi>:last-child{flex:1 1 80px;min-width:0;line-height:1.3;text-wrap:balance}
+.player.is-read .screen[data-step="4"] .ck-kpi>:last-child{flex:1 1 80px;min-width:0;line-height:1.3;text-wrap:pretty}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child .ck-kpi-s{font-weight:500;color:var(--text)}
 /* vue du responsable : « Montant en jeu : vue direction » se compose comme les autres précisions, une icône et son texte */
 .player.is-read .screen[data-step="4"] .ck-kpi .ck-fin-m{display:flex;align-items:flex-start;min-height:0;padding:0;border:0;border-radius:0;font-size:inherit;font-weight:400;line-height:inherit}
@@ -58,7 +58,7 @@
 /* un filet entre deux cases */
 .player.is-read .screen[data-step="4"] .ck-kpi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line)}
 .player.is-read .screen[data-step="4"] .ck-kpi:first-child::before{display:none}
-.player.is-read[data-read="l"] .screen[data-step="4"] .ck-kpis{grid-template-columns:minmax(0,1.080fr) minmax(0,1.300fr) minmax(0,1.010fr) minmax(0,1fr)}
+.player.is-read[data-read="l"] .screen[data-step="4"] .ck-kpis{grid-template-columns:minmax(0,1.080fr) minmax(0,1.280fr) minmax(0,1.030fr) minmax(0,1fr)}
 .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi:nth-child(odd)::before{display:none}
 .player.is-read:not([data-read="l"]) .screen[data-step="4"] .ck-kpi:nth-child(n+3)::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
@@ -169,7 +169,7 @@
 }
 /* les deux règles de relance : un paragraphe chacune, l'icône en tête, le texte passe à la ligne sous lui-même */
 .player.is-read .ck-seq-foot{gap:7px;padding-top:12px;font-size:12.500px;line-height:1.4}
-.player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal;text-wrap:pretty}
+.player.is-read .ck-seq-foot p{display:block;padding-left:22px;text-indent:-22px;white-space:normal;text-wrap:balance}
 .player.is-read .ck-seq-foot p .i{display:inline-block;vertical-align:-2px}
 .player.is-read .ck-seq-foot p>.i:first-child{margin-right:8px}
 
