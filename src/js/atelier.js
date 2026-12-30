@@ -197,15 +197,15 @@
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     });
-    /* Un clic sur un texte du panneau laisse le focus sur la section ou le document : Tab le ramène dans le panneau.
-       Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
+    /* Un clic sur un texte du panneau laisse le focus sur la section, ou sur ce qui la contient (la zone qui défile, le document) : Tab le
+       ramène dans le panneau. Un focus resté dans le lecteur (dock, barre, fiche de notes) n'est pas tiré, comme dans l'Espace Client */
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab' || panel.hidden || !here(step)) return;
       /* fiche de notes du lecteur ouverte (téléphone) : elle garde Tab, même focus sur le document (test notesOn de client.js) */
       const notes = document.getElementById('sheet');
       if (notes && !notes.hidden) return;
       const a = document.activeElement, scr = panel.closest('.screen');
-      if (panel.contains(a) || !(a === document.body || scr.contains(a))) return;
+      if (!a || panel.contains(a) || !(a.contains(scr) || scr.contains(a))) return;
       const f = focusables();
       if (!f.length) return;
       e.preventDefault();
