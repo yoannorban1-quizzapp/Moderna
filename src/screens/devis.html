@@ -525,10 +525,9 @@
           <p class="dv-ticket-opts" id="dv-t-opts"><span class="chip"><svg class="i"><use href="#i-pin"/></svg>Modena Courbevoie</span></p>
         </div>
       </article>
-      <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence (dépôt jeudi 17, 9 h 00) -->
-      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le créneau de référence&nbsp;: dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22. Le&nbsp;Cockpit suit votre choix.</span></p>
-      <!-- affichée par devis.js quand la civilité, le prénom ou le nom saisis ne sont pas ceux du fil rouge : le Cockpit lit MO.state.devis.contact, les deux autres non -->
-      <p class="dv-refnote" id="dv-ref-who" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent le nom de Camille&nbsp;Laurent. Le&nbsp;Cockpit reprend le vôtre.</span></p>
+      <!-- affichée par devis.js quand le créneau choisi n'est pas celui de référence, ou que la civilité, le prénom ou le nom saisis ne sont
+           pas ceux du fil rouge : une seule note dit ce que les autres produits gardent. Le Cockpit lit MO.state.devis, les deux autres non -->
+      <p class="dv-refnote" id="dv-ref" hidden><svg class="i i--s"><use href="#i-info"/></svg><span>Pour la suite de la démonstration, l'Atelier et l'Espace&nbsp;Client gardent <span id="dv-ref-when">le créneau de référence (dépôt le jeudi&nbsp;17 à 9&nbsp;h&nbsp;00, restitution le mardi&nbsp;22)</span><span id="dv-ref-and"> et </span><span id="dv-ref-who">le nom de Camille&nbsp;Laurent</span>. Le&nbsp;Cockpit <span id="dv-ref-ck">suit vos choix</span>.</span></p>
 
       <div class="dv-after">
         <p class="eyebrow">Et maintenant&nbsp;?</p>
