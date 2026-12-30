@@ -261,7 +261,7 @@
       arr: [['Arrivée', 'attendue à 10 h 30'], ['Attente', "se compte dès la saisie de la plaque"]],
       now: 'À faire : dépose des monogrammes et des baguettes chromées', next: 'Au poste films mardi vers 15 h, après la céramique de la Volvo XC90 : plus d\'un jour sur place avant de commencer' },
     /* la céramique déposée à 8 h 05 pour un poste pris jusqu'à 15 h : ce n'est pas un raté de l'écran, c'est l'attente qu'il met au jour
-       (au Cockpit : « Sur place avant démarrage », arrivée sans créneau planifié) */
+       (au Cockpit : « Attente à l'arrivée », dépôt sans créneau planifié) */
     { id: 'xc90', st: 'sur', fam: 'est', mk: 'Volvo', md: 'XC90', pl: 'GL-472-SX', pr: 'Céramique',
       w: 'Poste films · occupé', since: 485, due: 'prête mer. 23, 12 h', k: [0, 6],
       cl: 'Cliente : Mme Fabre', sale: 'réservation en ligne, prix « à partir de » pour un SUV', atelier: '10 h, sur deux jours', annonce: 'mercredi 23 déc. à 12 h, la céramique sèche une nuit',
