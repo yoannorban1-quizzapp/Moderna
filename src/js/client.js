@@ -225,11 +225,13 @@
     var b = e.target.closest('button[data-q]');
     var a = b && ANSWERS[b.getAttribute('data-q')];
     if (!a) return;
-    /* au clavier, la question posée disparaît : le focus passe à la question suivante, sinon à la première qui reste,
+    /* au clavier, la question posée s'éteint : le focus passe à la question suivante, sinon à la première qui reste,
        sinon à « Appeler l'atelier ». Il reste dans la feuille au lieu de tomber sur la page. */
-    var qs = $$('button[data-q]', quick).filter(function (n) { return !n.hidden; }), k = qs.indexOf(b);
+    var qs = $$('button[data-q]', quick).filter(function (n) { return !n.disabled; }), k = qs.indexOf(b);
     var nx = qs[k + 1] || qs.filter(function (n) { return n !== b; })[0] || $('.ec-call', quick.parentNode);
-    b.hidden = true;
+    /* rien ne bouge sous le doigt : la question posée garde sa place, éteinte, et le fil prend sa hauteur une fois pour toutes */
+    b.disabled = true;
+    chat.classList.add('is-open');
     if (e.detail === 0 && nx) nx.focus({ preventScroll: true });
     bubble('ec-chat-b ec-chat-me', b.innerHTML);
     var wait = bubble('ec-chat-b', '<span class="ec-typing"><i></i><i></i><i></i></span>');
@@ -245,7 +247,8 @@
   });
   MO.onEnter(P, 1, function () {
     chat.innerHTML = CHAT0;
-    $$('button', quick).forEach(function (b) { b.hidden = false; });
+    chat.classList.remove('is-open');
+    $$('button', quick).forEach(function (b) { b.disabled = false; });
   });
 
   /* =========================================================================
@@ -289,17 +292,31 @@
   var s2Top = false, recRow = $('#ec-sheet-docs .ec-doc-go[data-go="client-2"]');
   on(recRow, 'click', function () { s2Top = true; });
   on(recRow, 'keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) s2Top = true; });
-  MO.onEnter(P, 2, function (el) {
+  /* La liste s'ouvre à sa place, sur l'étape en cours, la précédente juste au-dessus : elle ne glisse plus sous le doigt
+     après coup. Tant qu'on ne l'a pas fait défiler (tlAt : où elle a été posée), elle y revient quand l'écran change de
+     hauteur (pliable tourné) ou que les polices arrivent. */
+  var tlBody = $('.m-body', s2), tl = $('.ec-tl', s2), tlAt = null;
+  function tlPlace() {
+    if (!tlBody.clientHeight) return;
+    var now = $('.is-now', tl), ref = now.previousElementSibling || now;
+    /* les lignes entrent encore en montant : leur décalage du moment est retiré de la mesure */
+    var t = getComputedStyle(ref).transform, ty = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
+    var d = (ref.getBoundingClientRect().top - tlBody.getBoundingClientRect().top) / scaleOf(tlBody) - ty;
+    tlBody.scrollTop = Math.max(0, tlBody.scrollTop + d - 6);
+    tlAt = tlBody.scrollTop;
+  }
+  on(tlBody, 'scroll', function () { if (tlAt !== null && Math.abs(tlBody.scrollTop - tlAt) > 2) tlAt = null; });
+  if (window.ResizeObserver) {
+    var tlSize = new ResizeObserver(function () { if (tlAt !== null) tlPlace(); });
+    tlSize.observe(tlBody);
+    tlSize.observe(tl);
+  }
+  MO.onEnter(P, 2, function () {
     lb.classList.remove('on');
     lbFrom = null;
+    tlAt = null;
     if (s2Top) { s2Top = false; return; }
-    var body = $('.m-body', el), now = $('.is-now', el);
-    if (!body || !now) return;
-    MO.later(function () {
-      var ref = now.previousElementSibling || now;
-      var d = (ref.getBoundingClientRect().top - body.getBoundingClientRect().top) / scaleOf(body);
-      scrollTo(body, Math.max(0, body.scrollTop + d - 6));
-    }, 900);
+    tlPlace();
   });
 
   /* =========================================================================

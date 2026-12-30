@@ -134,10 +134,16 @@
 .ec-live-inline{display:inline-block;margin-right:8px;vertical-align:1px}
 .ec-chat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:250px;overflow-y:auto;scrollbar-width:none}
 .ec-chat::-webkit-scrollbar{display:none}
+/* dès la première question, le fil garde sa hauteur : ni la feuille ni les questions ne bougent plus.
+   Sur un écran bas, lui seul se serre ; les questions et l'appel gardent leur taille */
+.ec-chat.is-open{height:250px;padding-top:6px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
+.ec-chat-quick,.ec-call{flex:none}
 .ec-chat-b{max-width:86%;padding:10px 14px;border-radius:20px 20px 20px 6px;background:var(--surface-3);font-size:14px;line-height:1.4}
 .ec-chat-me{align-self:flex-end;border-radius:20px 20px 6px 20px;background:var(--cta-fill,var(--text));color:var(--on-cta)}
 .ec-chat-quick{display:flex;flex-wrap:wrap;gap:8px}
-.ec-chat-quick .chip{height:34px;padding:0 13px;font-size:13px;color:var(--text);background:var(--raised);border-color:var(--edge);box-shadow:var(--shadow-s)}
+.ec-chat-quick .chip{height:34px;padding:0 13px;font-size:13px;color:var(--text);background:var(--raised);border-color:var(--edge);box-shadow:var(--shadow-s);transition:opacity .2s}
+/* question posée : elle garde sa place, éteinte */
+.ec-chat-quick .chip[disabled]{opacity:.4;cursor:default}
 
 /* =============================================================================
    2 · Suivi : une photo à chaque étape, une seule date promise
