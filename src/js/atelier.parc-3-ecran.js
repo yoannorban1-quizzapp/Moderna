@@ -184,7 +184,7 @@
       if (s.type === 'arrivee') { d = mode === 'sortie' ? 'sa place est montrée' : 'à la première place libre'; cl = 'is-rien'; } else if (!nb) { d = 'rien d\'autre à bouger'; cl = 'is-bien'; } else if (f === 3) d = pl(nb, 'autre') + (nb > 1 ? ' sorties et remises' : ' sortie et remise'); else d = f === 1 || f === 2 ? pl(nb, 'autre') + ' dans la rue' + (s.stop.length ? ', ' + pl(s.stop.length, 'pôle') + ' à l\'arrêt' : '') : pl(nb, 'voiture') + ' à sortir d\'abord';
     }
     const h = '<time>' + a + '</time><b>' + b + '</b><span>' + c + '</span><em class="' + cl + '">' + d + '</em>'; if (e._h !== h) { e._h = h; e.innerHTML = h; }
-    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i>Même après-midi, </i><i class="at-pc-court">Rejouer, </i><u>bien garées</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
+    met(go, 'html', '<span>' + (joue ? 'Pause' : !s ? (mode === 'fil' ? '<i class="at-pc-court">Rejouer </i><u>par ordre de sortie</u>' : 'Recommencer') : n || tau ? 'Continuer' : 'Dérouler<i> l\'après-midi</i>') + '</span>');
     frise.setAttribute('aria-valuenow', n); frise.setAttribute('aria-valuetext', (a + ', ' + b + (s ? ' ' : ', ') + c + ', ' + d).replace(/<[^>]*>/g, ''));
   }
 

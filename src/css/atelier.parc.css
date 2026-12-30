@@ -115,7 +115,6 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 .at-pc-eq li.is-pris::before{background:var(--warn);box-shadow:0 0 0 3px rgba(255,184,107,.26)}
 .screen[data-product="atelier"] .at-pc-go{height:54px;font-size:16.5px;font-weight:600}
 .at-pc-go :is(i,u),.at-pc-nom u{font-style:normal;text-decoration:none}
-.at-pc-go .at-pc-court{display:none}
 .at-pc-go span{display:inline-block}
 .at-pc-go span::first-letter{text-transform:uppercase}
 

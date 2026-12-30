@@ -52,6 +52,7 @@
 .player.is-read .at-som span{grid-area:2 / 1 / auto / -1}
 .player.is-read .at-som .i{grid-area:1 / 2;width:15px;height:15px;color:var(--c);opacity:.8}
 .player.is-read .at-som [data-go="dep"]{grid-column:span 2}
+.player.is-read .at-som [data-go="hors"]{padding-inline:3px}
 .player.is-read .at-som [data-nb="0"] :is(b,.i){color:var(--text-3)}
 /* le titre où l'on arrive reste allumé le temps du défilement, puis s'éteint : en bas de page, son groupe ne peut pas monter en haut de la zone */
 @keyframes at-lire-arrive{0%,55%{background-color:color-mix(in srgb,var(--c,#fff) 24%,transparent);box-shadow:0 0 14px 7px color-mix(in srgb,var(--c,#fff) 24%,transparent)}}

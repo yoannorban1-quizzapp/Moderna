@@ -271,7 +271,7 @@
       w: 'Poste lavage', i: ['clock', 'attendue à 9 h 00'], due: 'prête à 18 h', k: [0, 12],
       cl: 'Client : M. Mercier', sale: 'réservation en ligne, prix public', atelier: '2 h', annonce: "aujourd'hui à 18 h",
       arr: [['Arrivée', 'attendue à 9 h 00, créneau réservé en ligne'], ['Attente', "se compte dès la saisie de la plaque"]],
-      now: 'Première étape : pré-lavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
+      now: 'Première étape : prélavage en 3 phases', next: 'Fiche Lavage essentiel, 12 étapes, au poste lavage' },
     { id: 'g', st: 'att', fam: 'est', mk: 'Mercedes', md: 'Classe\u00A0G', pl: 'GJ-318-WP', pr: 'Déchromage',
       w: 'Poste films', i: ['clock', 'attendue à 10 h 30'], due: 'prête mer. 23, 18 h', k: [0],
       cl: 'Cliente : Mme Leroy', sale: 'estimation sur photos, acceptée', atelier: '4 h 30', annonce: 'mercredi 23 déc. à 18 h',
@@ -442,7 +442,7 @@
   /* mode lecture : le sommaire, un nombre par état et pour les départs, chacun mène à son groupe. La feuille ne le montre que
      sur téléphone, où les groupes se suivent sur plusieurs hauteurs d'écran ; au-delà, les trois colonnes se lisent d'un regard.
      Ses nombres sont ceux des groupes, filtre compris */
-  const SHORT = { att: 'Attendus', sur: 'Sur place', hors: 'Dehors', enc: 'En cours', dep: 'Départs prévus', ter: 'Terminés', ren: 'Rendus' };
+  const SHORT = { att: 'Attendus', sur: 'Sur place', hors: 'Hors garage', enc: 'En cours', dep: 'Départs prévus', ter: 'Terminés', ren: 'Rendus' };
   function summary1(el) {
     let nav = $('.at-som', el);
     if (!readVp()) { if (nav) nav.remove(); return; }
@@ -801,7 +801,7 @@
   const picto = (k, cls) => '<span class="at-picto' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + PICTO[k] + '</svg></span>';
   /* exemple de fiche Lavage essentiel (la sienne sera reprise telle quelle) : 12 étapes, 120 min, produits compris ('' : étape sans produit, dit comme tel) */
   const SHEET = [
-    ['foam', 'Pré-lavage en 3 phases', 30, 'Mousse active pH neutre'],
+    ['foam', 'Prélavage en 3 phases', 30, 'Mousse active pH neutre'],
     ['wheel', 'Jantes et passages de roue', 10, 'Nettoyant jantes'],
     ['buckets', 'Lavage deux seaux', 20, 'Shampoing pH neutre'],
     ['drop', 'Rinçage', 5, 'Eau osmosée'],
@@ -997,7 +997,7 @@
         '<p class="at-tc-p">' + t('Lavage essentiel · jantes depuis ' + said(miniEnd(0))) + '</p>' +
         '<dl class="at-tc-rows">' +
           row('Attente avant démarrage', '<b class="is-warn">' + dur(MINI_GO - MINI_ARR) + '</b>' + t(' · arrivée ' + said(MINI_ARR) + ', démarrage ' + said(MINI_GO))) +
-          row('Étape 1, pré-lavage', '<b class="is-over">' + t(MINI_REAL1 + ' min réelles') + '</b>' + t(' pour ' + SHEET[0][2] + ' min de fiche')) +
+          row('Étape 1, prélavage', '<b class="is-over">' + t(MINI_REAL1 + ' min réelles') + '</b>' + t(' pour ' + SHEET[0][2] + ' min de fiche')) +
           row('Deux durées', t('atelier 2 h, fin vers ' + said(miniEnd(11)) + ' · annoncée : 18 h')) +
         '</dl>' +
         '<div class="at-tc-bars" aria-hidden="true">' + ref(MINI_REAL1, SHEET[0][2], 'réel', 'fiche') + '</div>' +
@@ -1023,7 +1023,7 @@
         '<div class="at-tc-m">' + plate('GL-472-SX') + '<b>Volvo XC90</b></div>' +
         '<p class="at-tc-p">' + t('Céramique · sur place depuis 8 h 05') + '</p>' +
         '<dl class="at-tc-rows">' +
-          row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas démarrée')) +
+          row('Attente avant démarrage', '<b class="is-warn" data-at-wait="485">' + dur(now() - 485) + '</b>' + t(', toujours pas commencée')) +
           row('Démarrage prévu', t('vers 15 h, quand le poste films se libère')) +
           row('Deux durées', t('atelier 10 h, sur deux jours · annoncée : mer. 23 à 12 h')) +
         '</dl>' +
@@ -1038,8 +1038,8 @@
       '<p class="at-tc-p">' + t('Lavage essentiel · réservé en ligne · prête à 12 h') + '</p>';
     if (closed) {
       return head + '<dl class="at-tc-rows">' +
-          row('Fin forcée', '<b>' + t(hm(closed.at).replace(/\u00A0/g, ' ')) + '</b>' + t(' · par Yanis T.')) +
-          row('Motif tracé', t(closed.motif)) +
+          row('Terminée à la main', '<b>' + t(hm(closed.at).replace(/\u00A0/g, ' ')) + '</b>' + t(' · par Yanis T.')) +
+          row('Motif noté', t(closed.motif)) +
           row('Durée des 11 étapes', t('2 h 05 pour 1 h 55 de fiche')) +
         '</dl>' +
         '<p class="at-tc-flag is-ok">' + ico('check-circle') + '<span>' + t('Étape 12, « contrôle final », close avec son motif. La voiture passe à « Terminé ».') + '</span></p>';
@@ -1050,7 +1050,7 @@
         row('Durée des 11 étapes', t('2 h 05 pour 1 h 55 de fiche')) +
       '</dl>' +
       '<p class="at-tc-flag">' + ico('alert') + '<span>' + t('Encore « en cours » depuis samedi : l\'étape 12 n\'a jamais été validée.') + '</span></p>' +
-      '<div class="at-tc-foot"><span class="at-tc-hint">' + t('Fin forcée possible, avec un motif') + '</span>' +
+      '<div class="at-tc-foot"><span class="at-tc-hint">' + t('À terminer à la main, avec un motif') + '</span>' +
       '<button type="button" class="btn at-btn" id="at-force" aria-haspopup="dialog">' + ico('flag') + 'Terminer quand même</button></div>';
   }
   /* mode lecture (atelier.lecture-5.css) : le nombre mesuré se lit seul, en grand, et ce qui l'explique passe dessous. Le séparateur qui les
@@ -1074,7 +1074,7 @@
     return '<div class="at-modal-h"><div><h2 class="at-modal-t" id="at-m5-t">Terminer quand même</h2>' +
       '<p class="at-modal-s">' + t('Alfa Romeo Giulia · Lavage essentiel · 11 étapes sur 12') + '</p></div>' +
       '<button type="button" class="at-x" data-close aria-label="Fermer sans terminer">' + ico('x') + '</button></div>' +
-      '<p class="at-modal-p">' + t('L\'étape 12, « ') + '<b>' + t('contrôle final') + '</b>' + t(' », n\'a pas été validée. Choisissez le motif : il reste tracé dans l\'historique du véhicule.') + '</p>' +
+      '<p class="at-modal-p">' + t('L\'étape 12, « ') + '<b>' + t('contrôle final') + '</b>' + t(' », n\'a pas été validée. Choisissez le motif : il reste noté dans l\'historique du véhicule.') + '</p>' +
       '<div class="at-motifs" role="radiogroup" aria-labelledby="at-m5-t">' +
         MOTIFS.map((m, k) => '<button type="button" class="at-motif" role="radio" aria-checked="false" tabindex="' + (k ? -1 : 0) + '" data-m="' + k + '"><i aria-hidden="true"></i>' + t(m) + '</button>').join('') +
       '</div>' +
@@ -1103,7 +1103,7 @@
         cut5(el);
         card.classList.remove('is-closed'); void card.offsetWidth; card.classList.add('is-closed');
         /* un seul point final, même quand le motif finit par une initiale (« Karim B. ») */
-        const msg = 'Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif tracé : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.';
+        const msg = 'Alfa Romeo Giulia : terminée à ' + hm(at).replace(/\u00A0/g, ' ') + '. Motif noté : ' + (motif.charAt(0).toLowerCase() + motif.slice(1)).replace(/\.$/, '') + '.';
         card.setAttribute('aria-label', readVp() ? fr(msg) : 'Alfa Romeo Giulia, terminée');
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
@@ -1173,7 +1173,7 @@
   function pnow6(el) {
     $('#at-pnow', el).innerHTML =
       '<div class="at-pl' + (s6.ok ? ' is-ok' : '') + '" id="at-pl1">' +
-        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Pré-lavage en 3 phases') + '</b><span>' + t('faite à ' + said(miniEnd(0)) + ' par Yanis T. · ' + MINI_REAL1 + ' min') + '</span></div>' +
+        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Prélavage en 3 phases') + '</b><span>' + t('faite à ' + said(miniEnd(0)) + ' par Yanis T. · ' + MINI_REAL1 + ' min') + '</span></div>' +
           (s6.ok ? stChip('ter', 'Confirmé') : stChip('sur', 'À confirmer')) + '</div>' +
         '<div class="at-pl-line">' +
           '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + ', retiré du stock' : 'quantité de la fiche : 120 ml') + '</span></div>' +
@@ -1181,7 +1181,7 @@
             '<button type="button" data-q="-10" aria-label="Moins 10 millilitres"' + bound6(s6.q <= 0) + '>' + ico('minus') + '</button>' +
             '<output id="at-q" aria-live="polite">' + s6.q + NB + 'ml</output>' +
             '<button type="button" data-q="10" aria-label="Plus 10 millilitres"' + bound6(s6.q >= 400) + '>' + ico('plus') + '</button></div>' +
-          '<button type="button" class="btn ' + (s6.ok ? 'at-btn--ghost' : 'btn--primary') + ' at-btn" id="at-conf"' + (s6.ok ? ' disabled' : '') + '>' + ico('check') + (s6.ok ? 'Confirmé' : 'Conforme') + '</button>' +
+          '<button type="button" class="btn ' + (s6.ok ? 'at-btn--ghost' : 'btn--primary') + ' at-btn" id="at-conf"' + (s6.ok ? ' disabled' : '') + '>' + ico('check') + (s6.ok ? 'Confirmé' : 'Confirmer') + '</button>' +
         '</div></div>' +
       '<div class="at-pl is-wip">' +
         '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis ' + said(miniEnd(0)) + ' · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
@@ -1200,7 +1200,7 @@
     $('#at-stock-left', el).textContent = left === null ? '' : fr('environ ' + left + ' lavages avant la commande');
     const box = $('#at-stock', el);
     box.classList.toggle('is-ok', s6.ok);
-    $('#at-stock-st', el).textContent = s6.ok ? fr('mis à jour à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'à la confirmation';
+    $('#at-stock-st', el).textContent = s6.ok ? fr('mis à jour à ' + hm(s6.okAt).replace(/\u00A0/g, ' ')) : 'après confirmation';
     /* l'envoi vers son application de stock reste un branchement à faire : la ligne ne change pas à la confirmation */
   }
   /* mode lecture : le journal n'a plus de hauteur imposée, il grandit sous le bouton. La page suit la ligne qui s'ajoute tant que l'endroit
