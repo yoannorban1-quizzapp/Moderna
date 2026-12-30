@@ -639,7 +639,7 @@
       cars: [
         [0, 'Porsche', 'Taycan 4S', 'GK-207-RM', 'Mme Aubry', 'TR', 'J-7', 'ok', 'mar. 22', '', 1247],
         [0, 'Aston Martin', 'DB11', 'FT-914-QA', 'M. Lefèvre', 'KB', 'J-8', 'ok', 'mer. 23', 'devis', 1246],
-        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, null, null, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
+        [1, 'BMW', 'BMW M3', 'GA-655-LD', 'M. Benali', 'TR', 'J-6', 'ok', 'lun. 21', '', 1244, 26, 2, "À l'heure, sans la demi-journée d'avance : peinture samedi matin, remontage lundi."],
         [1, 'Lamborghini', 'Urus', 'GD-038-XP', 'Mme Vidal', 'LM', 'J-6', 'ok', 'lun. 21', '', 1243],
         [2, 'Mercedes-AMG', 'AMG G63', 'FZ-771-BN', 'M. Ruiz', 'TR', 'J-3', 'warn', 'ven. 18', '', 1235, 24, 14, 'À risque : les cabines de peinture sont saturées jeudi.'],
         [2, 'Ferrari', 'F8 Tributo', 'GB-420-SV', 'M. Santoni', 'LM', 'J-6', 'ok', 'lun. 21', 'pieces', 1240],
@@ -698,11 +698,11 @@
   const MOVED = {
     1235: {
       soir: ['J-3', 'warn', 'ven. 18', "À risque tant qu'aucun peintre n'a répondu : passage du soir proposé jeudi, de 18 h à 21 h 30."],
-      report: ['J-7', 'ok', 'mar. 22', 'Reportée à mardi 22, M. Ruiz a sa nouvelle date : cabine lundi matin, remontage lundi après-midi.'],
+      report: ['J-7', 'ok', 'mar. 22', 'Restitution reportée à mardi 22 : M. Ruiz a sa nouvelle date. Cabine lundi matin, remontage lundi après-midi.'],
     },
     1238: {
-      soir: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
-      report: ['J-8', 'ok', 'mer. 23', 'Reportée à mercredi 23, M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      soir: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
+      report: ['J-8', 'ok', 'mer. 23', 'Restitution reportée à mercredi 23 : M. Darmon a sa nouvelle date. Son accord sur le supplément reste attendu.'],
     },
   };
   const live = (c) => {
@@ -741,7 +741,7 @@
         '<span class="chip chip--bad">' + ico('alert') + all.bad + ' en retard</span>';
       band.innerHTML = [
         ['calendar', "Attendus aujourd'hui", 3, '9 h 30, 11 h 00, 14 h 00', 'Range Rover Velar, céramique, à 9 h 30 ; Porsche Cayenne Coupé, rénovation des jantes, à 11 h 00 ; BMW M4, lavage essentiel, à 14 h 00'],
-        ['clock', 'Sur place, pas commencés', st.wait, here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
+        ['clock', 'Sur place, pas commencés', st.wait, 'la 1re ' + here[0][2], 'la plus ancienne : ' + here.map((x) => x[1] + ', ' + x[2]).join(' ; ')],
         ['wrench', 'En cours', st.run, (all.warn + all.bad) + ' à surveiller', all.warn + ' à risque, ' + all.bad + ' en retard'],
         ['truck', 'Hors du garage', st.out, 'retour jeudi', 'jantes du Macan GTS chez le partenaire, retour jeudi'],
         ['check-circle', 'Terminés', st.done, 'prêts à rendre', 'prêts à rendre'],
@@ -820,13 +820,14 @@
     }
     /* Qui a la voiture en main à cette heure-ci, d'après sa case du jour au Planning : une personne n'est « en cours » que sur une
        voiture à la fois, le reste est à suivre, et l'on dit quand. Quand la case dit autre chose que l'étape (le DBX est poli,
-       son application est prévue cet après-midi), c'est elle qu'on écrit. */
+       son application est prévue cet après-midi), c'est elle qu'on écrit. Le démontage de la M3
+       et de l'Urus a commencé lundi, à leur arrivée : jeudi, il « reprend ». */
     function doing(c) {
       const S = SITU[c[10]], st = flow.stages[c[0]], line = cars.filter((x) => x[0] === c[0]).indexOf(c), n = planOf(c).next;
       if (S && S[0] === 'wait') return 'pas commencé';
       const what = c[9] ? 'bloqué' : S ? 'partenaire' : c[0] === flow.stages.length - 1 ? 'prête à rendre'
         : line >= st[1] ? 'en attente de cabine' : !n ? 'à suivre' : n.k === 2 ? 'en cours'
-        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
+        : (n.what && st[0].toLowerCase().indexOf(n.what.split(',')[0]) < 0 ? n.what : st[0] === 'Démontage' ? 'reprise' : 'à suivre') + ', ' + (n.k === 3 ? 'cet après-midi' : n.day);
       return TEAM[c[5]] + ' · ' + what;
     }
     function sheet(c, from) {
@@ -1200,19 +1201,19 @@
       ['Cabine 2', 'Peinture', ['F-Type R/A110 S', 'Cayenne GTS/X5 M', 'Levante/Cayenne GTS', 'Vantage|vernis/Levante|vernis', 'Urus/Taycan 4S', '=-Fermée'], 'MC20'],
       ['Marbre', 'Redressage', ['=-Libre', '=Range Rover', '=Range Rover', '=-Libre', '=-Libre', '=-Libre'], 'fine'],
       ['Thomas R.', 'Carrossier', 'TR'],
-      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/RS Q8', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
+      ['Lucas M.', 'Carrossier', ['AMG GT|remontage/Urus|démontage', 'RS Q8/Range Rover', 'A110 S|remontage/Range Rover', 'Urus|démontage/F8 Tributo|pièces reçues', '-Libre/DB11|démontage', '=-Repos'], 'rem'],
       ['Mehdi K.', 'Préparateur peinture', 'MK'],
       ['Sofiane A.', 'Peintre, cabine du jour', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre, cabine du jour', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
       ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@Examen de la DB11 pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@Roma toute la journée ; en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS|remontage', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
       ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', "=Purosangue, DBX|application@Purosangue le matin, DBX l'après-midi ; BMW M4, lavage essentiel", 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
       ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@Range Rover Sport, décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@Range Rover Sport, finitions/-Repos']],
-      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@Dépôts : DB11 à 9 h 00, BMW M3, Urus, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@Dépôts : Range Rover Velar à 9 h 30, Porsche Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
+      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@Dépôts : DB11 et BMW M3 à 9 h 00, Urus à 10 h 00, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@Dépôts : Range Rover Velar à 9 h 30, Porsche Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
     const BASE = {
-      TR: [['G63|tôlerie', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
+      TR: [['BMW M3|démontage', 'F-Type R|remontage'], ['G63|tôlerie', 'Taycan 4S|démontage'], ['Huracán EVO|finitions', 'G63|tôlerie'], ['-Libre', 'BMW M3|démontage, tôlerie'], ['-Libre', '-Libre'], ['Urus|remontage', '-Repos']],
       MK: [['Roma', 'Bentayga'], ['911 Turbo S', 'Model S'], ['~MC20|accord client', 'RS Q8'], ['G63', 'MC20'], ['Range Rover', 'BMW M3'], ['-Libre', '-Repos']],
     };
 
