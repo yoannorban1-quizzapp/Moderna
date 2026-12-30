@@ -109,6 +109,11 @@
   .player.is-read[data-read="m"] .ck-q-v .chip .i{display:none}
   .player.is-read[data-read="m"] .ck-q .btn{padding:0 11px}
 }
+/* de 616 à 639 px, il manque 8 px pour que le client et sa prestation tiennent sur une ligne */
+@media (max-width:639px){
+  .player.is-read[data-read="m"] .ck-tbl-h,.player.is-read[data-read="m"] .ck-q{grid-template-columns:minmax(0,1fr) 94px 114px 94px;column-gap:10px}
+  .player.is-read[data-read="m"] .ck-q .btn{padding:0 8px}
+}
 /* s : une fiche par devis. Le véhicule et son montant ; le client ; l'âge et le canal ; la suite. Le bouton en face. */
 .player.is-read[data-read="s"] .ck-tbl-h{display:none}
 .player.is-read[data-read="s"] .ck-q{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"veh veh veh mon" "cli cli cli cli" "age can act act" "sui sui act act";gap:0 8px;align-items:baseline;padding:11px 0}
