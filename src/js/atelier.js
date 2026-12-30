@@ -140,11 +140,7 @@
     });
   }
 
-  /* un appui se note par son heure (timeStamp : celle du geste, pas celle de son traitement, qu'un téléphone lent retarde) et sa place */
-  const tap = (e) => ({ at: e.timeStamp, x: e.clientX, y: e.clientY });
-  /* e est-il le second appui d'un double toucher (ou d'un double clic) dont a est le premier ? Moins de 500 ms après, la durée des autres
-     produits, et au même endroit. Au clavier, detail vaut 0 */
-  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
+  const tap = MO.tap, twice = MO.twice;   // un appui noté, et le second appui d'un double toucher
   /* Double clic sur une commande (un bouton, le voile, ce qui montre la main) : le second appui tombe souvent sur ce que le premier vient de
      découvrir. Il ne surligne pas un mot et ne déplace pas le focus que l'écran vient de poser. Un double clic sur un simple texte le
      surligne toujours. detail à 0, au clavier ou par le script : ce n'est pas un appui */
@@ -776,7 +772,7 @@
       if (!here(3) || done3 || e.metaKey || e.ctrlKey || e.altKey) return;
       if (!pad3.contains(document.activeElement)) return;
       let k = null;
-      if (/^[0-9]$/.test(e.key)) k = e.key;
+      if (MO.digit(e)) k = MO.digit(e);
       else if (e.key === 'Backspace') k = 'back';
       else if (e.key === 'Delete') k = 'clear';
       if (k === null) return;
@@ -1443,6 +1439,4 @@
   });
   /* après le calcul du lecteur (d'où l'image suivante) : la fenêtre a pu faire entrer la tablette en mode lecture, ou l'en sortir */
   window.addEventListener('resize', () => requestAnimationFrame(() => { const c = MO.current; if (c.view === 'player' && c.product === P) plates(scr(c.step)); }));
-  /* le message de confirmation d'un écran ne déborde pas sur l'écran suivant de la tablette */
-  MO.onLeave(P, '*', () => { $$('.device[data-product="atelier"] .toast').forEach((n) => n.remove()); });
 })();

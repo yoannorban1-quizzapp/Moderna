@@ -83,7 +83,7 @@
      traitement, qu'un téléphone lent retarde ; le clavier (detail à 0) n'est pas concerné.
      once : le bouton vient de changer de sens sous le doigt (« Annuler » a pris la place de « Proposer »).
      twice : e est-il le second appui, au même endroit, d'un double clic dont a est le premier ? Pour les panneaux (overlay), où l'appui
-     tombe sur ce que le premier vient de découvrir. Même garde qu'à l'Atelier. */
+     tombe sur ce que le premier vient de découvrir (MO.twice, le même qu'à l'Atelier). */
   function once(root, sel, group) {
     let at = 0, last = null;
     root.addEventListener('click', (e) => {
@@ -94,22 +94,9 @@
       at = e.timeStamp; last = g;
     }, true);
   }
-  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
+  const twice = MO.twice;
 
-  /* Compteur animé, calqué sur MO.count (même format, même courbe, même durée), avec deux choses de plus : il s'arrête net sous 20 ms,
-     et o.each(v) reçoit à chaque image la valeur affichée (arrondie), pour qu'un libellé suive le nombre. */
-  function count(el, to, o) {
-    o = o || {};
-    const from = o.from || 0, dur = o.dur || 900, d = o.decimals || 0, pre = o.prefix || '';
-    const set = (v) => { el.textContent = pre + fmt(v, d); if (o.each) o.each(+v.toFixed(d)); };
-    if (dur < 20 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { set(to); return; }
-    const t0 = performance.now();
-    (function tick(now) {
-      const k = Math.min(1, Math.max(0, (now - t0) / dur));
-      set(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
-  }
+  const count = MO.count;
   /* Nom accessible d'une marque de graphique : ce que montre l'infobulle, valeurs simulées comprises.
      Posé à l'entrée et après chaque recalcul, pas seulement au focus : la lecture continue d'un
      lecteur d'écran ne doit jamais tomber sur une valeur périmée. */
@@ -263,7 +250,7 @@
     root.addEventListener('mousedown', (e) => { if (twice(e, last)) e.preventDefault(); }, true);
     root.addEventListener('click', (e) => {
       if (twice(e, last)) { e.preventDefault(); e.stopPropagation(); return; }
-      now = e.detail ? { at: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+      now = e.detail ? MO.tap(e) : null;
     }, true);
     veil.addEventListener('click', o.close);
     panel.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) o.close(); });

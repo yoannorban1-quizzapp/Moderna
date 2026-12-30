@@ -130,22 +130,17 @@ svg{display:block}
 .display{font-family:var(--f-display);font-style:normal;font-weight:400;letter-spacing:0}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--f-mono)}
-.muted{color:var(--text-2)}
 .dim{color:var(--text-3)}
 .nowrap{white-space:nowrap}
 
 /* ---------- Icônes ---------- */
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .i--s{width:16px;height:16px}
-.i--l{width:24px;height:24px}
-.i--xl{width:32px;height:32px}
-.i--fill{fill:currentColor;stroke:none}
 
 /* ---------- Boutons : capsules de verre ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--edge);background:var(--surface);color:var(--text);font-weight:500;font-size:15px;white-space:nowrap;box-shadow:var(--rim),var(--shadow-s);transition:transform .3s var(--spring),background .15s,border-color .15s,opacity .15s}
 .btn:active{transform:scale(.965)}
 .btn--primary{background:var(--cta-fill);color:var(--on-cta);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -14px rgba(0,0,0,.6)}
-.btn--accent{background:var(--cta-fill);color:var(--on-accent);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -14px rgba(0,0,0,.6)}
 .btn--ghost{background:transparent;border-color:var(--line-2);box-shadow:none}
 .btn--quiet{background:transparent;border-color:transparent;box-shadow:none;color:var(--text-2)}
 .btn--lg{height:54px;padding:0 24px;font-size:16px}
@@ -164,8 +159,6 @@ svg{display:block}
 [data-skin="paper"] .m-top .chip--ok{background:linear-gradient(var(--ok-soft),var(--ok-soft)) var(--raised)}
 [data-skin="paper"] .m-top .chip--warn{background:linear-gradient(var(--warn-soft),var(--warn-soft)) var(--raised)}
 .chip--bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
-.chip--info{background:var(--info-soft);color:var(--info);border-color:transparent}
-.chip--accent{background:var(--accent-soft);color:var(--accent-text);border-color:transparent}
 .chip--solid{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .chip .i{width:14px;height:14px}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
@@ -175,9 +168,6 @@ svg{display:block}
 
 /* ---------- Surfaces ---------- */
 .card{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-l);padding:16px;box-shadow:var(--rim),var(--shadow-s)}
-.card--raised{box-shadow:var(--rim),var(--shadow)}
-.card--tint{background:var(--accent-soft);border-color:transparent;box-shadow:none}
-.sep{height:1px;background:var(--line);border:0}
 
 /* ---------- Lignes de liste ---------- */
 .row{display:flex;align-items:center;gap:12px;min-width:0}
@@ -188,10 +178,6 @@ svg{display:block}
 .ico{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--surface-3);color:var(--text)}
 
 /* ---------- Chiffres clés ---------- */
-.kpi{display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi-label{font-size:12px;color:var(--text-2)}
-.kpi-value{font:500 28px/1.1 var(--f-ui);letter-spacing:-.02em}
-.kpi-sub{font-size:12px;color:var(--text-3)}
 .meter{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
 .meter>i{display:block;height:100%;width:var(--v,50%);border-radius:inherit;background:var(--text)}
 
@@ -250,13 +236,7 @@ svg{display:block}
 .d-nav:hover{background:var(--surface)}
 .d-nav.on{background:var(--surface-3);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .d-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px;padding:20px 20px;overflow:hidden}
-.d-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 .d-title{font:400 25px/1.2 var(--f-display)}
-.grid{display:grid;gap:12px}
-.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.g-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 
 /* ---------- Mouvement (état de repos toujours visible) ---------- */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -265,8 +245,7 @@ svg{display:block}
 @keyframes ping{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.5)}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes toast-in{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
-.screen.is-active .rise,.home .rise{animation:rise .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
-.screen.is-active .fade{animation:fade .5s ease backwards;animation-delay:calc(var(--i,0)*60ms)}
+.screen.is-active .rise{animation:rise .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .screen.is-active .pop{animation:pop .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 /* message éphémère : une capsule de verre fumé, opaque (elle se lit sur n'importe quel fond), en bas de l'écran, au-dessus de ce qui y
    tient (core.js, seatToast). Elle n'attrape aucun appui : ce qui est dessous répond toujours */
@@ -393,7 +372,7 @@ svg{display:block}
    n'est plus celui de l'écran d'avant : six jours passent entre le Cockpit et l'Atelier, un de plus avant la restitution */
 .note-day{flex:none;padding:3px 0;border-radius:9px;font:500 12px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}
 .note-day.is-new{padding:3px 9px;background:var(--surface-3);color:var(--text)}
-/* au bout de la ligne du numéro ; sur deux lignes plutôt que d'élargir une colonne étroite (fenêtre de 900 à 1000 px) */
+/* au bout de la ligne du numéro ; sur deux lignes plutôt que d'élargir une colonne étroite (fenêtre de 944 à 965 px) */
 .note-step .note-day{flex:0 1 auto;text-align:right;white-space:normal}
 /* la mention : dans la barre en grand, au bout de « Ce que ça change » quand la barre n'est pas là, en tête de la fiche */
 .flag-s{font:400 11.500px/1.25 var(--f-ui);color:var(--text-2);white-space:nowrap}

@@ -5,14 +5,18 @@
      MO.onEnter(produit, étape | '*', fn(el, étape))   appelé à chaque affichage de l'écran
      MO.onLeave(produit, étape | '*', fn(el, étape))
      MO.later(fn, ms) / MO.every(fn, ms)            minuteries annulées d'office en quittant l'écran
-     MO.count(el, valeur, {from, dur, decimals, prefix, suffix})   compteur animé au format fr-FR
+     MO.count(el, valeur, {from, dur, decimals, prefix, suffix, each})   compteur animé au format fr-FR ; each(v) reçoit à chaque image la
+                                                     valeur affichée, pour qu'un libellé suive le nombre ; dur sous 20 ms : d'un coup
      MO.fmt(n, décimales)                            nombre au format fr-FR
-     MO.toast(html, ms)                              message éphémère en bas de l'écran actif, au-dessus de sa barre. Il ne bouge pas
-                                                     quand la page défile, ne prend pas les appuis et s'efface si l'on change d'écran
+     MO.toast(html, ms)                              message éphémère en bas de l'écran actif, au-dessus de sa barre, le temps de le lire
+                                                     (ms au moins). Il ne bouge pas quand la page défile, ne prend pas les appuis et
+                                                     s'efface au geste suivant ou si l'on change d'écran
      MO.cover(fermer) / MO.uncover(fermer)           ce qui vient de s'ouvrir sur l'écran, ou de se fermer : le geste « retour » appelle
                                                      fermer() au lieu de changer d'écran
      MO.hush()                                       une demi-seconde sans appui dans l'appareil : à appeler quand une carte vient se
                                                      placer sous le doigt sans changer d'écran (la navigation le fait d'elle-même)
+     MO.tap(e) / MO.twice(e, appui)                  note un appui ; dit si e est le second d'un double appui commencé par celui-là
+     MO.digit(e)                                     le chiffre tapé au clavier, français ou non
      MO.$ / MO.$$                                    sélecteurs
 
    Attributs déclaratifs dans un écran
@@ -97,8 +101,8 @@
     o = o || {};
     const from = o.from || 0, dur = o.dur || 900, dec = o.decimals || 0;
     const pre = o.prefix || '', suf = o.suffix || '';
-    const set = (v) => { el.textContent = pre + fmt(v, dec) + suf; };
-    if (reduced()) return set(to);
+    const set = (v) => { el.textContent = pre + fmt(v, dec) + suf; if (o.each) o.each(+v.toFixed(dec)); };
+    if (dur < 20 || reduced()) return set(to);
     const t0 = performance.now();
     (function tick(t) {
       const k = Math.min(1, Math.max(0, (t - t0) / dur));
@@ -124,6 +128,14 @@
      remplace, que la prochaine ouverture reprend, et qu'un retour enjambe. depth : combien d'entrées au-dessus de celle de l'écran */
   const here = () => (cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step);
   const hash = () => (location.hash || '').replace(/^#/, '');
+  /* une adresse au numéro hors bornes (« cockpit-9 ») désigne le dernier écran, ou le premier : elle est corrigée sur place, sinon le
+     geste « retour » y revient, et en repart, sans fin */
+  function wanted() {
+    const h = hash(), m = /^([a-z]+)-(\d+)$/.exec(h), n = m && PRODUCTS[m[1]] ? screens(m[1]).length : 0;
+    const ok = n ? m[1] + '-' + Math.max(1, Math.min(n, +m[2])) : h;
+    if (ok !== h) { try { history.replaceState(history.state, '', '#' + ok); } catch (e) { /* cadre sans historique */ } }
+    return ok;
+  }
   const covers = [];
   let depth = (history.state && history.state.dessus) || 0;
   function setHash(name) {
@@ -158,13 +170,6 @@
     clearTimers();
   }
 
-  /* la voiture de l'accueil garde sa teinte d'usine, Craie : aucune teinte ne défile à l'écran
-     (la teinte se juge à l'atelier, à la lumière). Chaque affichage de l'accueil la remet en Craie */
-  function heroCraie() {
-    const hp = $('.hero-paint');
-    if (hp) hp.style.removeProperty('--paint');
-  }
-
   /* dernier geste : après un appui au doigt ou à la souris, les flèches restent celles du présentateur ; Tab rend la main au clavier
      (déclaré ici : refocus() le lit dès le premier affichage) */
   let viaPointer = false;
@@ -188,17 +193,26 @@
   }
 
   /* double appui : le second tombe sur l'écran suivant, où un bouton occupe souvent la même place, et ferait sauter un écran que
-     personne n'a vu. Dans l'appareil, un appui au doigt ou à la souris reçu dans la demi-seconde qui suit l'arrivée ne compte pas
-     (à l'heure de l'appui, pas à celle de son traitement, qu'un téléphone lent retarde). Restent libres le clavier, la flèche
+     personne n'a vu. Dans l'appareil et sur l'accueil, un appui au doigt ou à la souris reçu dans la demi-seconde qui suit l'arrivée ne
+     compte pas (à l'heure de l'appui, pas à celle de son traitement, qu'un téléphone lent retarde). Restent libres le clavier, la flèche
      « retour » d'un écran et le dock : là, deux appuis font bien deux écrans. MO.hush() : même garde après un changement sans
      navigation, quand une carte vient se placer sous le doigt */
   let calm = -1;
   const hush = () => { calm = performance.now() + 500; };
+  const early = (e) => e.isTrusted && e.timeStamp <= calm && !!e.target.closest && !!e.target.closest('.device,#home') && !e.target.closest('.back');
   document.addEventListener('click', (e) => {
-    if (!e.isTrusted || !e.detail || e.timeStamp > calm || !e.target.closest || !e.target.closest('.device') || e.target.closest('.back')) return;
+    if (!e.detail || !early(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
+  // les curseurs et la frise de la cour répondent dès le contact : lui non plus ne compte pas
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((type) => document.addEventListener(type, (e) => { if (early(e)) e.stopImmediatePropagation(); }, { capture: true, passive: true }));
+  // le second clic d'un double clic ne surligne pas un mot de l'écran qui arrive (window : avant la garde, qui arrête l'évènement)
+  window.addEventListener('mousedown', (e) => { if (e.detail > 1 && e.timeStamp <= calm) e.preventDefault(); }, true);
+  /* un appui se note par son heure (celle du geste, pas celle de son traitement) et sa place. twice : e est-il le second appui, au même
+     endroit, d'un double appui dont a est le premier ? Pour ce qui s'ouvre et se ferme sous le doigt. Au clavier, detail vaut 0 */
+  const tap = (e) => ({ at: e.timeStamp, x: e.clientX, y: e.clientY });
+  const twice = (e, a) => !!a && e.detail !== 0 && e.timeStamp - a.at < 500 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 40;
   /* barre du bas : d'un produit à l'autre, « Précédent » n'est pas à la même place. Un second appui au même endroit, dans la seconde,
      lui revient encore : il tombait sur le libellé, qui ouvrait la fiche, ou dans le vide de la barre */
   let prior = null; // dernier appui sur « Précédent » : où et quand
@@ -221,9 +235,10 @@
     leave();
     $$('.toast').forEach((n) => n.remove()); // un message parle de l'écran d'où il part : il ne suit pas sur le suivant
     closeSheet();
+    covers.length = 0; // rien de ce qui s'est ouvert sur l'écran que l'on quitte ne compte plus pour le geste « retour »
     if (product === 'home') {
       cur = { view: 'home', product: null, step: 0 };
-      heroCraie();
+      hush();
       app.dataset.view = 'home';
       fit(); // le lecteur est quitté : le mode lecture et ses mesures ne restent pas derrière lui
       cutAll();
@@ -245,7 +260,7 @@
     void el.offsetWidth; // relance les animations d'entrée
     el.classList.add('is-active');
     hush();
-    $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
+    $$('.m-body', el).forEach((n) => { n.scrollTop = 0; });
     paint(el, eve);
     // l'heure du téléphone suit l'écran (data-clock), sinon celle écrite dans le cadre
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
@@ -334,6 +349,7 @@
     text('#note-of', '/ ' + pad(n));
     text('#note-product', label);
     text('#note-title', d.title || '');
+    text('#player-live', P.name + ', écran ' + cur.step + ' sur ' + n + ' : ' + (d.title || ''));
     text('#note-goulot', tie(d.goulot));
     text('#note-effet', tie(d.effet));
     $('#note-b').style.visibility = d.effet ? 'visible' : 'hidden';
@@ -358,7 +374,11 @@
       ).join('');
       dl.dataset.p = cur.product;
     }
-    $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
+    $$('li', dl).forEach((li, k) => {
+      const on = k + 1 === cur.step;
+      li.classList.toggle('on', on);
+      if (on) li.firstChild.setAttribute('aria-current', 'true'); else li.firstChild.removeAttribute('aria-current');
+    });
     // les mêmes, nommés, dans la fiche des notes du mode lecture : le dock n'y a plus la place des points
     const sl = $('#sheet-steps');
     if (sl.dataset.p !== cur.product) {
@@ -395,7 +415,7 @@
   function sizeOf() {
     // largeur de mise en page, pas window.innerWidth : sur mobile celle-ci grandit si le navigateur dézoome
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
-    return w < 600 ? 'n' : (w < 944 || h < 700) ? 'm' : 'w'; // 943 px : au-dessous, le Cockpit serait réduit sous 0,9
+    return w < 600 ? 'n' : (w < 944 || h < 700) ? 'm' : 'w'; // sous 944 px, le Cockpit passe en mode lecture ; dès 944 px il est montré entier, réduit (0,88 à 944, 0,9 à 968)
   }
   /* la boîte de la zone d'affichage, donnée aux feuilles des produits en mode lecture (contrat en tête de fichier) */
   const VIEW = ['--view-w', '--view-h', '--view-x', '--view-y'];
@@ -599,7 +619,7 @@
     if (!s) return { bars: [], full: [] };
     return {
       bars: $$(BARS, s).filter((n) => isBar(n, z)).map((n) => box(n, n.matches('.m-cta') && $$('*', n).find(seen))),
-      full: $$(panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])', s).filter(seen).map((n) => box(n))
+      full: $$(panel ? '.btn' : ':is(.btn--primary,.at-see):not(:disabled):not([aria-disabled="true"])', s).filter(seen).map((n) => box(n))
         .filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * share),
     };
   }
@@ -670,6 +690,7 @@
   }
   let leaving = null; // la fiche tirée vers le bas finit sa course
   function closeSheet(soft) {
+    if (soft) hush(); // refermée par un appui : le second d'un double appui ne touche pas ce qu'elle découvre
     if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
     takeBack(soft && !reduced());
     uncover(dismissSheet);
@@ -768,12 +789,12 @@
   function toast(html, ms) {
     const host = $('.device.is-on .artboard');
     if (!host) return;
-    ms = ms || 2600;
     const t = document.createElement('div');
     t.className = 'toast';
     t.born = performance.now();
     t.setAttribute('role', 'status');
     t.innerHTML = html;
+    ms = Math.max(ms || 2600, 900 + 45 * t.textContent.length); // le temps de le lire : une vingtaine de signes à la seconde
     // l'icône, puis une phrase d'un seul tenant : une date insécable au milieu du texte y ferait sinon sa propre colonne
     const words = Array.from(t.childNodes).filter((n) => n.nodeName !== 'svg');
     let say = words[0];
@@ -795,14 +816,23 @@
     setTimeout(() => t.remove(), ms + 350);
   }
 
+  /* le chiffre tapé, ou rien. Clavier français : sans Maj, la rangée du haut donne & é " ' ( ; on lit alors la touche (code), pas le signe */
+  const digit = (e) => (/^[0-9]$/.test(e.key) ? e.key : (!e.shiftKey && (/^Digit([0-9])$/.exec(e.code || '') || [])[1]) || '');
+
   /* ---------- événements ---------- */
   /* un appui dans l'appareil efface le message du geste précédent ; celui que cet appui pose lui-même arrive après, et le second
      appui d'un double appui ne l'emporte pas */
   document.addEventListener('click', (e) => {
     if (e.isTrusted && e.target.closest && e.target.closest('.device')) $$('.toast').filter((o) => e.timeStamp - o.born > 500).forEach((o) => { o.classList.add('out'); setTimeout(() => o.remove(), 300); });
   }, true);
+  let label = null; // le dernier appui sur le libellé du dock
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(true); return; }
+    if (e.target.closest('#dock-label')) {
+      if (twice(e, label)) return;
+      label = tap(e);
+      if (sheet.hidden) openSheet(); else closeSheet(true);
+      return;
+    }
     if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(!e.target.closest('[data-go]')); // le dock navigue, et referme la fiche
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
@@ -903,7 +933,7 @@
       case 'Home': go('home'); break;
       default:
         // 1, 2, 3, 4 : premier écran de chaque produit, dans l'ordre des onglets
-        if (/^[1-9]$/.test(e.key) && ORDER[+e.key - 1]) go(ORDER[+e.key - 1] + '-1');
+        if (ORDER[digit(e) - 1]) go(ORDER[digit(e) - 1] + '-1');
     }
   });
 
@@ -934,7 +964,7 @@
       layers.forEach((l) => { l.style.translate = px.toFixed(1) + 'px ' + py.toFixed(1) + 'px'; });
     }
     window.addEventListener('deviceorientation', (e) => {
-      if (e.gamma == null || e.beta == null) return;
+      if (e.gamma == null || e.beta == null || reduced()) return;
       if (rx === null) { rx = e.gamma; ry = e.beta; }
       // le repos suit lentement la façon dont l'appareil est tenu ; le signal est lissé pour ne pas trembler
       rx += (e.gamma - rx) * 0.015; ry += (e.beta - ry) * 0.015;
@@ -947,12 +977,12 @@
   })();
 
   function boot() {
-    const h = hash();
+    const h = wanted();
     fit();
     typo($('#home'));
     if (/^(devis|cockpit|atelier|client)-\d+$/.test(h)) go(h); else show('home');
     const sync = () => {
-      const next = hash();
+      const next = wanted();
       if (!next || next === here()) return;
       if (next === 'accueil') show('home'); else go(next);
     };
@@ -977,7 +1007,7 @@
 
   window.MO = {
     go: go, onEnter: onEnter, onLeave: onLeave, later: later, every: every,
-    count: count, fmt: fmt, toast: toast, hush: hush, cover: cover, uncover: uncover, $: $, $$: $$, boot: boot, state: {},
+    count: count, fmt: fmt, toast: toast, hush: hush, tap: tap, twice: twice, digit: digit, cover: cover, uncover: uncover, $: $, $$: $$, boot: boot, state: {},
     get current() { return { view: cur.view, product: cur.product, step: cur.step }; },
   };
 })();
