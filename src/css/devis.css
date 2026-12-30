@@ -448,6 +448,7 @@
   /* 2 · la silhouette à gauche, le modèle à droite ; les faits et la teinte dessous. La cabine prend la hauteur qui reste */
   .dv-platebox{gap:8px}
   .dv-plate{height:56px}
+  .dv-plate-band{width:27px} /* le dessin garde ses proportions : une bande plus large laisserait du blanc de part et d'autre du bleu */
   .dv-idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
   .dv-idcard>.dv-studio{width:min(156px,100cqw - 226px);height:clamp(56px,100cqh - 496px,124px);aspect-ratio:auto} /* le nom du modèle garde 146 px : il tient sur une ligne */
   .dv-studio-car{left:7%;width:86%}
