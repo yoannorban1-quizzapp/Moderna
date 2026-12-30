@@ -1182,7 +1182,8 @@
        'rem' (remontage de la G63 le vendredi matin, si le passage du soir est accepté) ; 'rend' (restitutions du vendredi) ;
        'fine' (le marbre se réserve à la journée : une ligne de texte lui suffit).
        Cellule : 'matin/après-midi', ou '=journée'. Préfixes : * dossier fil rouge, ~ en attente, - repos ou libre. '|' sépare le détail ;
-       '@' ouvre une précision, au survol : les voitures d'un contrôle, un travail court. planOf la lit comme le reste.
+       '@' ouvre une précision, les voitures d'un contrôle ou un travail court : en infobulle, écrite dans la case en mode lecture.
+       planOf la lit comme le reste : un nom seul entre deux virgules y est un passage de cette voiture.
        Deux voitures dans une journée entière : la première le matin, la seconde l'après-midi.
        Personne n'est attaché à une cabine : les peintres tournent d'un jour à l'autre, et le planning dit qui est où ce jour-là
        (aujourd'hui, Sofiane A. en cabine 1 avec la Roma et la Bentayga, Julien P. en cabine 2, comme dans « Vos états »).
@@ -1205,10 +1206,10 @@
       ['Mehdi K.', 'Préparateur peinture', 'MK'],
       ['Sofiane A.', 'Peintre, cabine du jour', ['=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', 'Cabine 1|1 passage/-Repos'], 'soir'],
       ['Julien P.', 'Peintre, cabine du jour', ['=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=Cabine 2|2 passages', '=Cabine 1|2 passages', '=-Repos'], 'soir'],
-      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@Examen de la DB11 pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@Roma toute la journée ; en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS|remontage', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
-      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', "=Purosangue, DBX|application@Purosangue le matin, DBX l'après-midi ; BMW M4, lavage essentiel", 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
-      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@Range Rover Sport, décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@Range Rover Sport, finitions/-Repos']],
-      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@Dépôts : DB11 et BMW M3 à 9 h 00, Urus à 10 h 00, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@Dépôts : Range Rover Velar à 9 h 30, Porsche Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
+      ['Karim B.', "Chef d'atelier", ['AMG GT|contrôle/2 contrôles@Ghibli, RS6 Avant', 'DB11, AMG GT@DB11, examen pour son devis ; AMG GT, contrôle/F-Type R|contrôle', '=Roma|remontage, contrôle@en fin de matinée, contrôles de la Huracán EVO et de l\'A110 S', '4 contrôles@911 Turbo S, Bentayga, Cayenne GTS, X5 M/Macan GTS, Vantage|remontage@Vantage, contrôle avant 17 h', '5 contrôles@RS Q8, Levante, Model S, Macan GTS, 911 GT3/-Libre', '3 contrôles@F8 Tributo, Urus, Range Rover/-Repos']],
+      ['Yanis T.', 'Préparateur esthétique', ['Purosangue|polissage/DBX|polissage', '=Purosangue, DBX|application@une par demi-journée ; BMW M4, lavage essentiel', 'BMW M5|polissage/BMW M5|application', '=Velar|polissage', 'Velar|application/-Libre', '2 lavages|essentiels/-Repos']],
+      ['Inès B.', 'Poseuse de films (PPF)', ['AMG SL 63|pose/Ghost|pose', 'Ghost|pose/Range Rover Sport@décontamination', 'Ghost|finitions/911 GT3|découpe', '=911 GT3|pose', '=Range Rover Sport|découpe, pose', 'Range Rover Sport@finitions/-Repos']],
+      ['Sarah D.', 'Responsable du garage', ['=4 dépôts|2 restitutions@dépôts : DB11 et BMW M3 à 9 h 00, Urus à 10 h 00, Taycan 4S à 17 h 40', '=3 dépôts|4 restitutions@dépôts : Velar à 9 h 30, Cayenne Coupé à 11 h 00, BMW M4 à 14 h 00', '-Repos/6 restitutions', 'Rive Gauche Leasing|à 10 h/6 restitutions|visite à 15 h', 'Bilan VTC Prestige/8 restitutions', '=Accueil|1 restitution'], 'rend'],
     ];
     /* Demi-journées de Thomas R. et de Mehdi K. sans la 911. La 911 ne prend que des demi-journées « Libre » :
        jamais une tâche déjà planifiée (le remontage de l'Urus samedi), jamais un repos. */
@@ -1320,13 +1321,16 @@
       return '<b>' + t(many(l[0])) + '</b><ul>' + items.join('') + '</ul>';
     };
 
+    /* Dans une précision, « X5 M » et « à 11 h 00 » restent entiers : elle passe à la ligne en mode lecture */
+    const tight = (s) => t(s).replace(/([^,;:]) (?=[A-Z\d]+(?![a-zà-ÿ]))/g, '$1' + N);
     function block(str, full) {
       let cls = full ? ' ck-b--full' : '', s = str;
       if (s[0] === '*') { cls += ' ck-b--hot'; s = s.slice(1); }
       else if (s[0] === '~') { cls += ' ck-b--wait'; s = s.slice(1); }
       else if (s[0] === '-') { cls += ' ck-b--off'; s = s.slice(1); }
       const x = s.split('@'), p = x[0].split('|');
-      return '<span class="ck-b' + cls + '"' + (x[1] ? ' title="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' + (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + '</span>';
+      return '<span class="ck-b' + cls + '"' + (x[1] ? ' data-tv="' + t(p.join(' · ')) + '" data-tl="' + t(x[1]) + '"' : '') + '>' + (cls.indexOf('wait') > 0 ? ico('lock') : '') + '<span>' + esc(p[0]) + '</span>' +
+        (p[1] ? '<small>' + t(p[1]) + '</small>' : '') + (x[1] ? '<small class="ck-b-d">' + tight(x[1]) + '</small>' : '') + '</span>';
     }
     let eves = [];
     /* Mode lecture : le planning montre les postes et une fenêtre de jours qui se suivent (un seul sur téléphone, trois ou
@@ -1340,6 +1344,8 @@
     const span = () => $$('.ck-day', plan).filter((d) => d.offsetWidth).length || 1;
     function win(want) {
       plan.dataset.de = de;
+      /* La précision d'une case s'ouvre à la souris, au doigt ou au clavier ; en mode lecture elle est déjà écrite : rien à ouvrir */
+      $$('.ck-b[data-tv]', plan).forEach((b) => { b.tabIndex = reading() ? -1 : 0; });
       if (!reading() || !here(5)) {
         if (strip && !reading()) { strip.remove(); strip = null; }
         return;
@@ -1389,11 +1395,13 @@
             parts.map((p) => block(p, full)).join('') + '</div>';
         });
       });
-      /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler sur l'organisation du garage */
+      /* Au pied de la colonne des postes : les rôles affichés sont une hypothèse, à caler avec le garage. Et beaucoup de voitures vont de la
+         cabine au contrôle sans case de remontage : les courts, une heure ou deux, se glissent entre deux cases */
       h += '<div class="ck-lane-l">Restitutions<small>dates promises aux clients</small>' +
-        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler sur votre organisation') + '</span></span></div>' +
+        '<span class="ck-plan-n">' + ico('info') + '<span>' + t('Rôles à caler avec vous. Seuls les remontages longs ont une case.') + '</span></span></div>' +
         DAYS.map((d, i) => '<div class="ck-lane' + (d[2] ? ' is-' + d[2] : '') + '"' + (i === 4 ? ' id="ck-fri"' : '') + '>' + lane(i) + '</div>').join('');
       plan.innerHTML = h;
+      names(plan);
 
       eves = $$('[data-eve]', plan).map((cell) => {
         const slot = document.createElement('div'), over = document.createElement('span');
