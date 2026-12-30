@@ -1,76 +1,167 @@
 /* =============================================================================
    COCKPIT · MODE LECTURE · 6 · Comptes : les ouvertures, marche par marche.
    Tout est sous .player.is-read ; l'habillage commun est dans cockpit.lecture-0.css.
-
-   Les blocs
-     tête            sur-titre (#ck-acc-eye), titre, le type de compte (#ck-acc-seg : clients pros, garages partenaires),
-                     « Inviter un compte » (#ck-invite)
-     chiffres clés   #ck-acc-kpis : quatre tuiles
-     vos sites       .ck-sites : une bande de trois mentions, à reprendre de l'outil du dirigeant
-     marches         #ck-acc-steps : six marches (nom, comptes arrivés en barre, passage, temps médian), la marche qui bloque
-     par semaine     #ck-acc-chart : histogramme de seize semaines (#ck-acc-cols), ligne d'objectif
-     en cours        #ck-acc-open : huit comptes (nom et type, état, marche, prochaine action, responsable, un bouton)
-     invitation      #ck-modal-6 : fenêtre, calée sur la zone (cockpit.lecture-0.css)
-
-   Ordre de lecture voulu, celui du document (le clavier suit) : tête, chiffres clés, vos sites, marches, histogramme,
-   comptes en cours.
-     s   une colonne ; le tableau des marches garde ses quatre colonnes, resserrées ; un compte par fiche,
-         le bouton à droite de la prochaine action.
-     m   une colonne ; chiffres quatre de front ; comptes en rangées de deux lignes.
-     l   les marches et l'histogramme côte à côte, les comptes dessous sur toute la largeur.
-
-   JavaScript (cockpit.js) : l'histogramme est tracé à la largeur réelle de #ck-acc-cols et à la hauteur que donne
-   --ck-chart-h (un nombre de pixels, sans unité, posé sur #ck-acc-cols ou un ancêtre ; 132 sans elle). Il est retracé
-   quand l'une ou l'autre change avec la largeur.
-
-   Reste à finir (agent de l'écran 6) : remonter les comptes en cours avant l'histogramme si l'écran y gagne (attention :
-   l'ordre du clavier suit le document, et les seize colonnes de l'histogramme sont focalisables), la bande « Vos sites »
-   (l'adresse se coupe avant « Curie » en "l" ; trois lignes sur téléphone), la hauteur des fiches de comptes, les barres
-   fines de l'histogramme en "l", la fenêtre d'invitation sur téléphone couché.
    ============================================================================= */
 
+/* ---------- La page : une seule grille, l'ordre de lecture ----------
+   Les conteneurs du dépôt (.ck-acc et sa colonne) s'effacent : chaque carte se place dans la grille de .d-main.
+   reading-flow : le clavier et le lecteur d'écran suivent le même ordre que l'œil. */
+.player.is-read .screen[data-product="cockpit"][data-step="6"] .d-main{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;reading-flow:grid-order}
+.player.is-read .ck-acc,.player.is-read .ck-acc>.ck-col{display:contents}
+.player.is-read #ck-acc-open{order:1}
+.player.is-read #ck-acc-chart{order:3}
+.player.is-read .ck-sites{order:4}
+.player.is-read[data-read="m"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:minmax(0,1fr) minmax(0,1.040fr) minmax(0,1.150fr)}
+.player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:214px minmax(0,1fr) 288px}
+.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head,.player.is-read:not([data-read="s"]) #ck-acc-open,.player.is-read[data-read="m"] #ck-acc-steps{grid-column:1/-1}
+.player.is-read[data-read="l"] #ck-acc-steps{grid-column:2/-1}
+.player.is-read:not([data-read="s"]) #ck-acc-chart{grid-column:1/3}
+.player.is-read:not([data-read="s"]) .ck-sites{grid-column:3}
+
+/* ---------- Tête ---------- */
+/* m : le titre et le choix de la vue ; dessous, le segment à gauche et l'invitation à droite */
+.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head{grid-template-columns:minmax(0,1fr);gap:10px}
+.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head>div:first-child{margin-right:calc(var(--ck-roles) + 16px)}
+.player.is-read:not([data-read="s"]) .screen[data-step="6"] .ck-head-r{align-self:auto;justify-content:space-between;padding-top:0}
+/* l : le sur-titre en face du choix de la vue, le titre en face des commandes. Deux rangées de 46 px, quel que soit le segment :
+   le sur-titre des garages prend deux lignes sans que rien ne bouge sous le doigt */
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head{grid-template-columns:auto minmax(0,1fr);grid-template-rows:46px 46px;gap:6px 10px;align-items:center}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head>div:first-child{display:contents}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head .eyebrow{grid-area:1/1/2/3;align-self:end;margin:0 calc(var(--ck-roles) + 16px) 0 0}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head .d-title{grid-area:2/1;white-space:nowrap}
+.player.is-read[data-read="l"] .screen[data-step="6"] .ck-head-r{grid-area:2/2;flex-wrap:nowrap;justify-content:flex-end;gap:10px}
+
+/* ---------- Chiffres clés ----------
+   Celui de l'écran, les ouvertures en cours, passe devant. Les trois autres sont un relevé : le libellé et sa précision à
+   gauche, le chiffre à droite. */
+.player.is-read #ck-acc-kpis .ck-kpi{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:1px 8px;padding:6px 14px;border:0;border-radius:0;background:none;box-shadow:none}
+.player.is-read #ck-acc-kpis .ck-kpi-l{font-size:12.500px}
+.player.is-read #ck-acc-kpis .ck-kpi-l .i{display:none}
+.player.is-read #ck-acc-kpis .ck-kpi-v{font-size:19px;letter-spacing:-.01em}
+.player.is-read #ck-acc-kpis .ck-kpi>:last-child{grid-column:1/-1;font-size:12px;text-wrap:balance}
+.player.is-read #ck-acc-kpis .ck-kpi:nth-child(2){order:-1}
+.player.is-read #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-l{font-size:14px;font-weight:600;color:var(--text)}
+/* vue du responsable : « Vue direction » se lit comme une précision, une icône et son texte, sous les deux autres lignes */
+.player.is-read #ck-acc-kpis .ck-fin-m{height:auto;min-height:0;padding:0;border:0;border-radius:0;font-weight:400;line-height:17px}
+.player.is-read #ck-acc-kpis .ck-fin-m .i{width:13px;height:13px}
+.player.is-read:not([data-read="s"]) .screen[data-ck-role="garage"] #ck-acc-kpis .ck-kpi:has(.ck-fin-m) .ck-kpi-v{grid-area:3/1/4/3;line-height:17px}
+/* l : une colonne à côté de l'escalier */
+.player.is-read[data-read="l"] #ck-acc-kpis{grid-column:1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(3,minmax(min-content,1fr));gap:0;border:1px solid var(--edge);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--ck-glass)}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:not(:nth-child(2))::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(2){grid-template-columns:minmax(0,1fr);padding:14px 14px 12px}
+.player.is-read[data-read="l"] #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-v{font-size:42px;line-height:1.1;letter-spacing:-.03em}
+/* s, m : le chiffre de l'écran coiffe la carte des marches, d'un seul tenant avec elle ; les trois autres suivent les comptes,
+   d'un seul tenant eux aussi (l'écart de la grille est repris par une marge négative) */
+.player.is-read:not([data-read="l"]) #ck-acc-kpis{display:contents}
+.player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi{order:2;border:solid var(--edge);background:var(--surface)}
+.player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2){order:0;grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;margin-bottom:calc(var(--ck-g)*-1);padding:12px 14px 11px;border-width:1px 1px 0;border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.17);animation:none}
+.player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-v{grid-area:1/1/3/2;font-size:42px;line-height:40px;letter-spacing:-.03em}
+.player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2) .ck-kpi-l{grid-area:1/2}
+.player.is-read:not([data-read="l"]) #ck-acc-kpis .ck-kpi:nth-child(2)>:last-child{grid-area:2/2;font-size:12.500px}
+.player.is-read:not([data-read="l"]) #ck-acc-steps{border-top-color:var(--line);border-radius:0 0 var(--r-l) var(--r-l);box-shadow:var(--shadow-s)}
+.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){margin:0 -8px;padding:11px 14px;border-width:1px 0 1px 1px}
+.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-left:0;border-radius:var(--r-l) 0 0 var(--r-l)}
+.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:nth-child(4){margin-right:0;border-width:1px;border-radius:0 var(--r-l) var(--r-l) 0}
+.player.is-read[data-read="m"] #ck-acc-kpis .ck-kpi:not(:nth-child(1)):not(:nth-child(2)){border-left-color:var(--line)}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)){margin-top:calc(var(--ck-g)*-1);padding:9px 14px;border-width:0 1px}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(1){margin-top:0;border-top-width:1px;border-radius:var(--r-l) var(--r-l) 0 0}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(4){border-bottom-width:1px;border-radius:0 0 var(--r-l) var(--r-l)}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:nth-child(n+3)::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-l{font-size:13px;color:var(--text)}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2)) .ck-kpi-v{grid-area:1/2/3/3;align-self:center;font-size:22px}
+.player.is-read[data-read="s"] #ck-acc-kpis .ck-kpi:not(:nth-child(2))>:last-child{grid-area:2/1;font-size:12.500px}
+
+/* ---------- Les marches ---------- */
+.player.is-read .ck-stp-note{display:block;position:relative;padding:0 0 0 21px;font-size:12.500px;line-height:17px;white-space:normal}
+.player.is-read .ck-stp-note .i{position:absolute;left:0;top:1px;width:15px;height:15px}
+.player.is-read .ck-stp-note span{display:inline-block;color:var(--text);text-wrap:balance}
+/* m, l : un escalier. Six colonnes, une par marche : le nombre posé sur sa barre, le nom, le passage et le temps dessous.
+   Les titres des deux lignes prennent la place laissée libre par la première marche, qui n'a ni passage ni temps. */
+.player.is-read:not([data-read="s"]) #ck-acc-steps{--ck-fil:41px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto minmax(100px,1fr) auto 25px 25px;column-gap:14px;padding-bottom:12px}
+.player.is-read:not([data-read="s"]) #ck-acc-steps>.ck-card-h{grid-area:1/1/2/-1;margin-bottom:8px}
+.player.is-read:not([data-read="s"]) .ck-steps-h{display:contents}
+.player.is-read:not([data-read="s"]) .ck-steps-h>span{font-size:12px;line-height:24px;color:var(--text-2)}
+.player.is-read:not([data-read="s"]) .ck-steps-h>span:nth-child(1){display:none}
+.player.is-read:not([data-read="s"]) .ck-steps-h>span:nth-child(2){grid-area:2/1/3/3;align-self:start;margin-left:32px}
+.player.is-read:not([data-read="s"]) .ck-steps-h>span:nth-child(3){grid-area:4/1/5/-1;border-top:1px solid var(--line)}
+.player.is-read:not([data-read="s"]) .ck-steps-h>span:nth-child(4){grid-area:5/1/6/-1;border-top:1px solid var(--line)}
+.player.is-read:not([data-read="s"]) .ck-stp-list{grid-area:2/1/6/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid}
+.player.is-read:not([data-read="s"]) .ck-stp{grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-items:stretch;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px;line-height:1.25;white-space:normal}
+.player.is-read:not([data-read="s"]) .ck-stp>.ck-hbar{grid-area:1/1;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;border-radius:6px}
+.player.is-read:not([data-read="s"]) .ck-stp>b{grid-area:2/1;padding:7px 0;font-weight:500;text-wrap:balance}
+.player.is-read:not([data-read="s"]) .ck-stp:nth-child(2)>b{white-space:nowrap}
+.player.is-read:not([data-read="s"]) .ck-stp-p{grid-area:3/1}
+.player.is-read:not([data-read="s"]) .ck-stp-t{grid-area:4/1}
+.player.is-read:not([data-read="s"]) .ck-stp-p,.player.is-read:not([data-read="s"]) .ck-stp-t{display:block;padding-top:1px;font-size:13px;line-height:24px;color:var(--text)}
+.player.is-read .ck-stp-t i{display:none}
+.player.is-read:not([data-read="s"]) .ck-stp .ck-hbar>b{font-size:20px;font-weight:500;line-height:24px;letter-spacing:-.01em}
+.player.is-read:not([data-read="s"]) .ck-stp .ck-hbar>i{position:relative;order:1;width:100%;height:calc((100% - 28px)*var(--k,0));min-height:3px;margin-top:4px;border-radius:5px 5px 0 0;background:linear-gradient(var(--ck-ink-2),color-mix(in srgb,var(--ck-ink-2) 38%,var(--ck-mask)));transform-origin:bottom}
+.player.is-read:not([data-read="s"]) .ck-stp .ck-hbar.is-on>i{background:linear-gradient(var(--ck-ink),color-mix(in srgb,var(--ck-ink) 38%,var(--ck-mask)))}
+.player.is-read:not([data-read="s"]) .screen.is-active .ck-stp .ck-hbar>i{animation-name:ck-up}
+/* La marche qui bloque : son socle est rouge, son temps en rouge plein, comme la pastille du compte arrêté là. L'explication est
+   posée à l'aplomb, dans le creux de l'escalier ; un filet la relie au nombre (--ck-fil : la hauteur que prend le texte). */
+.player.is-read:not([data-read="s"]) .ck-stp.is-jam::before{content:"";grid-area:2/1/-1/1;margin:0 -7px -5px;border-radius:0 0 var(--r-s) var(--r-s);background:linear-gradient(var(--bad-fill),var(--bad-fill)) bottom/100% 30px no-repeat,color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill)}
+.player.is-read:not([data-read="s"]) .ck-stp.is-jam>*{position:relative}
+.player.is-read:not([data-read="s"]) .ck-stp.is-jam .ck-stp-t{font-size:14px;font-weight:700;color:#fff}
+.player.is-read:not([data-read="s"]) .ck-stp-note{grid-area:2/4/3/-1;align-self:start}
+.player.is-read:not([data-read="s"]) .ck-stp-note b{display:block}
+.player.is-read:not([data-read="s"]) #ck-acc-steps:has(.ck-stp:nth-child(5).is-jam) .ck-stp-note{grid-column-start:5}
+.player.is-read[data-read="l"] #ck-acc-steps:has(.ck-stp:nth-child(5).is-jam){--ck-fil:58px}
+.player.is-read:not([data-read="s"]) .ck-stp.is-jam .ck-hbar>i::before{content:"";position:absolute;left:7px;bottom:calc(100% + 28px);width:1px;height:calc(100%*(1/var(--k) - 1) - var(--ck-fil));background:var(--bad)}
+/* s : une marche par ligne */
+.player.is-read[data-read="s"] #ck-acc-steps>.ck-card-h{order:-2;margin-bottom:6px}
+.player.is-read[data-read="s"] .ck-stp-note{order:-1;margin-bottom:8px}
+.player.is-read[data-read="s"] .ck-stp-note b{margin-right:4px}
+.player.is-read[data-read="s"] .ck-steps-h,.player.is-read[data-read="s"] .ck-stp{grid-template-columns:122px minmax(0,1fr) 40px 44px;column-gap:8px}
+.player.is-read[data-read="s"] .ck-steps-h{align-items:end;font-size:11.500px;line-height:1.2;white-space:normal}
+.player.is-read[data-read="s"] .ck-stp{flex:none;min-height:34px;padding:5px 0;font-size:13px;line-height:1.25;white-space:normal}
+.player.is-read[data-read="s"] .ck-stp-p,.player.is-read[data-read="s"] .ck-stp-t{justify-content:flex-end;font-size:13px;text-align:right;white-space:nowrap}
+.player.is-read[data-read="s"] .ck-steps-h span:nth-child(n+3){text-align:right}
+.player.is-read[data-read="s"] .ck-stp.is-jam{padding:5px 8px;background:color-mix(in srgb,var(--bad-fill) 26%,transparent);box-shadow:inset 0 0 0 1px var(--bad-fill)}
+.player.is-read[data-read="s"] .ck-stp.is-jam .ck-stp-t{justify-self:end;margin-right:-4px;padding:0 7px;border-radius:999px;background:var(--bad-fill);line-height:22px;color:#fff}
+
+/* ---------- Comptes en cours ----------
+   Quatre colonnes, deux lignes de base : le compte et son type ; la marche et depuis quand ; l'action et qui la fait ; le bouton. */
+.player.is-read .ck-op{grid-template-rows:none;align-content:center;gap:1px 10px;padding:9px 0;font-size:12.500px;line-height:17px;transition:background .3s,box-shadow .3s}
+.player.is-read :is(.ck-op-n,.ck-op-a){display:contents}
+.player.is-read .ck-op-n b{grid-area:nom;align-self:start;font-size:14px;line-height:18px;white-space:normal}
+.player.is-read .ck-op-n span{grid-area:typ;margin:0;font-size:12.500px;white-space:normal}
+.player.is-read .screen[data-product="cockpit"] .ck-op-a .chip{grid-area:mar;align-self:start;height:auto;padding:0;border:0;border-radius:0;background:none;font-size:13px;font-weight:400;line-height:18px;color:var(--text)}
+.player.is-read .ck-op-a b{grid-area:act;align-self:start;font-size:13px;line-height:18px;white-space:normal;overflow:visible;text-wrap:balance}
+.player.is-read .ck-op-a .ck-av{grid-area:qui;justify-self:start}
+.player.is-read .ck-op-a>span:last-child{grid-area:qui;margin-left:26px;white-space:nowrap}
+.player.is-read .ck-op>.btn{grid-area:btn;align-self:center;padding:0 8px}
+/* une pastille ne grandit pas la ligne qui la porte */
+.player.is-read .ck-op>:is(.ck-eta,.chip){grid-area:eta;justify-self:start;margin:-2px 0}
+.player.is-read .ck-op>.ck-eta--n{height:auto;margin:0;padding:0;background:none;font-size:12.500px;font-weight:400;line-height:17px;color:var(--text-2)}
+.player.is-read:not([data-read="s"]) .ck-op{grid-template-columns:minmax(154px,1fr) minmax(123px,.800fr) minmax(190px,1.600fr) 104px;grid-template-areas:"nom mar act btn" "typ eta qui btn"}
+/* m, l : l'icône de la pastille tombe à l'aplomb de la marche */
+.player.is-read:not([data-read="s"]) .ck-op>.ck-eta:not(.ck-eta--n){margin-left:-7px}
+.player.is-read[data-read="s"] .ck-op{grid-template-columns:auto minmax(0,1fr) 104px;grid-template-areas:"nom nom nom" "typ mar mar" "act act btn" "qui qui btn";column-gap:8px}
+.player.is-read[data-read="s"] .ck-op>:is(.ck-eta,.chip){grid-area:1/2/2/4;justify-self:end}
+/* Le premier compte bloqué ressort, son geste aussi ; une fois le geste fait, le suivant prend sa place */
+.player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op){margin:0 -7px;padding-left:7px;padding-right:7px;border-top-color:transparent;border-radius:var(--r-m);background:color-mix(in srgb,var(--bad-fill) 14%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad-fill) 70%,transparent)}
+.player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op)+.ck-op{border-top-color:transparent}
+.player.is-read .ck-op:has(.ck-eta--bad):not(.is-sent):not(.ck-op:has(.ck-eta--bad):not(.is-sent)~.ck-op)>.btn{background:var(--cta-fill);border-color:transparent;color:var(--on-cta)}
+
+/* ---------- Par semaine ---------- */
+.player.is-read #ck-acc-cols{--ck-chart-h:120}
+.player.is-read .ck-chart text,.player.is-read .ck-chart .ck-ref-t{font-size:12px}
+
 /* ---------- Vos sites ---------- */
-.player.is-read .ck-sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px 18px;padding:12px 14px;font-size:12.500px;line-height:1.35;white-space:normal}
-.player.is-read .ck-sites-h{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px}
+.player.is-read .ck-sites{display:grid;grid-template-columns:minmax(0,1fr);align-content:space-between;gap:10px;padding:14px;font-size:13px;line-height:1.35;white-space:normal}
+.player.is-read .ck-sites-h{flex-flow:row wrap;align-items:baseline;gap:2px 8px}
+.player.is-read .ck-sites-h b{font-size:15px}
 .player.is-read .ck-sites-h small{font-size:12px}
-.player.is-read .ck-sites-i{align-items:flex-start}
+.player.is-read .ck-sites-i{align-items:flex-start;gap:9px;text-wrap:balance}
 .player.is-read .ck-sites-i .i{margin-top:2px}
-.player.is-read[data-read="s"] .ck-sites{grid-template-columns:minmax(0,1fr)}
-.player.is-read[data-read="s"] .ck-sites-i+.ck-sites-i{padding-left:0;border-left:0}
+.player.is-read .ck-sites-i+.ck-sites-i{padding-left:0;border-left:0}
+.player.is-read:not([data-read="s"]) .ck-sites-i b{display:block}
 
-/* ---------- Les trois cartes ---------- */
-.player.is-read .ck-acc{grid-template-columns:minmax(0,1fr)}
-.player.is-read[data-read="l"] .ck-acc>.ck-col{display:grid;grid-template-columns:minmax(0,1.500fr) minmax(0,1fr)}
-/* l : l'histogramme prend la hauteur de la carte des marches, sa voisine (356 px au moins) ; à 132 px il laissait
-   150 px de vide sous lui */
-.player.is-read[data-read="l"] #ck-acc-cols{--ck-chart-h:264}
-
-/* Marches */
-.player.is-read .ck-steps-h,.player.is-read .ck-stp{grid-template-columns:132px minmax(0,1fr) 48px 96px}
-.player.is-read .ck-steps-h{align-items:end;font-size:11.500px;line-height:1.25;white-space:normal}
-.player.is-read .ck-stp{flex:none;min-height:38px;padding:6px 0;font-size:13px;line-height:1.25;white-space:normal}
-.player.is-read .ck-stp.is-jam{padding:6px 8px}
-.player.is-read .ck-stp-p,.player.is-read .ck-stp-t{font-size:12.500px;white-space:nowrap}
-.player.is-read .ck-stp-note{flex-wrap:wrap;gap:3px 7px;padding-top:10px;font-size:12.500px;line-height:1.35;white-space:normal}
-/* s, et l (carte étroite, à côté de l'histogramme) : colonnes resserrées, la petite barre du temps médian laisse sa place au nombre */
-.player.is-read:not([data-read="m"]) .ck-steps-h,.player.is-read:not([data-read="m"]) .ck-stp{grid-template-columns:96px minmax(0,1fr) 40px 52px;column-gap:8px}
-.player.is-read:not([data-read="m"]) .ck-stp-t i{display:none}
-.player.is-read:not([data-read="m"]) .ck-steps-h span:nth-child(n+3),.player.is-read:not([data-read="m"]) .ck-stp-p,.player.is-read:not([data-read="m"]) .ck-stp-t{justify-content:flex-end;text-align:right}
-
-/* Histogramme : tracé à la largeur réelle (cockpit.js), les libellés restent à leur taille */
-.player.is-read .ck-chart text{font-size:12px}
-.player.is-read .ck-chart .ck-ref-t{font-size:12px}
-
-/* Comptes en cours d'ouverture */
-.player.is-read .ck-op{flex:none;grid-template-columns:minmax(0,1fr) auto 112px;row-gap:6px;padding:10px 0;font-size:12.500px}
-.player.is-read .ck-op-n{margin:0;padding:0;white-space:normal;overflow:visible}
-.player.is-read .ck-op-n b{font-size:13.500px}
-.player.is-read .ck-op-n span{font-size:12px}
-.player.is-read .ck-op-a{flex-wrap:wrap;gap:4px 7px;font-size:12.500px;line-height:1.3;white-space:normal}
-.player.is-read .ck-op-a b{overflow:visible}
-/* s : la fiche du compte, sur trois lignes. Le nom et l'état ; la marche et le responsable ; la prochaine action,
-   avec son bouton à droite (le bouton est posé sur la dernière ligne du bloc, qui lui réserve sa place). */
-.player.is-read[data-read="s"] .ck-op{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:8px;padding:12px 0}
-.player.is-read[data-read="s"] .ck-op-a{grid-column:1/-1;grid-row:2;gap:6px 7px}
-.player.is-read[data-read="s"] .ck-op-a b{order:1;flex:1 1 100%;display:flex;align-items:center;min-height:var(--ck-tap);padding-right:124px}
-.player.is-read[data-read="s"] .ck-op>.btn{position:relative;z-index:1;grid-column:2;grid-row:2;align-self:end;width:112px}
+/* ---------- l étroit : tablette debout, téléphone couché ---------- */
+@media (max-width:799px){
+  .player.is-read[data-read="l"] .screen[data-product="cockpit"][data-step="6"] .d-main{grid-template-columns:190px minmax(0,1fr) 262px}
+  .player.is-read[data-read="l"] #ck-acc-steps{column-gap:8px}
+  .player.is-read[data-read="l"] .ck-stp{font-size:12.500px}
+  .player.is-read[data-read="l"] .ck-steps-h>span{font-size:11.500px}
+}
