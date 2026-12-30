@@ -204,8 +204,9 @@ svg{display:block}
 .screen.is-active .rise,.home .rise{animation:rise .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .screen.is-active .fade{animation:fade .5s ease backwards;animation-delay:calc(var(--i,0)*60ms)}
 .screen.is-active .pop{animation:pop .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
-.toast{position:absolute;left:14px;right:14px;bottom:14px;z-index:50;margin-inline:auto;width:fit-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:var(--toast);color:#fff;font-size:13.500px;font-weight:500;line-height:1.35;text-wrap:pretty;pointer-events:none;-webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -16px rgba(0,0,0,.6);animation:toast-in .4s var(--spring) backwards}
-.toast.out{opacity:0;transition:opacity .3s}
+.toast{position:absolute;left:14px;right:14px;bottom:14px;z-index:50;margin-inline:auto;width:fit-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:var(--toast);color:#fff;font-size:13.500px;font-weight:500;line-height:1.35;text-wrap:pretty;pointer-events:none;-webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -16px rgba(0,0,0,.6);opacity:0}
+.toast.on{opacity:1;transition:bottom .25s var(--ease);animation:toast-in .4s var(--spring) backwards}
+.toast.on.out{opacity:0;transition:opacity .3s}
 .todo{height:100%;display:grid;place-items:center;color:var(--text-3);font:500 13px var(--f-mono)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 .home{height:100%;overflow-y:auto;background:radial-gradient(1100px 560px at 50% 2%,rgba(255,255,255,.07),transparent 64%),radial-gradient(1000px 340px at 50% 74%,rgba(255,255,255,.075),transparent 70%),linear-gradient(180deg,rgba(5,5,6,0) 30%,rgba(5,5,6,.5))}
@@ -330,7 +331,7 @@ svg{display:block}
 .player[data-kind="desk"] .note-step b{font-size:46px}
 .player[data-kind="desk"] .note-step span{font-size:15px}
 .player[data-kind="desk"] .note-step{position:relative}
-.player[data-kind="desk"] .note-step .note-day{position:absolute;left:2px;top:calc(100% + 3px);width:min-content;margin:0;font-size:11.500px;white-space:normal}
+.player[data-kind="desk"] .note-step .note-day{position:absolute;left:2px;top:calc(100% + 3px);width:min-content;margin:0;font-size:11.500px;text-align:left;white-space:normal}
 .player[data-kind="desk"] .note-step .note-day.is-new{left:-5px;padding:3px 7px}
 .player[data-kind="desk"] .note-title{padding-top:5px;font-size:17px}
 .player[data-kind="desk"] .note-block{gap:3px}
@@ -357,6 +358,7 @@ svg{display:block}
 .verdict-more,.lec-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dock-label{container-type:inline-size;border-radius:14px;transition:background .2s}
 .dock-label[aria-expanded="true"]{background:var(--surface-2)}
+.dock-label[aria-expanded="true"] .dock-l1{color:var(--text-2)}
 .dock-more{width:12px;height:12px;color:var(--text-2);stroke-width:2.2;transform:rotate(180deg);transition:transform .25s var(--ease)}
 .dock-label[aria-expanded="true"] .dock-more{transform:none}
 .dock-l2{font-size:13.500px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -386,6 +388,7 @@ svg{display:block}
 .sheet #sheet-b{padding-top:10px;border-top:1px solid var(--line)}
 .sheet #sheet-effet{font-size:14.500px;line-height:1.38;color:var(--text)}
 @media (max-width:379px){.sheet .note-k .i{display:none}.sheet .note-v{font-size:13px}.sheet .verdict-note{font-size:12px}.sheet #sheet-effet{font-size:14px}}
+.sheet-steps{display:none}
 .sheet-tabs{flex:none;display:flex;gap:6px;margin-top:10px}
 .sheet-tabs .btn{flex:1 1 0;min-width:0;height:40px;padding:0 4px}
 .sheet-tabs .dock-fs{display:grid;margin-right:-8px}
@@ -404,7 +407,7 @@ svg{display:block}
   .pcard-promise{font-size:13px;line-height:1.38}
   .pcard-go{margin:0;padding:0;font-size:13px}
   .plan{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:14px}
-  .plan-steps{text-wrap:pretty}
+  .plan-steps{text-wrap:balance} 
 }
 @media (max-width:599px){
   .home-top{gap:8px}
@@ -481,7 +484,8 @@ svg{display:block}
 #app[data-size="n"] .stage:has(>.viewport:focus-visible)::after{position:absolute;inset:0;border-radius:0 0 26px 26px}
 .player.is-compact .viewport{display:flex;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:52px}
 .player.is-compact .viewport.is-cut-bot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
-.player.is-compact .viewport.is-cut-bot:has(.toast){-webkit-mask-image:none;mask-image:none}
+.player.is-compact .viewport.is-cut-bot:has(.toast){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 12px),transparent)}
+.player.is-compact .toast{position:fixed}
 .player.is-compact .device--desk{position:relative;left:auto;top:auto;flex:none;width:1028px;height:744px;margin:auto;border-radius:18px;transform:none!important}
 .player.is-compact .desk-chrome{display:none}
 .player.is-compact .device--desk .artboard{width:1028px}
@@ -501,7 +505,7 @@ svg{display:block}
 #app[data-size="m"] .player[data-kind="phone"] .viewport{grid-column:1;grid-row:1;align-self:stretch}
 #app[data-size="m"] .player.is-fluid .device--phone{width:390px}
 @media (min-width:760px){#app[data-size="m"] .player.is-fluid .device--phone{width:440px}}
-#app[data-size="m"] .player[data-kind="phone"] .notes{--ft:0px;--fb:0px;grid-column:2;grid-row:1;align-self:stretch;display:flex;flex-direction:column;gap:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+#app[data-size="m"] .player[data-kind="phone"] .notes{--ft:0px;--fb:0px;grid-column:2;grid-row:1;align-self:center;height:100%;max-height:880px;display:flex;flex-direction:column;gap:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 #app[data-size="m"] .player[data-kind="phone"] .notes::-webkit-scrollbar{display:none}
 #app[data-size="m"] .player[data-kind="phone"] .notes.is-cut-top{--ft:16px}
@@ -543,6 +547,13 @@ svg{display:block}
 #app[data-size="m"] .sheet-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:0 24px}
 #app[data-size="m"] .sheet #sheet-b{align-self:stretch;padding:0 0 0 24px;border-top:0;border-left:1px solid var(--line)}
 #app[data-size="m"] .sheet-tabs{display:none}
+#app[data-size="m"] .player.is-read .sheet-steps{flex:none;display:flex;gap:8px;margin:10px -8px 0;padding:8px 0 0;border-top:1px solid var(--line);list-style:none}
+.sheet-steps li{flex:1 1 0;min-width:0}
+.sheet-steps button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:46px;border-radius:12px;font-size:12.500px;line-height:1.1;color:var(--text-2);transition:background .2s,color .2s}
+.sheet-steps b{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3)}
+.sheet-steps button:hover{color:var(--text)}
+.sheet-steps [aria-current]{background:var(--raised);font-weight:500;color:var(--text)}
+.sheet-steps [aria-current] b{color:inherit}
 @media (max-width:1039px){#app[data-size="m"] .dock-tabs .tab-n{display:none}}
 @media (max-width:699px){
   #app[data-size="m"] .dock{gap:6px}
@@ -606,7 +617,7 @@ svg{display:block}
 .player.is-read .d{height:auto;min-height:var(--view-h,100%)}
 .player.is-read .d-main{overflow:visible}
 .player.is-read .device--desk>.amb,.player.is-read .device--tablet .artboard>.amb{position:sticky;inset:auto;top:calc(var(--view-h,0px)*-.05);width:110%;height:calc(var(--view-h,0px)*1.1);margin:calc(var(--view-h,0px)*-.05) -5% calc(var(--view-h,0px)*-1.05)}
-.player.is-read .toast{position:fixed;left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + 12px);max-width:min(560px,calc(var(--view-w,100%) - 28px))}
+.player.is-read .toast{left:calc(var(--view-x,0px) + 14px);right:calc(100% - var(--view-x,0px) - var(--view-w,100%) + 14px);bottom:calc(100% - var(--view-y,0px) - var(--view-h,100%) + 12px);max-width:min(560px,calc(var(--view-w,100%) - 28px))}
 #app[data-size="m"] .player.is-read .viewport{border:1px solid var(--line-2);border-radius:18px}
 #app[data-size="n"] .player.is-read .viewport{border-radius:0 0 26px 26px}
 #app[data-size="m"] .player.is-read .stage{row-gap:0}
@@ -1994,6 +2005,7 @@ svg{display:block}
 .player.is-read[data-read="s"] .viewport.is-cut-bot:has(.ck-notif:not(.out)){-webkit-mask-image:none;mask-image:none}
 .player.is-read[data-read="s"] .ck-notif-host::before{content:"";position:absolute;z-index:-1;inset:-30px calc(-1*var(--ck-g)) -13px;background:linear-gradient(transparent,var(--bg) 34px);transition:opacity .3s}
 .player.is-read[data-read="s"] .ck-notif-host:not(:has(.ck-notif:not(.out)))::before{opacity:0}
+.player.is-read:has(>.sheet:not([hidden])) .ck-notif-host{visibility:hidden}
 @keyframes ck-monte{from{opacity:0;transform:translateY(10px)}}
 .player.is-read .ck-pdj{padding:14px}
 .player.is-read :is(.ck-pdj,.ck-dec) .ck-card-h{margin-bottom:8px}
@@ -6639,7 +6651,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       <li class="pcard" data-go="devis-1" role="button" tabindex="0">
         <div class="pcard-head"><span class="pcard-n">01</span><span class="chip"><span>Côté client<span class="pcard-more"> · mobile</span></span></span></div>
         <h2 class="pcard-name">Devis Express</h2>
-        <p class="pcard-promise">Ce qui ne se chiffre pas sans voir&nbsp;: une plaque, des photos guidées, une fourchette.</p>
+        <p class="pcard-promise">Estimer à distance&nbsp;: une plaque, des photos guidées, une fourchette.</p>
         <ul class="pcard-list">
           <li>Fourchette en 3&nbsp;minutes, 24&nbsp;h/24</li>
           <li>Modèle et mise en circulation donnés par la plaque, code teinte proposé</li>
@@ -6664,7 +6676,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         <p class="pcard-promise">L'équipe sait quoi faire et dans quel ordre, même quand vous n'êtes pas là.</p>
         <ul class="pcard-list">
           <li>Vos états à&nbsp;l'entrée, vos fiches d'étapes&nbsp;au&nbsp;poste</li>
-          <li>Arrivée par la plaque, produits <span class="nowrap">pré-remplis</span>, photo d'étape au client</li>
+          <li>Arrivée par la plaque, produits préremplis, photo d'étape au client</li>
           <li>La cour rangée par ordre de sortie</li>
         </ul>
         <span class="pcard-go"><span class="pcard-count">8&nbsp;écrans</span> <svg class="i i--s"><use href="#i-arrow-r"/></svg></span>
@@ -6689,7 +6701,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </div>
     <ol class="plan-steps">
       <li><b>30&nbsp;jours</b>J'étudie les goulots avec vous&nbsp;: chaque attente est mesurée, de la première demande à la restitution. Les hypothèses encore à valider sont confirmées ou&nbsp;écartées.</li>
-      <li><b>60&nbsp;jours</b>Les premiers modules tournent sur les trois points les plus chronophages, à brancher sur votre outil, s'il peut les recevoir. Vos quantités de produits se dictent une&nbsp;fois.</li>
+      <li><b>60&nbsp;jours</b>Les premiers modules tournent sur les trois points les plus chronophages. Ils se branchent sur votre outil, s'il peut les recevoir. Vos quantités de produits se dictent une&nbsp;fois.</li>
       <li><b>90&nbsp;jours</b>L'entreprise se pilote par les chiffres du jour. Vous gardez votre temps pour ce qui rend l'entrepreneuriat&nbsp;passionnant.</li>
     </ol>
   </section>
@@ -7192,7 +7204,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div class="desk-chrome"><i></i><i></i><i></i><span>Modena OS · Cockpit</span></div>
           <div class="artboard">
 
-<section class="screen" data-product="cockpit" data-step="1" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Ce que vous verriez après 90&nbsp;jours d'usage&nbsp;: le point du jour, par site, en un regard, puis les trois décisions du jour." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal. Qui note les appels pris sur votre portable&nbsp;?">
+<section class="screen" data-product="cockpit" data-step="1" data-nom="Aujourd'hui" data-title="Le point du jour, puis trois décisions" data-goulot="Pour savoir comment s'est passée la journée, il faut tout reconstituer&nbsp;: appels, e-&#8288;mails, caisse." data-effet="Ce que vous verriez après 90&nbsp;jours d'usage&nbsp;: le point du jour, par site, en un regard, puis les trois décisions du jour." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: chaque jour, pour chaque site, les demandes, les clients, le panier moyen et le canal. Qui note les appels pris sur votre portable&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--today">
@@ -7300,7 +7312,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="2" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue d'ensemble, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
+<section class="screen" data-product="cockpit" data-step="2" data-nom="Atelier" data-title="L'atelier en direct, avec vos états" data-goulot="Sans vue d'ensemble, un retard se découvre le jour de la restitution, et l'on ne sait pas qui attend sur place, ni depuis quand." data-effet="Vos états, de l'arrivée à la restitution, et pour chaque véhicule deux durées&nbsp;: celle de l'atelier et celle annoncée au client." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos états (attendu, sur place, en cours, hors du garage, terminé, rendu), et deux durées, l'interne et l'annoncée.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--tight">
@@ -7323,7 +7335,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="3" data-title="Goulots mesurés, gains simulés" data-goulot="L'attente sur place et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est mesurée, jusqu'au temps passé sur place, et chaque prestation est comparée à sa durée de référence. Puis vous simulez ce qu'un levier ferait gagner." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
+<section class="screen" data-product="cockpit" data-step="3" data-nom="Goulots" data-title="Goulots mesurés, gains simulés" data-goulot="L'attente sur place et la durée réelle de chaque prestation ne se lisent nulle part&nbsp;: les goulots se devinent." data-effet="Chaque attente est mesurée, jusqu'au temps passé sur place, et chaque prestation est comparée à sa durée de référence. Puis vous simulez ce qu'un levier ferait gagner." data-verdict="a-valider" data-verdict-note="En rendez-vous&nbsp;: la durée réelle et l'attente sur place. Les chiffres sont un exemple, à mesurer sur vos dossiers.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main ck-main--goul">
@@ -7392,7 +7404,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="4" data-title="Aucun devis ne dort" data-goulot="Les demandes arrivent sur votre portable, sur WhatsApp et par e-mail&nbsp;: sans suivi commun, un devis envoyé reste sans réponse." data-effet="Relances automatiques pour chaque devis envoyé&nbsp;; pour le PPF, une invitation à venir voir et toucher." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: le PPF se vend sur rendez-vous&nbsp;; pour ces demandes, on invite à venir voir plutôt que de relancer.">
+<section class="screen" data-product="cockpit" data-step="4" data-nom="Ventes" data-title="Aucun devis ne dort" data-goulot="Les demandes arrivent sur votre portable, sur WhatsApp et par e-mail&nbsp;: sans suivi commun, un devis envoyé reste sans réponse." data-effet="Relances automatiques pour chaque devis envoyé&nbsp;; pour le PPF, une invitation à venir voir et toucher." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: le PPF se vend sur rendez-vous&nbsp;; pour ces demandes, on invite à venir voir plutôt que de relancer.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -7452,7 +7464,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="5" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, à lire dans votre planning si votre outil le permet, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
+<section class="screen" data-product="cockpit" data-step="5" data-nom="Planning" data-title="La charge se lit par poste" data-goulot="Votre planning dit qui est où chaque jour, mais pas quel poste va déborder ni quelle restitution va glisser." data-effet="La charge de chaque poste, à lire dans votre planning si votre outil le permet, cabines en rotation. Le système propose le créneau qui évite le retard, vous décidez." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: personne n'est attaché à une cabine, on tourne&nbsp;; chaque cabine a ses avantages.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main" style="gap:12px">
@@ -7481,7 +7493,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="6" data-title="Où en est chaque ouverture de compte" data-goulot="Chaque compte pro s'ouvre à la main&nbsp;: contrat, grille de tarifs, accès au portail." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
+<section class="screen" data-product="cockpit" data-step="6" data-nom="Comptes" data-title="Où en est chaque ouverture de compte" data-goulot="Chaque compte pro s'ouvre à la main&nbsp;: contrat, grille de tarifs, accès au portail." data-effet="Chaque ouverture est suivie marche par marche. La marche qui bloque se voit, avec sa prochaine action et son responsable." data-verdict="a-valider" data-verdict-note="Combien d'établissements, et s'agit-il de vos sites ou de garages partenaires&nbsp;?">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -7517,7 +7529,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="cockpit" data-step="7" data-title="La rentabilité approchée, par prestation" data-goulot="La rentabilité d'une prestation se lit trop tard, une fois par mois, sans le temps passé ni les produits consommés." data-effet="Une estimation au jour, prestation par prestation&nbsp;: le prix, le temps des tablettes et les produits des fiches d'étapes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos cabinets vous suivent déjà chaque mois&nbsp;; cette estimation ne remplace pas leur suivi.">
+<section class="screen" data-product="cockpit" data-step="7" data-nom="Rentabilité" data-title="La rentabilité approchée, par prestation" data-goulot="La rentabilité d'une prestation se lit trop tard, une fois par mois, sans le temps passé ni les produits consommés." data-effet="Une estimation au jour, prestation par prestation&nbsp;: le prix, le temps des tablettes et les produits des fiches d'étapes." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vos cabinets vous suivent déjà chaque mois&nbsp;; cette estimation ne remplace pas leur suivi.">
   <div class="d">
     <aside class="d-side ck-side" data-ck-side></aside>
     <main class="d-main">
@@ -7572,7 +7584,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
           <div class="artboard">
             <i class="amb" aria-hidden="true"></i>
 
-<section class="screen" data-product="atelier" data-step="1" data-at-time="8:30" data-title="L'écran de l'entrée&nbsp;: chaque voiture, son état" data-goulot="Quand vous n'êtes pas là, l'équipe n'a pas l'information&nbsp;: quelle voiture arrive, laquelle attend, laquelle part." data-effet="Vos états, sur le grand écran de l'entrée, avec l'attente de chaque voiture. Ni coût ni marge." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous prévoyez déjà un grand écran à l'entrée.">
+<section class="screen" data-product="atelier" data-step="1" data-nom="Entrée" data-at-time="8:30" data-title="L'écran de l'entrée&nbsp;: chaque voiture, son état" data-goulot="Quand vous n'êtes pas là, l'équipe n'a pas l'information&nbsp;: quelle voiture arrive, laquelle attend, laquelle part." data-effet="Vos états, sur le grand écran de l'entrée, avec l'attente de chaque voiture. Ni coût ni marge." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous prévoyez déjà un grand écran à l'entrée.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -7596,7 +7608,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     <aside class="at-drawer" id="at-drawer-1" role="dialog" aria-modal="true" aria-labelledby="at-dr-t" hidden></aside>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="2" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et, si votre outil le permet, sa réservation. L'attente se compte dès l'arrivée." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: l'année exacte du véhicule manque parfois.">
+<section class="screen" data-product="atelier" data-step="2" data-nom="Plaque" data-at-time="8:52" data-title="Une plaque, et la voiture est reconnue" data-goulot="À l'arrivée, coordonnées, véhicule et plaque se saisissent à la main." data-effet="La plaque retrouve le véhicule et, si votre outil le permet, sa réservation. L'attente se compte dès l'arrivée." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: l'année exacte du véhicule manque parfois.">
   <div class="at">
     <header class="at-bar" data-at-bar="accueil"></header>
     <main class="at-main">
@@ -7661,7 +7673,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="3" data-at-time="8:58" data-title="Un code par personne, pas par cabine" data-goulot="Tablette partagée, compagnons qui tournent&nbsp;: sans identification, on ne sait ni qui a fait quoi, ni en combien de temps." data-effet="Chacun tape son code sur la tablette du poste. Ses étapes le suivent, quel que soit le poste." data-verdict="a-valider" data-verdict-note="Proposé en rendez-vous&nbsp;; vous tenez à la rotation. Le code suit la personne, sans classement.">
+<section class="screen" data-product="atelier" data-step="3" data-nom="Code" data-at-time="8:58" data-title="Un code par personne, pas par cabine" data-goulot="Tablette partagée, compagnons qui tournent&nbsp;: sans identification, on ne sait ni qui a fait quoi, ni en combien de temps." data-effet="Chacun tape son code sur la tablette du poste. Ses étapes le suivent, quel que soit le poste." data-verdict="a-valider" data-verdict-note="Proposé en rendez-vous&nbsp;; vous tenez à la rotation. Le code suit la personne, sans classement.">
   <div class="at">
     <header class="at-bar" data-at-bar="lavage"></header>
     <main class="at-main">
@@ -7736,7 +7748,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="4" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes (ici, un exemple)&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches existent déjà dans votre outil. À régler&nbsp;: un appui par étape, ou un seul à la fin&nbsp;?">
+<section class="screen" data-product="atelier" data-step="4" data-nom="Fiche" data-at-time="9:04" data-title="Les étapes de la fiche, une à une" data-goulot="Vos fiches d'étapes sont faites pour être suivies au poste&nbsp;: sans elles, l'ordre des étapes repose sur la mémoire de chacun." data-effet="Vos fiches d'étapes (ici, un exemple)&nbsp;: pictogramme, durée, produit. On démarre, on termine, on passe à la suivante." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vos fiches existent déjà dans votre outil. À régler&nbsp;: un appui par étape, ou un seul à la fin&nbsp;?">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -7786,7 +7798,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="5" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien écrire" data-goulot="Combien de temps une voiture attend avant que le travail commence, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="À chaque démarrage et fin d'étape, l'heure se note seule&nbsp;: l'attente et la durée réelle se lisent face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
+<section class="screen" data-product="atelier" data-step="5" data-nom="Temps" data-at-time="9:36" data-title="L'attente et la durée réelle, sans rien écrire" data-goulot="Combien de temps une voiture attend avant que le travail commence, combien dure vraiment une prestation&nbsp;: personne ne le sait." data-effet="À chaque démarrage et fin d'étape, l'heure se note seule&nbsp;: l'attente et la durée réelle se lisent face à la référence." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: vous voulez voir le temps passé sur place avant le début, et la durée réelle de la prestation.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -7824,7 +7836,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     <div class="at-modal" id="at-modal-5" role="dialog" aria-modal="true" aria-labelledby="at-m5-t" hidden></div>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="6" data-at-time="9:38" data-title="Les produits de chaque étape, confirmés d'un geste" data-goulot="Saisir chaque consommation prend trop de temps&nbsp;: une seule fiche est remplie, et le coût réel d'une prestation reste inconnu." data-effet="Les quantités de la fiche sont proposées&nbsp;: on confirme d'un geste, on ajuste si besoin. Le stock suit, une fois branché." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vous connaissez déjà les quantités. Vous les dictez une fois, l'équipe confirme.">
+<section class="screen" data-product="atelier" data-step="6" data-nom="Produits" data-at-time="9:38" data-title="Les produits de chaque étape, confirmés d'un geste" data-goulot="Saisir chaque consommation prend trop de temps&nbsp;: une seule fiche est remplie, et le coût réel d'une prestation reste inconnu." data-effet="Les quantités de la fiche sont proposées&nbsp;: on confirme d'un geste, on ajuste si besoin. Le stock suit, une fois branché." data-verdict="revue" data-verdict-note="En rendez-vous&nbsp;: vous connaissez déjà les quantités. Vous les dictez une fois, l'équipe confirme.">
   <div class="at">
     <header class="at-bar" data-at-bar="yanis"></header>
     <main class="at-main">
@@ -7867,7 +7879,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="7" data-at-time="9:41" data-title="La photo d'étape part au client" data-goulot="Sans nouvelles, le client appelle, et c'est vous qui répondez. Volume à mesurer." data-effet="À la fin d'une étape, une photo et un mot partent au client. Pour la teinte, une invitation à venir la voir à la lumière, pas une photo." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion.">
+<section class="screen" data-product="atelier" data-step="7" data-nom="Photo" data-at-time="9:41" data-title="La photo d'étape part au client" data-goulot="Sans nouvelles, le client appelle, et c'est vous qui répondez. Volume à mesurer." data-effet="À la fin d'une étape, une photo et un mot partent au client. Pour la teinte, une invitation à venir la voir à la lumière, pas une photo." data-verdict="confirmee" data-verdict-note="En rendez-vous&nbsp;: les appels des clients arrivent sur votre portable, même en réunion.">
   <div class="at">
     <header class="at-bar" data-at-bar="prepa"></header>
     <main class="at-main">
@@ -7924,7 +7936,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     </main>
   </div>
 </section>
-<section class="screen" data-product="atelier" data-step="8" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et toute l'équipe s'arrête." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="Un exemple&nbsp;: 27 sorties si les voitures se garent comme elles arrivent, 9 si on les range. À mesurer chez vous&nbsp;: les sorties, les personnes, le temps.">
+<section class="screen" data-product="atelier" data-step="8" data-nom="Cour" data-souple="440" data-at-time="13:30" data-title="Faire entrer une voiture sans en sortir cinq" data-goulot="Quatre pôles, une cour pleine, pas d'allée&nbsp;: pour en faire entrer une, il faut en sortir d'autres dans la rue, et toute l'équipe s'arrête." data-effet="Chaque voiture se gare selon l'heure où elle ressort. À chaque passage, chacun voit laquelle il prend et où il la remet." data-verdict="a-valider" data-verdict-note="Un exemple&nbsp;: 27 sorties si les voitures se garent comme elles arrivent, 9 si on les range. À mesurer chez vous&nbsp;: les sorties, les personnes, le temps.">
   <div class="at">
     <header class="at-bar" data-at-bar="entree"></header>
     <main class="at-main">
@@ -8579,6 +8591,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         </div>
         <div class="note-block" id="sheet-b"><p class="note-k"><svg class="i i--s"><use href="#i-zap"/></svg>Ce que ça change</p><p class="note-v" id="sheet-effet"></p></div>
       </div>
+      <ol class="sheet-steps" id="sheet-steps" aria-label="Écrans du produit"></ol>
       <div class="sheet-tabs">
         <button class="btn btn--sm" data-go="devis-1">Devis</button>
         <button class="btn btn--sm" data-go="cockpit-1">Cockpit</button>
@@ -8650,18 +8663,6 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       if (k < 1) requestAnimationFrame(tick);
     })(t0);
   }
-  function countdown(el, total) {
-    const t0 = Date.now();
-    const slots = $$('[data-cd]', el);
-    const render = () => {
-      const left = Math.max(0, total - Math.floor((Date.now() - t0) / 1000));
-      const v = { d: Math.floor(left / 86400), h: pad(Math.floor(left % 86400 / 3600)), m: pad(Math.floor(left % 3600 / 60)), s: pad(left % 60) };
-      if (slots.length) slots.forEach((n) => { n.textContent = v[n.dataset.cd]; });
-      else el.textContent = (v.d ? v.d + ' j ' : '') + v.h + ' h ' + v.m + ' min ' + v.s + ' s';
-    };
-    render();
-    every(render, 1000);
-  }
   const screens = (p) => $$('.screen[data-product="' + p + '"]');
   function onEnter(product, step, fn) { (hooks.enter[product + '-' + step] = hooks.enter[product + '-' + step] || []).push(fn); }
   function onLeave(product, step, fn) { (hooks.leave[product + '-' + step] = hooks.leave[product + '-' + step] || []).push(fn); }
@@ -8670,12 +8671,33 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     list.forEach((f) => { try { f(el, cur.step); } catch (e) { console.error(e); } });
   }
 
+  const here = () => (cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step);
+  const hash = () => (location.hash || '').replace(/^#/, '');
+  const covers = [];
+  let depth = (history.state && history.state.dessus) || 0;
   function setHash(name) {
-    const now = (location.hash || '').replace(/^#/, '');
+    const now = hash();
     if (now === name) return;
-    try { if (now) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
+    try { if (now && !depth) history.pushState(null, '', '#' + name); else history.replaceState(null, '', '#' + name); }
     catch (e) { try { location.hash = name; } catch (_) {  } }
+    depth = 0;
   }
+  function cover(close) {
+    if (covers.indexOf(close) < 0) covers.push(close);
+    if (depth >= covers.length) return;
+    try { history.pushState({ dessus: covers.length }, ''); depth = covers.length; } catch (e) {  }
+  }
+  function uncover(close) {
+    const i = covers.indexOf(close);
+    if (i >= 0) covers.splice(i, 1);
+  }
+  window.addEventListener('popstate', (e) => {
+    const from = depth;
+    depth = (e.state && e.state.dessus) || 0;
+    if (depth >= from || hash() !== here()) return;
+    if (covers.length <= depth) { history.back(); return; }
+    covers.pop()();
+  });
   function leave() {
     if (cur.view === 'player') {
       const el = screens(cur.product)[cur.step - 1];
@@ -8712,10 +8734,24 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
+
+  let prior = null;
+  $('.dock').addEventListener('click', (e) => {
+    if (!e.isTrusted || !e.detail) return;
+    const on = e.target.closest('[data-go="prev"]');
+    const again = prior && e.timeStamp - prior.t < 900 && Math.hypot(e.clientX - prior.x, e.clientY - prior.y) < 24;
+    prior = on || again ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    if (on || !again) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    go('prev');
+  }, true);
   function show(product, step) {
     const was = document.activeElement;
     const wasIn = !!(was && was.closest && was.closest('.screen, .home'));
+    const eve = cur.view === 'player' ? dayOf(cur.product, cur.step) : '';
     leave();
+    $$('.toast').forEach((n) => n.remove());
     closeSheet();
     if (product === 'home') {
       cur = { view: 'home', product: null, step: 0 };
@@ -8742,11 +8778,10 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     el.classList.add('is-active');
     hush();
     $$('.m-body,[data-scroll]', el).forEach((n) => { n.scrollTop = 0; });
-    paint(el);
+    paint(el, eve);
     $$('.device.is-on .phone-status > span:first-child').forEach((n) => { n.dataset.base = n.dataset.base || n.textContent; n.textContent = el.dataset.clock || n.dataset.base; });
     fit();
     viewport.scrollTop = 0; viewport.scrollLeft = 0;
-    seatToast();
     cutAll();
     setTimeout(cutAll, 700);
     setHash(product + '-' + step);
@@ -8756,7 +8791,6 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     $$('[data-count]', el).forEach((n) => count(n, parseFloat(n.dataset.count), {
       decimals: +(n.dataset.decimals || 0), prefix: n.dataset.prefix || '', suffix: n.dataset.suffix || '',
     }));
-    $$('[data-countdown]', el).forEach((n) => countdown(n, +n.dataset.countdown));
     run('enter', el);
     refocus(was, wasIn);
   }
@@ -8808,10 +8842,10 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     const d = s.dataset.day || (product === 'devis' || product === 'cockpit' ? 'Mardi 15 décembre' : product === 'client' && step > 4 ? 'Mardi 22 décembre' : 'Lundi 21 décembre');
     return d.replace(/ (?=\S+$)/, '\u00A0');
   }
-  function paint(el) {
+  function paint(el, eve) {
     const P = PRODUCTS[cur.product], list = screens(cur.product), n = list.length, idx = ORDER.indexOf(cur.product);
     const d = el.dataset;
-    const day = dayOf(cur.product, cur.step), eve = cur.step > 1 ? dayOf(cur.product, cur.step - 1) : idx ? dayOf(ORDER[idx - 1], screens(ORDER[idx - 1]).length) : '';
+    const day = dayOf(cur.product, cur.step);
     $$('.note-day').forEach((e) => {
       if (e.textContent !== day) e.textContent = day;
       e.classList.toggle('is-new', !!eve && day !== eve);
@@ -8844,6 +8878,14 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       dl.dataset.p = cur.product;
     }
     $$('li', dl).forEach((li, k) => li.classList.toggle('on', k + 1 === cur.step));
+    const sl = $('#sheet-steps');
+    if (sl.dataset.p !== cur.product) {
+      sl.innerHTML = list.map((s, k) =>
+        '<li><button data-go="' + cur.product + '-' + (k + 1) + '" aria-label="Écran ' + (k + 1) + ' : ' + esc(s.dataset.title || '') + '"><b>' + (k + 1) + '</b>' + esc(s.dataset.nom || '') + '</button></li>'
+      ).join('');
+      sl.dataset.p = cur.product;
+    }
+    $$('button', sl).forEach((b, k) => { if (k + 1 === cur.step) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     text('#dock-product', P.short);
     text('#dock-count', cur.step + '/' + n);
     const v = status(d);
@@ -8860,7 +8902,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   const ARTBOARD_H = 716;
   function sizeOf() {
     const r = document.documentElement, w = r.clientWidth || window.innerWidth, h = r.clientHeight || window.innerHeight;
-    return w < 600 ? 'n' : (w < 900 || h < 700) ? 'm' : 'w';
+    return w < 600 ? 'n' : (w < 944 || h < 700) ? 'm' : 'w';
   }
   const VIEW = ['--view-w', '--view-h', '--view-x', '--view-y'];
   function measure() {
@@ -8888,6 +8930,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     else { delete player.dataset.read; VIEW.forEach((p) => viewport.style.removeProperty(p)); }
     if (!sheet.hidden && getComputedStyle($('#dock-label')).display === 'none') closeSheet();
     if (!dev) return;
+    const body = phone ? $('.screen.is-active .m-body', dev) : null, at = body ? body.scrollTop : 0;
     $$('.device').forEach((d) => { d.style.transform = ''; d.style.zoom = ''; d.style.removeProperty('--souple'); });
     player.classList.toggle('is-fluid', phone && size !== 'w');
     player.classList.toggle('is-compact', !phone && size !== 'w');
@@ -8901,7 +8944,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       }
       if (size === 'w' && H) {
         const z = Math.max(0.85, Math.min(1, H / ARTBOARD_H));
-        if (z < 1) dev.style.zoom = z.toFixed(4);
+        if (z < 1) { dev.style.zoom = z.toFixed(4); if (body) body.scrollTop = at; }
       }
       return;
     }
@@ -8963,61 +9006,106 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     return on;
   }
   const CUT = ['home', 'notes', 'sheet-body'];
-  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); if (n === viewport) seatToast(); }, true);
+  document.addEventListener('scroll', (e) => { const n = e.target; if (n === viewport || CUT.indexOf(n.id) >= 0 || (n && n.classList && n.classList.contains('m-body'))) cut(n); }, true);
 
   const GAP = 8;
   const seen = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const long = (n) => n.scrollHeight - n.clientHeight > 2;
 
-  const BARS = '.m-cta,.tabbar,.at-flow,.at-now';
+  const BARS = '.m-cta,.tabbar,.at-flow,.at-now,.at-pc-lect,.btn--primary';
   const isBar = (n, z) => seen(n) && (n.matches('.m-cta,.tabbar') || (getComputedStyle(n).position === 'sticky' && n.offsetWidth > z.width / 2 && Math.abs(n.getBoundingClientRect().bottom - z.bottom) < 90));
+  const box = (n, first) => { const r = n.getBoundingClientRect(); return { n: n, left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
 
-  function actions(z, panel, any) {
-    const s = panel || $('.screen.is-active'), sel = panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])';
-    const box = (n, first) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: (first || n).getBoundingClientRect().top, bottom: r.bottom }; };
-    const n = s && $$(BARS, s).find((e) => isBar(e, z));
+  function actions(z, share, panel) {
+    const s = panel || $('.screen.is-active');
+    if (!s) return { bars: [], full: [] };
     return {
-      bar: n ? [box(n, n.matches('.m-cta') && $$('*', n).find(seen))] : [],
-      full: !s || (n && $(sel, n)) ? [] : $$(sel, s).filter(seen).map((b) => box(b)).filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (any ? 2 : (r.bottom - r.top) * 0.6)),
+      bars: $$(BARS, s).filter((n) => isBar(n, z)).map((n) => box(n, n.matches('.m-cta') && $$('*', n).find(seen))),
+      full: $$(panel ? '.btn' : ':is(.btn--primary,.btn--accent,.at-see):not(:disabled):not([aria-disabled="true"])', s).filter(seen).map((n) => box(n))
+        .filter((r) => Math.min(r.bottom, z.bottom) - Math.max(r.top, z.top) > (r.bottom - r.top) * share),
     };
   }
-  function seatSheet() {
+  const holder = (n) => { while (n && !n.matches('.screen')) { if (/sticky|fixed/.test(getComputedStyle(n).position)) return n; n = n.parentElement; } return null; };
+
+  let ride = 0;
+  function slide(to, soft) {
+    const from = viewport.scrollTop, t0 = performance.now();
+    cancelAnimationFrame(ride);
+    ride = 0;
+    if (!soft) { viewport.scrollTop = to; return; }
+    const step = () => {
+      const p = Math.min(1, (performance.now() - t0) / 320);
+      viewport.scrollTop = from + (to - from) * (1 - Math.pow(1 - p, 3));
+      ride = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    ride = requestAnimationFrame(step);
+  }
+  ['touchmove', 'wheel'].forEach((type) => viewport.addEventListener(type, () => { cancelAnimationFrame(ride); ride = 0; }, { passive: true }));
+
+  let given = null;
+  function give(n, px, soft) {
+    const held = holder(n), y0 = viewport.scrollTop, top = n.getBoundingClientRect().top;
+    if (!held || getComputedStyle(held).bottom === 'auto') viewport.scrollTop = y0 + px;
+    const y1 = viewport.scrollTop, rest = px - (top - n.getBoundingClientRect().top), el = held || n.closest('.screen');
+    given = { y0: y0, y1: y1, lift: null };
+    if (rest > 1 && el.animate) {
+      const k = el.getBoundingClientRect().height / el.offsetHeight || 1;
+      given.lift = el.animate([{ translate: '0 0' }, { translate: '0 ' + (-rest / k).toFixed(1) + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
+      if (!soft) given.lift.finish();
+    }
+    if (soft && y1 !== y0) { viewport.scrollTop = y0; slide(y1, true); }
+  }
+  function takeBack(soft) {
+    const g = given, y = viewport.scrollTop;
+    given = null;
+    if (!g) return;
+    if (g.lift) { if (soft) { g.lift.onfinish = () => g.lift.cancel(); g.lift.reverse(); } else g.lift.cancel(); }
+    if (g.back ? !ride : y < Math.min(g.y0, g.y1) - 3 || y > Math.max(g.y0, g.y1) + 3) return;
+    slide(g.y0, soft);
+    if (soft) given = { y0: g.y0, lift: g.lift, back: true };
+  }
+  function seatSheet(soft) {
     if (sheet.hidden) return;
-    const z = viewport.getBoundingClientRect(), body = $('#sheet-body'), hi = z.top + GAP, lo = Math.min(z.bottom - 6, $('.dock').getBoundingClientRect().top - GAP);
-    const cap = Math.round(Math.max((lo - hi) / 2, Math.min(300, (lo - hi) * 0.56)));
-    let max = cap, foot = lo;
-    sheet.style.maxHeight = max + 'px';
-    let h = sheet.offsetHeight;
-    const least = Math.min(h, h - body.clientHeight + 96), act = actions(z);
-    act.bar.concat(act.full.slice(0, 1)).forEach((a) => {
-      if (a.top >= foot || a.bottom <= foot - h - GAP) return;
-      const under = foot - a.bottom - GAP, over = a.top - GAP - hi;
-      if (under >= least) max = Math.min(max, under);
-      else if (over >= least) { foot = a.top - GAP; max = Math.min(cap, over); }
-      h = Math.min(h, max);
+    takeBack();
+    const z = viewport.getBoundingClientRect(), scr = $('.screen.is-active'), act = actions(z, 0.6);
+    const hi = z.top + GAP, lo = Math.min(z.bottom - 6, $('.dock').getBoundingClientRect().top - GAP);
+
+    const end = viewport.scrollTop + viewport.clientHeight > viewport.scrollHeight - 2;
+    let edge = z.bottom;
+    act.bars.concat(act.full.map((a) => { const h = holder(a.n); return h && box(h); }), end ? act.full[0] : []).filter(Boolean).sort((a, b) => b.bottom - a.bottom).forEach((a) => {
+      if (a.top < edge && (a.n.matches('.m-cta,.tabbar') || (edge - a.bottom < 24 && z.bottom - a.top < 140))) edge = a.top;
     });
-    sheet.style.maxHeight = Math.floor(max) + 'px';
+    const foot = Math.min(lo, edge < z.bottom ? edge - GAP : lo);
+    sheet.style.maxHeight = Math.floor(Math.min(foot - hi, (lo - hi) * 0.62)) + 'px';
     sheet.style.bottom = Math.round(player.getBoundingClientRect().bottom - foot) + 'px';
-    cut(body);
+    cut($('#sheet-body'));
+    if (!player.classList.contains('is-compact') || $$('[aria-modal="true"]', scr).some(seen)) return;
+    const top = foot - sheet.offsetHeight - GAP, over = (a) => a && a.top < foot && a.bottom > top;
+    const h1 = $$('h1', scr).filter(seen).map((n) => box(n))[0], main = act.full[0];
+    if (over(main)) give(main.n, main.bottom - top, soft);
+    else if (over(h1) && h1.bottom - top < h1.top - z.top) give(h1.n, h1.bottom - top, soft);
   }
   let leaving = null;
-  function closeSheet() {
+  function closeSheet(soft) {
     if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+    takeBack(soft && !reduced());
+    uncover(dismissSheet);
     sheet.hidden = true;
     sheet.style.transform = '';
     $('#dock-label').setAttribute('aria-expanded', 'false');
     seatToast();
   }
   function openSheet() {
+    cover(dismissSheet);
     sheet.hidden = false;
     $('#dock-label').setAttribute('aria-expanded', 'true');
     $('#sheet-body').scrollTop = 0;
-    seatSheet();
+    seatSheet(!reduced());
     seatToast();
   }
   function dismissSheet() {
     const back = sheet.contains(document.activeElement);
-    closeSheet();
+    closeSheet(true);
     if (back) $('#dock-label').focus({ preventScroll: true });
   }
 
@@ -9062,30 +9150,25 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   sheet.addEventListener('pointercancel', release);
   $('#sheet-grip').addEventListener('click', () => { if (!pulled) dismissSheet(); });
 
+  const leaves = (n) => !!n.getAnimations && n.getAnimations().some((a) => a.transitionProperty === 'visibility');
   function seatToast() {
     const t = $('.device.is-on .toast');
     if (!t) return;
     const z = viewport.getBoundingClientRect(), host = t.parentNode, a = host.getBoundingClientRect(), k = a.height / host.offsetHeight || 1;
     const r = t.getBoundingClientRect(), h = t.offsetHeight * k, hi = Math.max(z.top, a.top), lo = Math.min(z.bottom, a.bottom);
-    const panel = $$('.screen.is-active [aria-modal="true"]').find(seen), act = actions(z, panel, true), pinned = act.bar;
+    const panel = $$('.screen.is-active [aria-modal="true"]').find((n) => seen(n) && !leaves(n)), act = actions(z, 0.5, panel), pinned = act.bars;
     if (panel) {
-      const p = panel.getBoundingClientRect();
+      const p = box(panel);
       if (p.top > hi + (lo - hi) * 0.2 && p.bottom > lo - 24) pinned.push(p);
     }
-    if (!sheet.hidden) pinned.push(sheet.getBoundingClientRect());
-    const f = document.activeElement;
-    if (f && f.closest && f.closest('.screen.is-active') && !f.matches('.screen')) act.full.push(f.getBoundingClientRect());
-    const clear = (foot, list, top) => {
-      for (;;) {
-        const o = list.find((b) => b.top < foot + GAP && b.bottom > foot - h - GAP && b.left < r.right && b.right > r.left);
-        if (!o) return foot;
-        foot = o.top - Math.max(10 * k, GAP + 1);
-        if (foot - h < top) return null;
-      }
-    };
-    let foot = clear(lo - 12 * k, pinned, hi + GAP) || lo - 12 * k;
-    foot = clear(foot, pinned.concat(act.full), hi + (lo - hi) * 0.4) || foot;
-    t.style.bottom = (player.classList.contains('is-read') ? document.documentElement.clientHeight - foot : (a.bottom - foot) / k).toFixed(1) + 'px';
+    if (!sheet.hidden) pinned.push(Object.assign(box(sheet), { top: player.getBoundingClientRect().top + sheet.offsetTop }));
+    const low = lo - 12 * k, air = Math.max(10 * k, GAP + 1);
+    const hit = (o, foot) => o.top < foot + GAP && o.bottom > foot - h - GAP && o.left < r.right && o.right > r.left;
+    let foot = pinned.sort((p, q) => q.bottom - p.bottom).reduce((y, o) => (hit(o, y) ? o.top - air : y), low);
+    if (foot - h < hi + GAP) foot = low;
+    const up = act.full.filter((o) => hit(o, foot)).reduce((y, o) => Math.min(y, o.top - air), foot);
+    if (foot - up <= (panel ? 150 : 80) * k && !act.full.some((o) => hit(o, up))) foot = up;
+    t.style.bottom = (((getComputedStyle(t).position === 'fixed' ? document.documentElement.clientHeight : a.bottom) - foot) / k).toFixed(1) + 'px';
   }
   function toast(html, ms) {
     const host = $('.device.is-on .artboard');
@@ -9098,14 +9181,13 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     $$('.toast').forEach((o) => o.remove());
     host.appendChild(t);
     seatToast();
-    setTimeout(seatToast, 60);
-    setTimeout(seatToast, 420);
+    setTimeout(() => { seatToast(); void t.offsetWidth; t.classList.add('on'); }, 60);
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 350);
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(); return; }
-    if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet();
+    if (e.target.closest('#dock-label')) { if (sheet.hidden) openSheet(); else closeSheet(true); return; }
+    if (!sheet.hidden && e.target.closest('.dock') && !e.target.closest('.js-fs')) closeSheet(!e.target.closest('[data-go]'));
     const t = e.target.closest('[data-go]');
     if (!t || t.hasAttribute('disabled')) return;
     e.preventDefault();
@@ -9123,7 +9205,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     if (!e.isTrusted || !beside(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    closeSheet();
+    closeSheet(true);
   }, true);
 
   document.addEventListener('keydown', (e) => {
@@ -9220,15 +9302,13 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     });
   })();
   function boot() {
-    const read = () => (location.hash || '').replace(/^#/, '');
-    const h = read();
+    const h = hash();
     fit();
     typo($('#home'));
     if (/^(devis|cockpit|atelier|client)-\d+$/.test(h)) go(h); else show('home');
     const sync = () => {
-      const now = cur.view === 'home' ? 'accueil' : cur.product + '-' + cur.step;
-      const next = read();
-      if (!next || next === now) return;
+      const next = hash();
+      if (!next || next === here()) return;
       if (next === 'accueil') show('home'); else go(next);
     };
     window.addEventListener('hashchange', sync);
@@ -9248,7 +9328,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   }
   window.MO = {
     go: go, onEnter: onEnter, onLeave: onLeave, later: later, every: every,
-    count: count, fmt: fmt, toast: toast, hush: hush, $: $, $$: $$, boot: boot, state: {},
+    count: count, fmt: fmt, toast: toast, hush: hush, cover: cover, uncover: uncover, $: $, $$: $$, boot: boot, state: {},
     get current() { return { view: cur.view, product: cur.product, step: cur.step }; },
   };
 })();
@@ -9866,6 +9946,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         panel.style.bottom = Math.round(box.clientHeight - bot + 8) + 'px';
       }
     };
+    const byBack = () => o.close();
     const o = {
       step: step,
       fit: fit,
@@ -9876,12 +9957,14 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         panel.innerHTML = html;
         veil.hidden = false; panel.hidden = false;
         fit();
+        MO.cover(byBack);
         const x = $('[data-close]', panel);
         if (x) x.focus({ preventScroll: true });
       },
       close: (quiet) => {
         if (panel.hidden) return;
         last = now;
+        MO.uncover(byBack);
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         const back = typeof opener === 'function' ? opener() : opener;
         if (quiet !== true && back && back.isConnected) back.focus({ preventScroll: true });
@@ -11453,6 +11536,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
   function overlay(step, veil, panel, first) {
     let opener = null, back = null, moved = false, last = null;
     const focusables = () => $$('button,input,textarea,select,[tabindex="0"]', panel).filter((n) => !n.disabled && n.getClientRects().length);
+    const byBack = () => o.close();
     const o = {
       step: step,
       isOpen: () => !panel.hidden,
@@ -11463,12 +11547,14 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
 
         const vp = compactVp();
         if (vp) { back = vp.scrollTop; if (!readVp()) reveal(panel, 8); }
+        MO.cover(byBack);
         const f = (first && $(first, panel)) || $('[data-close]', panel) || focusables()[0];
         if (f) f.focus({ preventScroll: true });
       },
       close: (e) => {
         if (panel.hidden) return;
         last = e ? tap(e) : null;
+        MO.uncover(byBack);
         veil.hidden = true; panel.hidden = true; panel.innerHTML = '';
         if (o.onClose) o.onClose();
 
@@ -11478,7 +11564,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
         if (opener && opener.isConnected) { opener.focus({ preventScroll: true }); if (moved || opener.matches(':focus-visible')) reveal(opener, 8); }
         opener = null; moved = false;
       },
-      reset: () => { veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
+      reset: () => { MO.uncover(byBack); veil.hidden = true; panel.hidden = true; panel.innerHTML = ''; opener = null; back = null; },
       fit: () => { if (!panel.hidden) { moved = true; if (!readVp()) reveal(panel, 8); } },
     };
 
@@ -13006,49 +13092,25 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     }
     afresh = false;
   });
-
-  var back = { on: false, own: 0 };
-  function backOpen() {
-    if (back.on) return;
-    try { history.pushState({ ec: 'feuille' }, '', location.href); back.on = true; } catch (e) {  }
-  }
-  function backClose() {
-    if (!back.on) return;
-    back.on = false;
-    back.own++;
-    setTimeout(function () { back.own = 0; }, 600);
-    try { history.back(); } catch (e) { back.own = 0; }
-  }
-  function backLeave() {
-    if (!back.on) return;
-    back.on = false;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {  }
-  }
-  window.addEventListener('popstate', function () {
-    if (back.own) { back.own--; return; }
-    if (!back.on) return;
-    back.on = false;
-    dismiss(scr(MO.current.step), true);
-  });
+  function byBack() { dismiss(scr(MO.current.step)); }
 
   var sheetFrom = null;
   function closeSheets(host) {
     $$('.ec-sheet.on, .ec-scrim.on, .ec-lb.on', host || document).forEach(function (n) { n.classList.remove('on'); });
   }
-
-  function dismiss(host, byBack) {
+  function dismiss(host) {
     var a = document.activeElement;
     var lbBack = host === s2 && lbFrom && lb.classList.contains('on') && (!a || a === document.body || lb.contains(a)) ? lbFrom : null;
-    dismissSheets(host, byBack);
+    dismissSheets(host);
     if (host === s2) { if (lbBack) lbBack.focus({ preventScroll: true }); lbFrom = null; }
   }
-  function dismissSheets(host, byBack) {
+  function dismissSheets(host) {
 
     var sh = $('.ec-sheet.on', host), a = document.activeElement, scrn = sh && sh.closest('.screen');
     var from = sh && (!a || a === document.body || (!!scrn && scrn.contains(a))) && sheetFrom;
     closeSheets(host);
     sheetFrom = null;
-    if (!byBack) backClose();
+    MO.uncover(byBack);
     if (from && from.isConnected && from.getClientRects().length) from.focus({ preventScroll: true });
   }
   function openSheet(id) {
@@ -13059,7 +13121,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     sh.classList.add('on');
     var sc = $('.ec-scrim', host);
     if (sc) sc.classList.add('on');
-    backOpen();
+    MO.cover(byBack);
     sheetFrom = from && from !== host && host.contains(from) ? from : $('[data-ec-open="' + id + '"]', host);
     $('[data-ec-close]', sh).focus({ preventScroll: true });
   }
@@ -13142,7 +13204,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     e.preventDefault();
     dismiss(host);
   }, true);
-  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; backLeave(); });
+  MO.onLeave(P, '*', function (el) { closeSheets(el); sheetFrom = null; pull = null; MO.uncover(byBack); });
 
   var stirs = 0, keepers = [];
   function stir() {
@@ -13261,7 +13323,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
       $('#ec-lb-cap').textContent = t.getAttribute('data-cap') || '';
       $('#ec-lb-by').textContent = t.getAttribute('data-by') || '';
       lb.classList.add('on');
-      backOpen();
+      MO.cover(byBack);
       lbFrom = t;
       lbKbd = e.detail === 0; 
       $('.ec-lb-x', lb).focus({ preventScroll: true });
@@ -13269,7 +13331,7 @@ text.at-pc-tx{paint-order:stroke;stroke:#232429;stroke-width:10px}
     }
     if (e.target.closest('#ec-lb')) {
       lb.classList.remove('on');
-      backClose();
+      MO.uncover(byBack);
 
       if (lbFrom && (lbKbd || e.detail === 0)) lbFrom.focus({ preventScroll: true });
       else unfocus($('.ec-lb-x', lb));
