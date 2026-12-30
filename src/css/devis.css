@@ -562,8 +562,8 @@
 }
 /* 2 · là où le téléphone est à taille réelle et garde un peu de hauteur (pliable debout), la voiture reconnue reprend toute la largeur de
    sa carte : c'est l'image qui dit « c'est bien la vôtre », pas une vignette */
-@container dv (min-height:612px) and (max-height:706px) and (min-width:380px){
-  .dv-idcard{--bande:clamp(84px,100cqh - 528px,106px);grid-template-columns:minmax(0,1fr);gap:7px}
+@container dv (min-height:604px) and (max-height:706px) and (min-width:380px){
+  .dv-idcard{--bande:clamp(76px,100cqh - 528px,106px);grid-template-columns:minmax(0,1fr);gap:7px}
   .dv-idcard>.dv-studio{width:100%;height:var(--bande)}
   .dv-studio-car{left:0;right:0;width:min(72%,var(--bande)*2.650);margin-inline:auto} /* bande basse et large : le toit garde sa marge */
 }
