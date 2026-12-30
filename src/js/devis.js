@@ -229,10 +229,10 @@
   if (s4) {
     const cam = $('#dv-cam', s4), thumbs = $$('.dv-thumb', s4);
     const info = $('#dv-phstate', s4), next = $('#dv-phnext', s4);
-    const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Compteur'];
+    const LABELS = ["Vue d'ensemble", 'Zone du choc', 'Détail de la rayure', 'Pare-chocs arrière'];
     /* Ni flux d'appareil ni photo fabriquée : le viseur et les vignettes sont des emplacements vides.
        La légende du viseur dit ce que la photo montrera ; les dégâts sont ceux du scénario, sur le côté droit. */
-    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le compteur kilométrique'];
+    const WHAT = ['La voiture entière, côté droit', "L'aile arrière droite, de près", 'La rayure, en gros plan', 'Le pare-chocs arrière, de près'];
     const run = sequence();
     let cur = 1, playing = false;
 
