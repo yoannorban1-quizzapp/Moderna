@@ -31,7 +31,7 @@
   --gap:calc(12px + var(--air)*.4);--px:16px;--py:calc(14px + var(--air)*.7);--col:40px;--split:max(52cqi,306px);
   grid-template:"tete tete" auto "geste stock" auto "geste mention" 1fr ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,max(52%,306px)) minmax(0,1fr)}
 .player.is-read[data-read="l"] .at-main:has(>.at-prod){
-  --gap:calc(12px + var(--air)*.4);--px:18px;--py:calc(14px + var(--air)*.7);--ok-w:clamp(138px,calc(20cqi - 2px),180px);--split:56.5cqi;
+  --gap:calc(12px + var(--air)*.4);--px:18px;--py:calc(14px + var(--air)*.7);--ok-w:clamp(126px,calc(27cqi - 60px),180px);--split:56.5cqi;
   grid-template:"tete tete" auto "geste stock" auto ". ." var(--gap) "encours encours" auto "titre titre" auto "suite suite" auto ". ." var(--gap) "dictee dictee" auto / minmax(0,56.5%) minmax(0,1fr)}
 /* tablette debout : la hauteur qui reste se partage entre les blocs, à parts fixes (13 parts) ; la page s'arrête au bas de la zone */
 @media (min-height:1000px){
