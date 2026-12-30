@@ -48,14 +48,22 @@
     return h + NB + 'h' + (r ? NB + pad(r) : '');
   };
   const toMin = (s) => { const m = /^(\d+):(\d+)$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 0; };
-  const clock = { base: 0, t0: 0 };
-  const nowF = () => clock.base + (Date.now() - clock.t0) / 60000; // minutes depuis minuit, avec les secondes
-  const now = () => Math.floor(nowF());
-  function tick(el) {
-    const h = hm(now());
-    $$('[data-at-clock]', el).forEach((n) => { if (n.textContent !== h) n.textContent = h; });
-    $$('[data-at-wait]', el).forEach((n) => { const v = dur(now() - +n.dataset.atWait); if (n.textContent !== v) n.textContent = v; });
+  /* L'heure est celle de la scène : chaque écran a la sienne (data-at-time) et elle ne tourne pas pendant que l'on parle.
+     Aucune heure, aucune attente écrite ne dépend donc du temps passé devant l'écran. Un seul geste fait avancer l'histoire :
+     sur l'écran 4, une étape terminée prend l'heure de la fiche. */
+  let scene = 0; // minutes depuis minuit
+  const now = () => scene;
+  function setTime(el, m) {
+    scene = m;
+    $$('[data-at-clock]', el).forEach((n) => { n.textContent = hm(m); });
+    $$('[data-at-wait]', el).forEach((n) => { n.textContent = dur(m - +n.dataset.atWait); });
   }
+  /* La Mini, une seule histoire pour les écrans 2, 4, 5 et 6 : arrivée à 8 h 52, démarrée à 9 h 04, soit 12 min d'attente.
+     L'étape 1 a pris 32 min pour 30 min de fiche (faite à 9 h 36) ; les suivantes prennent la durée de la fiche, jusqu'à 11 h 06.
+     miniEnd(k) : l'heure de fin de l'étape de rang k dans SHEET (0 pour la première). */
+  const MINI_ARR = toMin('8:52'), MINI_GO = toMin('9:04'), MINI_REAL1 = 32;
+  const miniEnd = (k) => SHEET.slice(1, k + 1).reduce((a, s) => a + s[2], MINI_GO + MINI_REAL1);
+  const said = (m) => hm(m).replace(/\u00A0/g, ' '); // une heure dans une phrase, que fr() mettra en forme
 
   /* ---------- barre de l'application ---------- */
   const BARS = {
@@ -84,7 +92,7 @@
       '</nav>' +
       '<div class="at-ctx"><span class="at-dev">' + ico(b.ic) + esc(b.dev) + '</span>' +
         '<span class="at-who-h" data-at-who>' + whoHtml(b.lock ? null : b.who) + '</span>' +
-        '<span class="at-clock"><span class="at-sr">Il est </span><b data-at-clock>' + hm(clock.base) + '</b></span></div>';
+        '<span class="at-clock"><span class="at-sr">Il est </span><b data-at-clock>' + hm(now()) + '</b></span></div>';
   }
   function setWho(el, w) {
     const h = $('[data-at-who]', el);
@@ -459,7 +467,6 @@
      2 · Une plaque, et la voiture est reconnue
      ===================================================================== */
   const MINI_PLATE = 'GF-736-NP';
-  const MINI_ARR = toMin('8:52');
   /* Les quatre photos de réception : quatre emplacements nommés, pas quatre images. La maquette n'a pas de cliché de la Mini :
      chaque cadre dit la vue attendue, puis l'heure de la prise ; l'arrière porte la rayure notée à l'état des lieux. [vue, note] */
   const SHOTS = [
@@ -694,7 +701,7 @@
     ['spark', 'Finition carrosserie', 5, 'Cire rapide'],
     ['check', 'Contrôle final', 5, ''],
   ];
-  const s4 = { cur: 0, run: false, t0: 0, start: 0, doneAt: [] };
+  const s4 = { cur: 0, run: false, t0: 0, start: false };
   const mmss = (sec) => pad(Math.floor(sec / 60)) + ':' + pad(Math.floor(sec % 60));
   const nSteps = (n) => n + (n > 1 ? ' étapes' : ' étape') + ' sur 12';
   function steps4(el) {
@@ -718,12 +725,12 @@
       li.classList.toggle('is-next', k === cur + 1 && !fin);
       if (k === cur) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
       const d = $('[data-done-at]', li);
-      if (d) d.textContent = k < cur ? fr('faite · ' + hm(s4.doneAt[k] || now()).replace(/\u00A0/g, ' ')) : '';
+      if (d) d.textContent = k < cur ? fr('faite · ' + said(miniEnd(k))) : '';
     });
     $$('#at-segs i', el).forEach((i, k) => { i.className = k < cur ? 'on' : (k === cur && s4.run ? 'now' : ''); });
     $('#at-prog-t', el).textContent = fr(nSteps(cur));
     const left = SHEET.slice(cur).reduce((a, s) => a + s[2], 0);
-    $('#at-prog-s', el).textContent = fin ? fr('Fiche terminée à ' + hm(s4.doneAt[11] || now()).replace(/\u00A0/g, ' ')) : fr(cur ? 'reste ' + dur(left).replace(/\u00A0/g, ' ') + ' sur la fiche' : '2 h prévues à l\'atelier');
+    $('#at-prog-s', el).textContent = fin ? fr('Fiche terminée à ' + said(miniEnd(11))) : fr(cur ? 'reste ' + dur(left).replace(/\u00A0/g, ' ') + ' sur la fiche' : '2 h prévues à l\'atelier');
     const now4 = $('#at-now', el), stc = $('#at-now-st', el), go = $('#at-go', el), nx = $('#at-next', el);
     now4.classList.toggle('is-run', s4.run);
     now4.classList.toggle('is-fin', fin);
@@ -766,30 +773,28 @@
   function wait4(el) {
     const dd = $('#at-now-wait', el);
     if (!dd) return;
-    if (s4.start) {
-      dd.classList.add('is-ok');
-      dd.innerHTML = '<b>' + dur(s4.start - MINI_ARR) + '</b><span class="at-wait-s">' + t('de ' + hm(MINI_ARR) + ' à ' + hm(s4.start)) + '</span>';
-    } else {
-      dd.classList.remove('is-ok');
-      dd.innerHTML = '<b data-at-wait="' + MINI_ARR + '">' + dur(now() - MINI_ARR) + '</b><span class="at-wait-s">' + t('depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
-    }
+    dd.classList.toggle('is-ok', s4.start);
+    dd.innerHTML = '<b>' + dur(MINI_GO - MINI_ARR) + '</b><span class="at-wait-s">' +
+      t(s4.start ? 'de ' + hm(MINI_ARR) + ' à ' + hm(MINI_GO) : 'depuis l\'arrivée, à ' + hm(MINI_ARR)) + '</span>';
   }
   safe('fiche', () => {
     const el = scr(4);
     $('#at-go', el).addEventListener('click', () => {
       if (s4.cur >= SHEET.length) { start4(el); return; } // « Rejouer la fiche »
       if (!s4.run) {
-        s4.run = true; s4.t0 = Date.now();
+        s4.run = true; s4.t0 = Date.now(); // le chronomètre tourne pour l'œil : aucune heure écrite n'en dépend
         if (!s4.start) {
-          s4.start = now();
+          s4.start = true;
           wait4(el);
-          MO.toast(t('Mini Cooper S : en cours depuis ' + hm(s4.start).replace(/\u00A0/g, ' ') + '. Attente avant démarrage : ' + dur(s4.start - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
+          MO.toast(t('Mini Cooper S : en cours depuis ' + said(MINI_GO) + '. Attente avant démarrage : ' + dur(MINI_GO - MINI_ARR).replace(/\u00A0/g, ' ') + '.'), 3400);
         }
       } else {
-        s4.doneAt[s4.cur] = now();
+        /* l'histoire passe à l'heure de l'étape terminée, barre comprise ; le message de la première dit la durée réelle, celle des écrans 5 et 6 */
+        setTime(el, miniEnd(s4.cur));
         s4.run = false;
         s4.cur++;
-        if (s4.cur >= SHEET.length) MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée.'), 3000);
+        if (s4.cur === 1) MO.toast(t('Étape 1 faite à ' + said(now()) + ' : ' + MINI_REAL1 + ' min pour ' + SHEET[0][2] + ' min de fiche.'), 3400);
+        else if (s4.cur >= SHEET.length) MO.toast(t('Lavage essentiel : 12 étapes sur 12, fiche terminée à ' + said(now()) + '.'), 3000);
       }
       paint4(el);
     });
@@ -799,7 +804,8 @@
     });
   });
   function start4(el) {
-    s4.cur = 0; s4.run = false; s4.t0 = 0; s4.start = 0; s4.doneAt = [];
+    s4.cur = 0; s4.run = false; s4.t0 = 0; s4.start = false;
+    setTime(el, MINI_GO); // « Rejouer la fiche » ramène aussi l'heure
     steps4(el);
     wait4(el);
     paint4(el);
@@ -824,13 +830,13 @@
       '<section class="at-panel at-tc at-in" style="--i:0" aria-label="Mini Cooper S, poste lavage">' +
         '<div class="at-tc-h"><span class="at-tc-post">' + ico('sparkle') + t('Poste lavage · Yanis T.') + '</span>' + stChip('enc', 'Étape 2 sur 12') + '</div>' +
         '<div class="at-tc-m">' + plate('GF-736-NP') + '<b>' + t('Mini Cooper S') + '</b></div>' +
-        '<p class="at-tc-p">' + t('Lavage essentiel · jantes et passages de roue depuis 9 h 36') + '</p>' +
+        '<p class="at-tc-p">' + t('Lavage essentiel · jantes et passages de roue depuis ' + said(miniEnd(0))) + '</p>' +
         '<dl class="at-tc-rows">' +
-          row('Attente avant démarrage', '<b class="is-warn">12' + NB + 'min</b>' + t(' · arrivée 8 h 52, démarrage 9 h 04')) +
-          row('Étape 1, pré-lavage', '<b class="is-over">' + t('32 min réelles') + '</b>' + t(' pour 30 min de fiche')) +
-          row('Deux durées', t('atelier 2 h, fin vers 11 h 06 · annoncée : 18 h')) +
+          row('Attente avant démarrage', '<b class="is-warn">' + dur(MINI_GO - MINI_ARR) + '</b>' + t(' · arrivée ' + said(MINI_ARR) + ', démarrage ' + said(MINI_GO))) +
+          row('Étape 1, pré-lavage', '<b class="is-over">' + t(MINI_REAL1 + ' min réelles') + '</b>' + t(' pour ' + SHEET[0][2] + ' min de fiche')) +
+          row('Deux durées', t('atelier 2 h, fin vers ' + said(miniEnd(11)) + ' · annoncée : 18 h')) +
         '</dl>' +
-        '<div class="at-tc-bars" aria-hidden="true">' + ref(32, 30, 'réel', 'fiche') + '</div>' +
+        '<div class="at-tc-bars" aria-hidden="true">' + ref(MINI_REAL1, SHEET[0][2], 'réel', 'fiche') + '</div>' +
       '</section>' +
       /* la Giulia : Lavage essentiel, 11 étapes sur 12, le contrôle final ouvert depuis samedi */
       '<section class="at-panel at-tc at-in" id="at-giulia" style="--i:1" aria-label="Alfa Romeo Giulia, poste lavage">' + giulia5(false) + '</section>' +
@@ -973,7 +979,7 @@
   function pnow6(el) {
     $('#at-pnow', el).innerHTML =
       '<div class="at-pl' + (s6.ok ? ' is-ok' : '') + '" id="at-pl1">' +
-        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Pré-lavage en 3 phases') + '</b><span>' + t('faite à 9 h 36 par Yanis T. · 32 min') + '</span></div>' +
+        '<div class="at-pl-h">' + picto('foam') + '<div><b>' + t('Étape 1 · Pré-lavage en 3 phases') + '</b><span>' + t('faite à ' + said(miniEnd(0)) + ' par Yanis T. · ' + MINI_REAL1 + ' min') + '</span></div>' +
           (s6.ok ? stChip('ter', 'Confirmé') : stChip('sur', 'À confirmer')) + '</div>' +
         '<div class="at-pl-line">' +
           '<div class="at-pl-name"><b>Mousse active pH neutre</b><span>' + t(s6.ok ? 'confirmé à ' + hm(s6.okAt).replace(/\u00A0/g, ' ') + ', retiré du stock' : 'quantité de la fiche : 120 ml') + '</span></div>' +
@@ -984,7 +990,7 @@
           '<button type="button" class="btn ' + (s6.ok ? 'at-btn--ghost' : 'btn--primary') + ' at-btn" id="at-conf"' + (s6.ok ? ' disabled' : '') + '>' + ico('check') + (s6.ok ? 'Confirmé' : 'Conforme') + '</button>' +
         '</div></div>' +
       '<div class="at-pl is-wip">' +
-        '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis 9 h 36 · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
+        '<div class="at-pl-h">' + picto('wheel') + '<div><b>' + t('Étape 2 · Jantes et passages de roue') + '</b><span>' + t('en cours depuis ' + said(miniEnd(0)) + ' · nettoyant jantes, 80 ml sur la fiche') + '</span></div>' +
           '<span class="at-pl-wip">' + ico('clock') + t('à confirmer en fin d\'étape') + '</span></div></div>';
   }
   function plist6(el) {
@@ -1154,16 +1160,14 @@
     MO.onEnter(P, 7, () => reset7(el));
   });
 
-  /* ---------- toutes les barres, puis l'horloge de chaque écran ---------- */
+  /* ---------- toutes les barres, puis l'heure de chaque écran (cet appel passe avant ceux des écrans : ils lisent now()) ---------- */
   safe('barres', () => { $$('.screen[data-product="atelier"] [data-at-bar]').forEach(bar); });
   MO.onEnter(P, '*', (el) => {
-    clock.base = toMin(el.dataset.atTime); clock.t0 = Date.now();
     const b = $('[data-at-bar]', el);
     if (b && b.dataset.atBar !== 'lavage') setWho(el, (BARS[b.dataset.atBar] || {}).who || null);
     $$('[data-at-who]', el).forEach((h) => h.classList.remove('is-new'));
     plates(el);
-    tick(el);
-    MO.every(() => tick(el), 1000);
+    setTime(el, toMin(el.dataset.atTime));
   });
   /* après le calcul du lecteur (d'où l'image suivante) : la fenêtre a pu faire entrer la tablette en mode lecture, ou l'en sortir */
   window.addEventListener('resize', () => requestAnimationFrame(() => { const c = MO.current; if (c.view === 'player' && c.product === P) plates(scr(c.step)); }));
